@@ -342,6 +342,27 @@ textarea {
   z-index: 1;
 }
 
+/* 收缩态品牌只剩单字母 M，气泡按内容收窄 */
+.sidebar:not(:hover):not(.sidebar-pinned) {
+  width: 76px;
+  padding: 1.5rem 0;
+  border-radius: 24px;
+}
+
+/* 左上角品牌沿用侧边栏 h2 的描边样式，字号保持 h1 的 1rem */
+.sidebar h1 {
+  font-family: inherit;
+  font-weight: 1000;
+  background: none;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1px rgba(224, 255, 255, 0.7);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
 .sidebar-pin-btn {
   position: absolute;
   top: 8px;
