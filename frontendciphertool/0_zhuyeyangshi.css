@@ -342,6 +342,32 @@ textarea {
   z-index: 1;
 }
 
+/* 收缩态品牌只剩单字母 M：64×48 圆角胶囊，与移动端顶部按钮垂直居中对齐 */
+.sidebar:not(:hover):not(.sidebar-pinned) {
+  top: 12px;
+  width: 64px;
+  padding: 1.5rem 0;
+  border-radius: 24px;
+}
+
+/* 左上角品牌沿用「CIPHER LABORATORY」的霓虹发光样式，字号保持 h1 的 1rem */
+.sidebar h1 {
+  font-family: 'Orbitron', 'Segoe UI', sans-serif;
+  font-weight: 900;
+  letter-spacing: 0;
+  color: #fff;
+  text-transform: uppercase;
+  background: none;
+  -webkit-text-fill-color: #fff;
+  -webkit-text-stroke: 0;
+  text-shadow:
+    0 0 5px #fff,
+    0 0 10px #fff,
+    0 0 20px #2eccbf,
+    0 0 40px #2ec1cc,
+    0 0 80px #2eccaa;
+}
+
 .sidebar-pin-btn {
   position: absolute;
   top: 8px;
