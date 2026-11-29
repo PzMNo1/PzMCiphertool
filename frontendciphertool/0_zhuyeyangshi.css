@@ -349,18 +349,22 @@ textarea {
   border-radius: 24px;
 }
 
-/* 左上角品牌沿用侧边栏 h2 的描边样式，字号保持 h1 的 1rem */
+/* 左上角品牌沿用「CIPHER LABORATORY」的霓虹发光样式，字号保持 h1 的 1rem */
 .sidebar h1 {
-  font-family: inherit;
-  font-weight: 1000;
-  background: none;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: 1px rgba(224, 255, 255, 0.7);
-  letter-spacing: 2px;
+  font-family: 'Orbitron', 'Segoe UI', sans-serif;
+  font-weight: 900;
+  letter-spacing: 0;
+  color: #fff;
   text-transform: uppercase;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  background: none;
+  -webkit-text-fill-color: #fff;
+  -webkit-text-stroke: 0;
+  text-shadow:
+    0 0 5px #fff,
+    0 0 10px #fff,
+    0 0 20px #2eccbf,
+    0 0 40px #2ec1cc,
+    0 0 80px #2eccaa;
 }
 
 .sidebar-pin-btn {
