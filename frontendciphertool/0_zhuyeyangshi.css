@@ -342,11 +342,12 @@ textarea {
   z-index: 1;
 }
 
-/* 收缩态品牌只剩单字母 M，气泡按内容收窄 */
+/* 收缩态品牌只剩单字母 M：40×40 圆形气泡，并与移动端顶部按钮对齐 */
 .sidebar:not(:hover):not(.sidebar-pinned) {
-  width: 76px;
-  padding: 1.5rem 0;
-  border-radius: 24px;
+  top: 16px;
+  width: 40px;
+  padding: 1.25rem 0;
+  border-radius: 20px;
 }
 
 /* 左上角品牌沿用「CIPHER LABORATORY」的霓虹发光样式，字号保持 h1 的 1rem */
