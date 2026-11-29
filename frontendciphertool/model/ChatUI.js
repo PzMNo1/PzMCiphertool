@@ -2591,7 +2591,7 @@ class ChatUI {
         panel.className = 'agent-welcome';
         panel.innerHTML = `
             <div class="agent-welcome-inner">
-                <div class="agent-welcome-title">PzM Agent能为你做什么研究？</div>
+                <div class="agent-welcome-title">M Agent能为你做什么研究？</div>
                 <div class="agent-welcome-guides">${this.renderWelcomeGuides()}</div>
                 <button type="button" class="agent-welcome-shuffle">换一批</button>
             </div>
