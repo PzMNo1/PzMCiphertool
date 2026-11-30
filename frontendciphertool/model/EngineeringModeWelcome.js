@@ -24,6 +24,9 @@
 
     function showWelcome() {
         try {
+            window.agentPluginPanel?.close?.();
+            document.querySelector('.chat-sidebar')?.classList.remove('active');
+            document.getElementById('sidebar-toggle')?.classList.remove('active');
             window.historyManager?.clearCurrentChatId?.();
             window.chatUI?.clearMessages?.();
             window.chatUI?.syncWelcomeMode?.();
@@ -35,6 +38,10 @@
     function onModeChange() {
         const active = document.body.classList.contains('pzm-engineering-mode');
         if (active && !wasActive) {
+            suppressHistoryClickUntil = Date.now() + 400;
+            showWelcome();
+        } else if (!active && wasActive) {
+            // 退出工程模式也回到普通模式欢迎面板，不自动打开上次账号历史。
             suppressHistoryClickUntil = Date.now() + 400;
             showWelcome();
         }
