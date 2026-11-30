@@ -1810,6 +1810,14 @@
         loadChat(chatId);
     }
 
+    function isEngineeringModeActive() {
+        try {
+            return Boolean(window.historyManager?.isEngineeringMode?.() || document.body.classList.contains('pzm-engineering-mode'));
+        } catch (error) {
+            return false;
+        }
+    }
+
     function newChat(force = false) {
         clearAttachments();
         const history = window.historyManager.getChatHistory();
@@ -2828,6 +2836,10 @@
                 updateHistoryUI();
                 return;
             }
+            if (isEngineeringModeActive()) {
+                updateHistoryUI();
+                return;
+            }
             const history = window.historyManager.getChatHistory();
             const currentId = window.historyManager.getCurrentChatId();
             updateHistoryUI();
@@ -2874,6 +2886,11 @@
         }
         updateAgentUsageBadge();
         if (lastUserChatSelectionAt > syncStartedAt || (lastUserChatSelectionAt && Date.now() - lastUserChatSelectionAt < 5000)) {
+            updateHistoryUI();
+            updateAgentUsageBadge();
+            return;
+        }
+        if (isEngineeringModeActive()) {
             updateHistoryUI();
             updateAgentUsageBadge();
             return;
