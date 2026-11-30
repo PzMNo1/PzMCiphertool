@@ -54,3 +54,6 @@ generated-videos/
 # Background agent job state (runtime data; never commit)
 backendcipher/agent-jobs/
 agent-jobs/
+
+# Engineering job runtime (DSH copy + Python venv; installed per deployment)
+backendcipher/agentworker/runtime/

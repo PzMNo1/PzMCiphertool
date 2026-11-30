@@ -119,6 +119,16 @@ agent:
     node: ${AGENT_WORKER_NODE:}
     model: ${AGENT_WORKER_MODEL:}
     timeout-ms: ${AGENT_WORKER_TIMEOUT_MS:2700000}
+  engineering:
+    script: ${AGENT_ENGINEERING_SCRIPT:agentworker/run-engineering-job.js}
+    dsh-bin: ${AGENT_ENGINEERING_DSH_BIN:agentworker/runtime/dsh/lib/node_modules/@deepseek-ai/dsh/lib/bin.js}
+    dsh-home: ${AGENT_ENGINEERING_DSH_HOME:agentworker/runtime/dsh-home}
+    venv-bin: ${AGENT_ENGINEERING_VENV_BIN:agentworker/runtime/venv/bin}
+    profile-patch: ${AGENT_ENGINEERING_PROFILE_PATCH:}
+    model: ${AGENT_ENGINEERING_MODEL:deepseek-flash}
+    base-url: ${AGENT_ENGINEERING_BASE_URL:}
+    allowed-accounts: ${AGENT_ENGINEERING_ALLOWED_ACCOUNTS:}
+    timeout-ms: ${AGENT_ENGINEERING_TIMEOUT_MS:1500000}
 
 # World Labs / Marble 世界模型（李飞飞团队 World API）
 # Key 只在后端读取，前端一律通过 /api/world/** 代理，避免密钥泄漏。

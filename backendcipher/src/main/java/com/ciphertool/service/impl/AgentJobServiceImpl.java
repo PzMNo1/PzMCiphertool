@@ -68,7 +68,7 @@ import java.util.function.Consumer;
 public class AgentJobServiceImpl implements AgentJobService {
 
     private static final String STATE_VERSION = "agent-job-state-v1";
-    private static final Set<String> KINDS = Set.of("agent", "image", "video");
+    private static final Set<String> KINDS = Set.of("agent", "image", "video", "engineering");
     private static final Set<String> TERMINAL = Set.of("completed", "failed", "cancelled");
     private static final DateTimeFormatter ISO = DateTimeFormatter.ISO_LOCAL_DATE_TIME.withZone(ZoneId.systemDefault());
     private static final long MAX_JOB_AGE_MS = 24L * 60 * 60 * 1000;
@@ -79,9 +79,18 @@ public class AgentJobServiceImpl implements AgentJobService {
 
     private final Path rootDir;
     private final Path workerScript;
+    private final Path engineeringScript;
     private final Path frontendRoot;
     private final String configuredNodePath;
     private final String workerModel;
+    private final String engineeringDshBin;
+    private final String engineeringDshHome;
+    private final Path engineeringProfilePatch;
+    private final String engineeringVenvBin;
+    private final String engineeringModel;
+    private final String engineeringBaseUrl;
+    private final Set<String> engineeringAllowedAccounts;
+    private final long engineeringTimeoutMs;
     private final String apiBase;
     private final long workerTimeoutMs;
     private final int retentionDays;
@@ -99,6 +108,15 @@ public class AgentJobServiceImpl implements AgentJobService {
             VideoGenerationService videoGenerationService,
             @Value("${agent.jobs.dir:agent-jobs}") String jobsDir,
             @Value("${agent.worker.script:agentworker/run-job.js}") String workerScript,
+            @Value("${agent.engineering.script:agentworker/run-engineering-job.js}") String engineeringScript,
+            @Value("${agent.engineering.dsh-bin:agentworker/runtime/dsh/lib/node_modules/@deepseek-ai/dsh/lib/bin.js}") String engineeringDshBin,
+            @Value("${agent.engineering.dsh-home:agentworker/runtime/dsh-home}") String engineeringDshHome,
+            @Value("${agent.engineering.profile-patch:}") String engineeringProfilePatch,
+            @Value("${agent.engineering.venv-bin:agentworker/runtime/venv/bin}") String engineeringVenvBin,
+            @Value("${agent.engineering.model:deepseek-flash}") String engineeringModel,
+            @Value("${agent.engineering.base-url:}") String engineeringBaseUrl,
+            @Value("${agent.engineering.allowed-accounts:}") String engineeringAllowedAccounts,
+            @Value("${agent.engineering.timeout-ms:1500000}") long engineeringTimeoutMs,
             @Value("${agent.worker.frontend-root:../frontendciphertool}") String frontendRoot,
             @Value("${agent.worker.node:}") String nodePath,
             @Value("${agent.worker.model:}") String workerModel,
@@ -112,6 +130,21 @@ public class AgentJobServiceImpl implements AgentJobService {
         this.videoGenerationService = videoGenerationService;
         this.rootDir = Path.of(jobsDir).toAbsolutePath().normalize();
         this.workerScript = Path.of(workerScript).toAbsolutePath().normalize();
+        this.engineeringScript = Path.of(engineeringScript).toAbsolutePath().normalize();
+        this.engineeringDshBin = engineeringDshBin == null || engineeringDshBin.isBlank()
+                ? "" : Path.of(engineeringDshBin.trim()).toAbsolutePath().normalize().toString();
+        this.engineeringDshHome = engineeringDshHome == null || engineeringDshHome.isBlank()
+                ? "" : Path.of(engineeringDshHome.trim()).toAbsolutePath().normalize().toString();
+        this.engineeringProfilePatch = engineeringProfilePatch == null || engineeringProfilePatch.isBlank()
+                ? Path.of("").toAbsolutePath().normalize() : Path.of(engineeringProfilePatch.trim()).toAbsolutePath().normalize();
+        this.engineeringVenvBin = engineeringVenvBin == null || engineeringVenvBin.isBlank()
+                ? "" : Path.of(engineeringVenvBin.trim()).toAbsolutePath().normalize().toString();
+        this.engineeringModel = engineeringModel == null ? "" : engineeringModel.trim();
+        this.engineeringBaseUrl = engineeringBaseUrl == null ? "" : engineeringBaseUrl.trim();
+        this.engineeringAllowedAccounts = engineeringAllowedAccounts == null || engineeringAllowedAccounts.isBlank()
+                ? Set.of()
+                : Set.of(engineeringAllowedAccounts.split("\\s*,\\s*"));
+        this.engineeringTimeoutMs = Math.max(120_000L, engineeringTimeoutMs);
         this.frontendRoot = Path.of(frontendRoot).toAbsolutePath().normalize();
         this.configuredNodePath = nodePath == null ? "" : nodePath.trim();
         this.workerModel = workerModel == null ? "" : workerModel.trim();
@@ -163,6 +196,10 @@ public class AgentJobServiceImpl implements AgentJobService {
         }
         JsonNode payload = request.getPayload() == null ? objectMapper.createObjectNode() : request.getPayload();
         ensurePayload(kind, payload);
+        // 默认不开放：只有显式加入 AGENT_ENGINEERING_ALLOWED_ACCOUNTS 的账号才能提交工程任务。
+        if ("engineering".equals(kind) && !engineeringAllowedAccounts.contains(account)) {
+            throw new IllegalArgumentException("工程任务内测中，当前账号暂未开通");
+        }
 
         String jobId = "job_" + UUID.randomUUID().toString().replace("-", "").substring(0, 20);
         Job job = new Job(jobId, kind, account, chatId, messageId, promptPreview(kind, payload), rootDir.resolve(jobId));
@@ -180,6 +217,7 @@ public class AgentJobServiceImpl implements AgentJobService {
         try {
             switch (kind) {
                 case "agent" -> startAgentJob(job, authorization, payload);
+                case "engineering" -> startEngineeringJob(job, payload);
                 case "image" -> scheduleImageJob(job, payload);
                 case "video" -> scheduleVideoJob(job, payload);
                 default -> throw new IllegalArgumentException("不支持的任务类型: " + kind);
@@ -200,6 +238,15 @@ public class AgentJobServiceImpl implements AgentJobService {
                 }
                 if (!payload.path("messages").isArray() || payload.path("messages").isEmpty()) {
                     throw new IllegalArgumentException("Agent 任务缺少 messages");
+                }
+            }
+            case "engineering" -> {
+                String userMessage = text(payload, "userMessage");
+                if (userMessage.isBlank()) {
+                    throw new IllegalArgumentException("工程任务缺少 userMessage");
+                }
+                if (userMessage.length() > 12000) {
+                    throw new IllegalArgumentException("工程任务描述过长");
                 }
             }
             case "image" -> {
@@ -294,6 +341,112 @@ public class AgentJobServiceImpl implements AgentJobService {
                     : "后台 Agent 进程异常退出（exit=" + exitCode + "）");
         }
         log.info("Agent job {} finished, exit={}, status={}", job.id, exitCode, status);
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* 工程任务：独立 Node 进程调用 headless DSH，在工作区内产出交付物      */
+    /* ------------------------------------------------------------------ */
+
+    private void startEngineeringJob(Job job, JsonNode payload) {
+        Path payloadFile = job.dir.resolve("payload.json");
+        try {
+            Files.writeString(payloadFile, objectMapper.writeValueAsString(payload), StandardCharsets.UTF_8,
+                    StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE);
+            try {
+                restrictPermissions(payloadFile);
+            } catch (Exception ignored) {
+            }
+            Files.createDirectories(job.dir.resolve("workspace"));
+            Files.createDirectories(job.dir.resolve("home"));
+            Files.createDirectories(job.dir.resolve("tmp"));
+
+            updateState(job, state -> {
+                state.put("status", "running");
+                state.put("phase", "queued");
+                state.put("progress", 2);
+                state.put("startedAt", nowIso());
+                state.put("error", "");
+            });
+
+            List<String> command = new ArrayList<>();
+            command.add(resolveNodeBinary());
+            command.add(engineeringScript.toString());
+            command.add(job.dir.toString());
+
+            ProcessBuilder builder = new ProcessBuilder(command);
+            builder.directory(rootDir.toFile());
+            builder.redirectErrorStream(true);
+            builder.redirectOutput(ProcessBuilder.Redirect.appendTo(job.dir.resolve("worker.log").toFile()));
+            Map<String, String> env = builder.environment();
+            // 工程任务只拿到运行所需的最小环境，站点数据库、短信、开发者登录等密钥不进入子进程。
+            env.clear();
+            String nodeDir = Path.of(resolveNodeBinary()).getParent().toString();
+            StringBuilder path = new StringBuilder();
+            if (!engineeringVenvBin.isBlank()) path.append(engineeringVenvBin).append(':');
+            path.append(nodeDir).append(":/usr/local/bin:/usr/bin:/bin");
+            env.put("PATH", path.toString());
+            env.put("HOME", job.dir.resolve("home").toString());
+            env.put("TMPDIR", job.dir.resolve("tmp").toString());
+            env.put("LANG", "C.UTF-8");
+            env.put("LC_ALL", "C.UTF-8");
+            env.put("TZ", "Asia/Hong_Kong");
+            env.put("NODE_ENV", "production");
+            env.put("PYTHONUNBUFFERED", "1");
+            env.put("PYTHONDONTWRITEBYTECODE", "1");
+            env.put("ENGINEERING_DSH_BIN", engineeringDshBin);
+            env.put("ENGINEERING_DSH_HOME", engineeringDshHome);
+            if (Files.isRegularFile(engineeringProfilePatch)) env.put("ENGINEERING_PROFILE_PATCH", engineeringProfilePatch.toString());
+            env.put("ENGINEERING_VENV_BIN", engineeringVenvBin);
+            env.put("ENGINEERING_TIMEOUT_MS", String.valueOf(engineeringTimeoutMs));
+            if (!engineeringModel.isBlank()) env.put("ENGINEERING_MODEL", engineeringModel);
+            if (!engineeringBaseUrl.isBlank()) env.put("DEEPSEEK_BASE_URL", engineeringBaseUrl);
+            String apiKey = System.getenv("DEEPSEEK_API_KEY");
+            if (apiKey == null || apiKey.isBlank()) apiKey = System.getenv("OPENAI_API_KEY");
+            if (apiKey != null && !apiKey.isBlank()) env.put("DEEPSEEK_API_KEY", apiKey);
+            Process process = builder.start();
+            job.process = process;
+
+            Thread waiter = new Thread(() -> {
+                int exit = -1;
+                try {
+                    exit = process.waitFor();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                } finally {
+                    onEngineeringProcessExit(job, exit);
+                }
+            }, "engineering-job-" + job.id);
+            waiter.setDaemon(true);
+            waiter.start();
+            log.info("Engineering job {} started (pid={})", job.id, process.pid());
+        } catch (Exception e) {
+            cleanupSensitiveFiles(job);
+            throw new IllegalStateException("启动工程任务进程失败: " + rootMessage(e), e);
+        }
+    }
+
+    private void onEngineeringProcessExit(Job job, int exitCode) {
+        cleanupSensitiveFiles(job);
+        ObjectNode state = readState(job, true);
+        String status = state == null ? "" : state.path("status").asText("");
+        if (!TERMINAL.contains(status)) {
+            failJob(job, exitCode == 0
+                    ? "工程任务进程结束但没有写入结果"
+                    : "工程任务进程异常退出（exit=" + exitCode + "）");
+        }
+        log.info("Engineering job {} finished, exit={}, status={}", job.id, exitCode, status);
+    }
+
+    @Override
+    public Path deliverable(String account, String jobId, String name) {
+        Job job = requireJob(account, jobId);
+        if (name == null || name.isBlank() || name.contains("/") || name.contains("\\") || name.contains("..")) {
+            return null;
+        }
+        Path dir = job.dir.resolve("deliverables").normalize();
+        Path file = dir.resolve(name).normalize();
+        if (!file.startsWith(dir) || !Files.isRegularFile(file)) return null;
+        return file;
     }
 
     /* ------------------------------------------------------------------ */
@@ -851,7 +1004,7 @@ public class AgentJobServiceImpl implements AgentJobService {
     }
 
     private String promptPreview(String kind, JsonNode payload) {
-        String text = "agent".equals(kind) ? text(payload, "userMessage") : text(payload, "prompt");
+        String text = "agent".equals(kind) || "engineering".equals(kind) ? text(payload, "userMessage") : text(payload, "prompt");
         return trimTo(text, 240);
     }
 
