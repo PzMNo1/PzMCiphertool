@@ -1810,6 +1810,11 @@
         loadChat(chatId);
     }
 
+    function closeAgentSidebar() {
+        document.querySelector('.chat-sidebar')?.classList.remove('active');
+        document.getElementById('sidebar-toggle')?.classList.remove('active');
+    }
+
     function isEngineeringModeActive() {
         try {
             return Boolean(window.historyManager?.isEngineeringMode?.() || document.body.classList.contains('pzm-engineering-mode'));
@@ -2331,6 +2336,37 @@
             .filter(Boolean)
             .map(parseExportedChatSection)
             .filter(chat => chat.messages.length > 0);
+    }
+
+    const GUEST_TEMPLATE_CHATS = [
+        { id: 'chat_1793572316416', url: './model/agent/agent-template-esports-hotel.txt' },
+        { id: 'chat_1794001883355', url: './model/agent/agent-template-nobel-chemistry.txt' },
+        { id: 'chat_1793628927407', url: './model/agent/agent-template-stm32-shuttle.txt' }
+    ];
+    let guestTemplatesSeeded = false;
+
+    async function seedGuestHistoryTemplates() {
+        if (guestTemplatesSeeded) return;
+        guestTemplatesSeeded = true;
+        if (checkLogin() || !window.historyManager) return;
+        const history = window.historyManager.getChatHistory();
+        const missing = GUEST_TEMPLATE_CHATS.filter(item => !history[item.id]);
+        if (!missing.length) return;
+        const chats = [];
+        for (const item of missing) {
+            try {
+                const response = await fetch(new URL(item.url, location.href).href, { cache: 'no-store' });
+                if (!response.ok) continue;
+                chats.push(...parseChatExportText(await response.text()));
+            } catch (error) {
+                console.warn('Failed to seed guest template', item.url, error);
+            }
+        }
+        if (!chats.length) return;
+        window.historyManager.importChats(chats);
+        window.historyManager.clearCurrentChatId?.();
+        updateHistoryUI();
+        window.chatUI?.clearMessages?.();
     }
 
     function parseExportedChatSection(section) {
@@ -2872,8 +2908,7 @@
         if (!checkLogin()) {
             window.chatUI.clearMessages();
             selectedChatIds.clear();
-            const historyList = document.getElementById('chat-history-list');
-            if (historyList) historyList.innerHTML = '';
+            updateHistoryUI();
             updateAgentUsageBadge();
             return;
         }
@@ -2919,6 +2954,7 @@
         // 先立即铺欢迎面板，不要等账号历史同步完成才把系统提示换掉。
         window.chatUI.clearMessages();
         window.chatUI.syncWelcomeMode?.();
+        closeAgentSidebar();
 
         if (window.agentPluginPanel) {
             window.agentPluginPanel.init();
@@ -2957,6 +2993,7 @@
         // 登录后才能加载该账号的历史与 Agent
         startAgentHistorySync();
         refreshAgentForCurrentAccount();
+        if (!checkLogin()) seedGuestHistoryTemplates();
     }
 
     /**
