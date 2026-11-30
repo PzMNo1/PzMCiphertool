@@ -7,6 +7,25 @@
     let agentRuntime = null;
     // 用户在本轮历史同步开始后手动点开过会话：同步完成后不要再用 latest/newChat 覆盖他的选择。
     let lastUserChatSelectionAt = 0;
+
+    const AGENT_VOICE_LONG_PRESS_MS = 550;
+    const agentVoiceInput = {
+        timer: null,
+        maxTimer: null,
+        client: null,
+        active: false,
+        starting: false,
+        stopping: false,
+        pointerId: null,
+        holdStartX: 0,
+        holdStartY: 0,
+        releaseRequested: false,
+        pendingAction: null,
+        hud: null,
+        initialText: '',
+        placeholder: '请输入你的问题...长按输入框可以语音转文字'
+    };
+
     // 默认客户端实例保留给兼容路径；每个并发运行会创建独立客户端。
     let client = null;
 
@@ -2729,6 +2748,277 @@
         }
     }
 
+    function clearAgentVoiceTimer() {
+        if (!agentVoiceInput.timer) return;
+        clearTimeout(agentVoiceInput.timer);
+        agentVoiceInput.timer = null;
+    }
+
+    function closeAgentVoiceHud() {
+        if (!agentVoiceInput.hud) return;
+        agentVoiceInput.hud.close();
+        agentVoiceInput.hud = null;
+    }
+
+    function resetAgentVoiceInput(options) {
+        const focus = !options || options.focus !== false;
+        closeAgentVoiceHud();
+        clearAgentVoiceTimer();
+        clearTimeout(agentVoiceInput.maxTimer);
+        agentVoiceInput.maxTimer = null;
+        const input = document.getElementById('user-input');
+        if (input) {
+            input.readOnly = false;
+            input.placeholder = agentVoiceInput.placeholder || '请输入你的问题...长按输入框可以语音转文字';
+            if (focus) input.focus();
+            else input.blur();
+        }
+        try {
+            agentVoiceInput.client?.cancel();
+        } catch (error) {
+            // Ignore recorder shutdown errors.
+        }
+        agentVoiceInput.client = null;
+        agentVoiceInput.active = false;
+        agentVoiceInput.starting = false;
+        agentVoiceInput.stopping = false;
+        agentVoiceInput.pointerId = null;
+        agentVoiceInput.releaseRequested = false;
+        agentVoiceInput.pendingAction = null;
+    }
+
+    function cancelAgentVoiceInput() {
+        const client = agentVoiceInput.client;
+        closeAgentVoiceHud();
+        clearTimeout(agentVoiceInput.maxTimer);
+        agentVoiceInput.maxTimer = null;
+        try {
+            client?.cancel();
+        } catch (error) {
+            // Ignore recorder shutdown errors.
+        }
+        resetAgentVoiceInput({ focus: false });
+        setAttachmentStatus('已取消语音，未发送');
+    }
+
+    function handleAgentVoiceAction(action) {
+        if (action === 'cancel') {
+            if (agentVoiceInput.starting) {
+                agentVoiceInput.pendingAction = 'cancel';
+                return;
+            }
+            if (agentVoiceInput.active || agentVoiceInput.client) cancelAgentVoiceInput();
+            return;
+        }
+        if (agentVoiceInput.starting) {
+            agentVoiceInput.pendingAction = 'edit';
+            return;
+        }
+        if (agentVoiceInput.active && !agentVoiceInput.stopping) stopAgentVoiceInput();
+    }
+
+    function createAgentVoiceHud() {
+        if (!window.PzMVoiceGesture) return null;
+        return new window.PzMVoiceGesture({
+            defaultAction: 'edit',
+            defaultHint: '松手转文字',
+            onAction: handleAgentVoiceAction,
+            onCancel: () => {
+                if (agentVoiceInput.starting) {
+                    agentVoiceInput.pendingAction = 'cancel';
+                    return;
+                }
+                if (agentVoiceInput.active || agentVoiceInput.client) cancelAgentVoiceInput();
+            }
+        });
+    }
+
+    async function beginAgentVoiceInput() {
+        if (agentVoiceInput.active || agentVoiceInput.starting || agentVoiceInput.stopping) return;
+        const VoiceInput = window.PzMVoiceInput;
+        if (!VoiceInput) {
+            setAttachmentStatus('语音输入组件未加载，请刷新页面重试');
+            return;
+        }
+        const input = document.getElementById('user-input');
+        const client = new VoiceInput();
+        agentVoiceInput.client = client;
+        agentVoiceInput.starting = true;
+        agentVoiceInput.pendingAction = null;
+        agentVoiceInput.initialText = input?.value.trim() || '';
+        agentVoiceInput.placeholder = input?.placeholder || agentVoiceInput.placeholder;
+        agentVoiceInput.hud = createAgentVoiceHud();
+        const hasVoiceHud = Boolean(agentVoiceInput.hud);
+        agentVoiceInput.hud?.prepare({
+            pointerId: agentVoiceInput.pointerId,
+            clientX: agentVoiceInput.holdStartX,
+            clientY: agentVoiceInput.holdStartY
+        });
+        if (input) {
+            input.readOnly = true;
+            input.blur();
+            input.placeholder = hasVoiceHud ? '' : '正在请求麦克风权限…';
+        }
+        setAttachmentStatus(hasVoiceHud ? '' : '正在请求麦克风权限…');
+        try {
+            await client.start();
+            if (agentVoiceInput.client !== client) return;
+            agentVoiceInput.starting = false;
+            agentVoiceInput.active = true;
+            if (input) input.placeholder = hasVoiceHud ? '' : '正在录音，松开结束并转文字';
+            setAttachmentStatus(hasVoiceHud ? '' : '正在录音，松开输入框结束并转为文字');
+            agentVoiceInput.hud?.begin(client.stream);
+            if (agentVoiceInput.pendingAction) {
+                const action = agentVoiceInput.pendingAction;
+                agentVoiceInput.pendingAction = null;
+                if (action === 'cancel') {
+                    cancelAgentVoiceInput();
+                } else {
+                    stopAgentVoiceInput();
+                }
+                return;
+            }
+            if (agentVoiceInput.releaseRequested) {
+                agentVoiceInput.releaseRequested = false;
+                stopAgentVoiceInput();
+                return;
+            }
+            agentVoiceInput.maxTimer = setTimeout(() => stopAgentVoiceInput(), 115000);
+        } catch (error) {
+            closeAgentVoiceHud();
+            resetAgentVoiceInput();
+            setAttachmentStatus(`录音启动失败：${error.message}`);
+        }
+    }
+
+    async function stopAgentVoiceInput() {
+        const client = agentVoiceInput.client;
+        if (!client || agentVoiceInput.stopping) return;
+        if (agentVoiceInput.starting) {
+            agentVoiceInput.releaseRequested = true;
+            return;
+        }
+        agentVoiceInput.hud?.transcribing();
+        agentVoiceInput.stopping = true;
+        const initialText = agentVoiceInput.initialText;
+        const input = document.getElementById('user-input');
+        const hasVoiceHud = Boolean(agentVoiceInput.hud);
+        if (input) input.placeholder = hasVoiceHud ? '' : '正在识别…';
+        setAttachmentStatus(hasVoiceHud ? '' : '正在识别语音…');
+        try {
+            const result = await client.stop();
+            const text = String(result?.text || '').trim();
+            resetAgentVoiceInput();
+            if (!text) {
+                setAttachmentStatus('没有识别到语音内容');
+                return;
+            }
+            if (input) {
+                input.value = initialText && text ? `${initialText} ${text}` : text;
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+                input.focus();
+            }
+            if (!checkLogin()) {
+                setAttachmentStatus('语音已转为文字，发送前请先登录');
+            } else {
+                setAttachmentStatus('');
+            }
+        } catch (error) {
+            resetAgentVoiceInput();
+            setAttachmentStatus(`语音识别失败：${error.message}`);
+        }
+    }
+
+    function setupAgentInputVoice(input) {
+        if (!input || input.dataset.voiceBound) return;
+        input.dataset.voiceBound = '1';
+        input.title = '长按输入框语音输入';
+        input.setAttribute('aria-label', '长按输入框语音输入');
+        const releasePointer = pointerId => {
+            try {
+                input.releasePointerCapture?.(pointerId);
+            } catch (error) {
+                // Ignore pointer capture release failures.
+            }
+        };
+        const clearHold = () => {
+            if (agentVoiceInput.timer) {
+                clearTimeout(agentVoiceInput.timer);
+                agentVoiceInput.timer = null;
+            }
+            if (agentVoiceInput.pointerId !== null) {
+                releasePointer(agentVoiceInput.pointerId);
+                agentVoiceInput.pointerId = null;
+            }
+        };
+
+        input.addEventListener('pointerdown', event => {
+            if (event.button !== undefined && event.button !== 0) return;
+            if (agentVoiceInput.active || agentVoiceInput.starting || agentVoiceInput.stopping) return;
+            clearHold();
+            agentVoiceInput.pointerId = event.pointerId;
+            agentVoiceInput.holdStartX = event.clientX;
+            agentVoiceInput.holdStartY = event.clientY;
+            agentVoiceInput.releaseRequested = false;
+            agentVoiceInput.pendingAction = null;
+            try {
+                input.setPointerCapture?.(event.pointerId);
+            } catch (error) {
+                // Synthetic/expired pointer ids cannot be captured; recording still works.
+            }
+            agentVoiceInput.timer = setTimeout(() => {
+                agentVoiceInput.timer = null;
+                beginAgentVoiceInput();
+            }, AGENT_VOICE_LONG_PRESS_MS);
+        });
+
+        // 上滑是语音手势，不取消长按；横向拖动（选词）或明显下滑才放弃。
+        input.addEventListener('pointermove', event => {
+            if (!agentVoiceInput.timer) return;
+            const dx = event.clientX - agentVoiceInput.holdStartX;
+            const dy = event.clientY - agentVoiceInput.holdStartY;
+            if (dy > 28 || (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy))) clearHold();
+        });
+
+        input.addEventListener('pointerup', event => {
+            if (agentVoiceInput.hud) return;
+            clearHold();
+            releasePointer(event.pointerId);
+            if (agentVoiceInput.starting) {
+                agentVoiceInput.releaseRequested = true;
+                return;
+            }
+            if (agentVoiceInput.active) stopAgentVoiceInput();
+        });
+
+        input.addEventListener('pointercancel', event => {
+            if (agentVoiceInput.hud) return;
+            clearHold();
+            releasePointer(event.pointerId);
+            if (agentVoiceInput.active || agentVoiceInput.starting) {
+                resetAgentVoiceInput({ focus: false });
+                setAttachmentStatus('');
+            }
+        });
+
+        input.addEventListener('contextmenu', event => {
+            if (agentVoiceInput.timer || agentVoiceInput.active || agentVoiceInput.starting || agentVoiceInput.hud) {
+                event.preventDefault();
+            }
+        });
+
+        // 长按/录音期间禁止页面跟着手指滚动，否则浏览器会抛 pointercancel，
+        // 表现为“上滑一点就取消录音并弹出键盘”。
+        window.addEventListener('touchmove', event => {
+            if (!(agentVoiceInput.timer || agentVoiceInput.active || agentVoiceInput.starting || agentVoiceInput.hud)) return;
+            if (event.cancelable) event.preventDefault();
+        }, { passive: false, capture: true });
+    }
+
+    /**
+     * 绑定事件
+     */
+
     /**
      * 绑定事件
      */
@@ -2746,6 +3036,7 @@
         if (inputElement) {
             inputElement.addEventListener('keypress', handleKeyPress);
             inputElement.addEventListener('input', refreshSendButtonState);
+            setupAgentInputVoice(inputElement);
         }
 
         bindAttachmentEvents();
