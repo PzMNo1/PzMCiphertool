@@ -2916,6 +2916,9 @@
     function initChatFunctions() {
         // 初始化 UI
         window.chatUI.init();
+        // 先立即铺欢迎面板，不要等账号历史同步完成才把系统提示换掉。
+        window.chatUI.clearMessages();
+        window.chatUI.syncWelcomeMode?.();
 
         if (window.agentPluginPanel) {
             window.agentPluginPanel.init();
