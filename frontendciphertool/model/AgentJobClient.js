@@ -909,9 +909,11 @@
                 STATE.jobsByMessage.delete(keyOf(record.view.chatId, record.view.messageId));
             }
         }
-        // 重新进入网页时如果当前是空会话，自动打开最后一个仍在跑/未认领任务所在的会话，
-        // 否则用户会停在欢迎面板，看不到后台任务已经跑到哪一步。
-        const target = list.find(item => item?.status === 'running') || list.find(item => item && !item.acknowledged);
+        // 工程任务要留在历史里让用户自己点开；进入工程模式时更应该先看到欢迎面板，
+        // 所以不要用工程任务自动打开会话。
+        if (isEngineeringMode()) return;
+        const target = list.find(item => item?.status === 'running' && item.kind !== 'engineering')
+            || list.find(item => item && item.kind !== 'engineering' && !item.acknowledged);
         if (target?.chatId) {
             const current = currentChatId();
             const currentMessages = window.historyManager?.getMessages?.(current) || [];
