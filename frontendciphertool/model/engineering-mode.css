@@ -1,0 +1,32 @@
+/* ===== 工程模式对话内文件列表 ===== */
+.agent-engineering-files {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+.agent-engineering-files-title {
+  font-size: 12px;
+  color: rgba(220, 240, 255, 0.62);
+}
+.agent-engineering-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #7ef0ff;
+  text-decoration: none;
+  border: 1px solid rgba(90, 220, 255, 0.3);
+  background: rgba(6, 24, 36, 0.5);
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 12px;
+}
+.agent-engineering-file:hover {
+  background: rgba(12, 42, 60, 0.7);
+}
+
+/* 工程模式只做工程任务，不展示插件切换 / Skill / Harness / Tool 面板 */
+body.pzm-engineering-mode #agent-plugin-btn,
+body.pzm-engineering-mode #agent-plugin-panel {
+  display: none !important;
+}

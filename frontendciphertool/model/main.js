@@ -2339,9 +2339,33 @@
     }
 
     const GUEST_TEMPLATE_CHATS = [
-        { id: 'chat_1793572316416', url: './model/agent/agent-template-esports-hotel.txt' },
-        { id: 'chat_1794001883355', url: './model/agent/agent-template-nobel-chemistry.txt' },
-        { id: 'chat_1793628927407', url: './model/agent/agent-template-stm32-shuttle.txt' }
+        {
+            id: 'chat_1793572316416',
+            title: '最近半年电竞酒店的闭店与并购动态',
+            timestamp: Date.parse('2026/11/02 22:11:34'),
+            messages: [
+                { role: 'user', content: '最近半年电竞酒店的闭店与并购动态，以及监管口径的变化，以及未来三年电竞酒店行业的蓝图' },
+                { role: 'assistant', content: '中国电竞酒店业在 2025—2026 年同时出现供给扩张与单店退出加速：门店总量继续增长，单店经营指标和资产退出价格下行。示例会话涵盖行业规模口径、关店率与并购、价格和入住率、监管口径变化，以及未来三年判断。' }
+            ]
+        },
+        {
+            id: 'chat_1794001883355',
+            title: '今年诺贝尔化学奖的获奖工作',
+            timestamp: Date.parse('2026/11/07 06:05:23'),
+            messages: [
+                { role: 'user', content: '今年诺贝尔化学奖的获奖工作，以及产业界能怎么用' },
+                { role: 'assistant', content: '示例会话梳理今年诺贝尔化学奖的获奖工作、关键科学问题，以及产业界可能的使用场景和落地限制。' }
+            ]
+        },
+        {
+            id: 'chat_1793628927407',
+            title: '画一张基于 STM32 的时空穿梭机',
+            timestamp: Date.parse('2026/11/02 22:18:32'),
+            messages: [
+                { role: 'user', content: '画一张基于STM32的时空穿梭机并附带爆炸图' },
+                { role: 'assistant', content: '示例会话展示基于 STM32 的时空穿梭机概念图与爆炸图拆解，包括主控、供电、显示与结构模块的示意。' }
+            ]
+        }
     ];
     let guestTemplatesSeeded = false;
 
@@ -2352,18 +2376,8 @@
         const history = window.historyManager.getChatHistory();
         const missing = GUEST_TEMPLATE_CHATS.filter(item => !history[item.id]);
         if (!missing.length) return;
-        const chats = [];
-        for (const item of missing) {
-            try {
-                const response = await fetch(new URL(item.url, location.href).href, { cache: 'no-store' });
-                if (!response.ok) continue;
-                chats.push(...parseChatExportText(await response.text()));
-            } catch (error) {
-                console.warn('Failed to seed guest template', item.url, error);
-            }
-        }
-        if (!chats.length) return;
-        window.historyManager.importChats(chats);
+        // 只写入小体积示例，避免完整导出文件把未登录本地历史配额占满。
+        window.historyManager.importChats(missing);
         window.historyManager.clearCurrentChatId?.();
         updateHistoryUI();
         window.chatUI?.clearMessages?.();
