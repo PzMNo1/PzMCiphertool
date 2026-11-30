@@ -1,8 +1,8 @@
 /**
- * 进入工程模式时直接显示任务欢迎面板，不先打开上一次的工程会话。
+ * 进入工程模式时在同一帧直接显示任务欢迎面板。
  *
- * 原有工程模式开关在进入后会调用 loadModeChat() 打开上一次会话，造成对话窗口闪一下。
- * 这里在工程模式开启时先隐藏对话区、拦截这次历史项点击，再清空到欢迎面板，避免闪烁。
+ * 原有工程模式开关进入后会调用 loadModeChat() 打开上次会话。这里在工程模式开启时
+ * 立即清空当前会话并显示欢迎面板，同时拦截这次自动历史点击，避免先闪对话或空白。
  */
 (function () {
     'use strict';
@@ -12,10 +12,6 @@
 
     let wasActive = document.body.classList.contains('pzm-engineering-mode');
     let suppressHistoryClickUntil = 0;
-
-    const style = document.createElement('style');
-    style.textContent = 'body.pzm-engineering-switching #chat-messages{visibility:hidden !important}';
-    document.head.appendChild(style);
 
     document.addEventListener('click', event => {
         if (Date.now() > suppressHistoryClickUntil) return;
@@ -39,14 +35,8 @@
     function onModeChange() {
         const active = document.body.classList.contains('pzm-engineering-mode');
         if (active && !wasActive) {
-            document.body.classList.add('pzm-engineering-switching');
-            suppressHistoryClickUntil = Date.now() + 700;
-            window.setTimeout(() => {
-                showWelcome();
-                window.requestAnimationFrame(() => {
-                    document.body.classList.remove('pzm-engineering-switching');
-                });
-            }, 60);
+            suppressHistoryClickUntil = Date.now() + 400;
+            showWelcome();
         }
         wasActive = active;
     }
