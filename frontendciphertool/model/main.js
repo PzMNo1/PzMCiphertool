@@ -5,6 +5,8 @@
 
 (function () {
     let agentRuntime = null;
+    // 用户在本轮历史同步开始后手动点开过会话：同步完成后不要再用 latest/newChat 覆盖他的选择。
+    let lastUserChatSelectionAt = 0;
     // 默认客户端实例保留给兼容路径；每个并发运行会创建独立客户端。
     let client = null;
 
@@ -1803,6 +1805,11 @@
     /**
      * 新建聊天
      */
+    function selectHistoryChat(chatId) {
+        lastUserChatSelectionAt = Date.now();
+        loadChat(chatId);
+    }
+
     function newChat(force = false) {
         clearAttachments();
         const history = window.historyManager.getChatHistory();
@@ -1881,7 +1888,7 @@
     function searchHistory(query) {
         const filtered = window.historyManager.searchHistory(query);
         const sorted = window.historyManager.getSortedHistory(filtered);
-        window.chatUI.updateHistoryList(sorted, window.historyManager.getCurrentChatId(), loadChat, selectedChatIds, updateHistorySelection);
+        window.chatUI.updateHistoryList(sorted, window.historyManager.getCurrentChatId(), selectHistoryChat, selectedChatIds, updateHistorySelection);
     }
 
     /**
@@ -1891,7 +1898,7 @@
         const history = window.historyManager.getChatHistory();
         pruneHistorySelection(history);
         const sorted = window.historyManager.getSortedHistory(history);
-        window.chatUI.updateHistoryList(sorted, window.historyManager.getCurrentChatId(), loadChat, selectedChatIds, updateHistorySelection);
+        window.chatUI.updateHistoryList(sorted, window.historyManager.getCurrentChatId(), selectHistoryChat, selectedChatIds, updateHistorySelection);
     }
 
     function updateHistorySelection(chatId, checked) {
@@ -2812,10 +2819,15 @@
     async function syncAgentHistoryFromRemote() {
         if (!checkLogin() || agentHistorySyncPromise) return;
         agentHistorySyncPromise = (async () => {
+            const syncStartedAt = Date.now();
             const currentIdBefore = window.historyManager.getCurrentChatId();
             const signatureBefore = getChatSyncSignature(currentIdBefore);
             const result = await window.historyManager.syncFromBackend({ checkVersion: true });
             if (!result?.remoteChanged) return;
+            if (lastUserChatSelectionAt > syncStartedAt || (lastUserChatSelectionAt && Date.now() - lastUserChatSelectionAt < 5000)) {
+                updateHistoryUI();
+                return;
+            }
             const history = window.historyManager.getChatHistory();
             const currentId = window.historyManager.getCurrentChatId();
             updateHistoryUI();
@@ -2854,12 +2866,18 @@
             return;
         }
 
+        const syncStartedAt = Date.now();
         try {
             await window.historyManager.syncFromBackend({ checkVersion: true });
         } catch (error) {
             console.warn('Failed to sync chat history from backend.', error);
         }
         updateAgentUsageBadge();
+        if (lastUserChatSelectionAt > syncStartedAt || (lastUserChatSelectionAt && Date.now() - lastUserChatSelectionAt < 5000)) {
+            updateHistoryUI();
+            updateAgentUsageBadge();
+            return;
+        }
         const history = window.historyManager.getChatHistory();
         recoverDurableRunsIntoHistory();
         selectedChatIds.clear();
