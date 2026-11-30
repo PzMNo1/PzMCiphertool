@@ -704,10 +704,13 @@ class ChatUI {
         const messageElement = document.createElement('div');
         messageElement.className = 'message assistant-message';
 
-        // 推理内容只作为内部流式缓冲，不渲染思维链窗口。
-        const reasoningDetails = document.createElement('div');
-        reasoningDetails.className = 'thinking-state';
+        // 思维链面板：模型返回 reasoning 时显示，可展开/收起。
+        const reasoningDetails = document.createElement('details');
+        reasoningDetails.className = 'reasoning-details';
         reasoningDetails.hidden = true;
+        const reasoningSummary = document.createElement('summary');
+        reasoningSummary.textContent = '思维链';
+        reasoningDetails.appendChild(reasoningSummary);
 
         const agentRunStatus = this.createAgentRunStatusElement('正在分析问题', {
             running: true,
@@ -728,6 +731,7 @@ class ChatUI {
         contentDiv.className = 'message-content message-text';
 
         messageElement.appendChild(agentRunStatus);
+        messageElement.appendChild(reasoningDetails);
         messageElement.appendChild(contentDiv);
         this.messagesContainer.appendChild(messageElement);
         messageElement.scrollIntoView({ behavior: 'smooth' });
@@ -753,6 +757,7 @@ class ChatUI {
     appendReasoningContent(container, text) {
         if (container?.reasoningDetails) {
             container.reasoningDetails.hidden = false;
+            container.reasoningDetails.open = true;
         }
         if (container?.reasoningContent) {
             container.reasoningContent.hidden = false;
