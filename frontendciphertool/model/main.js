@@ -1648,7 +1648,7 @@
                     signal: abortController.signal,
                     onReasoning: (text) => {
                         finalReasoning += text;
-                        window.chatUI.appendReasoningContent(container, text);
+                        window.chatUI.appendAgentThought(container, 'think', text, { streamKey: 'reasoning', status: '思考中' });
                         persistActiveRun(activeRun, { reasoning_content: finalReasoning });
                     },
                     onContent: (delta, full) => {
