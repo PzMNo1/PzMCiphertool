@@ -24,9 +24,3 @@
 .agent-engineering-file:hover {
   background: rgba(12, 42, 60, 0.7);
 }
-
-/* 工程模式只做工程任务，不展示插件切换 / Skill / Harness / Tool 面板 */
-body.pzm-engineering-mode #agent-plugin-btn,
-body.pzm-engineering-mode #agent-plugin-panel {
-  display: none !important;
-}

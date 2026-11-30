@@ -24,9 +24,9 @@
 
     function showWelcome() {
         try {
-            window.agentPluginPanel?.close?.();
             document.querySelector('.chat-sidebar')?.classList.remove('active');
             document.getElementById('sidebar-toggle')?.classList.remove('active');
+            window.agentPluginPanel?.refresh?.();
             window.historyManager?.clearCurrentChatId?.();
             window.chatUI?.clearMessages?.();
             window.chatUI?.syncWelcomeMode?.();

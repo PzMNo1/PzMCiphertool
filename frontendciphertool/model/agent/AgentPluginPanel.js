@@ -64,6 +64,17 @@
         }
 
         render(state = this.snapshot()) {
+            if (document.body.classList.contains('pzm-engineering-mode')) {
+                return `
+                <div class="agent-plugin-head">
+                    <strong>插件</strong>
+                    <span class="agent-plugin-count">工程模式</span>
+                    <button class="agent-plugin-mini" data-action="close">关闭</button>
+                </div>
+                <div class="agent-plugin-section">
+                    <div class="agent-plugin-empty">工程模式使用独立的执行环境，不加载 Skill / Harness / Tool / MCP 插件。</div>
+                </div>`;
+            }
             const harnessRows = state.harnesses.map(item => `
                 <button class="agent-plugin-row ${item.active ? 'active' : ''}" data-action="use-harness" data-id="${escapeHtml(item.id)}">
                     <span class="agent-plugin-row-name">${escapeHtml(item.name)}</span>
