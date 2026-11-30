@@ -743,8 +743,45 @@
             handle(existing);
             return;
         }
+        // 工程消息可能已从 active 列表里被认领/清理，但 history 里仍带着 job id；直接按 id 接回。
+        if (msg.engineering_job_id) {
+            const record = registerJob({
+                id: msg.engineering_job_id,
+                kind: 'engineering',
+                chatId,
+                messageId,
+                status: msg.status || 'running',
+                createdAt: msg.created_at
+            });
+            if (record) {
+                handle(record);
+                return;
+            }
+        }
         // 历史里显示为 running/recoverable 的消息才值得查后台任务；已完成的消息不打扰。
         if (msg.status !== 'running' && msg.status !== 'recoverable') return;
+        if (msg.status === 'running' && !msg.engineering_job_id && isEngineeringMode()) {
+            // 旧版工程任务在取消/清理后没有留下 job id，active 里也查不到；标记为中断，避免永远转圈。
+            fetchActiveJobs().then(() => {
+                if (getJobRecord(chatId, messageId)) return;
+                try {
+                    const patch = {
+                        status: 'interrupted',
+                        content: msg.content || '任务已中断。',
+                        error_message: '任务已中断'
+                    };
+                    const updated = window.historyManager?.updateMessage?.(chatId, messageId, patch);
+                    const message = updated || window.historyManager?.getMessage?.(chatId, messageId);
+                    if (message && rendered?.element?.parentElement && ORIGINAL_DISPLAY_MESSAGE) {
+                        const fresh = ORIGINAL_DISPLAY_MESSAGE.call(chatUI, message);
+                        rendered.element.replaceWith(fresh.element);
+                    }
+                } catch (error) {
+                    // ignore
+                }
+            }).catch(() => {});
+            return;
+        }
         fetchActiveJobs().then(() => handle(getJobRecord(chatId, messageId))).catch(() => {});
     }
 
@@ -1097,6 +1134,19 @@
             },
             onError: error => {
                 console.warn('[AgentJobClient] 工程任务轮询失败', error);
+                if (error?.name === 'JobUnavailableError' && /任务不存在/.test(error.message)) {
+                    try {
+                        const patch = { status: 'interrupted', error_message: '任务已结束或清理' };
+                        const updated = window.historyManager?.updateMessage?.(record.view.chatId, record.view.messageId, patch);
+                        const message = updated || window.historyManager?.getMessage?.(record.view.chatId, record.view.messageId);
+                        if (message && rendered?.element?.parentElement) {
+                            const fresh = ORIGINAL_DISPLAY_MESSAGE.call(chatUI, message);
+                            rendered.element.replaceWith(fresh.element);
+                        }
+                    } catch (replaceError) {
+                        // ignore
+                    }
+                }
             }
         });
         record.monitor = monitor;
@@ -1132,6 +1182,15 @@
                     };
                     const view = await submitJob('engineering', chatId, running.messageId, payload);
                     submitted = true;
+                    try {
+                        // 先把 job id 写进这条 assistant 消息，刷新/重进网页才能接回这条任务。
+                        window.historyManager?.updateMessage?.(chatId, running.messageId, {
+                            engineering_job_id: view.id,
+                            status: 'running'
+                        });
+                    } catch (error) {
+                        // ignore
+                    }
                     const record = getJobRecord(chatId, running.messageId);
                     if (!record) throw new JobUnavailableError('任务登记失败');
                     return await runEngineeringJob(record, {
