@@ -372,6 +372,9 @@ const MODULES = {
                         <button id="image-mode-toggle" class="cyber-button image-mode-toggle" title="作图模式：自动接续本会话中的上一张图，可用「换个主题」重新开始" type="button">
                             <span class="cyber-button__tag">作图模式</span>
                         </button>
+                        <button id="engineering-status-btn" class="cyber-button" title="查看当前账号的工程任务状态" type="button">
+                            <span class="cyber-button__tag">查看状态</span>
+                        </button>
                         <button id="agent-plugin-btn" class="cyber-button" title="插件切换：Skill / Harness / MCP" type="button">
                             <span class="cyber-button__tag">插件切换</span>
                         </button>
@@ -380,6 +383,7 @@ const MODULES = {
                         </button>
                     </div>
                     <div id="agent-plugin-panel" class="agent-plugin-panel" aria-hidden="true"></div>
+                    <div id="engineering-status-panel" class="agent-plugin-panel engineering-status-panel" aria-hidden="true"></div>
                 </div>
             </div>
             
@@ -654,6 +658,7 @@ document.addEventListener('DOMContentLoaded', () => {
             './model/AgentRuntime.js',
             './model/AgentJobClient.js',
             './model/EngineeringModeWelcome.js',
+            './model/EngineeringStatusPanel.js',
             './model/main.js',
         ],
     };
@@ -700,7 +705,7 @@ document.addEventListener('DOMContentLoaded', () => {
         },
     };
 
-    const loadVersion = window.CIPHERTOOL_ASSET_VERSION || '20261130-27';
+    const loadVersion = window.CIPHERTOOL_ASSET_VERSION || '20261130-28';
     function loadBatch(list) {
         return Promise.all(list.map(src => new Promise(resolve => {
             const s = document.createElement('script');

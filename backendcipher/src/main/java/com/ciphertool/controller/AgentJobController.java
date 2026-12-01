@@ -58,6 +58,13 @@ public class AgentJobController {
         return ApiResponse.success("后台任务", agentJobService.active(account));
     }
 
+    @GetMapping("/history")
+    public ApiResponse<List<Map<String, Object>>> history(
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
+        String account = authService.requireSessionAccount(authorization);
+        return ApiResponse.success("工程任务", agentJobService.history(account));
+    }
+
     @GetMapping("/{jobId}")
     public ApiResponse<Map<String, Object>> get(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,

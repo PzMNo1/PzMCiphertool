@@ -30,6 +30,11 @@ public interface AgentJobService {
     List<Map<String, Object>> active(String account);
 
     /**
+     * 当前账号的全部工程/后台任务（按创建时间倒序，最多 100 条），用于状态面板。
+     */
+    List<Map<String, Object>> history(String account);
+
+    /**
      * 取消任务；已结束的任务保持原状态。
      */
     Map<String, Object> cancel(String account, String jobId);

@@ -321,6 +321,18 @@
         return STATE.activePromise;
     }
 
+    async function fetchJobHistory() {
+        if (!isLoggedIn()) return [];
+        const response = await fetch(apiUrl('/api/agent-jobs/history'), {
+            headers: { Accept: 'application/json', ...authHeaders() }
+        });
+        const { payload } = await parseResponse(response);
+        if (!response.ok || payload?.success === false) {
+            throw new Error(payload?.message || `查询任务状态失败：HTTP ${response.status}`);
+        }
+        return Array.isArray(payload?.data) ? payload.data : [];
+    }
+
     async function acknowledgeJob(jobId) {
         try {
             await fetch(apiUrl(`/api/agent-jobs/${encodeURIComponent(jobId)}/ack`), {
@@ -1468,6 +1480,7 @@
         submit: submitJob,
         get: getJob,
         active: fetchActiveJobs,
+        history: fetchJobHistory,
         resume: resumeAllJobs,
         resumeMessage,
         cancel: cancelJob,

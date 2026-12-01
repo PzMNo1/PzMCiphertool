@@ -645,6 +645,20 @@ public class AgentJobServiceImpl implements AgentJobService {
     }
 
     @Override
+    public List<Map<String, Object>> history(String account) {
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (Job job : jobs.values()) {
+            if (!Objects.equals(job.account, account)) continue;
+            result.add(view(job, false, 0, -1, false));
+        }
+        result.sort(Comparator.comparingLong(item -> -asLong(item.get("createdAt"))));
+        if (result.size() > 100) {
+            return new ArrayList<>(result.subList(0, 100));
+        }
+        return result;
+    }
+
+    @Override
     public Map<String, Object> cancel(String account, String jobId) {
         Job job = requireJob(account, jobId);
         ObjectNode state = readState(job, false);

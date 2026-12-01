@@ -24,3 +24,87 @@
 .agent-engineering-file:hover {
   background: rgba(12, 42, 60, 0.7);
 }
+
+/* 工程任务状态按钮/面板：仅工程模式显示 */
+body:not(.pzm-engineering-mode) #engineering-status-btn {
+  display: none !important;
+}
+.engineering-status-panel {
+  height: min(58vh, 380px);
+}
+.engineering-status-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 10px 0 4px;
+}
+.engineering-status-metrics > div {
+  background: rgba(6, 24, 36, 0.55);
+  border: 1px solid rgba(64, 224, 255, 0.14);
+  border-radius: 8px;
+  padding: 7px 8px;
+}
+.engineering-status-metrics span {
+  display: block;
+  font-size: 10px;
+  color: rgba(142, 231, 255, 0.6);
+}
+.engineering-status-metrics b {
+  display: block;
+  margin-top: 2px;
+  font-size: 16px;
+  color: rgba(236, 252, 255, 0.95);
+}
+.engineering-status-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+  min-height: 0;
+}
+.engineering-status-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 9px;
+  border: 1px solid rgba(64, 224, 255, 0.14);
+  border-radius: 8px;
+  background: rgba(6, 24, 36, 0.5);
+}
+.engineering-status-dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: #64748b;
+}
+.engineering-status-row.running .engineering-status-dot {
+  background: #2dd4bf;
+  box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.14);
+}
+.engineering-status-row.done .engineering-status-dot {
+  background: #22c55e;
+}
+.engineering-status-row.failed .engineering-status-dot {
+  background: #f87171;
+}
+.engineering-status-main {
+  min-width: 0;
+  flex: 1;
+}
+.engineering-status-main b {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(226, 246, 255, 0.92);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.engineering-status-main small {
+  display: block;
+  margin-top: 2px;
+  font-size: 10px;
+  color: rgba(142, 231, 255, 0.55);
+}
