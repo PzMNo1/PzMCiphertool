@@ -113,6 +113,7 @@
         window.agentPluginPanel?.close?.();
         root.classList.add('open');
         root.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('pzm-status-panel-open');
         render([], '');
         refresh();
         if (timer) clearInterval(timer);
@@ -123,6 +124,7 @@
         if (!root) return;
         root.classList.remove('open');
         root.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('pzm-status-panel-open');
         if (timer) clearInterval(timer);
         timer = null;
         requestSeq++;

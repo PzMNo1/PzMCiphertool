@@ -333,7 +333,7 @@ const MODULES = {
                 <div id="chat-messages">
                     <!-- 初始消息 -->
                     <div class="message system-message">
-                        <div class="message-content">请输入你的问题...长按输入框可以语音转文字</div>
+                        <div class="message-content">加载中 请耐心等待</div>
                     </div>
                 </div>
                 
@@ -705,7 +705,7 @@ document.addEventListener('DOMContentLoaded', () => {
         },
     };
 
-    const loadVersion = window.CIPHERTOOL_ASSET_VERSION || '20261130-28';
+    const loadVersion = window.CIPHERTOOL_ASSET_VERSION || '20261130-30';
     function loadBatch(list) {
         return Promise.all(list.map(src => new Promise(resolve => {
             const s = document.createElement('script');

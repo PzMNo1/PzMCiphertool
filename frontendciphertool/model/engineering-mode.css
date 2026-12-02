@@ -108,3 +108,33 @@ body:not(.pzm-engineering-mode) #engineering-status-btn {
   font-size: 10px;
   color: rgba(142, 231, 255, 0.55);
 }
+
+.engineering-status-panel {
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+}
+.engineering-status-panel.open {
+  display: flex;
+}
+.engineering-status-panel .agent-plugin-head,
+.engineering-status-panel .engineering-status-metrics {
+  flex: 0 0 auto;
+}
+.engineering-status-panel .agent-plugin-section:last-of-type {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.engineering-status-panel .engineering-status-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+body.pzm-status-panel-open #agent-orb {
+  display: none !important;
+}
