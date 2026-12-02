@@ -2798,7 +2798,6 @@
             // Ignore recorder shutdown errors.
         }
         resetAgentVoiceInput({ focus: false });
-        setAttachmentStatus('已取消语音，未发送');
     }
 
     function handleAgentVoiceAction(action) {

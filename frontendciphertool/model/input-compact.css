@@ -24,3 +24,9 @@ body #agent-textarea {
 .input-field-wrap .context-ring-label {
   font-size: 0.48rem;
 }
+
+/* 语音 HUD：去掉文字提示和取消/编辑标签，只保留圆环与手势 */
+.voice-gesture__transcript,
+.voice-gesture__choices {
+  display: none !important;
+}
