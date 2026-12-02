@@ -36,17 +36,6 @@ body #agent-textarea {
   gap: 0;
   align-items: center;
 }
-.voice-gesture__choices::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: 1.5px;
-  height: 40px;
-  background: linear-gradient(to bottom, transparent, rgba(64, 224, 255, 0.65), rgba(46, 204, 113, 0.65), transparent);
-  box-shadow: 0 0 10px rgba(64, 224, 255, 0.35);
-}
 .voice-gesture__choice {
   background: transparent !important;
   border: 0 !important;
@@ -77,17 +66,42 @@ body #agent-textarea {
 }
 
 
-/* 上滑选择时，现有弧线直接变橙色发光，不额外画线 */
-.voice-gesture.is-cancel .voice-gesture__arc,
-.voice-gesture.is-edit .voice-gesture__arc {
-  border-top-color: rgba(255, 154, 60, 0.85);
-  box-shadow: 0 -8px 30px rgba(255, 138, 0, 0.5), inset 0 0 24px rgba(255, 154, 60, 0.05);
+
+/* 只保留弧线本身：默认绿色，激活左/右半边时对应半边变橙色发光 */
+.voice-gesture__arc {
+  background: transparent !important;
+  border-top: 1px solid rgba(46, 204, 113, 0.75) !important;
+  box-shadow: 0 0 14px rgba(46, 204, 113, 0.22) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
 }
-.voice-gesture.is-cancel .voice-gesture__arc::after,
-.voice-gesture.is-edit .voice-gesture__arc::after {
-  background: linear-gradient(90deg, transparent, rgba(255, 154, 60, 0.65), transparent);
-  box-shadow: 0 0 22px rgba(255, 138, 0, 0.55);
+
+.voice-gesture__arc::after {
+  display: none !important;
 }
+
+.voice-gesture__arc::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border-top: 1px solid #ff9a3c;
+  opacity: 0;
+  transition: opacity 160ms ease;
+  pointer-events: none;
+  box-shadow: 0 0 12px rgba(255, 138, 0, 0.45);
+}
+
+.voice-gesture.is-cancel .voice-gesture__arc::before {
+  opacity: 1;
+  clip-path: inset(0 50% 0 0);
+}
+
+.voice-gesture.is-edit .voice-gesture__arc::before {
+  opacity: 1;
+  clip-path: inset(0 0 0 50%);
+}
+
 .voice-gesture__choice.is-active {
   color: #ffb15e !important;
   text-shadow: 0 0 10px rgba(255, 150, 60, 0.7);
