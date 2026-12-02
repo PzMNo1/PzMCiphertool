@@ -67,13 +67,11 @@ body #agent-textarea {
 
 
 
-/* 只保留弧线本身：默认绿色，激活左/右半边时对应半边变橙色发光 */
+
+
+/* 保留原来的绿色发光块；选择时把对应半边柔和地染成橙色，不画线 */
 .voice-gesture__arc {
-  background: transparent !important;
-  border-top: 1px solid rgba(46, 204, 113, 0.75) !important;
-  box-shadow: 0 0 14px rgba(46, 204, 113, 0.22) !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+  border-top-color: transparent !important;
 }
 
 .voice-gesture__arc::after {
@@ -85,21 +83,24 @@ body #agent-textarea {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  border-top: 1px solid #ff9a3c;
   opacity: 0;
   transition: opacity 160ms ease;
   pointer-events: none;
-  box-shadow: 0 0 12px rgba(255, 138, 0, 0.45);
+  background: radial-gradient(120% 80% at 25% 100%, rgba(255, 138, 0, 0.55), rgba(255, 138, 0, 0) 65%);
+  box-shadow: 0 -8px 30px rgba(255, 138, 0, 0.45);
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 40%, transparent 60%, transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 40%, transparent 60%, transparent 100%);
 }
 
 .voice-gesture.is-cancel .voice-gesture__arc::before {
   opacity: 1;
-  clip-path: inset(0 50% 0 0);
 }
 
 .voice-gesture.is-edit .voice-gesture__arc::before {
   opacity: 1;
-  clip-path: inset(0 0 0 50%);
+  background: radial-gradient(120% 80% at 75% 100%, rgba(255, 138, 0, 0.55), rgba(255, 138, 0, 0) 65%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, transparent 40%, #000 60%, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, transparent 40%, #000 60%, #000 100%);
 }
 
 .voice-gesture__choice.is-active {
