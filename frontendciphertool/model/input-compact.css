@@ -26,7 +26,50 @@ body #agent-textarea {
 }
 
 /* 语音 HUD：去掉文字提示和取消/编辑标签，只保留圆环与手势 */
-.voice-gesture__transcript,
-.voice-gesture__choices {
+.voice-gesture__transcript {
   display: none !important;
+}
+
+/* 取消/编辑只保留文字，中间用渐变分隔线；左半圆取消、右半圆编辑 */
+.voice-gesture__choices {
+  display: flex !important;
+  gap: 0;
+  align-items: center;
+}
+.voice-gesture__choices::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 1px;
+  height: 26px;
+  background: linear-gradient(to bottom, transparent, rgba(64, 224, 255, 0.55), rgba(46, 204, 113, 0.55), transparent);
+  box-shadow: 0 0 10px rgba(64, 224, 255, 0.35);
+}
+.voice-gesture__choice {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  min-width: 0 !important;
+  height: auto !important;
+  padding: 8px 28px !important;
+  border-radius: 0 !important;
+  font-size: 0.95rem !important;
+  color: rgba(220, 240, 255, 0.65);
+  opacity: 0.65;
+  letter-spacing: 0.14em;
+}
+.voice-gesture__choice::before,
+.voice-gesture__choice::after {
+  display: none !important;
+}
+.voice-gesture__choice.is-active {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #ffffff;
+  opacity: 1;
+  text-shadow: 0 0 10px rgba(64, 224, 255, 0.7);
+  transform: none;
 }
