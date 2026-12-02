@@ -77,30 +77,16 @@ body #agent-textarea {
 }
 
 
-/* 上滑选择时，左/右半圆对应半边边缘橙色发光 */
-.voice-gesture__arc::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  border-top: 1px solid transparent;
-  opacity: 0;
-  transition: opacity 160ms ease;
-  pointer-events: none;
+/* 上滑选择时，现有弧线直接变橙色发光，不额外画线 */
+.voice-gesture.is-cancel .voice-gesture__arc,
+.voice-gesture.is-edit .voice-gesture__arc {
+  border-top-color: rgba(255, 154, 60, 0.85);
+  box-shadow: 0 -8px 30px rgba(255, 138, 0, 0.5), inset 0 0 24px rgba(255, 154, 60, 0.05);
 }
-.voice-gesture.is-cancel .voice-gesture__arc::before {
-  opacity: 1;
-  clip-path: inset(0 50% 0 0);
-  border-top-color: #ff9a3c;
-  background: radial-gradient(120% 80% at 25% 100%, rgba(255, 138, 0, 0.2), transparent 62%);
-  box-shadow: 0 -8px 30px rgba(255, 138, 0, 0.5), inset 0 0 24px rgba(255, 138, 0, 0.08);
-}
-.voice-gesture.is-edit .voice-gesture__arc::before {
-  opacity: 1;
-  clip-path: inset(0 0 0 50%);
-  border-top-color: #ff9a3c;
-  background: radial-gradient(120% 80% at 75% 100%, rgba(255, 138, 0, 0.2), transparent 62%);
-  box-shadow: 0 -8px 30px rgba(255, 138, 0, 0.5), inset 0 0 24px rgba(255, 138, 0, 0.08);
+.voice-gesture.is-cancel .voice-gesture__arc::after,
+.voice-gesture.is-edit .voice-gesture__arc::after {
+  background: linear-gradient(90deg, transparent, rgba(255, 154, 60, 0.65), transparent);
+  box-shadow: 0 0 22px rgba(255, 138, 0, 0.55);
 }
 .voice-gesture__choice.is-active {
   color: #ffb15e !important;
