@@ -86,7 +86,7 @@ body #agent-textarea {
   opacity: 0;
   transition: opacity 160ms ease;
   pointer-events: none;
-  background: radial-gradient(120% 80% at 25% 100%, rgba(255, 138, 0, 0.55), rgba(255, 138, 0, 0) 65%);
+  background: radial-gradient(150% 110% at 25% 100%, rgba(255, 138, 0, 0.6), rgba(255, 138, 0, 0) 72%);
   box-shadow: 0 -8px 30px rgba(255, 138, 0, 0.45);
   -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 40%, transparent 60%, transparent 100%);
   mask-image: linear-gradient(90deg, #000 0%, #000 40%, transparent 60%, transparent 100%);
@@ -98,7 +98,7 @@ body #agent-textarea {
 
 .voice-gesture.is-edit .voice-gesture__arc::before {
   opacity: 1;
-  background: radial-gradient(120% 80% at 75% 100%, rgba(255, 138, 0, 0.55), rgba(255, 138, 0, 0) 65%);
+  background: radial-gradient(150% 110% at 75% 100%, rgba(255, 138, 0, 0.6), rgba(255, 138, 0, 0) 72%);
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, transparent 40%, #000 60%, #000 100%);
   mask-image: linear-gradient(90deg, transparent 0%, transparent 40%, #000 60%, #000 100%);
 }
