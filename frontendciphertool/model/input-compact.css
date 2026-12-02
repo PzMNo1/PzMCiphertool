@@ -1,18 +1,26 @@
-/* Agent 模块与 Super-agent 输入框高度微调，保持结构比例 */
+/* Agent 模块与 Super-agent 输入框高度与左侧 + 按钮对齐 */
 #user-input {
-  min-height: 58px !important;
-  padding: 9px 60px 9px 14px !important;
+  height: 42px !important;
+  min-height: 42px !important;
+  max-height: 42px !important;
+  padding: 8px 52px 8px 10px !important;
 }
 
 body #agent-textarea {
-  height: 46px !important;
-  min-height: 18px !important;
+  height: 42px !important;
+  min-height: 42px !important;
+  max-height: 42px !important;
   padding: 6px 12px !important;
 }
 
-@media (max-width: 768px) {
-  #user-input {
-    min-height: 52px !important;
-    padding: 8px 52px 8px 10px !important;
-  }
+/* 42px 输入框下缩小上下文圆环，避免被裁切 */
+.input-field-wrap .context-progress-ring {
+  width: 30px;
+  height: 30px;
+  right: 6px;
+  bottom: 6px;
+}
+
+.input-field-wrap .context-ring-label {
+  font-size: 0.48rem;
 }
