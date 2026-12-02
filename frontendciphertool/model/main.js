@@ -2742,10 +2742,11 @@
      * 处理按键事件
      */
     function handleKeyPress(event) {
-        if (event.key === 'Enter' && !event.shiftKey) {
-            event.preventDefault();
-            sendMessage();
-        }
+        if (event.key !== 'Enter') return;
+        if (event.isComposing || event.keyCode === 229) return;
+        if (!(event.ctrlKey || event.metaKey)) return;
+        event.preventDefault();
+        sendMessage();
     }
 
     function clearAgentVoiceTimer() {
@@ -3033,7 +3034,7 @@
         // 输入框
         const inputElement = document.getElementById('user-input');
         if (inputElement) {
-            inputElement.addEventListener('keypress', handleKeyPress);
+            inputElement.addEventListener('keydown', handleKeyPress);
             inputElement.addEventListener('input', refreshSendButtonState);
             setupAgentInputVoice(inputElement);
         }
