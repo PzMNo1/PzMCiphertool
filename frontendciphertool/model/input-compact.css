@@ -42,9 +42,9 @@ body #agent-textarea {
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: 1px;
-  height: 26px;
-  background: linear-gradient(to bottom, transparent, rgba(64, 224, 255, 0.55), rgba(46, 204, 113, 0.55), transparent);
+  width: 1.5px;
+  height: 40px;
+  background: linear-gradient(to bottom, transparent, rgba(64, 224, 255, 0.65), rgba(46, 204, 113, 0.65), transparent);
   box-shadow: 0 0 10px rgba(64, 224, 255, 0.35);
 }
 .voice-gesture__choice {
@@ -53,12 +53,14 @@ body #agent-textarea {
   box-shadow: none !important;
   min-width: 0 !important;
   height: auto !important;
-  padding: 8px 28px !important;
+  padding: 10px 30px !important;
   border-radius: 0 !important;
-  font-size: 0.95rem !important;
+  font-size: 1.1rem !important;
   color: rgba(220, 240, 255, 0.65);
   opacity: 0.65;
   letter-spacing: 0.14em;
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
 }
 .voice-gesture__choice::before,
 .voice-gesture__choice::after {
@@ -72,4 +74,35 @@ body #agent-textarea {
   opacity: 1;
   text-shadow: 0 0 10px rgba(64, 224, 255, 0.7);
   transform: none;
+}
+
+
+/* 上滑选择时，左/右半圆对应半边边缘橙色发光 */
+.voice-gesture__arc::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border-top: 1px solid transparent;
+  opacity: 0;
+  transition: opacity 160ms ease;
+  pointer-events: none;
+}
+.voice-gesture.is-cancel .voice-gesture__arc::before {
+  opacity: 1;
+  clip-path: inset(0 50% 0 0);
+  border-top-color: #ff9a3c;
+  background: radial-gradient(120% 80% at 25% 100%, rgba(255, 138, 0, 0.2), transparent 62%);
+  box-shadow: 0 -8px 30px rgba(255, 138, 0, 0.5), inset 0 0 24px rgba(255, 138, 0, 0.08);
+}
+.voice-gesture.is-edit .voice-gesture__arc::before {
+  opacity: 1;
+  clip-path: inset(0 0 0 50%);
+  border-top-color: #ff9a3c;
+  background: radial-gradient(120% 80% at 75% 100%, rgba(255, 138, 0, 0.2), transparent 62%);
+  box-shadow: 0 -8px 30px rgba(255, 138, 0, 0.5), inset 0 0 24px rgba(255, 138, 0, 0.08);
+}
+.voice-gesture__choice.is-active {
+  color: #ffb15e !important;
+  text-shadow: 0 0 10px rgba(255, 150, 60, 0.7);
 }
