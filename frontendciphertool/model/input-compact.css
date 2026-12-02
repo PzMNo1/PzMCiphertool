@@ -86,8 +86,10 @@ body #agent-textarea {
   opacity: 0;
   transition: opacity 160ms ease;
   pointer-events: none;
-  background: radial-gradient(150% 110% at 25% 100%, rgba(255, 138, 0, 0.6), rgba(255, 138, 0, 0) 72%);
-  box-shadow: 0 -8px 30px rgba(255, 138, 0, 0.45);
+  background:
+    linear-gradient(to top, rgba(255, 170, 95, 0.3), rgba(255, 170, 95, 0.16) 55%, rgba(255, 170, 95, 0.04) 90%, rgba(255, 170, 95, 0) 100%),
+    radial-gradient(180% 150% at 25% 110%, rgba(255, 170, 95, 0.4), rgba(255, 170, 95, 0) 80%);
+  box-shadow: 0 -8px 34px rgba(255, 150, 60, 0.3);
   -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 40%, transparent 60%, transparent 100%);
   mask-image: linear-gradient(90deg, #000 0%, #000 40%, transparent 60%, transparent 100%);
 }
@@ -98,7 +100,9 @@ body #agent-textarea {
 
 .voice-gesture.is-edit .voice-gesture__arc::before {
   opacity: 1;
-  background: radial-gradient(150% 110% at 75% 100%, rgba(255, 138, 0, 0.6), rgba(255, 138, 0, 0) 72%);
+  background:
+    linear-gradient(to top, rgba(255, 170, 95, 0.3), rgba(255, 170, 95, 0.16) 55%, rgba(255, 170, 95, 0.04) 90%, rgba(255, 170, 95, 0) 100%),
+    radial-gradient(180% 150% at 75% 110%, rgba(255, 170, 95, 0.4), rgba(255, 170, 95, 0) 80%);
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, transparent 40%, #000 60%, #000 100%);
   mask-image: linear-gradient(90deg, transparent 0%, transparent 40%, #000 60%, #000 100%);
 }
