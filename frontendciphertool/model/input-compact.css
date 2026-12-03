@@ -152,3 +152,22 @@ body #agent-textarea {
   color: #eafff2 !important;
   box-shadow: 0 0 14px rgba(46, 204, 113, 0.65), inset 0 0 6px rgba(46, 204, 113, 0.3) !important;
 }
+
+
+/* 侧边栏 M Agent 标题：与左上品牌 h1 一致的霓虹发光填充 */
+.sidebar-title h2,
+.sidebar:hover .sidebar-title h2,
+.sidebar.sidebar-pinned .sidebar-title h2 {
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  -webkit-text-fill-color: #fff !important;
+  -webkit-text-stroke: 0 !important;
+  color: #fff !important;
+  text-shadow:
+    0 0 5px #fff,
+    0 0 10px #fff,
+    0 0 20px #2eccbf,
+    0 0 40px #2ec1cc,
+    0 0 80px #2eccaa !important;
+}
