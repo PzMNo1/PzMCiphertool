@@ -87,6 +87,8 @@ public class AgentJobServiceImpl implements AgentJobService {
     private final String engineeringDshHome;
     private final Path engineeringProfilePatch;
     private final String engineeringVenvBin;
+    private final boolean engineeringSandbox;
+    private final Path engineeringSandboxScript;
     private final String engineeringModel;
     private final String engineeringBaseUrl;
     private final Set<String> engineeringAllowedAccounts;
@@ -113,6 +115,8 @@ public class AgentJobServiceImpl implements AgentJobService {
             @Value("${agent.engineering.dsh-home:agentworker/runtime/dsh-home}") String engineeringDshHome,
             @Value("${agent.engineering.profile-patch:}") String engineeringProfilePatch,
             @Value("${agent.engineering.venv-bin:agentworker/runtime/venv/bin}") String engineeringVenvBin,
+            @Value("${agent.engineering.sandbox:false}") boolean engineeringSandbox,
+            @Value("${agent.engineering.sandbox-script:agentworker/sandbox-run.sh}") String engineeringSandboxScript,
             @Value("${agent.engineering.model:deepseek-flash}") String engineeringModel,
             @Value("${agent.engineering.base-url:}") String engineeringBaseUrl,
             @Value("${agent.engineering.allowed-accounts:}") String engineeringAllowedAccounts,
@@ -139,6 +143,10 @@ public class AgentJobServiceImpl implements AgentJobService {
                 ? Path.of("").toAbsolutePath().normalize() : Path.of(engineeringProfilePatch.trim()).toAbsolutePath().normalize();
         this.engineeringVenvBin = engineeringVenvBin == null || engineeringVenvBin.isBlank()
                 ? "" : Path.of(engineeringVenvBin.trim()).toAbsolutePath().normalize().toString();
+        this.engineeringSandbox = engineeringSandbox;
+        this.engineeringSandboxScript = engineeringSandboxScript == null || engineeringSandboxScript.isBlank()
+                ? Path.of("agentworker/sandbox-run.sh").toAbsolutePath().normalize()
+                : Path.of(engineeringSandboxScript.trim()).toAbsolutePath().normalize();
         this.engineeringModel = engineeringModel == null ? "" : engineeringModel.trim();
         this.engineeringBaseUrl = engineeringBaseUrl == null ? "" : engineeringBaseUrl.trim();
         this.engineeringAllowedAccounts = engineeringAllowedAccounts == null || engineeringAllowedAccounts.isBlank()
@@ -369,9 +377,15 @@ public class AgentJobServiceImpl implements AgentJobService {
             });
 
             List<String> command = new ArrayList<>();
-            command.add(resolveNodeBinary());
-            command.add(engineeringScript.toString());
-            command.add(job.dir.toString());
+            if (engineeringSandbox) {
+                command.add("/bin/bash");
+                command.add(engineeringSandboxScript.toString());
+                command.add(job.dir.toString());
+            } else {
+                command.add(resolveNodeBinary());
+                command.add(engineeringScript.toString());
+                command.add(job.dir.toString());
+            }
 
             ProcessBuilder builder = new ProcessBuilder(command);
             builder.directory(rootDir.toFile());
