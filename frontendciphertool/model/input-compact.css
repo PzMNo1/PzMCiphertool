@@ -207,16 +207,12 @@ body #agent-textarea {
   width: 100% !important;
 }
 
-/* 侧边栏收缩时 M Agent 标题跟着缩小 */
+/* 侧边栏收缩态不显示 M Agent 小标题，只保留 M 品牌；展开时固定大小，不做缩放 */
 .sidebar:not(:hover):not(.sidebar-pinned) .sidebar-title {
-  padding: 1rem 0.2rem !important;
-  margin-bottom: 1rem !important;
+  display: none !important;
 }
 
-.sidebar:not(:hover):not(.sidebar-pinned) .sidebar-title h2 {
-  font-size: 0.68rem !important;
-  letter-spacing: 0.5px !important;
-  white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
+.sidebar:hover .sidebar-title h2,
+.sidebar.sidebar-pinned .sidebar-title h2 {
+  font-size: 1.4rem !important;
 }
