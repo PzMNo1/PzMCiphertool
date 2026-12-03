@@ -102,6 +102,13 @@ const MODULES = {
     </div>
 `,
 
+    // 生物实验室模块（DNA / 蛋白质 / 遗传学 / 密码子表）
+    biolab: `
+    <div id="biolab-content" class="content-section">
+        <div id="biolab-root"><div class="biolab-boot">正在初始化生物实验室…</div></div>
+    </div>
+`,
+
     // 建模实验室模块
     jianmoshiyanshi: `
     <div id="jianmoshiyanshi-content" class="content-section">
@@ -592,6 +599,10 @@ document.addEventListener('DOMContentLoaded', () => {
             './electronic/circuit_builder.js',
             './electronic/electronic_lab.js',
         ],
+        biolab: [
+            './biolab/biolab-core.js',
+            './biolab/biolab.js',
+        ],
         workflow: [
             './workflow/workflow.js',
         ],
@@ -664,6 +675,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const frame = document.getElementById('circuit-frame');
             if (frame && !frame.getAttribute('src')) frame.src = frame.getAttribute('data-src');
         },
+        biolab: () => {
+            if (typeof initBioLab === 'function') initBioLab();
+        },
         workflow: () => {
             if (typeof initWorkflowCoze === 'function') initWorkflowCoze();
         },
@@ -676,6 +690,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const SWITCH_INITS = {
         electroniclab: () => {
             if (typeof window.electronicLabActivate === 'function') window.electronicLabActivate();
+        },
+        biolab: () => {
+            if (typeof window.bioLabActivate === 'function') window.bioLabActivate();
         },
         jianmoshiyanshi: () => {
             if (typeof initModelingLab === 'function') initModelingLab();
@@ -698,7 +715,7 @@ document.addEventListener('DOMContentLoaded', () => {
         },
     };
 
-    const loadVersion = window.CIPHERTOOL_ASSET_VERSION || '20261117-05';
+    const loadVersion = window.CIPHERTOOL_ASSET_VERSION || '20261203-01';
     function loadBatch(list) {
         return Promise.all(list.map(src => new Promise(resolve => {
             const s = document.createElement('script');
@@ -769,7 +786,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
     if (!MODULES) return console.error('模块内容未定义');
-    ['jiamishiyanshi', 'electroniclab', 'jianmoshiyanshi', 'workflow', 'zhishitupu', 'damoxing', 'apizhongzhuanzhan', 'mcpskilllab', 'yijianfankui'].forEach(id =>
+    ['jiamishiyanshi', 'electroniclab', 'biolab', 'jianmoshiyanshi', 'workflow', 'zhishitupu', 'damoxing', 'apizhongzhuanzhan', 'mcpskilllab', 'yijianfankui'].forEach(id =>
         document.getElementById(id + '-container').innerHTML = MODULES[id]
     );
 
@@ -786,6 +803,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const init = SWITCH_INITS[id];
             if (typeof init === 'function') init();
         });
+
+        if (id !== 'biolab' && typeof window.bioLabDeactivate === 'function') window.bioLabDeactivate();
 
         document.querySelectorAll('.container1 > div').forEach(e => e.style.display = 'none');
         const targetContainer = document.getElementById(id + '-container');

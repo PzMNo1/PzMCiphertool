@@ -62,6 +62,7 @@ document.addEventListener('DOMContentLoaded', () => {
         { target: 'damoxing', label: 'Agent' },
         { target: 'jiamishiyanshi', label: '加密实验室' },
         { target: 'electroniclab', label: '电子实验室' },
+        { target: 'biolab', label: '生物实验室' },
         { target: 'jianmoshiyanshi', label: '建模实验室' },
         { target: 'workflow', label: 'WorkFlow' },
         { target: 'zhishitupu', label: '知识图谱' },
@@ -132,8 +133,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 'For industrial modeling, first plan dimensions, axes and part hierarchy. For multi-part assemblies, wrap construction inside an IIFE so intermediate shapes are not rendered separately: const finalModel = (() => { const body = Box(...); const wheel = Rotate([1,0,0], 90, Cylinder(...)); return Union([body, ...wheels]); })(); finalModel; Do not leave multiple top-level component variables as separate scene objects.',
                 'Car modeling checklist: body, cabin, four wheels, lights, and final Union must all be present; wheels use Cylinder and Rotate around X; return one final assembled variable. Gear checklist: tooth profile, circular array, hub, bore, and final Union/Difference result; return one final variable. After execution inspect historySteps and logs; if only components appear or operations are missing, fix and rerun.',
                 'World generation is a long-running job (about 5 minutes) and consumes paid API credits, so for vague or very short requests prefer filling the prompt first instead of starting generation immediately.',
-                'Available section targets: jiamishiyanshi, electroniclab, jianmoshiyanshi, workflow, zhishitupu, damoxing, apizhongzhuanzhan, mcpskilllab, yijianfankui.',
-                'Sidebar label 建模实验室 means section target jianmoshiyanshi. Sidebar label Agent means section target damoxing. 插件实验室 means section target mcpskilllab. Do not map 建模实验室 requests to damoxing.',
+                'Available section targets: jiamishiyanshi, electroniclab, biolab, jianmoshiyanshi, workflow, zhishitupu, damoxing, apizhongzhuanzhan, mcpskilllab, yijianfankui.',
+                'Sidebar label 建模实验室 means section target jianmoshiyanshi. Sidebar label Agent means section target damoxing. 插件实验室 means section target mcpskilllab. Sidebar label 生物实验室 means section target biolab. Do not map 建模实验室 requests to damoxing.',
+                '生物实验室 (biolab) has four tabs: DNA 工坊, 蛋白质分析, 遗传学计算, 密码子表. Switch them with click on .biolab-tab[data-panel="dna|protein|genetics|codons"]; DNA input is #biolab-dna-input, protein input is #biolab-protein-input, parent genotype inputs are #biolab-parent-a / #biolab-parent-b.',
                 'Available cipher submodule targets: mimaqu, xiandaiqu, luojimiti, cihuiqu, yuliu. Use yuliu for 空间类 / space puzzle.',
                 'Available contact submodule targets: guanyuzuozhe, zuozhecaifang, yijianfankui, kaifarizhi.',
                 'Available logic puzzle targets include sudoku, akari, nonogram, kakuro, hashi, hitori, nurikabe, slitherlink.',
@@ -2350,6 +2352,20 @@ document.addEventListener('DOMContentLoaded', () => {
             '密码': 'jiamishiyanshi',
             '电子实验室': 'electroniclab',
             '电路': 'electroniclab',
+            '生物实验室': 'biolab',
+            '生物': 'biolab',
+            'DNA': 'biolab',
+            'dna': 'biolab',
+            'DNA实验室': 'biolab',
+            '基因': 'biolab',
+            '蛋白质': 'biolab',
+            '蛋白': 'biolab',
+            'bio': 'biolab',
+            '遗传学': 'biolab',
+            '遗传': 'biolab',
+            'biology': 'biolab',
+            'bio lab': 'biolab',
+            'biolab': 'biolab',
             '建模实验室': 'jianmoshiyanshi',
             '建模': 'jianmoshiyanshi',
             '工作流': 'workflow',
@@ -3241,7 +3257,7 @@ document.addEventListener('DOMContentLoaded', () => {
         orbRadialItems = ORB_MODULES.map((entry, index) => {
             const slot = document.createElement('div');
             slot.className = 'agent-orb-radial__slot';
-            slot.style.setProperty('--orb-angle', `${-90 + index * 40}deg`);
+            slot.style.setProperty('--orb-angle', `${-90 + index * (360 / ORB_MODULES.length)}deg`);
             const item = document.createElement('button');
             item.type = 'button';
             item.className = 'agent-orb-radial__item';
