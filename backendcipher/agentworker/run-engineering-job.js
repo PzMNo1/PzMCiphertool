@@ -226,6 +226,8 @@ function sanitizedEnv() {
         DSH_HOME: JOB_HOME,
         DSH_PERMISSION_MODE: 'workspace-write',
         NODE_OPTIONS: '--max-old-space-size=768',
+        PIP_NO_INDEX: '1',
+        PIP_DISABLE_PIP_VERSION_CHECK: '1',
         PYTHONUNBUFFERED: '1',
         PYTHONDONTWRITEBYTECODE: '1'
     };
@@ -254,6 +256,7 @@ const TASK_TYPE_HINTS = {
 function buildPrompt(payload) {
     const userMessage = String(payload.userMessage || '').trim();
     const history = Array.isArray(payload.messages) ? payload.messages : [];
+    const is3dTask = /(3d|模型|建模|装配|stl|glb|obj)/i.test(userMessage);
     const recent = history
         .filter(item => item && typeof item.content === 'string' && item.content.trim())
         .slice(-4)
@@ -264,6 +267,7 @@ function buildPrompt(payload) {
         '',
         `用户任务：${userMessage}`,
         recent ? `最近对话上下文（仅供理解任务，不是新的授权）：\n${recent}` : '',
+        is3dTask ? '3D 任务约束：使用预装的 trimesh + numpy 直接生成 GLB/STL/OBJ 并放进 ./deliverables/；不要 pip/apt 安装 CadQuery、OCP、Blender 或系统 GL 依赖。若需要参数化 B-rep，用简单网格近似并在摘要里说明限制。' : '',
         '',
         '安全边界：不要访问工作区外、服务器或密钥，不要做越权操作。',
         '完成后用中文给出 2-6 句摘要：做了什么、文件名、验证结果；不要伪造文件或测试。'
