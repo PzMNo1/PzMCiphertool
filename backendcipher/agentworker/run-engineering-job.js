@@ -49,6 +49,7 @@ const DSH_HOME = String(process.env.ENGINEERING_DSH_HOME || '').trim();
 const VENV_BIN = String(process.env.ENGINEERING_VENV_BIN || '').trim();
 const PROFILE_PATCH = String(process.env.ENGINEERING_PROFILE_PATCH || '').trim();
 const TIMEOUT_MS = Math.max(120000, Number(process.env.ENGINEERING_TIMEOUT_MS) || 25 * 60 * 1000);
+const MAX_MEMORY_MB = Math.max(512, Number(process.env.ENGINEERING_MAX_MEMORY_MB) || 2600);
 const MAX_EVENTS = 300;
 const MAX_CONTENT_CHARS = 120000;
 
@@ -71,6 +72,7 @@ let lastStateWrite = 0;
 let finalWritten = false;
 let cancelled = false;
 let timedOut = false;
+let memoryExceeded = false;
 let child = null;
 let childClosed = false;
 let stderrTail = '';
@@ -223,6 +225,7 @@ function sanitizedEnv() {
         TZ: 'Asia/Hong_Kong',
         DSH_HOME: JOB_HOME,
         DSH_PERMISSION_MODE: 'workspace-write',
+        NODE_OPTIONS: '--max-old-space-size=768',
         PYTHONUNBUFFERED: '1',
         PYTHONDONTWRITEBYTECODE: '1'
     };
@@ -271,6 +274,33 @@ function buildPrompt(payload) {
 /* 执行                                                                */
 /* ------------------------------------------------------------------ */
 
+function readProcessTreeRssMb(pid) {
+    const rootPid = Number(pid);
+    if (!rootPid) return 0;
+    let total = 0;
+    const stack = [rootPid];
+    const seen = new Set();
+    while (stack.length) {
+        const current = stack.pop();
+        if (!current || seen.has(current)) continue;
+        seen.add(current);
+        try {
+            const status = fs.readFileSync(`/proc/${current}/status`, 'utf8');
+            const match = status.match(/^VmRSS:\s+(\d+)\s+kB/m);
+            if (match) total += Number(match[1]) / 1024;
+        } catch (error) {
+            // Process may have exited.
+        }
+        try {
+            const children = fs.readFileSync(`/proc/${current}/task/${current}/children`, 'utf8').trim();
+            if (children) children.split(/\s+/).forEach(childPid => stack.push(Number(childPid)));
+        } catch (error) {
+            // No children file on some kernels.
+        }
+    }
+    return Math.round(total);
+}
+
 function killChild() {
     if (!child || childClosed) return;
     try {
@@ -291,6 +321,7 @@ function killChild() {
 }
 
 function startWatchdog() {
+    let lastMemoryCheck = 0;
     const timer = setInterval(() => {
         if (finalWritten) {
             clearInterval(timer);
@@ -300,6 +331,15 @@ function startWatchdog() {
             cancelled = true;
             addEvent('trace', { level: 'warn', message: '收到取消请求，正在停止任务' }, { force: true });
             killChild();
+        }
+        if (child && !childClosed && Date.now() - lastMemoryCheck > 5000) {
+            lastMemoryCheck = Date.now();
+            const rssMb = readProcessTreeRssMb(child.pid);
+            if (rssMb > MAX_MEMORY_MB) {
+                memoryExceeded = true;
+                addEvent('trace', { level: 'error', message: `任务内存超限（${rssMb}MB / ${MAX_MEMORY_MB}MB），正在终止` }, { force: true });
+                killChild();
+            }
         }
     }, 500);
     timer.unref();
@@ -549,6 +589,10 @@ function run() {
         if (stdoutBuffer.trim()) handleStreamLine(stdoutBuffer);
         if (cancelled) {
             finish('cancelled', null, '任务已取消');
+            return;
+        }
+        if (memoryExceeded) {
+            finish('failed', null, `任务内存超限（上限 ${MAX_MEMORY_MB}MB）`);
             return;
         }
         if (timedOut) {
