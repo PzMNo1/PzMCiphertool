@@ -171,3 +171,52 @@ body #agent-textarea {
     0 0 40px #2ec1cc,
     0 0 80px #2eccaa !important;
 }
+
+/* 欢迎卡右下角“使用说明”按钮：样式同“换一批”，只靠右 */
+.agent-welcome-guide-btn {
+  position: absolute !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  left: auto !important;
+  width: max-content !important;
+  height: auto !important;
+  min-height: 0 !important;
+  line-height: 1.6 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: rgba(142, 231, 255, 0.6) !important;
+  font: inherit !important;
+  font-size: 0.72rem !important;
+  letter-spacing: 0.6px !important;
+  cursor: pointer !important;
+}
+
+.agent-welcome-guide-btn:hover {
+  color: rgba(142, 231, 255, 0.95) !important;
+}
+
+.agent-welcome-actions-spacer {
+  display: none !important;
+}
+
+/* 欢迎操作行铺满，使用说明按钮靠右 */
+.agent-welcome-actions {
+  position: relative !important;
+  width: 100% !important;
+}
+
+/* 侧边栏收缩时 M Agent 标题跟着缩小 */
+.sidebar:not(:hover):not(.sidebar-pinned) .sidebar-title {
+  padding: 1rem 0.2rem !important;
+  margin-bottom: 1rem !important;
+}
+
+.sidebar:not(:hover):not(.sidebar-pinned) .sidebar-title h2 {
+  font-size: 0.68rem !important;
+  letter-spacing: 0.5px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
