@@ -231,3 +231,43 @@ body #agent-textarea {
 .sidebar.sidebar-pinned .sidebar-title h2 {
   font-size: 1.4rem !important;
 }
+
+
+/* App 化：左右侧边栏和 UI 组件文字不可选中；聊天正文/输入框保留可选中 */
+#sidebar,
+.chat-sidebar,
+#agent-plugin-panel,
+#engineering-status-panel,
+.input-actions,
+.agent-orb,
+.agent-welcome-actions,
+.agent-welcome-title,
+.agent-welcome-guides,
+.chat-mobile-header,
+.agent-plugin-head,
+.agent-plugin-section,
+.engineering-status-metrics,
+.engineering-status-list,
+.engineering-status-row,
+#sidebar *:not(input):not(textarea),
+.chat-sidebar *:not(input):not(textarea) {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+
+#sidebar input,
+#sidebar textarea,
+.chat-sidebar input,
+.chat-sidebar textarea,
+#agent-plugin-panel input,
+#agent-plugin-panel textarea,
+#agent-plugin-panel select,
+#user-input,
+#agent-textarea,
+.message-content,
+.message-content *,
+pre,
+code {
+  -webkit-user-select: text !important;
+  user-select: text !important;
+}
