@@ -207,9 +207,24 @@ body #agent-textarea {
   width: 100% !important;
 }
 
-/* 侧边栏收缩态不显示 M Agent 小标题，只保留 M 品牌；展开时固定大小，不做缩放 */
+/* 侧边栏标题随侧栏平滑收拢：只做透明度和高度过渡，不缩放字号 */
+.sidebar-title {
+  max-height: 96px !important;
+  opacity: 1;
+  overflow: hidden !important;
+  transition:
+    max-height 0.28s ease,
+    opacity 0.18s ease,
+    padding 0.28s ease,
+    margin 0.28s ease !important;
+}
+
 .sidebar:not(:hover):not(.sidebar-pinned) .sidebar-title {
-  display: none !important;
+  max-height: 0 !important;
+  opacity: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  margin-bottom: 0 !important;
 }
 
 .sidebar:hover .sidebar-title h2,
