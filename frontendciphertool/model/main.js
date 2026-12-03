@@ -1316,6 +1316,10 @@
     function refreshSendButtonState() {
         const inputElement = document.getElementById('user-input');
         const rawMessage = inputElement?.value?.trim() || '';
+        if (document.body.classList.contains('pzm-engineering-mode')) {
+            setSendButtonLabel('发送');
+            return;
+        }
         const chatId = window.historyManager?.getCurrentChatId?.();
         const hasRunningCurrentChat = Boolean(chatId && getLatestActiveRunForChat(chatId));
         setSendButtonLabel(!rawMessage && !attachments.length && hasRunningCurrentChat ? '停止' : '发送');
@@ -1385,17 +1389,20 @@
         const rawMessage = inputElement.value.trim();
         const hasAttachments = attachments.length > 0;
 
-        // 已经在生成回答时，按钮语义是“停止”：先中止当前聊天里的所有 Run，不并发堆叠新请求。
-        const currentChatId = window.historyManager.getCurrentChatId();
-        const activeIds = [...(runningRunOrderByChat.get(currentChatId) || [])];
-        let abortedAny = false;
-        activeIds.forEach(messageId => {
-            const entry = getActiveRun(currentChatId, messageId);
-            if (entry?.status === 'running' && abortActiveRun(entry)) abortedAny = true;
-        });
-        if (abortedAny) {
-            refreshSendButtonState();
-            return;
+        // 普通模式：生成中按钮是“停止”；工程模式像微信一样允许连续发消息，不中止当前任务。
+        const isEngineeringMode = document.body.classList.contains('pzm-engineering-mode');
+        if (!isEngineeringMode) {
+            const currentChatId = window.historyManager.getCurrentChatId();
+            const activeIds = [...(runningRunOrderByChat.get(currentChatId) || [])];
+            let abortedAny = false;
+            activeIds.forEach(messageId => {
+                const entry = getActiveRun(currentChatId, messageId);
+                if (entry?.status === 'running' && abortActiveRun(entry)) abortedAny = true;
+            });
+            if (abortedAny) {
+                refreshSendButtonState();
+                return;
+            }
         }
 
         if (!rawMessage && !hasAttachments) return;
@@ -1408,7 +1415,9 @@
 
         // 更新按钮状态
         if (sendButton) {
-            sendButton.querySelector('.cyber-button__tag').textContent = hasAttachments ? '读取中' : isImageModeEnabled ? '作图中' : isVideoModeEnabled ? '视频中' : '停止';
+            sendButton.querySelector('.cyber-button__tag').textContent = isEngineeringMode
+                ? '发送'
+                : (hasAttachments ? '读取中' : isImageModeEnabled ? '作图中' : isVideoModeEnabled ? '视频中' : '停止');
         }
 
         let preparedAttachments;

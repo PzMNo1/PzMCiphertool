@@ -138,3 +138,9 @@ body:not(.pzm-engineering-mode) #engineering-status-btn {
 body.pzm-status-panel-open #agent-orb {
   display: none !important;
 }
+
+
+/* 工程模式：不显示“正在分析问题”计时状态，发送键不做停止 */
+body.pzm-engineering-mode .agent-run-status {
+  display: none !important;
+}
