@@ -1561,6 +1561,7 @@ class ChatUI {
             act: 'ACT',
             observe: 'OBSERVE',
             synthesize: 'SYNTH',
+            think: 'THINK',
             error: 'ERROR'
         }[key] || String(stage || 'RUN').toUpperCase();
     }
@@ -2533,6 +2534,9 @@ class ChatUI {
             grid.className = 'generated-video-grid';
             this.appendGeneratedVideos(grid, msg.videos);
             messageElement.appendChild(grid);
+        }
+        if (msg.role !== 'user' && Array.isArray(msg.files) && msg.files.length) {
+            window.PZMEngineeringFiles?.render(messageElement, msg.files, msg.engineering_job_id);
         }
 
         this.messagesContainer.appendChild(messageElement);

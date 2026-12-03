@@ -497,7 +497,10 @@ document.addEventListener('DOMContentLoaded', () => {
         this.style.height = Math.min(this.scrollHeight, 120) + 'px';
     });
     textarea.addEventListener('keydown', e => {
-        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+        if (e.key === 'Enter') {
+            if (e.isComposing || e.keyCode === 229) return;
+            if (e.ctrlKey || e.metaKey) { e.preventDefault(); send(); }
+        }
     });
     setupSubmitVoiceButton();
 

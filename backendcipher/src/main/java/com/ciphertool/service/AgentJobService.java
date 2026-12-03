@@ -2,6 +2,7 @@ package com.ciphertool.service;
 
 import com.ciphertool.dto.AgentJobRequest;
 
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 
@@ -29,6 +30,11 @@ public interface AgentJobService {
     List<Map<String, Object>> active(String account);
 
     /**
+     * 当前账号的全部工程/后台任务（按创建时间倒序，最多 100 条），用于状态面板。
+     */
+    List<Map<String, Object>> history(String account);
+
+    /**
      * 取消任务；已结束的任务保持原状态。
      */
     Map<String, Object> cancel(String account, String jobId);
@@ -37,4 +43,9 @@ public interface AgentJobService {
      * 客户端已把最终结果写入聊天记录，之后不再出现在 active 列表里。
      */
     void acknowledge(String account, String jobId);
+
+    /**
+     * 读取当前账号某个工程任务的一个最终交付文件；文件名非法、任务不属于该账号或文件不存在时返回 null。
+     */
+    Path deliverable(String account, String jobId, String name);
 }

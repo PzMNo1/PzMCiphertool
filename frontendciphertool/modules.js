@@ -333,7 +333,7 @@ const MODULES = {
                 <div id="chat-messages">
                     <!-- 初始消息 -->
                     <div class="message system-message">
-                        <div class="message-content">请输入你的问题...长按输入框可以语音转文字</div>
+                        <div class="message-content">加载中 请耐心等待</div>
                     </div>
                 </div>
                 
@@ -353,7 +353,7 @@ const MODULES = {
                         <div id="attachment-list" class="attachment-list" aria-live="polite"></div>
                         <div id="attachment-status" class="attachment-status" aria-live="polite"></div>
                         <div class="input-field-wrap">
-                            <textarea id="user-input" placeholder="请输入你的问题...长按输入框可以语音转文字" autofocus></textarea>
+                            <textarea id="user-input" placeholder="请输入你的问题…长按语音" autofocus></textarea>
                             <div id="context-progress-ring" class="context-progress-ring" role="img"
                                 aria-label="上下文窗口使用率" title="上下文窗口使用率">
                                 <svg viewBox="0 0 44 44" aria-hidden="true">
@@ -372,6 +372,9 @@ const MODULES = {
                         <button id="image-mode-toggle" class="cyber-button image-mode-toggle" title="作图模式：自动接续本会话中的上一张图，可用「换个主题」重新开始" type="button">
                             <span class="cyber-button__tag">作图模式</span>
                         </button>
+                        <button id="engineering-status-btn" class="cyber-button" title="查看当前账号的工程任务状态" type="button">
+                            <span class="cyber-button__tag">查看状态</span>
+                        </button>
                         <button id="agent-plugin-btn" class="cyber-button" title="插件切换：Skill / Harness / MCP" type="button">
                             <span class="cyber-button__tag">插件切换</span>
                         </button>
@@ -380,6 +383,7 @@ const MODULES = {
                         </button>
                     </div>
                     <div id="agent-plugin-panel" class="agent-plugin-panel" aria-hidden="true"></div>
+                    <div id="engineering-status-panel" class="agent-plugin-panel engineering-status-panel" aria-hidden="true"></div>
                 </div>
             </div>
             
@@ -653,6 +657,8 @@ document.addEventListener('DOMContentLoaded', () => {
             './model/agent/AgentReportPdf.js',
             './model/AgentRuntime.js',
             './model/AgentJobClient.js',
+            './model/EngineeringModeWelcome.js',
+            './model/EngineeringStatusPanel.js',
             './model/main.js',
         ],
     };
@@ -699,7 +705,7 @@ document.addEventListener('DOMContentLoaded', () => {
         },
     };
 
-    const loadVersion = window.CIPHERTOOL_ASSET_VERSION || '20261117-06';
+    const loadVersion = window.CIPHERTOOL_ASSET_VERSION || '20261130-54';
     function loadBatch(list) {
         return Promise.all(list.map(src => new Promise(resolve => {
             const s = document.createElement('script');

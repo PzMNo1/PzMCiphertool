@@ -5,6 +5,27 @@
 
 (function () {
     let agentRuntime = null;
+    // 用户在本轮历史同步开始后手动点开过会话：同步完成后不要再用 latest/newChat 覆盖他的选择。
+    let lastUserChatSelectionAt = 0;
+
+    const AGENT_VOICE_LONG_PRESS_MS = 550;
+    const agentVoiceInput = {
+        timer: null,
+        maxTimer: null,
+        client: null,
+        active: false,
+        starting: false,
+        stopping: false,
+        pointerId: null,
+        holdStartX: 0,
+        holdStartY: 0,
+        releaseRequested: false,
+        pendingAction: null,
+        hud: null,
+        initialText: '',
+        placeholder: '请输入你的问题...长按输入框可以语音转文字'
+    };
+
     // 默认客户端实例保留给兼容路径；每个并发运行会创建独立客户端。
     let client = null;
 
@@ -1295,6 +1316,10 @@
     function refreshSendButtonState() {
         const inputElement = document.getElementById('user-input');
         const rawMessage = inputElement?.value?.trim() || '';
+        if (document.body.classList.contains('pzm-engineering-mode')) {
+            setSendButtonLabel('发送');
+            return;
+        }
         const chatId = window.historyManager?.getCurrentChatId?.();
         const hasRunningCurrentChat = Boolean(chatId && getLatestActiveRunForChat(chatId));
         setSendButtonLabel(!rawMessage && !attachments.length && hasRunningCurrentChat ? '停止' : '发送');
@@ -1364,17 +1389,20 @@
         const rawMessage = inputElement.value.trim();
         const hasAttachments = attachments.length > 0;
 
-        // 已经在生成回答时，按钮语义是“停止”：先中止当前聊天里的所有 Run，不并发堆叠新请求。
-        const currentChatId = window.historyManager.getCurrentChatId();
-        const activeIds = [...(runningRunOrderByChat.get(currentChatId) || [])];
-        let abortedAny = false;
-        activeIds.forEach(messageId => {
-            const entry = getActiveRun(currentChatId, messageId);
-            if (entry?.status === 'running' && abortActiveRun(entry)) abortedAny = true;
-        });
-        if (abortedAny) {
-            refreshSendButtonState();
-            return;
+        // 普通模式：生成中按钮是“停止”；工程模式像微信一样允许连续发消息，不中止当前任务。
+        const isEngineeringMode = document.body.classList.contains('pzm-engineering-mode');
+        if (!isEngineeringMode) {
+            const currentChatId = window.historyManager.getCurrentChatId();
+            const activeIds = [...(runningRunOrderByChat.get(currentChatId) || [])];
+            let abortedAny = false;
+            activeIds.forEach(messageId => {
+                const entry = getActiveRun(currentChatId, messageId);
+                if (entry?.status === 'running' && abortActiveRun(entry)) abortedAny = true;
+            });
+            if (abortedAny) {
+                refreshSendButtonState();
+                return;
+            }
         }
 
         if (!rawMessage && !hasAttachments) return;
@@ -1387,7 +1415,9 @@
 
         // 更新按钮状态
         if (sendButton) {
-            sendButton.querySelector('.cyber-button__tag').textContent = hasAttachments ? '读取中' : isImageModeEnabled ? '作图中' : isVideoModeEnabled ? '视频中' : '停止';
+            sendButton.querySelector('.cyber-button__tag').textContent = isEngineeringMode
+                ? '发送'
+                : (hasAttachments ? '读取中' : isImageModeEnabled ? '作图中' : isVideoModeEnabled ? '视频中' : '停止');
         }
 
         let preparedAttachments;
@@ -1627,7 +1657,7 @@
                     signal: abortController.signal,
                     onReasoning: (text) => {
                         finalReasoning += text;
-                        window.chatUI.appendReasoningContent(container, text);
+                        window.chatUI.appendAgentThought(container, 'think', text, { streamKey: 'reasoning', status: '思考中' });
                         persistActiveRun(activeRun, { reasoning_content: finalReasoning });
                     },
                     onContent: (delta, full) => {
@@ -1803,6 +1833,24 @@
     /**
      * 新建聊天
      */
+    function selectHistoryChat(chatId) {
+        lastUserChatSelectionAt = Date.now();
+        loadChat(chatId);
+    }
+
+    function closeAgentSidebar() {
+        document.querySelector('.chat-sidebar')?.classList.remove('active');
+        document.getElementById('sidebar-toggle')?.classList.remove('active');
+    }
+
+    function isEngineeringModeActive() {
+        try {
+            return Boolean(window.historyManager?.isEngineeringMode?.() || document.body.classList.contains('pzm-engineering-mode'));
+        } catch (error) {
+            return false;
+        }
+    }
+
     function newChat(force = false) {
         clearAttachments();
         const history = window.historyManager.getChatHistory();
@@ -1881,7 +1929,7 @@
     function searchHistory(query) {
         const filtered = window.historyManager.searchHistory(query);
         const sorted = window.historyManager.getSortedHistory(filtered);
-        window.chatUI.updateHistoryList(sorted, window.historyManager.getCurrentChatId(), loadChat, selectedChatIds, updateHistorySelection);
+        window.chatUI.updateHistoryList(sorted, window.historyManager.getCurrentChatId(), selectHistoryChat, selectedChatIds, updateHistorySelection);
     }
 
     /**
@@ -1891,7 +1939,7 @@
         const history = window.historyManager.getChatHistory();
         pruneHistorySelection(history);
         const sorted = window.historyManager.getSortedHistory(history);
-        window.chatUI.updateHistoryList(sorted, window.historyManager.getCurrentChatId(), loadChat, selectedChatIds, updateHistorySelection);
+        window.chatUI.updateHistoryList(sorted, window.historyManager.getCurrentChatId(), selectHistoryChat, selectedChatIds, updateHistorySelection);
     }
 
     function updateHistorySelection(chatId, checked) {
@@ -2318,6 +2366,51 @@
             .filter(chat => chat.messages.length > 0);
     }
 
+    const GUEST_TEMPLATE_CHATS = [
+        {
+            id: 'chat_1793572316416',
+            title: '最近半年电竞酒店的闭店与并购动态',
+            timestamp: Date.parse('2026/11/02 22:11:34'),
+            messages: [
+                { role: 'user', content: '最近半年电竞酒店的闭店与并购动态，以及监管口径的变化，以及未来三年电竞酒店行业的蓝图' },
+                { role: 'assistant', content: '中国电竞酒店业在 2025—2026 年同时出现供给扩张与单店退出加速：门店总量继续增长，单店经营指标和资产退出价格下行。示例会话涵盖行业规模口径、关店率与并购、价格和入住率、监管口径变化，以及未来三年判断。' }
+            ]
+        },
+        {
+            id: 'chat_1794001883355',
+            title: '今年诺贝尔化学奖的获奖工作',
+            timestamp: Date.parse('2026/11/07 06:05:23'),
+            messages: [
+                { role: 'user', content: '今年诺贝尔化学奖的获奖工作，以及产业界能怎么用' },
+                { role: 'assistant', content: '示例会话梳理今年诺贝尔化学奖的获奖工作、关键科学问题，以及产业界可能的使用场景和落地限制。' }
+            ]
+        },
+        {
+            id: 'chat_1793628927407',
+            title: '画一张基于 STM32 的时空穿梭机',
+            timestamp: Date.parse('2026/11/02 22:18:32'),
+            messages: [
+                { role: 'user', content: '画一张基于STM32的时空穿梭机并附带爆炸图' },
+                { role: 'assistant', content: '示例会话展示基于 STM32 的时空穿梭机概念图与爆炸图拆解，包括主控、供电、显示与结构模块的示意。' }
+            ]
+        }
+    ];
+    let guestTemplatesSeeded = false;
+
+    async function seedGuestHistoryTemplates() {
+        if (guestTemplatesSeeded) return;
+        guestTemplatesSeeded = true;
+        if (checkLogin() || !window.historyManager) return;
+        const history = window.historyManager.getChatHistory();
+        const missing = GUEST_TEMPLATE_CHATS.filter(item => !history[item.id]);
+        if (!missing.length) return;
+        // 只写入小体积示例，避免完整导出文件把未登录本地历史配额占满。
+        window.historyManager.importChats(missing);
+        window.historyManager.clearCurrentChatId?.();
+        updateHistoryUI();
+        window.chatUI?.clearMessages?.();
+    }
+
     function parseExportedChatSection(section) {
         const title = matchLine(section, /^会话标题:\s*(.*)$/m) || '导入会话';
         const originalId = matchLine(section, /^会话 ID:\s*(.*)$/m) || '';
@@ -2658,11 +2751,282 @@
      * 处理按键事件
      */
     function handleKeyPress(event) {
-        if (event.key === 'Enter' && !event.shiftKey) {
-            event.preventDefault();
-            sendMessage();
+        if (event.key !== 'Enter') return;
+        if (event.isComposing || event.keyCode === 229) return;
+        if (!(event.ctrlKey || event.metaKey)) return;
+        event.preventDefault();
+        sendMessage();
+    }
+
+    function clearAgentVoiceTimer() {
+        if (!agentVoiceInput.timer) return;
+        clearTimeout(agentVoiceInput.timer);
+        agentVoiceInput.timer = null;
+    }
+
+    function closeAgentVoiceHud() {
+        if (!agentVoiceInput.hud) return;
+        agentVoiceInput.hud.close();
+        agentVoiceInput.hud = null;
+    }
+
+    function resetAgentVoiceInput(options) {
+        const focus = !options || options.focus !== false;
+        closeAgentVoiceHud();
+        clearAgentVoiceTimer();
+        clearTimeout(agentVoiceInput.maxTimer);
+        agentVoiceInput.maxTimer = null;
+        const input = document.getElementById('user-input');
+        if (input) {
+            input.readOnly = false;
+            input.placeholder = agentVoiceInput.placeholder || '请输入你的问题...长按输入框可以语音转文字';
+            if (focus) input.focus();
+            else input.blur();
+        }
+        try {
+            agentVoiceInput.client?.cancel();
+        } catch (error) {
+            // Ignore recorder shutdown errors.
+        }
+        agentVoiceInput.client = null;
+        agentVoiceInput.active = false;
+        agentVoiceInput.starting = false;
+        agentVoiceInput.stopping = false;
+        agentVoiceInput.pointerId = null;
+        agentVoiceInput.releaseRequested = false;
+        agentVoiceInput.pendingAction = null;
+    }
+
+    function cancelAgentVoiceInput() {
+        const client = agentVoiceInput.client;
+        closeAgentVoiceHud();
+        clearTimeout(agentVoiceInput.maxTimer);
+        agentVoiceInput.maxTimer = null;
+        try {
+            client?.cancel();
+        } catch (error) {
+            // Ignore recorder shutdown errors.
+        }
+        resetAgentVoiceInput({ focus: false });
+    }
+
+    function handleAgentVoiceAction(action) {
+        if (action === 'cancel') {
+            if (agentVoiceInput.starting) {
+                agentVoiceInput.pendingAction = 'cancel';
+                return;
+            }
+            if (agentVoiceInput.active || agentVoiceInput.client) cancelAgentVoiceInput();
+            return;
+        }
+        if (agentVoiceInput.starting) {
+            agentVoiceInput.pendingAction = 'edit';
+            return;
+        }
+        if (agentVoiceInput.active && !agentVoiceInput.stopping) stopAgentVoiceInput();
+    }
+
+    function createAgentVoiceHud() {
+        if (!window.PzMVoiceGesture) return null;
+        return new window.PzMVoiceGesture({
+            defaultAction: 'edit',
+            defaultHint: '松手转文字',
+            onAction: handleAgentVoiceAction,
+            onCancel: () => {
+                if (agentVoiceInput.starting) {
+                    agentVoiceInput.pendingAction = 'cancel';
+                    return;
+                }
+                if (agentVoiceInput.active || agentVoiceInput.client) cancelAgentVoiceInput();
+            }
+        });
+    }
+
+    async function beginAgentVoiceInput() {
+        if (agentVoiceInput.active || agentVoiceInput.starting || agentVoiceInput.stopping) return;
+        const VoiceInput = window.PzMVoiceInput;
+        if (!VoiceInput) {
+            setAttachmentStatus('语音输入组件未加载，请刷新页面重试');
+            return;
+        }
+        const input = document.getElementById('user-input');
+        const client = new VoiceInput();
+        agentVoiceInput.client = client;
+        agentVoiceInput.starting = true;
+        agentVoiceInput.pendingAction = null;
+        agentVoiceInput.initialText = input?.value.trim() || '';
+        agentVoiceInput.placeholder = input?.placeholder || agentVoiceInput.placeholder;
+        agentVoiceInput.hud = createAgentVoiceHud();
+        const hasVoiceHud = Boolean(agentVoiceInput.hud);
+        agentVoiceInput.hud?.prepare({
+            pointerId: agentVoiceInput.pointerId,
+            clientX: agentVoiceInput.holdStartX,
+            clientY: agentVoiceInput.holdStartY
+        });
+        if (input) {
+            input.readOnly = true;
+            input.blur();
+            input.placeholder = hasVoiceHud ? '' : '正在请求麦克风权限…';
+        }
+        setAttachmentStatus(hasVoiceHud ? '' : '正在请求麦克风权限…');
+        try {
+            await client.start();
+            if (agentVoiceInput.client !== client) return;
+            agentVoiceInput.starting = false;
+            agentVoiceInput.active = true;
+            if (input) input.placeholder = hasVoiceHud ? '' : '正在录音，松开结束并转文字';
+            setAttachmentStatus(hasVoiceHud ? '' : '正在录音，松开输入框结束并转为文字');
+            agentVoiceInput.hud?.begin(client.stream);
+            if (agentVoiceInput.pendingAction) {
+                const action = agentVoiceInput.pendingAction;
+                agentVoiceInput.pendingAction = null;
+                if (action === 'cancel') {
+                    cancelAgentVoiceInput();
+                } else {
+                    stopAgentVoiceInput();
+                }
+                return;
+            }
+            if (agentVoiceInput.releaseRequested) {
+                agentVoiceInput.releaseRequested = false;
+                stopAgentVoiceInput();
+                return;
+            }
+            agentVoiceInput.maxTimer = setTimeout(() => stopAgentVoiceInput(), 115000);
+        } catch (error) {
+            closeAgentVoiceHud();
+            resetAgentVoiceInput();
+            setAttachmentStatus(`录音启动失败：${error.message}`);
         }
     }
+
+    async function stopAgentVoiceInput() {
+        const client = agentVoiceInput.client;
+        if (!client || agentVoiceInput.stopping) return;
+        if (agentVoiceInput.starting) {
+            agentVoiceInput.releaseRequested = true;
+            return;
+        }
+        agentVoiceInput.hud?.transcribing();
+        agentVoiceInput.stopping = true;
+        const initialText = agentVoiceInput.initialText;
+        const input = document.getElementById('user-input');
+        const hasVoiceHud = Boolean(agentVoiceInput.hud);
+        if (input) input.placeholder = hasVoiceHud ? '' : '正在识别…';
+        setAttachmentStatus(hasVoiceHud ? '' : '正在识别语音…');
+        try {
+            const result = await client.stop();
+            const text = String(result?.text || '').trim();
+            resetAgentVoiceInput();
+            if (!text) {
+                setAttachmentStatus('没有识别到语音内容');
+                return;
+            }
+            if (input) {
+                input.value = initialText && text ? `${initialText} ${text}` : text;
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+                input.focus();
+            }
+            if (!checkLogin()) {
+                setAttachmentStatus('语音已转为文字，发送前请先登录');
+            } else {
+                setAttachmentStatus('');
+            }
+        } catch (error) {
+            resetAgentVoiceInput();
+            setAttachmentStatus(`语音识别失败：${error.message}`);
+        }
+    }
+
+    function setupAgentInputVoice(input) {
+        if (!input || input.dataset.voiceBound) return;
+        input.dataset.voiceBound = '1';
+        input.title = '长按输入框语音输入';
+        input.setAttribute('aria-label', '长按输入框语音输入');
+        const releasePointer = pointerId => {
+            try {
+                input.releasePointerCapture?.(pointerId);
+            } catch (error) {
+                // Ignore pointer capture release failures.
+            }
+        };
+        const clearHold = () => {
+            if (agentVoiceInput.timer) {
+                clearTimeout(agentVoiceInput.timer);
+                agentVoiceInput.timer = null;
+            }
+            if (agentVoiceInput.pointerId !== null) {
+                releasePointer(agentVoiceInput.pointerId);
+                agentVoiceInput.pointerId = null;
+            }
+        };
+
+        input.addEventListener('pointerdown', event => {
+            if (event.button !== undefined && event.button !== 0) return;
+            if (agentVoiceInput.active || agentVoiceInput.starting || agentVoiceInput.stopping) return;
+            clearHold();
+            agentVoiceInput.pointerId = event.pointerId;
+            agentVoiceInput.holdStartX = event.clientX;
+            agentVoiceInput.holdStartY = event.clientY;
+            agentVoiceInput.releaseRequested = false;
+            agentVoiceInput.pendingAction = null;
+            try {
+                input.setPointerCapture?.(event.pointerId);
+            } catch (error) {
+                // Synthetic/expired pointer ids cannot be captured; recording still works.
+            }
+            agentVoiceInput.timer = setTimeout(() => {
+                agentVoiceInput.timer = null;
+                beginAgentVoiceInput();
+            }, AGENT_VOICE_LONG_PRESS_MS);
+        });
+
+        // 上滑是语音手势，不取消长按；横向拖动（选词）或明显下滑才放弃。
+        input.addEventListener('pointermove', event => {
+            if (!agentVoiceInput.timer) return;
+            const dx = event.clientX - agentVoiceInput.holdStartX;
+            const dy = event.clientY - agentVoiceInput.holdStartY;
+            if (dy > 28 || (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy))) clearHold();
+        });
+
+        input.addEventListener('pointerup', event => {
+            if (agentVoiceInput.hud) return;
+            clearHold();
+            releasePointer(event.pointerId);
+            if (agentVoiceInput.starting) {
+                agentVoiceInput.releaseRequested = true;
+                return;
+            }
+            if (agentVoiceInput.active) stopAgentVoiceInput();
+        });
+
+        input.addEventListener('pointercancel', event => {
+            if (agentVoiceInput.hud) return;
+            clearHold();
+            releasePointer(event.pointerId);
+            if (agentVoiceInput.active || agentVoiceInput.starting) {
+                resetAgentVoiceInput({ focus: false });
+                setAttachmentStatus('');
+            }
+        });
+
+        input.addEventListener('contextmenu', event => {
+            if (agentVoiceInput.timer || agentVoiceInput.active || agentVoiceInput.starting || agentVoiceInput.hud) {
+                event.preventDefault();
+            }
+        });
+
+        // 长按/录音期间禁止页面跟着手指滚动，否则浏览器会抛 pointercancel，
+        // 表现为“上滑一点就取消录音并弹出键盘”。
+        window.addEventListener('touchmove', event => {
+            if (!(agentVoiceInput.timer || agentVoiceInput.active || agentVoiceInput.starting || agentVoiceInput.hud)) return;
+            if (event.cancelable) event.preventDefault();
+        }, { passive: false, capture: true });
+    }
+
+    /**
+     * 绑定事件
+     */
 
     /**
      * 绑定事件
@@ -2679,8 +3043,9 @@
         // 输入框
         const inputElement = document.getElementById('user-input');
         if (inputElement) {
-            inputElement.addEventListener('keypress', handleKeyPress);
+            inputElement.addEventListener('keydown', handleKeyPress);
             inputElement.addEventListener('input', refreshSendButtonState);
+            setupAgentInputVoice(inputElement);
         }
 
         bindAttachmentEvents();
@@ -2812,10 +3177,19 @@
     async function syncAgentHistoryFromRemote() {
         if (!checkLogin() || agentHistorySyncPromise) return;
         agentHistorySyncPromise = (async () => {
+            const syncStartedAt = Date.now();
             const currentIdBefore = window.historyManager.getCurrentChatId();
             const signatureBefore = getChatSyncSignature(currentIdBefore);
             const result = await window.historyManager.syncFromBackend({ checkVersion: true });
             if (!result?.remoteChanged) return;
+            if (lastUserChatSelectionAt > syncStartedAt || (lastUserChatSelectionAt && Date.now() - lastUserChatSelectionAt < 5000)) {
+                updateHistoryUI();
+                return;
+            }
+            if (isEngineeringModeActive()) {
+                updateHistoryUI();
+                return;
+            }
             const history = window.historyManager.getChatHistory();
             const currentId = window.historyManager.getCurrentChatId();
             updateHistoryUI();
@@ -2848,18 +3222,28 @@
         if (!checkLogin()) {
             window.chatUI.clearMessages();
             selectedChatIds.clear();
-            const historyList = document.getElementById('chat-history-list');
-            if (historyList) historyList.innerHTML = '';
+            updateHistoryUI();
             updateAgentUsageBadge();
             return;
         }
 
+        const syncStartedAt = Date.now();
         try {
             await window.historyManager.syncFromBackend({ checkVersion: true });
         } catch (error) {
             console.warn('Failed to sync chat history from backend.', error);
         }
         updateAgentUsageBadge();
+        if (lastUserChatSelectionAt > syncStartedAt || (lastUserChatSelectionAt && Date.now() - lastUserChatSelectionAt < 5000)) {
+            updateHistoryUI();
+            updateAgentUsageBadge();
+            return;
+        }
+        if (isEngineeringModeActive()) {
+            updateHistoryUI();
+            updateAgentUsageBadge();
+            return;
+        }
         const history = window.historyManager.getChatHistory();
         recoverDurableRunsIntoHistory();
         selectedChatIds.clear();
@@ -2881,6 +3265,10 @@
     function initChatFunctions() {
         // 初始化 UI
         window.chatUI.init();
+        // 先立即铺欢迎面板，不要等账号历史同步完成才把系统提示换掉。
+        window.chatUI.clearMessages();
+        window.chatUI.syncWelcomeMode?.();
+        closeAgentSidebar();
 
         if (window.agentPluginPanel) {
             window.agentPluginPanel.init();
@@ -2919,6 +3307,7 @@
         // 登录后才能加载该账号的历史与 Agent
         startAgentHistorySync();
         refreshAgentForCurrentAccount();
+        if (!checkLogin()) seedGuestHistoryTemplates();
     }
 
     /**

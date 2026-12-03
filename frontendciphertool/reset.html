@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>正在清理旧缓存</title>
+  <style>
+    html,body{height:100%;margin:0;background:#081018;color:#dff8ff;font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    main{min-height:100%;display:flex;align-items:center;justify-content:center;padding:32px;text-align:center}
+    p{max-width:420px}
+  </style>
+</head>
+<body>
+  <main><p>正在清理旧缓存并重新打开首页…<br>只清缓存，不会删除聊天记录。</p></main>
+  <script>
+    (async function () {
+      try {
+        var regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map(function (r) { return r.unregister(); }));
+      } catch (e) {}
+      try {
+        var keys = await caches.keys();
+        await Promise.all(keys.map(function (k) { return caches.delete(k); }));
+      } catch (e) {}
+      location.replace('/?v=20261130-54');
+    })();
+  </script>
+</body>
+</html>

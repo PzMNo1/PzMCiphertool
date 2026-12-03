@@ -106,6 +106,103 @@
         return status === 'completed' || status === 'failed' || status === 'cancelled';
     }
 
+    function isEngineeringMode() {
+        try {
+            if (typeof window.historyManager?.isEngineeringMode === 'function') {
+                return Boolean(window.historyManager.isEngineeringMode());
+            }
+            return document.body.classList.contains('pzm-engineering-mode');
+        } catch (error) {
+            return false;
+        }
+    }
+
+    function engineeringTaskType(text) {
+        const value = String(text || '').toLowerCase();
+        if (/ppt|幻灯片|演示文稿/.test(value)) return 'ppt';
+        if (/word|docx|文档|报告/.test(value)) return 'docx';
+        if (/excel|xlsx|表格|工作表/.test(value)) return 'xlsx';
+        if (/pdf/.test(value)) return 'pdf';
+        if (/代码|构建|程序|脚本|code|build|测试/.test(value)) return 'code';
+        if (/网页|网站|html|web/.test(value)) return 'web';
+        return 'auto';
+    }
+
+    function formatFileSize(size) {
+        const value = Number(size) || 0;
+        if (value < 1024) return `${value} B`;
+        if (value < 1024 * 1024) return `${(value / 1024).toFixed(1)} KB`;
+        return `${(value / 1024 / 1024).toFixed(2)} MB`;
+    }
+
+    async function downloadEngineeringFile(jobId, name) {
+        if (!jobId || !name) return;
+        try {
+            const response = await fetch(apiUrl(`/api/agent-jobs/${encodeURIComponent(jobId)}/files/${encodeURIComponent(name)}`), {
+                headers: { Accept: 'application/octet-stream', ...authHeaders() }
+            });
+            if (!response.ok) throw new Error('下载失败');
+            const blob = await response.blob();
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = name;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+        } catch (error) {
+            console.warn('[AgentJobClient] 文件下载失败', error);
+        }
+    }
+
+    function renderEngineeringFiles(container, files, jobId) {
+        const element = container?.element || container;
+        if (!element || !jobsContainFiles(files) || !jobId) return;
+        const list = files.filter(file => file && file.name);
+        const existing = element.querySelector('.agent-engineering-files');
+        if (existing) {
+            if (existing.getAttribute('data-job-id') === String(jobId)) return;
+            existing.remove();
+        }
+        const wrap = document.createElement('div');
+        wrap.className = 'agent-engineering-files';
+        wrap.setAttribute('data-job-id', String(jobId));
+        const title = document.createElement('div');
+        title.className = 'agent-engineering-files-title';
+        title.textContent = '交付文件';
+        wrap.appendChild(title);
+        list.forEach(file => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'agent-engineering-file';
+            button.title = `下载 ${file.name}`;
+            const name = document.createElement('span');
+            name.className = 'agent-engineering-file-name';
+            name.textContent = file.name;
+            const size = document.createElement('span');
+            size.className = 'agent-engineering-file-size';
+            size.textContent = formatFileSize(file.size);
+            const action = document.createElement('span');
+            action.className = 'agent-engineering-file-action';
+            action.textContent = '下载';
+            button.appendChild(name);
+            button.appendChild(size);
+            button.appendChild(action);
+            button.addEventListener('click', () => downloadEngineeringFile(jobId, file.name));
+            wrap.appendChild(button);
+        });
+        element.appendChild(wrap);
+    }
+
+    function cleanEngineeringContent(value) {
+        return String(value || '').replace(/\[([^\]]+)\]\((?:\\.\/)?deliverables\/[^)\s]+\)/g, '$1');
+    }
+
+    function jobsContainFiles(files) {
+        return Array.isArray(files) && files.some(file => file && file.name);
+    }
+
     class JobUnavailableError extends Error {
         constructor(message) {
             super(message || '后台任务接口不可用');
@@ -222,6 +319,18 @@
             }
         })();
         return STATE.activePromise;
+    }
+
+    async function fetchJobHistory() {
+        if (!isLoggedIn()) return [];
+        const response = await fetch(apiUrl('/api/agent-jobs/history'), {
+            headers: { Accept: 'application/json', ...authHeaders() }
+        });
+        const { payload } = await parseResponse(response);
+        if (!response.ok || payload?.success === false) {
+            throw new Error(payload?.message || `查询任务状态失败：HTTP ${response.status}`);
+        }
+        return Array.isArray(payload?.data) ? payload.data : [];
     }
 
     async function acknowledgeJob(jobId) {
@@ -469,6 +578,15 @@
 
     function buildTerminalPatch(view) {
         const result = view.result || {};
+        if (view.kind === 'engineering') {
+            return {
+                status: view.status === 'completed' ? 'completed' : (view.status === 'cancelled' ? 'interrupted' : 'error'),
+                content: cleanEngineeringContent(result.content || view.content || ''),
+                files: Array.isArray(result.files) ? result.files : undefined,
+                engineering_job_id: view.id,
+                error_message: view.error || undefined
+            };
+        }
         if (view.kind === 'image') {
             return {
                 status: view.status === 'completed' ? 'completed' : (view.status === 'cancelled' ? 'interrupted' : 'error'),
@@ -500,6 +618,8 @@
         if (patch.content && String(message.content || '') !== String(patch.content || '')) return false;
         if (patch.images && (!Array.isArray(message.images) || message.images.length !== patch.images.length)) return false;
         if (patch.videos && (!Array.isArray(message.videos) || message.videos.length !== patch.videos.length)) return false;
+        if (patch.files && (!Array.isArray(message.files) || message.files.length !== patch.files.length)) return false;
+        if (patch.engineering_job_id && message.engineering_job_id !== patch.engineering_job_id) return false;
         return true;
     }
 
@@ -617,6 +737,14 @@
             // 本页正在跑的 run 由 runAgentJob/runMediaJob 直接驱动；main.js 会在切走再切回时
             // 把活跃运行的容器引用搬到新 DOM，这里不能再起第二个轮询把旧容器当成现场。
             if (record.live) return;
+            if (record.view?.kind === 'engineering') {
+                if (isTerminal(record.view?.status)) {
+                    loadTerminalAndApply(record, rendered, chatUI);
+                } else {
+                    attachEngineeringJob(record, rendered, chatUI);
+                }
+                return;
+            }
             if (isTerminal(record.view?.status)) {
                 loadTerminalAndApply(record, rendered, chatUI);
                 return;
@@ -627,8 +755,45 @@
             handle(existing);
             return;
         }
+        // 工程消息可能已从 active 列表里被认领/清理，但 history 里仍带着 job id；直接按 id 接回。
+        if (msg.engineering_job_id) {
+            const record = registerJob({
+                id: msg.engineering_job_id,
+                kind: 'engineering',
+                chatId,
+                messageId,
+                status: msg.status || 'running',
+                createdAt: msg.created_at
+            });
+            if (record) {
+                handle(record);
+                return;
+            }
+        }
         // 历史里显示为 running/recoverable 的消息才值得查后台任务；已完成的消息不打扰。
         if (msg.status !== 'running' && msg.status !== 'recoverable') return;
+        if (msg.status === 'running' && !msg.engineering_job_id && isEngineeringMode()) {
+            // 旧版工程任务在取消/清理后没有留下 job id，active 里也查不到；标记为中断，避免永远转圈。
+            fetchActiveJobs().then(() => {
+                if (getJobRecord(chatId, messageId)) return;
+                try {
+                    const patch = {
+                        status: 'interrupted',
+                        content: msg.content || '任务已中断。',
+                        error_message: '任务已中断'
+                    };
+                    const updated = window.historyManager?.updateMessage?.(chatId, messageId, patch);
+                    const message = updated || window.historyManager?.getMessage?.(chatId, messageId);
+                    if (message && rendered?.element?.parentElement && ORIGINAL_DISPLAY_MESSAGE) {
+                        const fresh = ORIGINAL_DISPLAY_MESSAGE.call(chatUI, message);
+                        rendered.element.replaceWith(fresh.element);
+                    }
+                } catch (error) {
+                    // ignore
+                }
+            }).catch(() => {});
+            return;
+        }
         fetchActiveJobs().then(() => handle(getJobRecord(chatId, messageId))).catch(() => {});
     }
 
@@ -756,9 +921,11 @@
                 STATE.jobsByMessage.delete(keyOf(record.view.chatId, record.view.messageId));
             }
         }
-        // 重新进入网页时如果当前是空会话，自动打开最后一个仍在跑/未认领任务所在的会话，
-        // 否则用户会停在欢迎面板，看不到后台任务已经跑到哪一步。
-        const target = list.find(item => item?.status === 'running') || list.find(item => item && !item.acknowledged);
+        // 工程任务要留在历史里让用户自己点开；进入工程模式时更应该先看到欢迎面板，
+        // 所以不要用工程任务自动打开会话。
+        if (isEngineeringMode()) return;
+        const target = list.find(item => item?.status === 'running' && item.kind !== 'engineering')
+            || list.find(item => item && item.kind !== 'engineering' && !item.acknowledged);
         if (target?.chatId) {
             const current = currentChatId();
             const currentMessages = window.historyManager?.getMessages?.(current) || [];
@@ -912,6 +1079,93 @@
         });
     }
 
+
+    function runEngineeringJob(record, options) {
+        const chatUI = resolveChatUI(options.ui) || window.chatUI;
+        const job = record.view;
+        record.live = true;
+        record.container = options.container;
+        record.attachedChatUI = chatUI;
+        return new Promise((resolve, reject) => {
+            let settled = false;
+            const finish = (error, value) => {
+                if (settled) return;
+                settled = true;
+                record.live = false;
+                if (record.monitor) record.monitor.stop();
+                if (error) reject(error);
+                else resolve(value);
+            };
+            const monitor = monitorJob(record, {
+                signal: options.signal,
+                onTerminal: view => {
+                    if (view.status === 'completed') {
+                        const result = view.result || {};
+                        const content = cleanEngineeringContent(result.content || view.content || '');
+                        const files = Array.isArray(result.files) ? result.files : [];
+                        try {
+                            chatUI?.updateContent?.(record.container, content);
+                        } catch (error) {
+                            // ignore
+                        }
+                        renderEngineeringFiles(record.container, files, view.id);
+                        finish(null, { content, files, engineering_job_id: view.id });
+                        // main.js 会在 run 返回后落盘正文；再补一次 files/job id，保证重进网页仍能下载。
+                        window.setTimeout(() => {
+                            try {
+                                window.historyManager?.updateMessage?.(view.chatId, view.messageId, {
+                                    files,
+                                    engineering_job_id: view.id
+                                });
+                            } catch (error) {
+                                // ignore
+                            }
+                        }, 0);
+                    } else if (view.status === 'cancelled') {
+                        finish(new DOMException('Aborted', 'AbortError'));
+                    } else {
+                        finish(new Error(view.error || '工程任务执行失败'));
+                    }
+                },
+                onError: error => finish(error)
+            });
+            record.monitor = monitor;
+            if (options.signal) {
+                const onAbort = () => {
+                    cancelJob(job.id);
+                    finish(new DOMException('Aborted', 'AbortError'));
+                };
+                if (options.signal.aborted) onAbort();
+                else options.signal.addEventListener('abort', onAbort, { once: true });
+            }
+        });
+    }
+
+    function attachEngineeringJob(record, rendered, chatUI) {
+        const monitor = monitorJob(record, {
+            onTerminal: () => {
+                loadTerminalAndApply(record, rendered, chatUI);
+            },
+            onError: error => {
+                console.warn('[AgentJobClient] 工程任务轮询失败', error);
+                if (error?.name === 'JobUnavailableError' && /任务不存在/.test(error.message)) {
+                    try {
+                        const patch = { status: 'interrupted', error_message: '任务已结束或清理' };
+                        const updated = window.historyManager?.updateMessage?.(record.view.chatId, record.view.messageId, patch);
+                        const message = updated || window.historyManager?.getMessage?.(record.view.chatId, record.view.messageId);
+                        if (message && rendered?.element?.parentElement) {
+                            const fresh = ORIGINAL_DISPLAY_MESSAGE.call(chatUI, message);
+                            rendered.element.replaceWith(fresh.element);
+                        }
+                    } catch (replaceError) {
+                        // ignore
+                    }
+                }
+            }
+        });
+        record.monitor = monitor;
+    }
+
     function installAgentRuntimePatch() {
         const Runtime = window.AgentRuntime;
         if (!Runtime || Runtime.__agentJobPatched) return Boolean(Runtime);
@@ -924,6 +1178,44 @@
             const running = runningAssistantMessage(chatId);
             if (!chatId || !running) {
                 return originalRun.call(this, options);
+            }
+            if (isEngineeringMode()) {
+                let submitted = false;
+                try {
+                    const payload = {
+                        userMessage: String(options.userMessage || ''),
+                        messages: (Array.isArray(options.messages) ? options.messages : [])
+                            .slice(-12)
+                            .map(item => ({
+                                role: item?.role === 'assistant' ? 'assistant' : 'user',
+                                content: typeof item?.content === 'string' ? item.content : ''
+                            }))
+                            .filter(item => item.content.trim()),
+                        taskType: engineeringTaskType(options.userMessage),
+                        attachmentContext: String(options.toolContext?.attachmentContext || '').slice(0, 20000)
+                    };
+                    const view = await submitJob('engineering', chatId, running.messageId, payload);
+                    submitted = true;
+                    try {
+                        // 先把 job id 写进这条 assistant 消息，刷新/重进网页才能接回这条任务。
+                        window.historyManager?.updateMessage?.(chatId, running.messageId, {
+                            engineering_job_id: view.id,
+                            status: 'running'
+                        });
+                    } catch (error) {
+                        // ignore
+                    }
+                    const record = getJobRecord(chatId, running.messageId);
+                    if (!record) throw new JobUnavailableError('任务登记失败');
+                    return await runEngineeringJob(record, {
+                        ui: this.ui,
+                        container: options.container,
+                        signal: options.signal
+                    });
+                } catch (error) {
+                    if (!submitted) return originalRun.call(this, options);
+                    throw error;
+                }
             }
             // 先判档位再决定在哪里执行。chat 档复用这次判定留在页面；研究档交给后台进程，
             // 页面关掉/刷新都不会中断任务。
@@ -1179,10 +1471,16 @@
         start();
     }
 
+    window.PZMEngineeringFiles = {
+        render: renderEngineeringFiles,
+        download: downloadEngineeringFile
+    };
+
     window.AgentJobClient = {
         submit: submitJob,
         get: getJob,
         active: fetchActiveJobs,
+        history: fetchJobHistory,
         resume: resumeAllJobs,
         resumeMessage,
         cancel: cancelJob,
