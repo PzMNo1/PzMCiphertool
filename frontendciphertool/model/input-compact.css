@@ -111,3 +111,44 @@ body #agent-textarea {
   color: #ffb15e !important;
   text-shadow: 0 0 10px rgba(255, 150, 60, 0.7);
 }
+
+
+/* 导入菜单：透明面板 + 绿色发光按钮（与右下角 .cyber-button 一致） */
+.attachment-menu {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  padding: 0 !important;
+  min-width: 0 !important;
+}
+
+.attachment-menu.active {
+  gap: 8px !important;
+}
+
+.attachment-menu button {
+  width: 100% !important;
+  min-width: 96px !important;
+  height: 34px !important;
+  padding: 0 12px !important;
+  background: transparent !important;
+  border: 2px solid #2ecc71 !important;
+  border-radius: 6px !important;
+  color: var(--text) !important;
+  font-size: 0.8rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 1px !important;
+  text-align: center !important;
+  text-transform: none !important;
+  box-shadow: 0 0 8px rgba(46, 204, 113, 0.5), inset 0 0 4px rgba(46, 204, 113, 0.5) !important;
+  transition: all 0.3s ease !important;
+}
+
+.attachment-menu button:hover {
+  background: rgba(46, 204, 113, 0.08) !important;
+  border-color: #2ecc71 !important;
+  color: #eafff2 !important;
+  box-shadow: 0 0 14px rgba(46, 204, 113, 0.65), inset 0 0 6px rgba(46, 204, 113, 0.3) !important;
+}
