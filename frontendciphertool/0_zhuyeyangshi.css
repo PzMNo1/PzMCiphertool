@@ -525,6 +525,14 @@ textarea {
   max-height: 50px;
 }
 
+/* 收起状态下的搜索框虽然不可见，但仍会参与命中测试；点按侧边栏展开时
+   落点可能正好压在它上面，误聚焦并弹出手机键盘。收起时禁用其指针事件，
+   展开手势期间再加锁，等展开动画结束后才允许搜索框接收点按。 */
+.sidebar:not(:hover):not(.sidebar-pinned) .sidebar-search,
+.sidebar.sidebar-search-guard .sidebar-search {
+  pointer-events: none;
+}
+
 #cardSearch,
 .author-interview-search-input {
   width: 100%;
