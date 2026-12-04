@@ -1,30 +1,23 @@
-<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+<svg width="64" height="64" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="cyber-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#00f2ff;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#ff00ff;stop-opacity:1" />
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#828282"/>
+      <stop offset="42%" stop-color="#4a4a4a"/>
+      <stop offset="100%" stop-color="#191919"/>
     </linearGradient>
-    
-    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
-      <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
-      <feMerge>
-        <feMergeNode in="coloredBlur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
+    <linearGradient id="sheen" x1="0%" y1="0%" x2="35%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.20"/>
+      <stop offset="34%" stop-color="#ffffff" stop-opacity="0.02"/>
+      <stop offset="68%" stop-color="#000000" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.24"/>
+    </linearGradient>
+    <filter id="glowW" x="-45%" y="-45%" width="190%" height="190%"><feGaussianBlur stdDeviation="18"/></filter>
+    <filter id="glowC" x="-70%" y="-70%" width="240%" height="240%"><feGaussianBlur stdDeviation="42"/></filter>
   </defs>
-
-  <rect width="64" height="64" rx="16" fill="#0a0a12"/>
-
-  <path d="M14 48 L14 18 L32 40 L50 18 L50 48" 
-        fill="none" 
-        stroke="url(#cyber-grad)" 
-        stroke-width="5" 
-        stroke-linecap="round" 
-        stroke-linejoin="round"
-        filter="url(#glow)" />
-        
-  <circle cx="14" cy="18" r="2" fill="#fff" />
-  <circle cx="50" cy="18" r="2" fill="#fff" />
-  <circle cx="32" cy="40" r="2" fill="#fff" />
+  <rect width="512" height="512" rx="112.64" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="112.64" fill="url(#sheen)"/>
+  <g opacity="0.55" filter="url(#glowC)"><path d="M89.12 106.00L187.58 106.00L255.90 266.55L324.62 106.00L422.88 106.00L422.88 406.00L349.74 406.00L349.74 186.58L280.61 348.33L231.59 348.33L162.46 186.58L162.46 406.00L89.12 406.00Z" fill="#2eccbf"/></g>
+  <g filter="url(#glowW)"><path d="M89.12 106.00L187.58 106.00L255.90 266.55L324.62 106.00L422.88 106.00L422.88 406.00L349.74 406.00L349.74 186.58L280.61 348.33L231.59 348.33L162.46 186.58L162.46 406.00L89.12 406.00Z" fill="#ffffff"/></g>
+  <path d="M89.12 106.00L187.58 106.00L255.90 266.55L324.62 106.00L422.88 106.00L422.88 406.00L349.74 406.00L349.74 186.58L280.61 348.33L231.59 348.33L162.46 186.58L162.46 406.00L89.12 406.00Z" fill="#ffffff"/>
+  <rect x="1.5" y="1.5" width="509" height="509" rx="111.5" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="3"/>
 </svg>
