@@ -118,6 +118,7 @@
             // 强制重绘
             modal.offsetHeight;
             modal.classList.add('active');
+            document.body.classList.add('pzm-auth-modal-open');
             showMessage('');
         }
     }
@@ -126,6 +127,7 @@
         const modal = document.getElementById('authModal');
         if (modal) {
             modal.classList.remove('active');
+            document.body.classList.remove('pzm-auth-modal-open');
             setTimeout(() => {
                 modal.style.display = 'none';
             }, 300); // 等待动画结束

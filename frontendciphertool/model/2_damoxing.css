@@ -3635,6 +3635,16 @@ pre.markdown-code-block[data-mermaid-state="error"] {
   display: block;
 }
 
+/* 插件面板打开时收起 agentmaster 悬浮球 */
+body.pzm-plugin-panel-open #agent-orb {
+  display: none !important;
+}
+
+/* 作图 / 视频模式下隐藏插件切换入口 */
+body .input-actions.image-mode-only #agent-plugin-btn {
+  display: none !important;
+}
+
 .agent-plugin-head {
   display: flex;
   align-items: center;
