@@ -22,6 +22,31 @@ if (sidebar && sidebarPinBtn) {
     });
 }
 
+// 手机上点按收起状态的侧边栏会先触发 :hover 展开。展开动画期间搜索框会
+// 移动到手指落点附近，浏览器随后补发的 mousedown/click 可能落到搜索框上，
+// 导致同一次点按误聚焦搜索框并弹出键盘。手势从收起状态开始时先锁住搜索框
+// 的指针事件，等展开动画结束后再放开；已展开时的点按不受影响。
+if (sidebar) {
+    const sidebarSearchWrap = sidebar.querySelector('.sidebar-search');
+    if (sidebarSearchWrap) {
+        let searchGuardTimer = 0;
+        const releaseSearchGuard = () => {
+            sidebar.classList.remove('sidebar-search-guard');
+            clearTimeout(searchGuardTimer);
+        };
+        sidebar.addEventListener('pointerdown', function () {
+            // 搜索框已经可见（侧边栏已展开）时，尊重用户对搜索框的直接点按。
+            if (parseFloat(window.getComputedStyle(sidebarSearchWrap).opacity) > 0.05) {
+                releaseSearchGuard();
+                return;
+            }
+            sidebar.classList.add('sidebar-search-guard');
+            clearTimeout(searchGuardTimer);
+            searchGuardTimer = setTimeout(releaseSearchGuard, 480);
+        }, true);
+    }
+}
+
 
 
 
