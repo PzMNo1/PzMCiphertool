@@ -152,6 +152,8 @@
             if (!this.root) return this;
             this.root.classList.add('open');
             this.root.setAttribute('aria-hidden', 'false');
+            // 面板打开时收起 agentmaster 悬浮球，避免和面板重叠
+            document.body.classList.add('pzm-plugin-panel-open');
             return this.refresh();
         }
 
@@ -159,6 +161,7 @@
             if (!this.root) return this;
             this.root.classList.remove('open');
             this.root.setAttribute('aria-hidden', 'true');
+            document.body.classList.remove('pzm-plugin-panel-open');
             return this;
         }
 
