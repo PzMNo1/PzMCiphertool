@@ -4,7 +4,7 @@
 
 ## 功能
 
-- 启动即打开线上站点，桌面图标名「泡面工具箱」。
+- 启动即打开线上站点，桌面图标名「M Agent」。
 - 网页登录态、localStorage、Cookie 与浏览器一致（WebView 独立存储）。
 - 支持网页里的文件选择（相册/文件）、相机/麦克风权限申请、JavaScript 弹窗。
 - 支持下载：普通 http(s) 下载走系统 DownloadManager；生成图片/视频常见的 `blob:`、`data:` 下载会保存到「下载/PzMTool」。
