@@ -909,3 +909,14 @@
         transition: none !important;
     }
 }
+
+/* 登录弹窗打开时收起 agentmaster（悬浮球与对话框），避免遮挡登录表单 */
+body.pzm-auth-modal-open #agent-master-wrapper {
+    display: none !important;
+}
+
+/* 侧边栏展开（悬停或固定）时同样收起 agentmaster，避免遮挡侧边栏 */
+body:has(.sidebar:hover) #agent-master-wrapper,
+body:has(.sidebar.sidebar-pinned) #agent-master-wrapper {
+    display: none !important;
+}
