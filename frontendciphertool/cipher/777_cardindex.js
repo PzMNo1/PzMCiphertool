@@ -226,6 +226,18 @@
         { name: 'secp256k1', value: 'secp256k1', hint: '比特币曲线' },
         { name: 'P-256', value: 'p256', hint: 'NIST P-256' }
       ]
+    },
+    {
+      label: '生物序列转换',
+      cardBadge: '生物序列转换 Bio Sequence Convert',
+      selectId: 'bioConvertMode',
+      items: [
+        { name: '反向互补', value: 'revcomp', hint: 'A↔T、C↔G 后反向读取' },
+        { name: '互补', value: 'complement', hint: '只取互补链' },
+        { name: '转录 mRNA', value: 'transcribe', hint: 'DNA 的 T → U' },
+        { name: '翻译蛋白质', value: 'translate', hint: '标准遗传密码，* = 终止' },
+        { name: '转录 + 翻译', value: 'all', hint: '一步看 mRNA 和蛋白质' }
+      ]
     }
   ];
 

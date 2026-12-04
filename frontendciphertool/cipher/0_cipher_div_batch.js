@@ -130,6 +130,21 @@
             <div class="result" id="dnaResult"></div>
         </div>
 
+        <!-- 生物序列转换：DNA / RNA / 蛋白质 -->
+        <div class="card">
+            <div class="badge">生物序列转换 Bio Sequence Convert</div>
+            <div class="grid-full">
+                <select id="bioConvertMode">
+                    <option value="revcomp">反向互补</option>
+                    <option value="complement">互补</option>
+                    <option value="transcribe">转录 mRNA（T→U）</option>
+                    <option value="translate">翻译蛋白质</option>
+                    <option value="all">转录 + 翻译</option>
+                </select>
+            </div>
+            <div class="result" id="bioConvertResult"></div>
+        </div>
+
         <!-- V字键盘密码 -->
         <div class="card">
             <div class="badge">V字键盘 V-Keyboard</div>
@@ -1080,6 +1095,7 @@
     './cipher/22_double_transposition.js',
     './cipher/24_keyboard_layout.js',
     './cipher/25_ecc_calc.js',
+    './cipher/26_bio_convert.js',
     './cipher/777_cardindex.js',
     './cipher/10_analyze_cards.js',
     './cipher/999_fenxi_funtion.js',

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>生物研发工具导航 · Bio R&amp;D Toolbox</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    color: #dff4fb;
+    background:
+      radial-gradient(ellipse at 12% 0%, rgba(61, 255, 160, .10), transparent 42%),
+      radial-gradient(ellipse at 88% 8%, rgba(64, 224, 255, .10), transparent 44%),
+      linear-gradient(160deg, #02090c 0%, #04131a 45%, #04070d 100%);
+    font-family: 'Segoe UI', system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    line-height: 1.65;
+  }
+  a { color: inherit; }
+  .wrap { width: min(1180px, 100%); margin: 0 auto; padding: 36px 18px 58px; }
+  .hero { text-align: center; padding: 12px 0 6px; }
+  .kicker { margin: 0 0 10px; color: #5fd6c6; font-size: .66rem; letter-spacing: .34em; }
+  h1 {
+    margin: 0 0 10px;
+    color: #fff;
+    font-size: clamp(1.65rem, 4.6vw, 2.9rem);
+    letter-spacing: .12em;
+    font-weight: 800;
+    text-shadow: 0 0 8px #fff, 0 0 28px rgba(46, 204, 191, .75), 0 0 60px rgba(46, 204, 170, .4);
+  }
+  .sub { max-width: 760px; margin: 0 auto 16px; color: #9db8c9; font-size: .9rem; }
+  .banner {
+    max-width: 860px; margin: 18px auto 0; padding: 12px 16px;
+    border: 1px solid rgba(245, 197, 66, .35); border-radius: 12px;
+    background: rgba(245, 197, 66, .06); color: #e8d9a8; font-size: .8rem; text-align: left;
+  }
+  .banner b { color: #ffe9a8; }
+  .paths { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 26px 0 8px; }
+  .path {
+    padding: 14px 16px; border: 1px solid rgba(64, 224, 255, .18); border-radius: 12px;
+    background: linear-gradient(160deg, rgba(7, 19, 28, .92), rgba(5, 12, 20, .8));
+  }
+  .path b { display: block; color: #bff6ff; font-size: .86rem; margin-bottom: 4px; }
+  .path span { color: #8fa8b8; font-size: .76rem; }
+  .path em { display: block; margin-top: 6px; color: #3dffa0; font-style: normal; font-size: .68rem; }
+  section.group { margin-top: 28px; }
+  h2 {
+    margin: 0 0 10px; color: #eafcff; font-size: 1.02rem; letter-spacing: .08em;
+    padding-left: 10px; border-left: 3px solid rgba(61, 255, 160, .7);
+  }
+  h2 small { color: #6d8798; font-weight: 400; font-size: .68rem; letter-spacing: .04em; margin-left: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; }
+  .tool {
+    display: flex; flex-direction: column; gap: 3px; min-height: 100px;
+    padding: 12px 14px; text-decoration: none;
+    border: 1px solid rgba(64, 224, 255, .14); border-radius: 10px;
+    background: rgba(6, 18, 26, .72);
+    transition: border-color .18s ease, background .18s ease, transform .18s ease;
+  }
+  .tool:hover, .tool:focus-visible {
+    border-color: rgba(61, 255, 160, .6); background: rgba(61, 255, 160, .07);
+    transform: translateY(-1px); outline: none;
+  }
+  .tool b { color: #dff6ff; font-size: .86rem; }
+  .tool span { color: #8fa8b8; font-size: .74rem; }
+  .tool em { margin-top: auto; color: #5fd6c6; font-style: normal; font-size: .64rem; word-break: break-all; }
+  .note { color: #6d8798; font-size: .7rem; margin: 8px 0 0; }
+  .ability { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .ability div { padding: 14px 16px; border-radius: 12px; border: 1px solid rgba(64, 224, 255, .12); background: rgba(6, 18, 26, .6); }
+  .ability b { display: block; color: #bff6ff; font-size: .82rem; margin-bottom: 6px; }
+  .ability ul { margin: 0; padding-left: 18px; color: #9db8c9; font-size: .76rem; }
+  .ability li { margin: 3px 0; }
+  .warn {
+    margin-top: 26px; padding: 14px 16px; border-radius: 12px;
+    border: 1px solid rgba(255, 107, 107, .38); background: rgba(255, 107, 107, .06);
+    color: #f0c7c7; font-size: .78rem;
+  }
+  .warn b { color: #ffb3b3; }
+  footer { margin-top: 26px; padding-top: 14px; border-top: 1px solid rgba(64, 224, 255, .1); color: #5f7686; font-size: .66rem; text-align: center; }
+  @media (max-width: 700px) {
+    .wrap { padding: 26px 12px 44px; }
+    .ability { grid-template-columns: 1fr; }
+    h1 { letter-spacing: .06em; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <p class="kicker">BIO R&amp;D TOOLBOX</p>
+    <h1>生物研发工具导航</h1>
+    <p class="sub">从序列与结构，到疫苗免疫信息学、基因编辑、细胞分析和虚拟实验。先试真实工具，再决定深入哪条路线。</p>
+    <div class="banner">
+      <b>先说清楚：</b>本网站现在把 DNA/RNA/蛋白转换放在加密实验室经典区「生物序列转换」卡片里；它是序列工具，不是疫苗或细胞研发平台。下面这些才是真实研发中常用的软件、数据库和课程；软件只能做设计、预测和分析，不能替代湿实验、临床试验和合规审批。
+    </div>
+  </header>
+
+  <div class="paths">
+    <div class="path"><b>路线 A · 分子克隆</b><span>在电脑里读质粒、看元件、设计引物和构建体。</span><em>Benchling / SnapGene / Addgene</em></div>
+    <div class="path"><b>路线 B · 疫苗免疫信息学</b><span>从抗原蛋白出发，做表位预测、群体覆盖和构建体设计。</span><em>IEDB / NetMHCpan / VaxiJen</em></div>
+    <div class="path"><b>路线 C · 基因编辑与细胞</b><span>设计 guide、查细胞系、分析显微图像与单细胞数据。</span><em>CRISPOR / Cellosaurus / Scanpy</em></div>
+  </div>
+
+  <section class="group">
+    <h2>1. 分子克隆与质粒设计 <small>把序列变成可操作的构建体</small></h2>
+    <div class="grid">
+      <a class="tool" href="https://www.benchling.com/" target="_blank" rel="noopener"><b>Benchling</b><span>云端分子生物学工作台：序列编辑、质粒图谱、引物、CRISPR、电子实验记录；学术邮箱有免费版。</span><em>benchling.com</em></a>
+      <a class="tool" href="https://www.snapgene.com/" target="_blank" rel="noopener"><b>SnapGene</b><span>最常用的质粒查看/构建软件之一，支持模拟克隆、Gibson、PCR、测序比对；有免费 Viewer。</span><em>snapgene.com</em></a>
+      <a class="tool" href="https://www.addgene.org/" target="_blank" rel="noopener"><b>Addgene</b><span>非营利质粒库，可搜索真实质粒、下载图谱和序列，适合从已有构建体开始学。</span><em>addgene.org</em></a>
+      <a class="tool" href="https://nc3.neb.com/NEBcutter/" target="_blank" rel="noopener"><b>NEBcutter</b><span>限制性内切酶位点分析，检查质粒/片段该用哪些酶切。</span><em>nc3.neb.com/NEBcutter</em></a>
+      <a class="tool" href="https://www.ncbi.nlm.nih.gov/tools/primer-blast/" target="_blank" rel="noopener"><b>Primer-BLAST</b><span>NCBI 的引物设计/特异性检查工具，把引物放到基因组里验证。</span><em>ncbi.nlm.nih.gov/tools/primer-blast</em></a>
+      <a class="tool" href="https://primer3plus.com/" target="_blank" rel="noopener"><b>Primer3Plus</b><span>经典 Primer3 的网页界面，适合学习 PCR 引物参数和产物设计。</span><em>primer3plus.com</em></a>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2>2. 序列、基因组与蛋白结构 <small>查清楚你面对的是什么</small></h2>
+    <div class="grid">
+      <a class="tool" href="https://blast.ncbi.nlm.nih.gov/Blast.cgi" target="_blank" rel="noopener"><b>NCBI BLAST</b><span>序列相似性搜索的入口，查基因、蛋白、物种同源性。</span><em>blast.ncbi.nlm.nih.gov</em></a>
+      <a class="tool" href="https://www.ensembl.org/" target="_blank" rel="noopener"><b>Ensembl</b><span>基因组浏览器：基因结构、转录本、变异和比较基因组。</span><em>ensembl.org</em></a>
+      <a class="tool" href="https://www.uniprot.org/" target="_blank" rel="noopener"><b>UniProt</b><span>蛋白序列、功能注释、结构域和文献入口。</span><em>uniprot.org</em></a>
+      <a class="tool" href="https://www.rcsb.org/" target="_blank" rel="noopener"><b>PDB</b><span>实验解析的蛋白/核酸三维结构数据库，可下载结构并用 PyMOL 看。</span><em>rcsb.org</em></a>
+      <a class="tool" href="https://alphafold.ebi.ac.uk/" target="_blank" rel="noopener"><b>AlphaFold DB</b><span>大规模蛋白结构预测数据库，很多靶点可直接查预测结构。</span><em>alphafold.ebi.ac.uk</em></a>
+      <a class="tool" href="https://www.cgl.ucsf.edu/chimerax/" target="_blank" rel="noopener"><b>ChimeraX / PyMOL</b><span>看结构、做比对、出图；ChimeraX 学术免费，PyMOL 有开源版。</span><em>cgl.ucsf.edu/chimerax</em></a>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2>3. 疫苗与免疫信息学 <small>预测不是实验结论，必须湿实验验证</small></h2>
+    <div class="grid">
+      <a class="tool" href="https://www.iedb.org/" target="_blank" rel="noopener"><b>IEDB</b><span>NIAID 资助的免疫表位数据库与预测工具，疫苗表位研究的常用入口。</span><em>iedb.org</em></a>
+      <a class="tool" href="https://services.healthtech.dtu.dk/" target="_blank" rel="noopener"><b>NetMHCpan / NetMHCIIpan</b><span>DTU 的 MHC-I/II 结合预测服务，做表位筛选的经典工具；使用前看许可与引用要求。</span><em>services.healthtech.dtu.dk</em></a>
+      <a class="tool" href="https://github.com/openvax/mhcflurry" target="_blank" rel="noopener"><b>MHCflurry</b><span>开源 MHC 结合预测，可在本地跑，适合做批量表位扫描。</span><em>github.com/openvax/mhcflurry</em></a>
+      <a class="tool" href="https://www.ddg-pharmfac.net/vaxijen/VaxiJen/VaxiJen.html" target="_blank" rel="noopener"><b>VaxiJen</b><span>抗原性预测服务器，常被用于候选抗原初筛；结果只能作为线索。</span><em>ddg-pharmfac.net</em></a>
+      <a class="tool" href="https://nextstrain.org/" target="_blank" rel="noopener"><b>Nextstrain</b><span>病原体基因组流行病学可视化，看变异和进化关系。</span><em>nextstrain.org</em></a>
+      <a class="tool" href="https://gisaid.org/" target="_blank" rel="noopener"><b>GISAID</b><span>流感/新冠等病原序列共享平台，需注册并遵守数据共享协议。</span><em>gisaid.org</em></a>
+      <a class="tool" href="https://cepi.net/" target="_blank" rel="noopener"><b>CEPI / WHO IVR</b><span>疫苗研发资助、优先级病原体和监管背景资料，适合了解真实研发流程。</span><em>cepi.net · who.int</em></a>
+    </div>
+    <p class="note">表位预测、抗原性预测、结构预测都只是计算线索；免疫原性、保护效力、安全性必须通过细胞/动物/临床试验验证。</p>
+  </section>
+
+  <section class="group">
+    <h2>4. 基因编辑与细胞 <small>从 guide 到细胞模型</small></h2>
+    <div class="grid">
+      <a class="tool" href="https://crispor.gi.ucsc.edu/" target="_blank" rel="noopener"><b>CRISPOR</b><span>CRISPR guide 设计/评分与脱靶检查，支持多种 Cas 和 PAM。</span><em>crispor.gi.ucsc.edu</em></a>
+      <a class="tool" href="https://chopchop.cbu.uib.no/" target="_blank" rel="noopener"><b>CHOPCHOP</b><span>另一个常用的 guide RNA 设计工具，适合教学和小规模设计。</span><em>chopchop.cbu.uib.no</em></a>
+      <a class="tool" href="https://www.cellosaurus.org/" target="_blank" rel="noopener"><b>Cellosaurus</b><span>细胞系知识库：查身份、污染、来源和文献，做细胞实验前先核对。</span><em>cellosaurus.org</em></a>
+      <a class="tool" href="https://www.atcc.org/" target="_blank" rel="noopener"><b>ATCC / DSMZ</b><span>标准细胞系与微生物资源库，了解真实实验材料的来源和质控。</span><em>atcc.org · dsmz.de</em></a>
+      <a class="tool" href="https://depmap.org/" target="_blank" rel="noopener"><b>DepMap</b><span>癌细胞系依赖性和药物敏感性数据，做靶点/细胞模型选择。</span><em>depmap.org</em></a>
+      <a class="tool" href="https://www.proteinatlas.org/" target="_blank" rel="noopener"><b>Human Protein Atlas</b><span>蛋白在组织/细胞中的表达与定位，辅助靶点和实验设计。</span><em>proteinatlas.org</em></a>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2>5. 生信流程、单细胞与图像分析 <small>把实验数据变成结论</small></h2>
+    <div class="grid">
+      <a class="tool" href="https://usegalaxy.org/" target="_blank" rel="noopener"><b>Galaxy</b><span>无需写代码的生信分析平台，有大量教程；适合从 FASTQ 走到差异分析。</span><em>usegalaxy.org</em></a>
+      <a class="tool" href="https://biopython.org/" target="_blank" rel="noopener"><b>Biopython</b><span>Python 生信库：序列、比对、结构、数据库访问，适合写自己的分析脚本。</span><em>biopython.org</em></a>
+      <a class="tool" href="https://scanpy.readthedocs.io/" target="_blank" rel="noopener"><b>Scanpy / Seurat</b><span>单细胞 RNA-seq 分析的两大生态（Python / R），做聚类、注释和差异分析。</span><em>scanpy.readthedocs.io</em></a>
+      <a class="tool" href="https://cellxgene.cziscience.com/" target="_blank" rel="noopener"><b>CELLxGENE</b><span>公开单细胞数据浏览器，先看真实数据长什么样。</span><em>cellxgene.cziscience.com</em></a>
+      <a class="tool" href="https://cellprofiler.org/" target="_blank" rel="noopener"><b>CellProfiler</b><span>开源细胞图像分析，做计数、形态、定位等定量。</span><em>cellprofiler.org</em></a>
+      <a class="tool" href="https://imagej.net/software/fiji/" target="_blank" rel="noopener"><b>Fiji / ImageJ</b><span>显微图像处理与测量的基础工具，插件生态很大。</span><em>imagej.net/software/fiji</em></a>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2>6. 虚拟实验、课程与社区 <small>没有湿实验条件时的入口</small></h2>
+    <div class="grid">
+      <a class="tool" href="https://www.labster.com/" target="_blank" rel="noopener"><b>Labster</b><span>交互式虚拟实验室，覆盖生物、生化、微生物等；很多学校有订阅。</span><em>labster.com</em></a>
+      <a class="tool" href="https://www.coursera.org/" target="_blank" rel="noopener"><b>Coursera / edX</b><span>生物信息学、免疫学、分子生物学系统课程；有免费旁听模式。</span><em>coursera.org · edx.org</em></a>
+      <a class="tool" href="https://ocw.mit.edu/" target="_blank" rel="noopener"><b>MIT OpenCourseWare</b><span>MIT 生物/生化课程讲义与作业，适合补理论基础。</span><em>ocw.mit.edu</em></a>
+      <a class="tool" href="https://igem.org/" target="_blank" rel="noopener"><b>iGEM</b><span>合成生物学竞赛与 Parts Registry，看真实学生项目怎么从设计走到实验。</span><em>igem.org</em></a>
+      <a class="tool" href="https://fold.it/" target="_blank" rel="noopener"><b>Foldit / Eterna</b><span>用游戏方式理解蛋白折叠和 RNA 设计，适合零基础感受结构逻辑。</span><em>fold.it · eternagame.org</em></a>
+      <a class="tool" href="https://www.protocols.io/" target="_blank" rel="noopener"><b>protocols.io / Bio-protocol</b><span>公开实验协议库，了解真实实验步骤、试剂和注意事项（仅供学习/在合规实验室使用）。</span><em>protocols.io · bio-protocol.org</em></a>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2>当前「生物序列转换」卡片能做什么、不能做什么</h2>
+    <div class="ability">
+      <div>
+        <b>现在能做</b>
+        <ul>
+          <li>DNA/RNA 序列清洗、GC、Tm、单链分子量</li>
+          <li>转录、翻译、反向互补、六框 ORF</li>
+          <li>蛋白质组成、分子量、近似 pI、疏水性</li>
+          <li>单/双基因 Punnett 方格、Hardy-Weinberg</li>
+          <li>标准遗传密码查询</li>
+        </ul>
+      </div>
+      <div>
+        <b>现在不能做</b>
+        <ul>
+          <li>细胞培养、转染、动物实验等湿实验</li>
+          <li>疫苗免疫原性/保护效力/安全性评价</li>
+          <li>全基因组脱靶分析、临床样本分析</li>
+          <li>临床/法规申报与伦理审批</li>
+          <li>替代真实研发项目和实验记录</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note">建议的上手顺序：先拿一个 Addgene 质粒在 Benchling/SnapGene 里打开 → 用 Primer-BLAST 设计/验证引物 → 用 IEDB 对一个抗原蛋白做表位扫描 → 用 CRISPOR 设计一个 guide → 用 Galaxy 教程跑一遍公开数据。每一步都记录假设、参数和结果，再决定要不要进湿实验。</p>
+  </section>
+
+  <section class="warn">
+    <b>安全与合规边界：</b>不要在家培养病原体、做基因编辑人体或自行尝试疫苗注射；病原体操作、细胞实验、动物实验和临床研究需要相应等级的实验室、生物安全委员会/伦理审批和监管许可。上面列的是学习与设计工具，不是湿实验操作指南。GISAID 等平台有数据共享协议，使用前请阅读。
+  </section>
+
+  <footer>生物研发工具导航 · 仅作学习与工具索引 · 所有外链归各自平台所有</footer>
+</div>
+</body>
+</html>
