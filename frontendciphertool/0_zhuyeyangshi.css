@@ -314,6 +314,7 @@ textarea {
   flex-direction: column;
   align-items: center;
   box-shadow: 5px 0 15px rgba(12, 153, 134, 0.719);
+  -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
 }
 
@@ -326,6 +327,7 @@ textarea {
   height: calc(var(--vh, 1vh) * 100);
   border-radius: 0 30px 30px 0;
   overflow: hidden;
+  -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   z-index: 1001;
 }
@@ -362,6 +364,7 @@ textarea {
   opacity: 0;
   pointer-events: none;
   filter: grayscale(1);
+  -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
   transition: opacity 0.2s ease, background 0.2s ease, transform 0.2s ease;
 }
@@ -580,6 +583,7 @@ textarea {
       rgba(179, 136, 255, 0.1) 80%);
   border: 1px solid rgba(64, 224, 255, 0.4);
   border-bottom: 2px solid rgba(255, 255, 255, 0.5);
+  -webkit-backdrop-filter: blur(15px);
   backdrop-filter: blur(15px);
   border-radius: 50px;
   box-shadow:
@@ -674,6 +678,7 @@ textarea {
   border-radius: 15px;
   margin-top: 6.18rem;
   margin-bottom: -3.382rem;
+  -webkit-backdrop-filter: blur(5px);
   backdrop-filter: blur(5px);
   padding-left: 20px;
 }
@@ -818,6 +823,7 @@ textarea {
   text-transform: uppercase;
   cursor: pointer;
   transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+  -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
   clip-path: polygon(15px 0, 100% 0,
       100% calc(100% - 15px), calc(100% - 15px) 100%,
@@ -1468,6 +1474,7 @@ body {
   max-width: 1200px;
   z-index: 1003;
   border: 1px solid var(--secondary);
+  -webkit-backdrop-filter: blur(5px);
   backdrop-filter: blur(5px);
   background: transparent;
 }
@@ -1482,6 +1489,7 @@ body {
   height: 30px;
   font-size: 0.75rem;
   background: transparent;
+  -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
   left: 50%;
   transform: translateX(-50%);
@@ -1502,6 +1510,7 @@ body {
   height: 36px;
   font-size: 0.75rem;
   background: transparent;
+  -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
   top: auto;
 }
@@ -1569,6 +1578,7 @@ body {
   letter-spacing: 2px;
   text-transform: uppercase;
   transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+  -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
   clip-path: polygon(15px 0, 100% 0,
       100% calc(100% - 15px), calc(100% - 15px) 100%,
@@ -1979,6 +1989,7 @@ body {
   /* 默认隐藏 */
   justify-content: center;
   align-items: center;
+  -webkit-backdrop-filter: blur(5px);
   backdrop-filter: blur(5px);
 }
 
