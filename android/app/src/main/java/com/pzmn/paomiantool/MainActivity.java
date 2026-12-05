@@ -116,7 +116,7 @@ public class MainActivity extends Activity {
         configureWebView();
 
         if (savedInstanceState == null) {
-            // 启动页只显示发光 M：网页首次加载完成前一直保留，不再只闪零点几秒。
+            // 启动页只显示发光 M：网页首次能显示前一直保留，不再只闪零点几秒。
             splashScreen.setKeepOnScreenCondition(() -> !firstPageReady);
             launchSplashTimeout = this::markFirstPageReady;
             webView.postDelayed(launchSplashTimeout, LAUNCH_SPLASH_TIMEOUT_MS);
@@ -174,6 +174,13 @@ public class MainActivity extends Activity {
             public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
                 errorPanel.setVisibility(View.GONE);
                 progressBar.setVisibility(View.VISIBLE);
+            }
+
+            @Override
+            public void onPageCommitVisible(WebView view, String url) {
+                // 首屏内容已经能显示，像浏览器一样先进入网页；不再等图片、脚本等
+                // 所有资源加载完（onPageFinished 通常要晚很多）。
+                markFirstPageReady();
             }
 
             @Override
@@ -645,7 +652,7 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 
-    /** 网页首次加载有结果（成功或失败）后结束启动页。 */
+    /** 网页首屏能显示（或加载失败）后结束启动页。 */
     private void markFirstPageReady() {
         if (firstPageReady) return;
         firstPageReady = true;
