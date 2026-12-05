@@ -65,6 +65,8 @@ public class MainActivity extends Activity {
 
     // 网页一直加载不出来时的兜底：不要让启动页无限期挡住 App。
     private static final long LAUNCH_SPLASH_TIMEOUT_MS = 15000L;
+    // 首屏提交后先让页面画一帧，避免刚进入时闪一下加载态。
+    private static final long PAGE_COMMIT_GRACE_MS = 400L;
 
     private WebView webView;
     private ProgressBar progressBar;
@@ -175,8 +177,9 @@ public class MainActivity extends Activity {
             @Override
             public void onPageCommitVisible(WebView view, String url) {
                 // 首屏内容已经能显示，像浏览器一样先进入网页；不再等图片、脚本等
-                // 所有资源加载完（onPageFinished 通常要晚很多）。
-                dismissLaunchSplash();
+                // 所有资源加载完（onPageFinished 通常要晚很多）。留一帧时间让页面
+                // 真正画出来，避免启动页淡出时闪一下加载态。
+                view.postDelayed(MainActivity.this::dismissLaunchSplash, PAGE_COMMIT_GRACE_MS);
             }
 
             @Override
@@ -654,6 +657,9 @@ public class MainActivity extends Activity {
         splashDismissed = true;
         if (webView != null && launchSplashTimeout != null) {
             webView.removeCallbacks(launchSplashTimeout);
+        }
+        if (progressBar != null) {
+            progressBar.setVisibility(View.GONE);
         }
         if (splashOverlay != null && splashOverlay.getVisibility() == View.VISIBLE) {
             splashOverlay.animate().alpha(0f).setDuration(180)

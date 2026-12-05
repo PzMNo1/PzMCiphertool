@@ -6,9 +6,9 @@
         <item name="android:statusBarColor">@color/app_background</item>
         <item name="android:navigationBarColor">@color/app_background</item>
         <item name="android:windowLightStatusBar">false</item>
-        <!-- 系统启动页只显示深色背景；发光 M 由 splash_overlay 渲染，避免光晕被系统遮罩裁掉。 -->
+        <!-- 系统启动页先立即显示 M；进入 Activity 后由 splash_overlay 完整渲染光晕。 -->
         <item name="android:windowSplashScreenBackground">@color/app_background</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_icon_blank</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
         <item name="android:windowSplashScreenIconBackgroundColor">@color/app_background</item>
     </style>
 </resources>
