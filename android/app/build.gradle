@@ -41,3 +41,8 @@ android {
         checkReleaseBuilds false
     }
 }
+
+dependencies {
+    // 让启动页（Android 12 系统启动页 + 低版本兼容实现）可以一直保留到网页加载完成。
+    implementation "androidx.core:core-splashscreen:1.0.1"
+}

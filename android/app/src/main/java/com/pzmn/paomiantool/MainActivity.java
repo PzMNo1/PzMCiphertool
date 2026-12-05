@@ -39,6 +39,8 @@ import android.widget.FrameLayout;
 import android.widget.ProgressBar;
 import android.widget.Toast;
 
+import androidx.core.splashscreen.SplashScreen;
+
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
@@ -63,6 +65,9 @@ public class MainActivity extends Activity {
     private static final int REQUEST_WEB_PERMISSIONS = 4102;
     private static final int REQUEST_STORAGE_PERMISSION = 4103;
 
+    // 网页一直加载不出来时的兜底：不要让启动页无限期挡住 App。
+    private static final long LAUNCH_SPLASH_TIMEOUT_MS = 15000L;
+
     private WebView webView;
     private ProgressBar progressBar;
     private View errorPanel;
@@ -72,6 +77,8 @@ public class MainActivity extends Activity {
     private PermissionRequest pendingPermissionRequest;
     private Runnable pendingStorageAction;
     private String lastFailedUrl;
+    private boolean firstPageReady;
+    private Runnable launchSplashTimeout;
 
     private View customView;
     private WebChromeClient.CustomViewCallback customViewCallback;
@@ -87,6 +94,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        SplashScreen splashScreen = SplashScreen.installSplashScreen(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
@@ -106,6 +114,13 @@ public class MainActivity extends Activity {
         });
 
         configureWebView();
+
+        if (savedInstanceState == null) {
+            // 启动页只显示发光 M：网页首次加载完成前一直保留，不再只闪零点几秒。
+            splashScreen.setKeepOnScreenCondition(() -> !firstPageReady);
+            launchSplashTimeout = this::markFirstPageReady;
+            webView.postDelayed(launchSplashTimeout, LAUNCH_SPLASH_TIMEOUT_MS);
+        }
 
         if (savedInstanceState != null) {
             webView.restoreState(savedInstanceState);
@@ -164,6 +179,7 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 progressBar.setVisibility(View.GONE);
+                markFirstPageReady();
             }
 
             @Override
@@ -172,6 +188,8 @@ public class MainActivity extends Activity {
                     lastFailedUrl = request.getUrl().toString();
                     progressBar.setVisibility(View.GONE);
                     errorPanel.setVisibility(View.VISIBLE);
+                    // 加载失败时让启动页退出，否则重试页会被一直挡住。
+                    markFirstPageReady();
                 }
             }
 
@@ -616,12 +634,24 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         if (webView != null) {
+            if (launchSplashTimeout != null) {
+                webView.removeCallbacks(launchSplashTimeout);
+            }
             webView.removeJavascriptInterface("PzMAndroid");
             webView.stopLoading();
             webView.destroy();
             webView = null;
         }
         super.onDestroy();
+    }
+
+    /** 网页首次加载有结果（成功或失败）后结束启动页。 */
+    private void markFirstPageReady() {
+        if (firstPageReady) return;
+        firstPageReady = true;
+        if (webView != null && launchSplashTimeout != null) {
+            webView.removeCallbacks(launchSplashTimeout);
+        }
     }
 
     private void toast(String message) {

@@ -5,6 +5,7 @@
 ## 功能
 
 - 启动即打开线上站点，桌面图标名「M Agent」。
+- 启动页只显示发光 M，会一直保留到网页首次加载完成；加载失败则退出启动页显示原生重试页。
 - 网页登录态、localStorage、Cookie 与浏览器一致（WebView 独立存储）。
 - 支持网页里的文件选择（相册/文件）、相机/麦克风权限申请、JavaScript 弹窗。
 - 支持下载：普通 http(s) 下载走系统 DownloadManager；生成图片/视频常见的 `blob:`、`data:` 下载会保存到「下载/PzMTool」。
@@ -46,7 +47,7 @@ adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 
 ## 已知边界
 
-- 回归验证：`android/smoke-test.sh` 会在 `font_scale=1.3` 下截图确认侧边栏胶囊不随系统字体放大，并通过 Agent 助手或侧边栏打开知识图谱截图；这两项证据随 Actions artifact 上传。
+- 回归验证：`android/smoke-test.sh` 会在 `font_scale=1.3` 下截图确认侧边栏胶囊不随系统字体放大，并通过 Agent 助手或侧边栏打开知识图谱截图；冷启动时还会录屏并截取启动页画面，确认启动页保留到网页加载完成。这些证据随 Actions artifact 上传。
 
 - WebView 的能力随系统 WebView 版本变化；很老的机器上 WebGL/WebGPU 模块可能降级。
 - 支付跳转到外部浏览器后，不会自动跳回 App；当前站内充值仍以二维码 + 人工审核为主。
