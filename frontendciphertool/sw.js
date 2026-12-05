@@ -10,7 +10,7 @@
  * 修改 sw.js 内容会让浏览器在下次访问时安装新版本并清掉旧缓存。
  */
 const CACHE_PREFIX = 'pzm-tool-';
-const CACHE_VERSION = 'v5';
+const CACHE_VERSION = 'v6';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 const SW_PATH = new URL(self.location.href).pathname;
 

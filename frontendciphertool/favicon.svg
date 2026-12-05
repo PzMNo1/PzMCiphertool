@@ -1,16 +1,11 @@
 <svg width="64" height="64" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <radialGradient id="bg" cx="50%" cy="42%" r="78%">
-      <stop offset="0%" stop-color="#7a7a7a"/>
-      <stop offset="55%" stop-color="#333333"/>
-      <stop offset="100%" stop-color="#101010"/>
-    </radialGradient>
     <filter id="glowW" x="-45%" y="-45%" width="190%" height="190%"><feGaussianBlur stdDeviation="18"/></filter>
     <filter id="glowC" x="-70%" y="-70%" width="240%" height="240%"><feGaussianBlur stdDeviation="42"/></filter>
   </defs>
-  <rect width="512" height="512" rx="112.64" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="112.64" fill="#000000"/>
   <g opacity="0.55" filter="url(#glowC)"><path d="M89.12 106.00L187.58 106.00L255.90 266.55L324.62 106.00L422.88 106.00L422.88 406.00L349.74 406.00L349.74 186.58L280.61 348.33L231.59 348.33L162.46 186.58L162.46 406.00L89.12 406.00Z" fill="#2eccbf"/></g>
   <g filter="url(#glowW)"><path d="M89.12 106.00L187.58 106.00L255.90 266.55L324.62 106.00L422.88 106.00L422.88 406.00L349.74 406.00L349.74 186.58L280.61 348.33L231.59 348.33L162.46 186.58L162.46 406.00L89.12 406.00Z" fill="#ffffff"/></g>
   <path d="M89.12 106.00L187.58 106.00L255.90 266.55L324.62 106.00L422.88 106.00L422.88 406.00L349.74 406.00L349.74 186.58L280.61 348.33L231.59 348.33L162.46 186.58L162.46 406.00L89.12 406.00Z" fill="#ffffff"/>
-  <rect x="1.5" y="1.5" width="509" height="509" rx="111.5" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="3"/>
+  
 </svg>
