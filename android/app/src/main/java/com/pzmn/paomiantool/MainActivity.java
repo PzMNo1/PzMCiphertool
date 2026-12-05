@@ -21,6 +21,7 @@ import android.provider.MediaStore;
 import android.util.Base64;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.webkit.CookieManager;
 import android.webkit.DownloadListener;
 import android.webkit.JavascriptInterface;
@@ -99,7 +100,6 @@ public class MainActivity extends Activity {
         setContentView(R.layout.activity_main);
 
         rootLayout = findViewById(R.id.root);
-        webView = findViewById(R.id.webview);
         progressBar = findViewById(R.id.progress);
         errorPanel = findViewById(R.id.error_panel);
         splashOverlay = findViewById(R.id.splash_overlay);
@@ -109,21 +109,46 @@ public class MainActivity extends Activity {
 
         Button retryButton = findViewById(R.id.retry_button);
         retryButton.setOnClickListener(v -> {
+            if (webView == null) return;
             errorPanel.setVisibility(View.GONE);
             String target = lastFailedUrl == null || lastFailedUrl.isEmpty() ? START_URL : lastFailedUrl;
             webView.loadUrl(target);
         });
 
-        configureWebView();
-
         if (savedInstanceState != null) {
             splashOverlay.setVisibility(View.GONE);
-            webView.restoreState(savedInstanceState);
         } else {
             // 应用内启动页完整显示发光 M，网页首屏能显示前一直保留。
             launchSplashTimeout = this::dismissLaunchSplash;
-            webView.postDelayed(launchSplashTimeout, LAUNCH_SPLASH_TIMEOUT_MS);
-            webView.loadUrl(START_URL);
+            splashOverlay.postDelayed(launchSplashTimeout, LAUNCH_SPLASH_TIMEOUT_MS);
+        }
+
+        // 先让启动页画出第一帧，再创建 WebView。否则冷启动时 WebView 初始化会把
+        // 第一帧拖慢，系统启动页（已设为深色背景）会多停留一会儿。
+        splashOverlay.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
+            @Override
+            public boolean onPreDraw() {
+                splashOverlay.getViewTreeObserver().removeOnPreDrawListener(this);
+                splashOverlay.post(() -> initWebView(savedInstanceState));
+                return true;
+            }
+        });
+    }
+
+    /** 启动页画出第一帧后再创建 WebView，缩短系统启动页的停留时间。 */
+    private void initWebView(Bundle savedInstanceState) {
+        if (isFinishing() || isDestroyed()) return;
+        WebView created = new WebView(this);
+        created.setLayoutParams(new FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        created.setBackgroundColor(Color.parseColor("#0a0a12"));
+        rootLayout.addView(created, 0);
+        webView = created;
+        configureWebView();
+        if (savedInstanceState != null) {
+            created.restoreState(savedInstanceState);
+        } else {
+            created.loadUrl(START_URL);
         }
     }
 
@@ -639,10 +664,10 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (splashOverlay != null && launchSplashTimeout != null) {
+            splashOverlay.removeCallbacks(launchSplashTimeout);
+        }
         if (webView != null) {
-            if (launchSplashTimeout != null) {
-                webView.removeCallbacks(launchSplashTimeout);
-            }
             webView.removeJavascriptInterface("PzMAndroid");
             webView.stopLoading();
             webView.destroy();
@@ -655,8 +680,8 @@ public class MainActivity extends Activity {
     private void dismissLaunchSplash() {
         if (splashDismissed) return;
         splashDismissed = true;
-        if (webView != null && launchSplashTimeout != null) {
-            webView.removeCallbacks(launchSplashTimeout);
+        if (splashOverlay != null && launchSplashTimeout != null) {
+            splashOverlay.removeCallbacks(launchSplashTimeout);
         }
         if (progressBar != null) {
             progressBar.setVisibility(View.GONE);
