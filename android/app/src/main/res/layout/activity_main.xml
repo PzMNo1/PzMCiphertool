@@ -60,4 +60,23 @@
             android:textColor="#04121a" />
     </LinearLayout>
 
+    <!-- 应用内启动页：完整渲染发光 M（不经系统图标遮罩），首屏可显示后淡出。 -->
+    <FrameLayout
+        android:id="@+id/splash_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/app_background"
+        android:clickable="true"
+        android:focusable="true">
+
+        <ImageView
+            android:id="@+id/splash_logo"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@null"
+            android:padding="24dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/splash_icon" />
+    </FrameLayout>
+
 </FrameLayout>

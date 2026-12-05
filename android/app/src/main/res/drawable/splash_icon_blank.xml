@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 系统启动页只保留纯色背景；发光 M 由 Activity 内的 splash_overlay 渲染，
+     避免 Android 12+ 的系统图标遮罩把光晕裁掉。 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@android:color/transparent" />
+</shape>

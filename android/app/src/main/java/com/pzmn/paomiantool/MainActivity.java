@@ -39,8 +39,6 @@ import android.widget.FrameLayout;
 import android.widget.ProgressBar;
 import android.widget.Toast;
 
-import androidx.core.splashscreen.SplashScreen;
-
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
@@ -71,13 +69,14 @@ public class MainActivity extends Activity {
     private WebView webView;
     private ProgressBar progressBar;
     private View errorPanel;
+    private View splashOverlay;
     private FrameLayout rootLayout;
 
     private ValueCallback<Uri[]> filePathCallback;
     private PermissionRequest pendingPermissionRequest;
     private Runnable pendingStorageAction;
     private String lastFailedUrl;
-    private boolean firstPageReady;
+    private boolean splashDismissed;
     private Runnable launchSplashTimeout;
 
     private View customView;
@@ -94,7 +93,6 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        SplashScreen splashScreen = SplashScreen.installSplashScreen(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
@@ -102,6 +100,7 @@ public class MainActivity extends Activity {
         webView = findViewById(R.id.webview);
         progressBar = findViewById(R.id.progress);
         errorPanel = findViewById(R.id.error_panel);
+        splashOverlay = findViewById(R.id.splash_overlay);
 
         getWindow().setStatusBarColor(Color.parseColor("#0a0a12"));
         getWindow().setNavigationBarColor(Color.parseColor("#0a0a12"));
@@ -115,16 +114,13 @@ public class MainActivity extends Activity {
 
         configureWebView();
 
-        if (savedInstanceState == null) {
-            // 启动页只显示发光 M：网页首次能显示前一直保留，不再只闪零点几秒。
-            splashScreen.setKeepOnScreenCondition(() -> !firstPageReady);
-            launchSplashTimeout = this::markFirstPageReady;
-            webView.postDelayed(launchSplashTimeout, LAUNCH_SPLASH_TIMEOUT_MS);
-        }
-
         if (savedInstanceState != null) {
+            splashOverlay.setVisibility(View.GONE);
             webView.restoreState(savedInstanceState);
         } else {
+            // 应用内启动页完整显示发光 M，网页首屏能显示前一直保留。
+            launchSplashTimeout = this::dismissLaunchSplash;
+            webView.postDelayed(launchSplashTimeout, LAUNCH_SPLASH_TIMEOUT_MS);
             webView.loadUrl(START_URL);
         }
     }
@@ -180,13 +176,13 @@ public class MainActivity extends Activity {
             public void onPageCommitVisible(WebView view, String url) {
                 // 首屏内容已经能显示，像浏览器一样先进入网页；不再等图片、脚本等
                 // 所有资源加载完（onPageFinished 通常要晚很多）。
-                markFirstPageReady();
+                dismissLaunchSplash();
             }
 
             @Override
             public void onPageFinished(WebView view, String url) {
                 progressBar.setVisibility(View.GONE);
-                markFirstPageReady();
+                dismissLaunchSplash();
             }
 
             @Override
@@ -196,7 +192,7 @@ public class MainActivity extends Activity {
                     progressBar.setVisibility(View.GONE);
                     errorPanel.setVisibility(View.VISIBLE);
                     // 加载失败时让启动页退出，否则重试页会被一直挡住。
-                    markFirstPageReady();
+                    dismissLaunchSplash();
                 }
             }
 
@@ -652,12 +648,17 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 
-    /** 网页首屏能显示（或加载失败）后结束启动页。 */
-    private void markFirstPageReady() {
-        if (firstPageReady) return;
-        firstPageReady = true;
+    /** 网页首屏能显示（或加载失败）后淡出应用内启动页。 */
+    private void dismissLaunchSplash() {
+        if (splashDismissed) return;
+        splashDismissed = true;
         if (webView != null && launchSplashTimeout != null) {
             webView.removeCallbacks(launchSplashTimeout);
+        }
+        if (splashOverlay != null && splashOverlay.getVisibility() == View.VISIBLE) {
+            splashOverlay.animate().alpha(0f).setDuration(180)
+                .withEndAction(() -> splashOverlay.setVisibility(View.GONE))
+                .start();
         }
     }
 
