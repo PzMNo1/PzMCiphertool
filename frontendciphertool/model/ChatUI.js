@@ -2563,7 +2563,7 @@ class ChatUI {
             element.className = 'message assistant-message agent-login-required';
             element.innerHTML = `
                 <div class="message-content message-text">
-                    <p>请先登录后再和 Agent 对话。登录后，使用次数与聊天记录会绑定当前账号。</p>
+                    <p>请先登录后再和 Agent 对话。</p>
                     <button type="button" class="cyber-button agent-login-btn" data-agent-login>
                         <span class="cyber-button__tag">登录 / 注册</span>
                     </button>

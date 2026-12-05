@@ -647,7 +647,7 @@ document.addEventListener('DOMContentLoaded', () => {
         activateChat({ showSuggestions: false });
         let element = history.querySelector('.agent-login-required');
         if (!element) {
-            element = addMsg('ai', '请先登录后再和 Agentmaster 对话。登录后，使用次数与聊天记录会绑定当前账号。');
+            element = addMsg('ai', '请先登录后再和 Agentmaster 对话。');
             element.classList.add('agent-login-required');
             const button = document.createElement('button');
             button.type = 'button';
