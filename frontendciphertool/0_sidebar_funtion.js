@@ -22,6 +22,33 @@ if (sidebar && sidebarPinBtn) {
     });
 }
 
+// 手机上点按收起状态的侧边栏会先触发 :hover 展开：展开刚开始时，第一个
+// 「Agent」菜单项仍停在手指落点附近，浏览器随后补发的 mousedown/click 会
+// 落到它上面，导致同一次点按误切换模块。手势从收起状态开始时先锁住菜单项的
+// 指针事件，等展开动画结束后再放开；已展开时的点按不受影响。
+if (sidebar) {
+    const sidebarSearchWrap = sidebar.querySelector('.sidebar-search');
+    if (sidebarSearchWrap) {
+        let menuGuardTimer = 0;
+        const releaseMenuGuard = () => {
+            sidebar.classList.remove('sidebar-expand-guard');
+            clearTimeout(menuGuardTimer);
+        };
+        sidebar.addEventListener('pointerdown', function () {
+            // 搜索框已经可见（侧边栏已展开）时，尊重用户对菜单项的直接点按。
+            const expanded = sidebar.classList.contains('sidebar-pinned') ||
+                parseFloat(window.getComputedStyle(sidebarSearchWrap).opacity) > 0.05;
+            if (expanded) {
+                releaseMenuGuard();
+                return;
+            }
+            sidebar.classList.add('sidebar-expand-guard');
+            clearTimeout(menuGuardTimer);
+            menuGuardTimer = setTimeout(releaseMenuGuard, 480);
+        }, true);
+    }
+}
+
 
 
 

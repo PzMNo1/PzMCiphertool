@@ -441,6 +441,15 @@ textarea {
   transform: scale(1.1);
 }
 
+/* 收起状态只露出品牌胶囊；被裁切的菜单项仍压在胶囊下缘并参与命中测试，
+   点按展开时补发的 click 会落到第一个「Agent」菜单项上，误把侧边栏展开
+   变成模块切换。收起时禁用菜单项指针事件，展开手势期间再加锁，等展开
+   动画结束后恢复；hover/置顶展开后的点按不受影响。 */
+.sidebar:not(:hover):not(.sidebar-pinned) .menu-item,
+.sidebar.sidebar-expand-guard .menu-item {
+  pointer-events: none;
+}
+
 .content-section {
   transition: opacity 0.5s ease-in-out;
   opacity: 1;
