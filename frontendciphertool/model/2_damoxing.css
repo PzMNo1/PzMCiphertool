@@ -1126,8 +1126,8 @@
 }
 
 #send-message {
-  min-width: 80px;
-  height: 42px;
+  min-width: 84px;
+  height: 34px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1159,8 +1159,8 @@
 }
 
 #send-message {
-  min-width: 80px;
-  height: 42px;
+  min-width: 84px;
+  height: 34px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3462,9 +3462,14 @@ pre.markdown-code-block[data-mermaid-state="error"] {
   }
 
   .input-actions .cyber-button,
-  .image-mode-toggle,
-  #send-message {
+  .image-mode-toggle {
     min-width: 74px;
+  }
+
+  /* 手机端发送按钮与插件切换等按钮保持同宽同高 */
+  #send-message {
+    min-width: 84px;
+    height: 34px;
   }
 
   #tool-toggle,
