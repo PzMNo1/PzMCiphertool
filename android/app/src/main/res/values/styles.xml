@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@color/app_background</item>
+        <!-- 冷启动第一帧就直接画完整的发光 M（全屏 drawable，不走系统图标遮罩）。 -->
+        <item name="android:windowBackground">@drawable/splash_window</item>
         <item name="android:colorAccent">@color/app_accent</item>
         <item name="android:statusBarColor">@color/app_background</item>
         <item name="android:navigationBarColor">@color/app_background</item>

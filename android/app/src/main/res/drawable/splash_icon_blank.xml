@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 系统启动页只保留纯色背景；发光 M 由 Activity 内的 splash_overlay 渲染，
-     避免系统图标遮罩把 M 裁成第二个不同的样子。 -->
+<!-- 系统启动页不画小图标，避免出现第二个被遮罩裁边的 M；
+     发光 M 由 theme 的 windowBackground 全屏渲染一次。 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <solid android:color="@android:color/transparent" />

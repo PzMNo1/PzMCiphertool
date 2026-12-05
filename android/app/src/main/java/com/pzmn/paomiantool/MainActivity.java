@@ -66,21 +66,30 @@ public class MainActivity extends Activity {
 
     // 网页一直加载不出来时的兜底：不要让启动页无限期挡住 App。
     private static final long LAUNCH_SPLASH_TIMEOUT_MS = 15000L;
-    // 首屏提交后先让页面画一帧，避免刚进入时闪一下加载态。
-    private static final long PAGE_COMMIT_GRACE_MS = 400L;
+    // 网页 load 完后再等两帧 + 这点时间，确保首屏真的画出来再淡入。
+    private static final long PAGE_READY_GRACE_MS = 250L;
+
+    // 注入网页：DOM/资源加载完、再等两帧后，通过 JS bridge 通知原生可以进入。
+    private static final String PAGE_READY_JS =
+        "(function(){var done=false;"
+        + "function go(){if(done)return;done=true;try{PzMAndroid.onPageReady();}catch(e){}}"
+        + "function check(){if(document.readyState==='complete'){"
+        + "requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(go," + PAGE_READY_GRACE_MS + ");});});"
+        + "}else{setTimeout(check,150);}}"
+        + "check();setTimeout(go,5000);})();";
 
     private WebView webView;
     private ProgressBar progressBar;
     private View errorPanel;
-    private View splashOverlay;
+    private View splashGuard;
     private FrameLayout rootLayout;
 
     private ValueCallback<Uri[]> filePathCallback;
     private PermissionRequest pendingPermissionRequest;
     private Runnable pendingStorageAction;
     private String lastFailedUrl;
-    private boolean splashDismissed;
-    private Runnable launchSplashTimeout;
+    private boolean pageRevealed;
+    private Runnable launchTimeout;
 
     private View customView;
     private WebChromeClient.CustomViewCallback customViewCallback;
@@ -102,7 +111,7 @@ public class MainActivity extends Activity {
         rootLayout = findViewById(R.id.root);
         progressBar = findViewById(R.id.progress);
         errorPanel = findViewById(R.id.error_panel);
-        splashOverlay = findViewById(R.id.splash_overlay);
+        splashGuard = findViewById(R.id.splash_guard);
 
         getWindow().setStatusBarColor(Color.parseColor("#0a0a12"));
         getWindow().setNavigationBarColor(Color.parseColor("#0a0a12"));
@@ -112,30 +121,59 @@ public class MainActivity extends Activity {
             if (webView == null) return;
             errorPanel.setVisibility(View.GONE);
             String target = lastFailedUrl == null || lastFailedUrl.isEmpty() ? START_URL : lastFailedUrl;
+            startSplashHold();
             webView.loadUrl(target);
         });
 
         if (savedInstanceState != null) {
-            splashOverlay.setVisibility(View.GONE);
+            // 进程恢复：直接显示恢复后的页面，不再走冷启动 M。
+            pageRevealed = true;
+            splashGuard.setVisibility(View.GONE);
         } else {
-            // 应用内启动页完整显示发光 M，网页首屏能显示前一直保留。
-            launchSplashTimeout = this::dismissLaunchSplash;
-            splashOverlay.postDelayed(launchSplashTimeout, LAUNCH_SPLASH_TIMEOUT_MS);
+            startSplashHold();
         }
 
-        // 先让启动页画出第一帧，再创建 WebView。否则冷启动时 WebView 初始化会把
-        // 第一帧拖慢，系统启动页（已设为深色背景）会多停留一会儿。
-        splashOverlay.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
+        // 第一帧由 windowBackground 的全屏 M 直接画出，不依赖任何 View inflate；
+        // 这一帧画完再创建 WebView，避免 WebView 初始化拖慢首帧。
+        rootLayout.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
             @Override
             public boolean onPreDraw() {
-                splashOverlay.getViewTreeObserver().removeOnPreDrawListener(this);
-                splashOverlay.post(() -> initWebView(savedInstanceState));
+                rootLayout.getViewTreeObserver().removeOnPreDrawListener(this);
+                rootLayout.post(() -> initWebView(savedInstanceState));
                 return true;
             }
         });
     }
 
-    /** 启动页画出第一帧后再创建 WebView，缩短系统启动页的停留时间。 */
+    /** 冷启动/重试时露出 M，并开始兜底计时。 */
+    private void startSplashHold() {
+        pageRevealed = false;
+        if (splashGuard != null) splashGuard.setVisibility(View.VISIBLE);
+        if (webView != null) {
+            webView.animate().cancel();
+            webView.setAlpha(0f);
+            webView.setVisibility(View.VISIBLE);
+        }
+        if (launchTimeout == null) launchTimeout = this::revealPage;
+        rootLayout.removeCallbacks(launchTimeout);
+        rootLayout.postDelayed(launchTimeout, LAUNCH_SPLASH_TIMEOUT_MS);
+    }
+
+    /** 网页准备好了：撤掉 M，淡入 WebView。 */
+    private void revealPage() {
+        if (pageRevealed) return;
+        pageRevealed = true;
+        if (launchTimeout != null) rootLayout.removeCallbacks(launchTimeout);
+        if (progressBar != null) progressBar.setVisibility(View.GONE);
+        if (splashGuard != null) splashGuard.setVisibility(View.GONE);
+        if (webView == null) return;
+        if (errorPanel != null && errorPanel.getVisibility() == View.VISIBLE) return;
+        webView.setAlpha(0f);
+        webView.setVisibility(View.VISIBLE);
+        webView.animate().alpha(1f).setDuration(220).start();
+    }
+
+    /** 第一帧（全屏 M）画完后再创建 WebView，缩短冷启动黑屏时间。 */
     private void initWebView(Bundle savedInstanceState) {
         if (isFinishing() || isDestroyed()) return;
         WebView created = new WebView(this);
@@ -144,6 +182,8 @@ public class MainActivity extends Activity {
         created.setBackgroundColor(Color.parseColor("#0a0a12"));
         rootLayout.addView(created, 0);
         webView = created;
+        created.setVisibility(View.VISIBLE);
+        created.setAlpha(savedInstanceState != null ? 1f : 0f);
         configureWebView();
         if (savedInstanceState != null) {
             created.restoreState(savedInstanceState);
@@ -196,21 +236,17 @@ public class MainActivity extends Activity {
             @Override
             public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
                 errorPanel.setVisibility(View.GONE);
-                progressBar.setVisibility(View.VISIBLE);
-            }
-
-            @Override
-            public void onPageCommitVisible(WebView view, String url) {
-                // 首屏内容已经能显示，像浏览器一样先进入网页；不再等图片、脚本等
-                // 所有资源加载完（onPageFinished 通常要晚很多）。留一帧时间让页面
-                // 真正画出来，避免启动页淡出时闪一下加载态。
-                view.postDelayed(MainActivity.this::dismissLaunchSplash, PAGE_COMMIT_GRACE_MS);
+                // 启动页阶段不显示顶部进度条（M 还在），进入页面后再显示。
+                progressBar.setVisibility(pageRevealed ? View.VISIBLE : View.GONE);
             }
 
             @Override
             public void onPageFinished(WebView view, String url) {
                 progressBar.setVisibility(View.GONE);
-                dismissLaunchSplash();
+                if (!pageRevealed) {
+                    // 等网页 DOM/资源加载完，再由网页侧通过 bridge 通知原生进入。
+                    view.evaluateJavascript(PAGE_READY_JS, null);
+                }
             }
 
             @Override
@@ -219,8 +255,10 @@ public class MainActivity extends Activity {
                     lastFailedUrl = request.getUrl().toString();
                     progressBar.setVisibility(View.GONE);
                     errorPanel.setVisibility(View.VISIBLE);
-                    // 加载失败时让启动页退出，否则重试页会被一直挡住。
-                    dismissLaunchSplash();
+                    // 加载失败：直接显示重试页，M 让位。
+                    pageRevealed = true;
+                    if (launchTimeout != null) rootLayout.removeCallbacks(launchTimeout);
+                    if (splashGuard != null) splashGuard.setVisibility(View.GONE);
                 }
             }
 
@@ -664,8 +702,8 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        if (splashOverlay != null && launchSplashTimeout != null) {
-            splashOverlay.removeCallbacks(launchSplashTimeout);
+        if (rootLayout != null && launchTimeout != null) {
+            rootLayout.removeCallbacks(launchTimeout);
         }
         if (webView != null) {
             webView.removeJavascriptInterface("PzMAndroid");
@@ -674,23 +712,6 @@ public class MainActivity extends Activity {
             webView = null;
         }
         super.onDestroy();
-    }
-
-    /** 网页首屏能显示（或加载失败）后淡出应用内启动页。 */
-    private void dismissLaunchSplash() {
-        if (splashDismissed) return;
-        splashDismissed = true;
-        if (splashOverlay != null && launchSplashTimeout != null) {
-            splashOverlay.removeCallbacks(launchSplashTimeout);
-        }
-        if (progressBar != null) {
-            progressBar.setVisibility(View.GONE);
-        }
-        if (splashOverlay != null && splashOverlay.getVisibility() == View.VISIBLE) {
-            splashOverlay.animate().alpha(0f).setDuration(180)
-                .withEndAction(() -> splashOverlay.setVisibility(View.GONE))
-                .start();
-        }
     }
 
     private void toast(String message) {
@@ -743,6 +764,12 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void onDownloadError(String message) {
             toast("下载失败：" + message);
+        }
+
+        /** 网页首屏/资源就绪后由注入脚本调用，撤掉启动 M 并淡入页面。 */
+        @JavascriptInterface
+        public void onPageReady() {
+            runOnUiThread(MainActivity.this::revealPage);
         }
     }
 }
