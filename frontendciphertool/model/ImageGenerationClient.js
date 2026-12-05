@@ -3,7 +3,7 @@
  * It patches DeepSeekClient without adding more weight to model/main.js.
  */
 (function () {
-    const DEFAULT_MODEL = 'gpt-image-2.5-sunburst';
+    const DEFAULT_MODEL = 'gpt-image-2.6-sunburst';
     const DEFAULT_SIZE = '1024x1024';
     const DEFAULT_TIMEOUT_MS = 270000;
 

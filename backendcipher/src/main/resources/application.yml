@@ -92,7 +92,7 @@ llm:
 image:
   api-key: ${IMAGE_API_KEY:${OPENAI_API_KEY:}}
   base-url: ${IMAGE_BASE_URL:https://api.aisenyu.com/v1}
-  model: ${IMAGE_MODEL:gpt-image-2.5-sunburst}
+  model: ${IMAGE_MODEL:gpt-image-2.6-sunburst}
   size: ${IMAGE_SIZE:1024x1024}
   timeout-seconds: ${IMAGE_TIMEOUT_SECONDS:240}
 
