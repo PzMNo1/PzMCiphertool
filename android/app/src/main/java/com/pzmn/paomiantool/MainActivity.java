@@ -40,6 +40,8 @@ import android.widget.FrameLayout;
 import android.widget.ProgressBar;
 import android.widget.Toast;
 
+import androidx.core.splashscreen.SplashScreen;
+
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
@@ -105,6 +107,15 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // 系统启动页/兼容启动页保持到网页就绪（pageRevealed=true），
+        // 退出时淡出到同一个 windowBackground M，避免中间闪黑。
+        SplashScreen splashScreen = SplashScreen.installSplashScreen(this);
+        splashScreen.setKeepOnScreenCondition(() -> !pageRevealed);
+        splashScreen.setOnExitAnimationListener(provider -> provider.getView().animate()
+                .alpha(0f)
+                .setDuration(160)
+                .withEndAction(provider::remove)
+                .start());
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
