@@ -5,7 +5,7 @@
 ## 功能
 
 - 启动即打开线上站点，桌面图标名「M Agent」。
-- 启动页由主题的 `windowBackground` 全屏直接画一次完整的发光 M（冷启动第一帧就是 M，不走系统图标遮罩、也不会先黑屏再出 M），保留到网页 `onPageFinished` 且 DOM 画完、通过 JS bridge 通知原生后再淡入页面；加载失败则退出启动页显示原生重试页。
+- 启动页在系统启动页阶段先显示白色 M 字形（点开第一帧就有 M，不黑屏），Activity 的 `windowBackground` 在同一位置补上完整光晕并保留到网页 `onPageFinished` 且 DOM 画完、通过 JS bridge 通知原生后再淡入页面；加载失败则退出启动页显示原生重试页。
 - 网页登录态、localStorage、Cookie 与浏览器一致（WebView 独立存储）。
 - 支持网页里的文件选择（相册/文件）、相机/麦克风权限申请、JavaScript 弹窗。
 - 支持下载：普通 http(s) 下载走系统 DownloadManager；生成图片/视频常见的 `blob:`、`data:` 下载会保存到「下载/PzMTool」。

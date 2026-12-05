@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- 系统启动页不画小图标，避免出现第二个被遮罩裁边的 M；
-     发光 M 由 theme 的 windowBackground 全屏渲染一次。 -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle">
-    <solid android:color="@android:color/transparent" />
-</shape>

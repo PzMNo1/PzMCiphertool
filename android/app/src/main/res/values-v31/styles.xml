@@ -7,9 +7,9 @@
         <item name="android:statusBarColor">@color/app_background</item>
         <item name="android:navigationBarColor">@color/app_background</item>
         <item name="android:windowLightStatusBar">false</item>
-        <!-- 系统启动页不再画小图标，避免出现第二个被遮罩裁边的 M；M 由 windowBackground 全屏绘制。 -->
+        <!-- 系统启动页直接显示白色 M 字形（无光晕、无图标底色），点开第一帧就有 M；
+             光晕由 Activity 的 windowBackground 在同一位置补上。 -->
         <item name="android:windowSplashScreenBackground">@color/app_background</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_icon_blank</item>
-        <item name="android:windowSplashScreenIconBackgroundColor">@color/app_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_icon_glyph</item>
     </style>
 </resources>
