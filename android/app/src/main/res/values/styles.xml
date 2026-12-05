@@ -14,7 +14,7 @@
          同一个 windowBackground M，避免系统启动页和 Activity 首帧之间闪黑。 -->
     <style name="StartingTheme" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/app_background</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon_fit</item>
         <item name="postSplashScreenTheme">@style/AppTheme</item>
     </style>
 </resources>
