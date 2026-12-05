@@ -4,11 +4,14 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <WebView
-        android:id="@+id/webview"
+
+    <!-- 冷启动时挡住 WebView 的触摸；M 由 theme 的 windowBackground 直接显示。 -->
+    <View
+        android:id="@+id/splash_guard"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/app_background" />
+        android:clickable="true"
+        android:focusable="true" />
 
     <ProgressBar
         android:id="@+id/progress"

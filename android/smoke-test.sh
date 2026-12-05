@@ -75,6 +75,20 @@ fi
 timeout 60 adb install -r "$APK"
 timeout 20 adb shell pm list packages | grep com.pzmn.paomiantool
 
+# Cold-start evidence: the splash page should stay on screen until the first
+# page load finishes. Record 24s (first loads can take >10s) and grab a shot
+# after the recording ends; screencap can be black while the splash is held.
+timeout 20 adb shell am force-stop com.pzmn.paomiantool || true
+sleep 1
+timeout 80 adb shell screenrecord --time-limit 24 --bit-rate 6000000 /sdcard/splash-launch.mp4 &
+SCREENRECORD_PID=$!
+sleep 1
+timeout 30 adb shell am start -W -n com.pzmn.paomiantool/.MainActivity || true
+wait "$SCREENRECORD_PID" || true
+timeout 30 adb pull /sdcard/splash-launch.mp4 "$OUT/launch.mp4" >/dev/null 2>&1 || true
+timeout 20 adb shell rm -f /sdcard/splash-launch.mp4 || true
+timeout 30 adb exec-out screencap -p > "$OUT/launch-after-record.png" || true
+
 # Try to load the real page; return 0 when the WebView title matches the site.
 try_load_app_page() {
   timeout 30 adb shell am force-stop com.pzmn.paomiantool || true

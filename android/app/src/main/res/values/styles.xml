@@ -1,10 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@color/app_background</item>
+        <!-- 冷启动第一帧就直接画完整的发光 M（全屏 drawable，不走系统图标遮罩）。 -->
+        <item name="android:windowBackground">@drawable/splash_window</item>
         <item name="android:colorAccent">@color/app_accent</item>
         <item name="android:statusBarColor">@color/app_background</item>
         <item name="android:navigationBarColor">@color/app_background</item>
         <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <!-- Android 12+ 系统启动页 + 12 以下兼容启动页：直接显示完整发光 M。
+         SplashScreen compat 库会把 splash 保持到 pageRevealed 为 true，再淡出到
+         同一个 windowBackground M，避免系统启动页和 Activity 首帧之间闪黑。 -->
+    <style name="StartingTheme" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/app_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon_fit</item>
+        <item name="postSplashScreenTheme">@style/AppTheme</item>
     </style>
 </resources>

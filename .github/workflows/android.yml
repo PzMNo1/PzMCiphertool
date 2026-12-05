@@ -90,6 +90,8 @@ jobs:
         with:
           name: android-emulator-screenshots
           path: |
+            artifact/launch.mp4
+            artifact/launch-after-record.png
             artifact/app-after.png
             artifact/home-screen.png
             artifact/focus.txt
