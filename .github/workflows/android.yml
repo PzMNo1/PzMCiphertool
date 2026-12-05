@@ -91,9 +91,7 @@ jobs:
           name: android-emulator-screenshots
           path: |
             artifact/launch.mp4
-            artifact/launch-t1.png
-            artifact/launch-t3.png
-            artifact/launch-t6.png
+            artifact/launch-after-record.png
             artifact/app-after.png
             artifact/home-screen.png
             artifact/focus.txt
