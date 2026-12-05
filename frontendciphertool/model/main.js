@@ -1481,7 +1481,7 @@
                 const imageBrief = buildImageBrief(message, preparedAttachments);
                 const imageStartedAt = Date.now();
                 const imageConfig = window.ImageGenerationClient?.resolveConfig?.() || {};
-                const imageModel = imageConfig.model || runClient.imageModel || 'gpt-image-2.5-sunburst';
+                const imageModel = imageConfig.model || runClient.imageModel || 'gpt-image-2.6-sunburst';
                 const imageProgress = window.chatUI.startImageGenerationProgress(container, {
                     startedAt: imageStartedAt,
                     model: imageModel,
