@@ -51,6 +51,65 @@ function isKnowledgeGraphSectionVisible() {
     return Boolean(section && section.style.display !== 'none');
 }
 
+// HUD 底部的状态行：首屏渲染后本地正文仍在后台加载，用它告诉用户图谱已经可用。
+function setGraphLoadStatus(state) {
+    const status = document.getElementById('zstp-status');
+    if (!status) return;
+    if (state === 'loading') status.textContent = '● 正文后台加载中...';
+    else if (state === 'partial') status.textContent = '● 正文加载失败，仅用元数据';
+    else status.textContent = '● SYSTEM ONLINE';
+}
+
+// 本地百科正文（worldCorpus.bin / worldExpansionCorpus.bin，解压后体积很大）不参与首屏渲染：
+// 图谱先按 worldKnowledge.js 的节点/关系元数据装配出来，正文继续在后台加载，到位后再补全面板。
+function startWorldCorpusBackgroundLoad() {
+    if (window.__zstpCorpusBackgroundLoad) return window.__zstpCorpusBackgroundLoad;
+
+    const jobs = [];
+    const collect = (ready, label) => {
+        if (!ready || typeof ready.then !== 'function') return;
+        jobs.push(Promise.resolve(ready).then(
+            () => ({ label, ok: true }),
+            error => {
+                console.warn(`[知识图谱] ${label}不可用，图谱继续使用元数据:`, error);
+                return { label, ok: false };
+            }
+        ));
+    };
+    collect(window.WORLD_CORPUS_READY, '本地世界知识正文');
+    collect(window.WORLD_EXPANSION_CORPUS_READY, '百科扩展正文');
+    if (!jobs.length) {
+        setGraphLoadStatus('ready');
+        return null;
+    }
+
+    setGraphLoadStatus('loading');
+    window.__zstpCorpusBackgroundLoad = Promise.all(jobs).then(results => {
+        // 加载器内部会 catch 网络/解压错误并继续，所以失败要看 corpusLoaded 标记，而不是只看 promise。
+        let failed = results.filter(result => !result.ok).length;
+        if (window.WORLD_CORPUS_READY && getWorldCorpusState(window.WORLD_KNOWLEDGE_GRAPH, null) === 'failed') failed += 1;
+        if (window.WORLD_EXPANSION_CORPUS_READY && getWorldCorpusState(window.WORLD_KNOWLEDGE_EXPANSION, null) === 'failed') failed += 1;
+        setGraphLoadStatus(failed ? 'partial' : 'ready');
+        try {
+            window.dispatchEvent(new CustomEvent('zstp-corpus-ready', { detail: { failed } }));
+        } catch (error) {
+            console.warn('[知识图谱] 正文到位后刷新节点面板失败:', error);
+        }
+        return failed === 0;
+    });
+    return window.__zstpCorpusBackgroundLoad;
+}
+
+// 本地正文状态：loading（后台加载中）/ ready（已就绪）/ failed（加载失败）。
+// 没有加载器时视为 ready：当前构建里没有正文文件，只展示元数据。
+function getWorldCorpusState(store, ready) {
+    const loaded = store && store.meta ? store.meta.corpusLoaded : undefined;
+    if (loaded === true) return 'ready';
+    if (loaded === false) return 'failed';
+    if (ready && typeof ready.then === 'function') return 'loading';
+    return 'ready';
+}
+
 // 知识图谱主入口
 async function initKnowledgeGraph() {
     const container = document.getElementById('graph-wrapper');
@@ -73,31 +132,16 @@ async function initKnowledgeGraph() {
 
     window.__zstpInitRunning = (async () => {
         try {
-            if (window.WORLD_CORPUS_READY) {
-                if (loader) loader.innerText = '正在加载本地世界知识正文...';
-                try {
-                    await window.WORLD_CORPUS_READY;
-                } catch (error) {
-                    console.warn('[知识图谱] 本地世界知识正文不可用，继续加载图谱:', error);
-                }
-                if (loader) loader.innerText = '正在装配世界知识图谱...';
-            }
-            if (window.WORLD_EXPANSION_CORPUS_READY) {
-                if (loader) loader.innerText = '正在加载百科扩展正文...';
-                try {
-                    await window.WORLD_EXPANSION_CORPUS_READY;
-                } catch (error) {
-                    console.warn('[知识图谱] 扩展百科正文不可用，继续加载图谱:', error);
-                }
-                if (loader) loader.innerText = '正在装配世界知识图谱...';
-            }
+            if (loader) loader.innerText = '正在装配世界知识图谱...';
+
+            // 科幻字体只影响外观，不参与首屏渲染等待；外网字体拿不到也不影响图谱。
             if (!document.getElementById('sci-fi-font')) {
                 const fontLink = document.createElement('link');
                 fontLink.id = 'sci-fi-font';
                 fontLink.href = 'https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap';
                 fontLink.rel = 'stylesheet';
                 document.head.appendChild(fontLink);
-                try { await document.fonts.load('1em Orbitron'); } catch(e) {}
+                try { document.fonts.load('1em Orbitron').catch(() => {}); } catch (e) {}
             }
 
             if (typeof THREE === 'undefined') {
@@ -110,16 +154,18 @@ async function initKnowledgeGraph() {
                 await loadScript('./vendor/3d-force-graph/3d-force-graph.min.js', 'ForceGraph3D');
             }
 
-            // 等待本地正文和依赖脚本期间用户可能已经切走，这时不再渲染图谱
+            // 加载依赖脚本期间用户可能已经切走，这时不再渲染图谱
             if (!isKnowledgeGraphSectionVisible()) return;
 
+            // 场景和数据只依赖元数据，先渲染；本地百科正文在后台继续加载。
             renderGraph(container);
+            startWorldCorpusBackgroundLoad();
 
             if(loader) {
                 setTimeout(() => {
                     loader.style.opacity = 0;
                     setTimeout(() => loader.style.display = 'none', 500);
-                }, 1000);
+                }, 300);
             }
 
         } catch (error) {
@@ -681,6 +727,8 @@ function renderGraph(container) {
 
     const inspector = ensureGraphInspector();
     let graphLayerMode = 'structure';
+    // 记录面板当前展示的节点：后台正文到位后用它把正文补回同一个面板。
+    let currentInspectorNode = null;
 
     function getBuiltinGraphTree() {
         const tree = getGraphTree(THEME);
@@ -1854,6 +1902,14 @@ function renderGraph(container) {
             ? paragraphs.map(chunk => chunk && chunk.text || '').filter(Boolean)
             : summaryParagraphs;
         const hasArticleBody = paragraphTexts.length > 0 && paragraphs.length > 0;
+        const corpusState = getWorldCorpusState(window.WORLD_KNOWLEDGE_EXPANSION, window.WORLD_EXPANSION_CORPUS_READY);
+        const corpusNote = article && !hasArticleBody
+            ? (corpusState === 'loading'
+                ? '<p class="zstp-world-empty">本地百科正文正在后台加载，完成后会自动补全。</p>'
+                : (corpusState === 'failed'
+                    ? '<p class="zstp-world-empty">本地百科正文加载失败，当前只显示百科简介。</p>'
+                    : ''))
+            : '';
         const bodyTitle = hasArticleBody && article && article.title
             ? `百科正文《${escapeHtml(article.title)}》`
             : '百科简介';
@@ -1876,6 +1932,7 @@ function renderGraph(container) {
                     `<span class="zstp-vault-tag">${escapeHtml(tag)}</span>`
                 ).join('')}</div>
                 ${articleHtml}
+                ${corpusNote}
                 <section class="zstp-kb-record">
                     <h4>跨学科关联 (${neighbors.length})</h4>
                     ${neighborHtml}
@@ -1944,24 +2001,36 @@ function renderGraph(container) {
                     ${proseHtml}
                 </section>
             `);
+        } else if (entity) {
+            // 正文按后台加载完成后再补进来；加载中/失败时明确告诉用户，而不是显示空白。
+            const corpusState = getWorldCorpusState(window.WORLD_KNOWLEDGE_GRAPH, window.WORLD_CORPUS_READY);
+            if (corpusState === 'loading') {
+                pieces.push('<p class="zstp-world-empty">本地百科正文正在后台加载，完成后会自动补全。</p>');
+            } else if (corpusState === 'failed') {
+                pieces.push('<p class="zstp-world-empty">本地百科正文加载失败，当前只显示实体与关系元数据。</p>');
+            }
         }
 
         return `<section class="zstp-world">${pieces.join('')}</section>`;
     }
 
     function inspectKnowledgeGraphNode(node) {
+        currentInspectorNode = node || null;
         const context = getNodeGraphContext(node);
         if (node.kind === 'expansion') {
             const paragraphs = Number(node.article && node.article.paragraphs) || 0;
+            const corpusLoading = getWorldCorpusState(window.WORLD_KNOWLEDGE_EXPANSION, window.WORLD_EXPANSION_CORPUS_READY) === 'loading';
             showPreview(
                 node.name,
-                `${(context.path || []).join(' > ')} · ${paragraphs ? `百科正文 ${paragraphs} 段` : '百科简介'}`,
+                `${(context.path || []).join(' > ')} · ${paragraphs ? `百科正文 ${paragraphs} 段` : (corpusLoading ? '正文后台加载中' : '百科简介')}`,
                 renderExpansionKnowledgeSection(node)
             );
             return;
         }
         const allRecords = node.knowledgeBase || [];
         const worldRecords = allRecords.filter(record => record.evidenceLevel === 'encyclopedia-verbatim');
+        const corpusLoading = !worldRecords.length
+            && getWorldCorpusState(window.WORLD_KNOWLEDGE_GRAPH, window.WORLD_CORPUS_READY) === 'loading';
         const records = allRecords
             .filter(record => !['encyclopedia-verbatim', 'structured-claim'].includes(record.evidenceLevel))
             .slice(0, 10);
@@ -1976,7 +2045,7 @@ function renderGraph(container) {
             : '';
         showPreview(
             node.name,
-            `${(context.path || []).join(' > ')} · 百科正文 ${worldRecords.length} 段`,
+            `${(context.path || []).join(' > ')} · ${corpusLoading ? '正文后台加载中' : `百科正文 ${worldRecords.length} 段`}`,
             `
                 ${renderWorldKnowledgeSection(node)}
                 <div class="zstp-kb-summary">
@@ -2476,7 +2545,35 @@ function renderGraph(container) {
         return idx >= 0 ? String(name).slice(idx + 1).toLowerCase() : '';
     }
 
+    // 正文在后台加载完成时，节点知识库里还缺少百科原文记录（建图时正文还没到）。
+    // 这里就地补齐内置图谱节点的 knowledgeBase，避免重建整张图打断用户视角。
+    function refreshKnowledgeBaseFromCorpus() {
+        if (importedGraphMode !== 'builtin') return;
+        const store = window.WORLD_KNOWLEDGE_GRAPH;
+        if (!store || typeof buildWorldEntityKnowledge !== 'function') return;
+        const byId = new Map((store.nodes || []).map(entity => [entity.id, entity]));
+        const data = Graph.graphData?.() || { nodes: [] };
+        (data.nodes || []).forEach(node => {
+            if (node.kind !== 'entity' || !node.worldId) return;
+            const entity = byId.get(node.worldId);
+            if (!entity) return;
+            const records = buildWorldEntityKnowledge(entity, store);
+            if (records.length) node.knowledgeBase = records;
+        });
+    }
 
+    window.addEventListener('zstp-corpus-ready', () => {
+        try {
+            refreshKnowledgeBaseFromCorpus();
+            if (!currentInspectorNode) return;
+            // 即使用户此刻切到了别的模块也照样刷新面板，回来时不会看到过期的占位提示。
+            const panel = document.getElementById('zstp-preview-panel');
+            if (!panel || !panel.classList.contains('active')) return;
+            inspectKnowledgeGraphNode(currentInspectorNode);
+        } catch (error) {
+            console.warn('[知识图谱] 正文到位后补全节点面板失败:', error);
+        }
+    });
 
     window.ZSTP = {
         focusNode: focusNodeByQuery,
