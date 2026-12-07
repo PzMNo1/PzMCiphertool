@@ -1388,6 +1388,10 @@
         if (!chatId) {
             chatId = window.historyManager.createNewChat();
         }
+        // 手机端：会话一开始就把返回键落点记成「回到首页欢迎面板」。
+        if (isAgentMobileLayout() && !getAgentNavLayer()) {
+            pushAgentNavLayer('chat');
+        }
         window.agentPerformanceMonitor?.setChatContext?.(chatId);
         window.agentContextManager?.setChatContext?.(chatId);
         const priorStoredMessages = window.historyManager.getMessages(chatId);
@@ -1737,9 +1741,10 @@
         }
     }
 
-    // 手机端 Agent 的「历史面板 / 会话」层级：把右侧历史面板和从面板打开的会话写进页面历史，
-    // 系统返回键（安卓 WebView、浏览器返回手势）先回到上一层，而不是直接退出网页或 App。
+    // 手机端 Agent 的「首页 / 历史面板 / 会话」层级：把右侧历史面板和打开的会话写进页面历史，
+    // 系统返回键（安卓 WebView、浏览器返回手势）先回到首页欢迎面板或收起面板，而不是直接退出网页或 App。
     const AGENT_NAV_STATE_KEY = 'pzmAgentNavLayer';
+    let agentNavLastLayer = '';
 
     function isAgentMobileLayout() {
         return window.innerWidth <= 768;
@@ -1760,8 +1765,21 @@
             const state = Object.assign({}, window.history.state || {});
             state[AGENT_NAV_STATE_KEY] = layer;
             window.history.pushState(state, '', window.location.href);
+            agentNavLastLayer = layer;
         } catch (error) {
             // 隐私模式或受限 WebView 禁用 History API 时保持原有返回行为。
+        }
+    }
+
+    function replaceAgentNavLayer(layer) {
+        if (!isAgentMobileLayout()) return;
+        try {
+            const state = Object.assign({}, window.history.state || {});
+            state[AGENT_NAV_STATE_KEY] = layer;
+            window.history.replaceState(state, '', window.location.href);
+            agentNavLastLayer = layer;
+        } catch (error) {
+            // 忽略受限环境里的 History API 异常。
         }
     }
 
@@ -1773,6 +1791,25 @@
     function hideAgentHistoryPanel() {
         document.querySelector('.chat-sidebar')?.classList.remove('active');
         document.getElementById('sidebar-toggle')?.classList.remove('active');
+    }
+
+    /**
+     * 首页欢迎面板：复用已有的空会话（没有就新建一个），与「新建会话」落到同一个状态，
+     * 但不抢输入框焦点，避免按返回键时手机弹出键盘。
+     */
+    function showAgentHomePanel() {
+        hideAgentHistoryPanel();
+        const emptyChatId = window.historyManager?.findEmptyChat?.();
+        if (emptyChatId) {
+            window.historyManager.setCurrentChatId(emptyChatId);
+        } else {
+            const newChatId = window.historyManager.createNewChat();
+            window.historyManager.saveChatHistory(newChatId);
+        }
+        window.chatUI.clearMessages();
+        window.chatUI.syncWelcomeMode?.();
+        updateHistoryUI();
+        refreshSendButtonState();
     }
 
     function openAgentHistoryPanel() {
@@ -1791,16 +1828,30 @@
         }
     }
 
+    /**
+     * 返回键落点：
+     * - 在会话里按返回：回到首页欢迎面板（不再回到历史列表）；
+     * - 历史面板只是叠在会话上：先收起面板，会话保持打开；
+     * - 已经在首页：交给浏览器/系统退出。
+     */
     function handleAgentNavPopState(event) {
         if (!isAgentMobileLayout()) return;
+        const previousLayer = agentNavLastLayer;
         const state = event.state;
-        const layer = state && typeof state === 'object' ? state[AGENT_NAV_STATE_KEY] : '';
-        if (layer === 'panel') showAgentHistoryPanel();
-        else hideAgentHistoryPanel();
+        const layer = state && typeof state === 'object' ? state[AGENT_NAV_STATE_KEY] || '' : '';
+        agentNavLastLayer = layer;
+        if (layer === 'panel') {
+            showAgentHistoryPanel();
+            return;
+        }
+        hideAgentHistoryPanel();
+        if (layer === 'chat' && previousLayer === 'panel') return;
+        if (!document.querySelector('.agent-welcome')) showAgentHomePanel();
     }
 
     if (!window.__agentNavPopStateBound) {
         window.__agentNavPopStateBound = true;
+        agentNavLastLayer = getAgentNavLayer();
         window.addEventListener('popstate', handleAgentNavPopState);
     }
 
@@ -1839,8 +1890,11 @@
         updateHistoryUI();
         restoreChatTelemetry(chatId, messages);
 
-        // 移动端关闭侧边栏（只收视觉层；历史层级由 closeAgentHistoryPanel/selectHistoryChat 维护）
-        if (window.innerWidth <= 768) {
+        // 移动端关闭侧边栏；打开会话时把「历史面板 / 首页」那一层换成「会话」层，
+        // 这样系统返回键会回到首页欢迎面板，而不是又弹回历史列表或直接退出。
+        if (isAgentMobileLayout()) {
+            if (getAgentNavLayer() === 'panel') replaceAgentNavLayer('chat');
+            else if (messages.length > 0 && !getAgentNavLayer()) pushAgentNavLayer('chat');
             hideAgentHistoryPanel();
         }
         refreshSendButtonState();
@@ -1848,13 +1902,10 @@
 
     /**
      * 从右侧历史面板打开一个会话。
-     * 手机端把这次跳转记成「会话」层级，返回键会先回到历史面板。
+     * 手机端由 loadChat 把「历史面板」这一层换成「会话」层，返回键会直接回到首页欢迎面板。
      */
     function selectHistoryChat(chatId) {
         lastUserChatSelectionAt = Date.now();
-        const sidebar = document.querySelector('.chat-sidebar');
-        const openedFromHistoryPanel = isAgentMobileLayout() && Boolean(sidebar?.classList.contains('active'));
-        if (openedFromHistoryPanel) pushAgentNavLayer('chat');
         loadChat(chatId);
     }
 
