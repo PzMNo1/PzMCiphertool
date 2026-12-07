@@ -909,3 +909,15 @@
         transition: none !important;
     }
 }
+
+/* 展开 Agent 模块右侧历史会话侧栏（移动端抽屉）时，收起 agentmaster 悬浮球与对话框 */
+@media screen and (max-width: 768px) {
+    body:has(.chat-sidebar.active) #agent-master-wrapper {
+        display: none !important;
+    }
+}
+
+/* 长按输入框进入语音状态时，收起已收纳的 agentmaster 悬浮球 */
+body:has(#voice-gesture-layer.is-open) #agent-master-wrapper.agent-docked {
+    display: none !important;
+}
