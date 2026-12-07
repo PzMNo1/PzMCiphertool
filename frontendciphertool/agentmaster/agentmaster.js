@@ -3093,7 +3093,9 @@ document.addEventListener('DOMContentLoaded', () => {
         orb.parentElement.style.bottom = '';
         orb.parentElement.style.transform = '';
         activateChat({ showSuggestions: showSuggestionsOnNextOpen && !isSending });
-        textarea.focus();
+        // On touch/mobile the soft keyboard should not pop open the moment the orb expands.
+        const coarsePointer = window.matchMedia?.('(pointer: coarse)')?.matches;
+        if (!isMobileAgentViewport() && !coarsePointer) textarea.focus();
     }
 
     function applyOrbPosition() {
