@@ -1137,9 +1137,12 @@
 #user-input {
   flex: 1;
   width: 100%;
-  min-height: 80px;
-  max-height: 150px;
-  padding: 12px 60px 12px 16px;
+  height: 42px;
+  min-height: 42px;
+  max-height: 42px;
+  padding: 8px 52px 8px 10px;
+  /* 42px 高、上下各 8px padding、1px 边框 => 内容区 24px，行高填满后单行文字上下居中 */
+  line-height: 24px;
   /* 右侧留空间给圆环进度条 */
   border-radius: 10px;
   background-color: rgba(13, 23, 38, 0.34);
@@ -1585,9 +1588,9 @@
   }
 
   #user-input {
-    min-height: 75px;
-    height: auto;
-    padding: 10px 52px 10px 10px;
+    height: 42px;
+    min-height: 42px;
+    padding: 8px 52px 8px 10px;
   }
 
   .context-progress-ring {

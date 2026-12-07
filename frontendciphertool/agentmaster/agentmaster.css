@@ -530,12 +530,13 @@
     font-size: 1rem !important;
     resize: none !important;
     outline: none !important;
-    padding: 8px 14px !important;
+    padding: 6px 12px !important;
     margin: 0 !important;
-    line-height: 20px !important;
-    min-height: 20px !important;
-    height: 58px !important;
-    max-height: 120px !important;
+    /* 42px 高、上下各 6px padding、1px 边框 => 内容区 28px，行高填满后单行文字上下居中 */
+    line-height: 28px !important;
+    min-height: 42px !important;
+    height: 42px !important;
+    max-height: 42px !important;
     font-family: inherit !important;
     scrollbar-width: none !important;
     box-sizing: border-box !important;
