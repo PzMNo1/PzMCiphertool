@@ -353,7 +353,7 @@ const MODULES = {
                         <div id="attachment-list" class="attachment-list" aria-live="polite"></div>
                         <div id="attachment-status" class="attachment-status" aria-live="polite"></div>
                         <div class="input-field-wrap">
-                            <textarea id="user-input" placeholder="请输入你的问题...长按输入框可以语音转文字" autofocus></textarea>
+                            <textarea id="user-input" rows="1" placeholder="请输入你的问题...长按输入框可以语音转文字" autofocus></textarea>
                             <div id="context-progress-ring" class="context-progress-ring" role="img"
                                 aria-label="上下文窗口使用率" title="上下文窗口使用率">
                                 <svg viewBox="0 0 44 44" aria-hidden="true">
@@ -698,7 +698,7 @@ document.addEventListener('DOMContentLoaded', () => {
         },
     };
 
-    const loadVersion = window.CIPHERTOOL_ASSET_VERSION || '20261117-05';
+    const loadVersion = window.CIPHERTOOL_ASSET_VERSION || '20261208-04';
     function loadBatch(list) {
         return Promise.all(list.map(src => new Promise(resolve => {
             const s = document.createElement('script');

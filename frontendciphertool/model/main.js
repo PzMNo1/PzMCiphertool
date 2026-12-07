@@ -1117,6 +1117,7 @@
             if (input) {
                 input.value = msg.resume_prompt || buildFallbackResumePrompt(msg);
                 input.focus();
+                resizeChatInput();
             }
             window.historyManager.setCurrentChatId(chatId);
             sendMessage();
@@ -1402,6 +1403,7 @@
         // 清空输入框和本轮附件
         inputElement.value = '';
         clearAttachments();
+        resizeChatInput();
 
         // 创建助手消息容器
         const container = window.chatUI.createAssistantMessageContainer();
@@ -2645,6 +2647,34 @@
     }
 
     /**
+     * 输入框随内容逐行向上增高，顶部最高与“视频创作”按钮对齐。
+     * 输入区固定在视口底部，所以增高只发生在上方；到达按钮顶部后改为内部滚动。
+     */
+    function resizeChatInput() {
+        const input = document.getElementById('user-input');
+        const anchor = document.getElementById('video-mode-toggle');
+        if (!input || !anchor || input.offsetParent === null) return;
+
+        // 输入框是 flex 列的子项；固定 flex-basis 会让 height 失效，这里显式改为内容高度。
+        input.style.setProperty('flex', '0 0 auto', 'important');
+        const minHeight = parseFloat(window.getComputedStyle(input).minHeight) || 0;
+        // 先用 !important 的行内高度归零，覆盖可能存在的固定高度样式，量出内容真实高度。
+        input.style.setProperty('height', 'auto', 'important');
+        input.style.setProperty('max-height', 'none', 'important');
+        const borderHeight = input.offsetHeight - input.clientHeight;
+        const contentHeight = input.scrollHeight + borderHeight;
+        const inputBottom = input.getBoundingClientRect().bottom;
+        const anchorTop = anchor.getBoundingClientRect().top;
+        if (!inputBottom || !anchorTop) return;
+
+        const maxHeight = Math.max(minHeight, Math.round(inputBottom - anchorTop));
+        const nextHeight = Math.min(Math.max(contentHeight, minHeight), maxHeight);
+        input.style.setProperty('max-height', `${maxHeight}px`, 'important');
+        input.style.setProperty('height', `${nextHeight}px`, 'important');
+        input.style.overflowY = contentHeight > maxHeight ? 'auto' : 'hidden';
+    }
+
+    /**
      * 绑定事件
      */
     function bindEvents() {
@@ -2660,8 +2690,13 @@
         const inputElement = document.getElementById('user-input');
         if (inputElement) {
             inputElement.addEventListener('keypress', handleKeyPress);
-            inputElement.addEventListener('input', refreshSendButtonState);
+            inputElement.addEventListener('input', () => {
+                refreshSendButtonState();
+                resizeChatInput();
+            });
+            resizeChatInput();
         }
+        window.addEventListener('resize', resizeChatInput);
 
         bindAttachmentEvents();
 
