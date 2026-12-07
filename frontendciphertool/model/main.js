@@ -1737,6 +1737,73 @@
         }
     }
 
+    // 手机端 Agent 的「历史面板 / 会话」层级：把右侧历史面板和从面板打开的会话写进页面历史，
+    // 系统返回键（安卓 WebView、浏览器返回手势）先回到上一层，而不是直接退出网页或 App。
+    const AGENT_NAV_STATE_KEY = 'pzmAgentNavLayer';
+
+    function isAgentMobileLayout() {
+        return window.innerWidth <= 768;
+    }
+
+    function getAgentNavLayer() {
+        try {
+            const state = window.history.state;
+            return state && typeof state === 'object' ? state[AGENT_NAV_STATE_KEY] || '' : '';
+        } catch (error) {
+            return '';
+        }
+    }
+
+    function pushAgentNavLayer(layer) {
+        if (!layer || !isAgentMobileLayout() || getAgentNavLayer() === layer) return;
+        try {
+            const state = Object.assign({}, window.history.state || {});
+            state[AGENT_NAV_STATE_KEY] = layer;
+            window.history.pushState(state, '', window.location.href);
+        } catch (error) {
+            // 隐私模式或受限 WebView 禁用 History API 时保持原有返回行为。
+        }
+    }
+
+    function showAgentHistoryPanel() {
+        document.querySelector('.chat-sidebar')?.classList.add('active');
+        document.getElementById('sidebar-toggle')?.classList.add('active');
+    }
+
+    function hideAgentHistoryPanel() {
+        document.querySelector('.chat-sidebar')?.classList.remove('active');
+        document.getElementById('sidebar-toggle')?.classList.remove('active');
+    }
+
+    function openAgentHistoryPanel() {
+        showAgentHistoryPanel();
+        pushAgentNavLayer('panel');
+    }
+
+    function closeAgentHistoryPanel() {
+        hideAgentHistoryPanel();
+        if (isAgentMobileLayout() && getAgentNavLayer() === 'panel') {
+            try {
+                window.history.back();
+            } catch (error) {
+                // 忽略受限环境里的 History API 异常。
+            }
+        }
+    }
+
+    function handleAgentNavPopState(event) {
+        if (!isAgentMobileLayout()) return;
+        const state = event.state;
+        const layer = state && typeof state === 'object' ? state[AGENT_NAV_STATE_KEY] : '';
+        if (layer === 'panel') showAgentHistoryPanel();
+        else hideAgentHistoryPanel();
+    }
+
+    if (!window.__agentNavPopStateBound) {
+        window.__agentNavPopStateBound = true;
+        window.addEventListener('popstate', handleAgentNavPopState);
+    }
+
     /**
      * 加载聊天
      */
@@ -1772,12 +1839,23 @@
         updateHistoryUI();
         restoreChatTelemetry(chatId, messages);
 
-        // 移动端关闭侧边栏
+        // 移动端关闭侧边栏（只收视觉层；历史层级由 closeAgentHistoryPanel/selectHistoryChat 维护）
         if (window.innerWidth <= 768) {
-            const sidebar = document.querySelector('.chat-sidebar');
-            if (sidebar) sidebar.classList.remove('active');
+            hideAgentHistoryPanel();
         }
         refreshSendButtonState();
+    }
+
+    /**
+     * 从右侧历史面板打开一个会话。
+     * 手机端把这次跳转记成「会话」层级，返回键会先回到历史面板。
+     */
+    function selectHistoryChat(chatId) {
+        lastUserChatSelectionAt = Date.now();
+        const sidebar = document.querySelector('.chat-sidebar');
+        const openedFromHistoryPanel = isAgentMobileLayout() && Boolean(sidebar?.classList.contains('active'));
+        if (openedFromHistoryPanel) pushAgentNavLayer('chat');
+        loadChat(chatId);
     }
 
     /**
@@ -1861,7 +1939,7 @@
     function searchHistory(query) {
         const filtered = window.historyManager.searchHistory(query);
         const sorted = window.historyManager.getSortedHistory(filtered);
-        window.chatUI.updateHistoryList(sorted, window.historyManager.getCurrentChatId(), loadChat, selectedChatIds, updateHistorySelection);
+        window.chatUI.updateHistoryList(sorted, window.historyManager.getCurrentChatId(), selectHistoryChat, selectedChatIds, updateHistorySelection);
     }
 
     /**
@@ -1871,7 +1949,7 @@
         const history = window.historyManager.getChatHistory();
         pruneHistorySelection(history);
         const sorted = window.historyManager.getSortedHistory(history);
-        window.chatUI.updateHistoryList(sorted, window.historyManager.getCurrentChatId(), loadChat, selectedChatIds, updateHistorySelection);
+        window.chatUI.updateHistoryList(sorted, window.historyManager.getCurrentChatId(), selectHistoryChat, selectedChatIds, updateHistorySelection);
     }
 
     function updateHistorySelection(chatId, checked) {
@@ -2736,7 +2814,9 @@
             sidebarToggle.addEventListener('click', (e) => {
                 e.stopPropagation();
                 const sidebar = document.querySelector('.chat-sidebar');
-                if (sidebar) sidebar.classList.toggle('active');
+                if (!sidebar) return;
+                if (sidebar.classList.contains('active')) closeAgentHistoryPanel();
+                else openAgentHistoryPanel();
             });
         }
 
@@ -2744,9 +2824,8 @@
         const newChatMobile = document.getElementById('new-chat-mobile');
         if (newChatMobile) {
             newChatMobile.addEventListener('click', () => {
+                closeAgentHistoryPanel();
                 newChat();
-                const sidebar = document.querySelector('.chat-sidebar');
-                if (sidebar) sidebar.classList.remove('active');
             });
         }
 
@@ -2758,7 +2837,7 @@
 
                 if (sidebar && sidebar.classList.contains('active')) {
                     if (!sidebar.contains(e.target) && (!toggle || !toggle.contains(e.target))) {
-                        sidebar.classList.remove('active');
+                        closeAgentHistoryPanel();
                     }
                 }
             }
