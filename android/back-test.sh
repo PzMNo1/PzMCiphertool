@@ -40,7 +40,7 @@ if page is None:
     print('back_test=no_devtools_page')
     sys.exit(2)
 
-ws = websocket.create_connection(page['webSocketDebuggerUrl'], timeout=20)
+ws = websocket.create_connection(page["webSocketDebuggerUrl"], timeout=20, suppress_origin=True)
 seq = 0
 
 
