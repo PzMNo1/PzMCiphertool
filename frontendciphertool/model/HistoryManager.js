@@ -19,7 +19,7 @@ class HistoryManager {
         this.backendSyncTimer = null;
         this.backendSyncPromise = null;
         this.syncedAccount = '';
-        this.lastRemoteVersion = null;
+        this.localWriteRevision = 0;
     }
 
     getAccountScope() {
@@ -38,6 +38,78 @@ class HistoryManager {
 
     get CURRENT_CHAT_KEY() {
         return `currentChatId::${this.getAccountScope()}`;
+    }
+
+    get REMOTE_VERSION_KEY() {
+        return `chatHistoryRemoteVersion::${this.getAccountScope()}`;
+    }
+
+    get PENDING_WRITE_KEY() {
+        return `chatHistoryPendingWrite::${this.getAccountScope()}`;
+    }
+
+    /**
+     * 本地改动还没成功推到后端时置位；此时不能仅凭版本一致跳过远端同步，
+     * 否则离线期间或关页太快产生的本地改动会一直停留在本机。
+     */
+    markLocalWritePending() {
+        this.localWriteRevision += 1;
+        try {
+            localStorage.setItem(this.PENDING_WRITE_KEY, '1');
+        } catch (error) {
+            // 仅影响同步判断，写不进去就退回每次全量校验。
+        }
+    }
+
+    clearLocalWritePending() {
+        try {
+            localStorage.removeItem(this.PENDING_WRITE_KEY);
+        } catch (error) {
+            // Ignore storage failures.
+        }
+    }
+
+    hasPendingLocalWrites() {
+        try {
+            return localStorage.getItem(this.PENDING_WRITE_KEY) === '1';
+        } catch (error) {
+            return true;
+        }
+    }
+
+    /**
+     * 上次成功同步的后端版本（按账号隔离，跨页面加载保留）。
+     * 版本一致时可直接复用本地缓存，无需再拉取整份历史。
+     */
+    readCachedRemoteVersion() {
+        try {
+            return localStorage.getItem(this.REMOTE_VERSION_KEY);
+        } catch (error) {
+            return null;
+        }
+    }
+
+    cacheRemoteVersion(version) {
+        if (version === null || version === undefined) return;
+        const value = String(version).trim();
+        if (!value) return;
+        try {
+            localStorage.setItem(this.REMOTE_VERSION_KEY, value);
+        } catch (error) {
+            // 版本只是加速标记，写入失败时下次重新校验即可。
+        }
+    }
+
+    hasLocalHistoryCache() {
+        try {
+            const raw = localStorage.getItem(this.STORAGE_KEY);
+            if (!raw) return false;
+            // 历史只会通过 JSON.stringify 写入，空历史固定是 "{}"；避免为此解析整份大历史。
+            const trimmed = raw.trim();
+            return trimmed.length > 2 && trimmed !== '{}';
+        } catch (error) {
+            return false;
+        }
     }
 
     getChatHistory() {
@@ -141,7 +213,7 @@ class HistoryManager {
         if (!user?.token) return { remoteChanged: false, reason: 'anonymous' };
         const account = String(user.phone || user.username || user.email || '').trim();
         if (account && this.syncedAccount && this.syncedAccount !== account) {
-            this.lastRemoteVersion = null;
+            this.syncedAccount = '';
         }
         if (!force && !checkVersion && account && this.syncedAccount === account) {
             return { remoteChanged: false, reason: 'synced' };
@@ -152,7 +224,11 @@ class HistoryManager {
                 let checkedVersion = null;
                 if (checkVersion && !force) {
                     const version = await this.fetchBackendHistoryVersion();
-                    if (version !== null && version === this.lastRemoteVersion) {
+                    // 本地已有完整缓存且版本未变时直接复用，避免每次进入页面都重拉整份历史。
+                    if (version !== null
+                        && version === this.readCachedRemoteVersion()
+                        && this.hasLocalHistoryCache()
+                        && !this.hasPendingLocalWrites()) {
                         if (account) this.syncedAccount = account;
                         return { remoteChanged: false, reason: 'unchanged' };
                     }
@@ -173,13 +249,13 @@ class HistoryManager {
                     if (!this.storeHistoryLocally(merged)) {
                         return { remoteChanged: false, reason: 'storage' };
                     }
-                    if (checkedVersion !== null) this.lastRemoteVersion = checkedVersion;
+                    if (checkedVersion !== null) this.cacheRemoteVersion(checkedVersion);
                     if (this.summarizeHistory(merged) !== this.summarizeHistory(remote)) {
                         this.scheduleBackendSync(merged);
                     }
                     localStorage.removeItem(this.LEGACY_STORAGE_KEY);
-                    if (this.lastRemoteVersion === null) {
-                        this.lastRemoteVersion = await this.fetchBackendHistoryVersion();
+                    if (checkedVersion === null) {
+                        this.cacheRemoteVersion(await this.fetchBackendHistoryVersion());
                     }
                     return { remoteChanged, hasRemote: true };
                 }
@@ -188,16 +264,19 @@ class HistoryManager {
                     const legacy = localStorage.getItem(this.LEGACY_STORAGE_KEY);
                     if (legacy) local = this.migrateLegacyHistory(legacy);
                 }
+                let pushed = false;
                 if (local) {
                     try {
-                        await this.pushHistoryToBackend(JSON.parse(local));
+                        pushed = await this.pushHistoryToBackend(JSON.parse(local));
                     } catch (error) {
                         // Keep local history when the initial upload fails.
                     }
                 }
-                if (checkedVersion !== null) this.lastRemoteVersion = checkedVersion;
-                if (this.lastRemoteVersion === null) {
-                    this.lastRemoteVersion = await this.fetchBackendHistoryVersion();
+                if (!pushed && checkedVersion !== null) {
+                    this.cacheRemoteVersion(checkedVersion);
+                }
+                if (!pushed && checkedVersion === null && !this.readCachedRemoteVersion()) {
+                    this.cacheRemoteVersion(await this.fetchBackendHistoryVersion());
                 }
                 return { remoteChanged: false, hasRemote: false };
             } catch (error) {
@@ -212,6 +291,7 @@ class HistoryManager {
     async pushHistoryToBackend(history) {
         if (!window.CipherAuth?.getUser?.()?.token) return false;
         if (!history || typeof history !== 'object') return false;
+        const revision = this.localWriteRevision;
         try {
             const response = await fetch(this.resolveBackendHistoryUrl(), {
                 method: 'POST',
@@ -223,7 +303,8 @@ class HistoryManager {
             });
             if (!response.ok) return false;
             const result = await response.json().catch(() => null);
-            if (result?.data) this.lastRemoteVersion = String(result.data);
+            if (result?.data) this.cacheRemoteVersion(result.data);
+            if (revision === this.localWriteRevision) this.clearLocalWritePending();
             return true;
         } catch (error) {
             return false;
@@ -461,6 +542,7 @@ class HistoryManager {
     }
 
     persistHistory(history) {
+        this.markLocalWritePending();
         const payload = history && typeof history === 'object' ? history : {};
         let synced = payload;
         let saved = this.tryPersistHistory(payload);
