@@ -3830,6 +3830,15 @@ pre.markdown-code-block[data-mermaid-state="error"] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  /* 四个按钮统一沿用作图/视频模式的字号，避免文字规范不一致 */
+  font-size: 0.68rem;
+}
+
+@media screen and (max-width: 768px) {
+  /* 手机端输入区四个按钮统一沿用作图/视频模式的字号 */
+  .input-actions .cyber-button {
+    font-size: 0.64rem;
+  }
 }
 
 /* 插件面板：标题栏吸顶 + 关闭按钮与其它按钮同风格 */
