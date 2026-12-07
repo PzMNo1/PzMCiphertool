@@ -20,6 +20,8 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 @Slf4j
 @Service
@@ -27,6 +29,8 @@ public class ImageGenerationServiceImpl implements ImageGenerationService {
 
     private static final int MAX_INLINE_IMAGE_BYTES = 20 * 1024 * 1024;
     private static final int MAX_REFERENCE_DATA_URL_CHARS = 20_971_520;
+    private static final Set<String> VALID_QUALITIES = Set.of("auto", "low", "medium", "high", "xhigh", "max");
+    private static final Set<String> VALID_RESOLUTIONS = Set.of("1k", "2k", "4k");
 
     private final HttpClient httpClient;
     private final String apiKey;
@@ -34,6 +38,8 @@ public class ImageGenerationServiceImpl implements ImageGenerationService {
     private final String editsUrl;
     private final String defaultModel;
     private final String defaultSize;
+    private final String defaultQuality;
+    private final String defaultResolution;
     private final long timeoutSeconds;
 
     public ImageGenerationServiceImpl(
@@ -41,6 +47,8 @@ public class ImageGenerationServiceImpl implements ImageGenerationService {
             @Value("${image.base-url:${llm.base-url:https://api.openai.com/v1}}") String baseUrl,
             @Value("${image.model:gpt-image-2.5-sunburst}") String defaultModel,
             @Value("${image.size:1024x1024}") String defaultSize,
+            @Value("${image.quality:xhigh}") String defaultQuality,
+            @Value("${image.resolution:1k}") String defaultResolution,
             @Value("${image.timeout-seconds:180}") long timeoutSeconds) {
         this.httpClient = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(Math.max(5, Math.min(timeoutSeconds, 300))))
@@ -50,6 +58,8 @@ public class ImageGenerationServiceImpl implements ImageGenerationService {
         this.editsUrl = resolveEditsUrl(baseUrl);
         this.defaultModel = normalizeDefault(defaultModel, "gpt-image-2.5-sunburst");
         this.defaultSize = normalizeDefault(defaultSize, "1024x1024");
+        this.defaultQuality = normalizeQuality(defaultQuality);
+        this.defaultResolution = normalizeResolution(defaultResolution);
         this.timeoutSeconds = Math.max(30, Math.min(timeoutSeconds, 300));
     }
 
@@ -67,11 +77,19 @@ public class ImageGenerationServiceImpl implements ImageGenerationService {
         String referenceImage = normalizeReferenceImage(request.getReferenceImage());
         boolean edit = referenceImage != null;
 
+        String size = normalizeDefault(request.getSize(), defaultSize);
         JSONObject payload = new JSONObject();
         payload.put("model", normalizeDefault(request.getModel(), defaultModel));
         payload.put("prompt", prompt);
-        payload.put("size", normalizeDefault(request.getSize(), defaultSize));
+        payload.put("size", size);
         payload.put("n", normalizeImageCount(request.getN()));
+        payload.put("quality", normalizeQuality(request.getQuality()));
+        // resolution 只在 size 为比例（如 3:4）时由上游采用；精确像素尺寸时上游忽略，
+        // 为避免旧网关不认识该字段而报错，精确像素时不下发。
+        String resolution = normalizeResolution(request.getResolution());
+        if (!resolution.isBlank() && size.contains(":")) {
+            payload.put("resolution", resolution);
+        }
         if (edit) {
             // 上游编辑接口使用 JSON images[].image_url；有参考图时改走 /images/edits。
             JSONArray images = new JSONArray();
@@ -180,6 +198,30 @@ public class ImageGenerationServiceImpl implements ImageGenerationService {
     private String normalizeDefault(String value, String fallback) {
         String normalized = value == null ? "" : value.trim();
         return normalized.isBlank() ? fallback : normalized;
+    }
+
+    /**
+     * 上游 quality 只接受 auto/low/medium/high/xhigh/max（gpt-image-2.6）。
+     * 非法值会被上游直接 400，这里统一回落默认档位（xhigh）。
+     */
+    private String normalizeQuality(String value) {
+        String normalized = value == null ? "" : value.trim().toLowerCase(Locale.ROOT);
+        if (VALID_QUALITIES.contains(normalized)) {
+            return normalized;
+        }
+        return defaultQuality;
+    }
+
+    /**
+     * 上游 resolution 只接受 1k/2k/4k；size 为精确像素时上游会忽略该字段。
+     * 留空时不传，由上游按默认 1k 处理。
+     */
+    private String normalizeResolution(String value) {
+        String normalized = value == null ? "" : value.trim().toLowerCase();
+        if (normalized.isBlank()) {
+            return "";
+        }
+        return VALID_RESOLUTIONS.contains(normalized) ? normalized : defaultResolution;
     }
 
     private int normalizeImageCount(Integer count) {
