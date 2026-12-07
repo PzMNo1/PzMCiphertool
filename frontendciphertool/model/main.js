@@ -2825,7 +2825,6 @@
     }
 
     function renderAgentHistoryFromLocal() {
-        updateAgentUsageBadge();
         const history = window.historyManager.getChatHistory();
         recoverDurableRunsIntoHistory();
         selectedChatIds.clear();
@@ -2838,7 +2837,6 @@
             else newChat();
         }
         updateHistoryUI();
-        updateAgentUsageBadge();
     }
 
     async function refreshAgentForCurrentAccount() {
@@ -2851,6 +2849,7 @@
             return;
         }
 
+        updateAgentUsageBadge();
         if (window.historyManager.hasLocalHistoryCache()) {
             // 本地有缓存：先立即渲染历史，远端同步放到后台，避免每次进入都等网络。
             renderAgentHistoryFromLocal();
@@ -2861,7 +2860,6 @@
         // 本地没有缓存时不能先建空会话（可能把空历史推回后端），等本次同步结束后再渲染。
         window.chatUI.clearMessages();
         updateHistoryUI();
-        updateAgentUsageBadge();
         try {
             await window.historyManager.syncFromBackend({ checkVersion: true });
         } catch (error) {
