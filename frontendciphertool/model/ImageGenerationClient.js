@@ -4,8 +4,27 @@
  */
 (function () {
     const DEFAULT_MODEL = 'gpt-image-2.5-sunburst';
-    const DEFAULT_SIZE = '1024x1024';
     const DEFAULT_TIMEOUT_MS = 270000;
+
+    // 构图比例预设：上游支持任意 WIDTHxHEIGHT，这里统一按 16 的倍数取像素。
+    const ASPECT_PRESETS = {
+        '9:16': { ratio: '9:16', width: 864, height: 1536, orientation: '竖版' },
+        '3:4': { ratio: '3:4', width: 960, height: 1280, orientation: '竖版' },
+        '1:1': { ratio: '1:1', width: 1024, height: 1024, orientation: '方形' },
+        '4:3': { ratio: '4:3', width: 1280, height: 960, orientation: '横版' },
+        '16:9': { ratio: '16:9', width: 1536, height: 864, orientation: '横版' }
+    };
+
+    const EXPLICIT_PORTRAIT_PATTERN = /竖屏|竖版|竖构图|竖图|纵向构图|手机壁纸|手机海报|portrait/i;
+    const EXPLICIT_LANDSCAPE_PATTERN = /横屏|横版|横构图|横图|横向构图|宽屏|宽幅|横幅|banner|宽银幕|桌面壁纸|landscape/i;
+    const EXPLICIT_SQUARE_PATTERN = /正方形|方形|方图|square/i;
+
+    const SQUARE_CONTENT_PATTERN = /头像|图标|icon|logo|标志|徽章|表情包|贴纸|二维码|产品主图|电商主图/i;
+    const PORTRAIT_CONTENT_PATTERN = /人像|肖像|写真|模特|婚纱|半身|全身|立绘|封面|插画|漫画|绘本|角色设定|人物设定|人物|角色|海报|手机壁纸|抖音|快手|小红书|朋友圈|条漫|长图/;
+    const LANDSCAPE_CONTENT_PATTERN = /风景|山水|山峦|大海|海洋|草原|森林|星空|宇宙|城市|天际线|街景|建筑群|全景|长卷|战场|史诗|电影感|电影画面|宽幅|横幅|banner|桌面壁纸|静物|美食|食物|菜品|室内|家具|房间|客厅|卧室|合影|合照|产品图|商品图/i;
+
+    const PORTRAIT_SCREEN_PATTERN = /竖屏|竖版|竖构图|竖图|手机壁纸|手机海报|抖音|快手|小红书|朋友圈|条漫|长图|海报/;
+    const LANDSCAPE_WIDE_PATTERN = /横屏|横版|横构图|横图|宽屏|宽幅|横幅|banner|宽银幕|桌面壁纸|全景|长卷|电影感|电影画面|风景|山水|城市|天际线|海洋|大海|草原|山脉|战场|宇宙|星空/i;
 
     function resolveApiBase() {
         try {
@@ -32,7 +51,8 @@
         return {
             url: options.url || imageConfig.url || `${resolveApiBase()}/api/images/generations`,
             model: options.model || imageConfig.model || legacyConfig.imageModel || readLocal('CIPHERTOOL_IMAGE_MODEL') || DEFAULT_MODEL,
-            size: options.size || imageConfig.size || legacyConfig.imageSize || readLocal('CIPHERTOOL_IMAGE_SIZE') || DEFAULT_SIZE,
+            // 留空表示按画面内容自适应；显式配置的 size 仍优先使用。
+            size: String(options.size || imageConfig.size || legacyConfig.imageSize || readLocal('CIPHERTOOL_IMAGE_SIZE') || '').trim(),
             n: normalizeCount(options.n || imageConfig.imageCount || imageConfig.n || readLocal('CIPHERTOOL_IMAGE_COUNT') || 1),
             timeoutMs: normalizeTimeout(options.timeoutMs || imageConfig.timeoutMs || DEFAULT_TIMEOUT_MS)
         };
@@ -48,6 +68,126 @@
         const timeout = Number(value);
         if (!Number.isFinite(timeout) || timeout < 10000) return DEFAULT_TIMEOUT_MS;
         return Math.min(600000, Math.round(timeout));
+    }
+
+    function getPreset(ratio) {
+        const preset = ASPECT_PRESETS[ratio];
+        if (!preset) return null;
+        return { ...preset, size: `${preset.width}x${preset.height}` };
+    }
+
+    function normalizePromptText(value) {
+        return String(value || '')
+            .replace(/：/g, ':')
+            .replace(/(\d)\s*比\s*(\d)/g, '$1:$2')
+            .trim();
+    }
+
+    function detectExplicitAspect(text) {
+        const normalized = normalizePromptText(text);
+        const pattern = /(?:^|[^0-9])(1|3|4|9|16)\s*:\s*(1|3|4|9|16)(?![0-9])/g;
+        let match;
+        while ((match = pattern.exec(normalized)) !== null) {
+            const ratio = `${match[1]}:${match[2]}`;
+            if (ASPECT_PRESETS[ratio]) return ratio;
+        }
+        if (EXPLICIT_SQUARE_PATTERN.test(normalized)) return '1:1';
+        // “横版海报”“竖版海报”这类文字比题材词更明确，先判断横竖版。
+        if (EXPLICIT_LANDSCAPE_PATTERN.test(normalized)) return '16:9';
+        if (EXPLICIT_PORTRAIT_PATTERN.test(normalized)) return '9:16';
+        return '';
+    }
+
+    function detectContentAspect(text) {
+        const normalized = normalizePromptText(text);
+        const hasSquare = SQUARE_CONTENT_PATTERN.test(normalized);
+        const hasPortrait = PORTRAIT_CONTENT_PATTERN.test(normalized);
+        const hasLandscape = LANDSCAPE_CONTENT_PATTERN.test(normalized);
+        if (hasSquare && !hasPortrait) return '1:1';
+        if (hasPortrait && !hasLandscape) {
+            return PORTRAIT_SCREEN_PATTERN.test(normalized) ? '9:16' : '3:4';
+        }
+        if (hasLandscape && !hasPortrait) {
+            return LANDSCAPE_WIDE_PATTERN.test(normalized) ? '16:9' : '4:3';
+        }
+        return '';
+    }
+
+    function nearestAspectPreset(width, height) {
+        const aspect = Number(width) / Number(height);
+        if (!Number.isFinite(aspect) || aspect <= 0) return '';
+        let bestRatio = '';
+        let bestDistance = Infinity;
+        Object.keys(ASPECT_PRESETS).forEach(ratio => {
+            const preset = ASPECT_PRESETS[ratio];
+            const distance = Math.abs(Math.log(aspect / (preset.width / preset.height)));
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                bestRatio = ratio;
+            }
+        });
+        return bestRatio;
+    }
+
+    function readImageDimensions(url) {
+        const source = String(url || '').trim();
+        if (!source) return Promise.resolve(null);
+        return new Promise(resolve => {
+            let settled = false;
+            const finish = value => {
+                if (settled) return;
+                settled = true;
+                resolve(value);
+            };
+            try {
+                const image = new Image();
+                const timer = window.setTimeout(() => finish(null), 4000);
+                image.onload = () => {
+                    window.clearTimeout(timer);
+                    const width = image.naturalWidth || image.width || 0;
+                    const height = image.naturalHeight || image.height || 0;
+                    finish(width > 0 && height > 0 ? { width, height } : null);
+                };
+                image.onerror = () => {
+                    window.clearTimeout(timer);
+                    finish(null);
+                };
+                image.src = source;
+            } catch (error) {
+                finish(null);
+            }
+        });
+    }
+
+    async function resolveAspectForPrompt(prompt, referenceImage) {
+        const explicitRatio = detectExplicitAspect(prompt);
+        if (explicitRatio) {
+            return { ...getPreset(explicitRatio), source: 'prompt' };
+        }
+        if (referenceImage) {
+            const dimensions = await readImageDimensions(referenceImage);
+            if (dimensions) {
+                const referenceRatio = nearestAspectPreset(dimensions.width, dimensions.height);
+                if (referenceRatio) {
+                    return { ...getPreset(referenceRatio), source: 'reference' };
+                }
+            }
+        }
+        const contentRatio = detectContentAspect(prompt);
+        if (contentRatio) {
+            return { ...getPreset(contentRatio), source: 'content' };
+        }
+        return null;
+    }
+
+    function buildPromptWithAspect(prompt, aspect, hasReferenceImage) {
+        if (!aspect) {
+            return `${prompt}\n\n【画幅】请根据画面内容选择最合适的画幅比例，不要默认使用正方形；若内容没有明显的横竖倾向，使用 3:4 竖版。`;
+        }
+        const directive = hasReferenceImage
+            ? `【画幅】沿用参考图的 ${aspect.ratio} ${aspect.orientation} 画幅（${aspect.size}），不要改成其他比例。`
+            : `【画幅】${aspect.ratio} ${aspect.orientation}（${aspect.size}），请按此比例构图，主体和文字完整落在画布内。`;
+        return `${prompt}\n\n${directive}`;
     }
 
     function normalizeImageItem(item) {
@@ -93,6 +233,9 @@
         }
 
         const config = resolveImageConfig(options);
+        const aspect = config.size ? null : await resolveAspectForPrompt(prompt, options.referenceImage);
+        const size = config.size || (aspect ? aspect.size : 'auto');
+        const finalPrompt = config.size ? prompt : buildPromptWithAspect(prompt, aspect, Boolean(options.referenceImage));
         const externalSignal = options.signal || null;
         const controller = new AbortController();
         this.abortController = controller;
@@ -110,9 +253,9 @@
         try {
             emitProgress(options, 'connecting');
             const body = {
-                prompt,
+                prompt: finalPrompt,
                 model: config.model,
-                size: config.size,
+                size,
                 n: config.n
             };
             if (options.referenceImage) {
@@ -187,6 +330,10 @@
 
     window.ImageGenerationClient = {
         install: installImageGenerationPatch,
-        resolveConfig: resolveImageConfig
+        resolveConfig: resolveImageConfig,
+        resolveAspect: resolveAspectForPrompt,
+        detectExplicitAspect,
+        detectContentAspect,
+        presets: ASPECT_PRESETS
     };
 })();
