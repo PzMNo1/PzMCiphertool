@@ -48,6 +48,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let wasChatActiveBeforeDock = false;
     let didDragOrb = false;
     let dockTimer = null;
+    let orbEdge = '';
+    let orbEdgeAnimTimer = null;
 
     /* ---- 悬浮球长按径向模块切换 ---- */
     let orbRadialEl = null;
@@ -58,6 +60,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const ORB_LONG_PRESS_MS = 400;
     const ORB_LONG_PRESS_TOLERANCE = 6;
     const ORB_RADIAL_ARM_DISTANCE = 14;
+    const ORB_EDGE_SNAP_DISTANCE = 16;
+    const ORB_EDGE_HIDDEN_RATIO = 2 / 3;
+    const ORB_VIEW_MARGIN = 10;
     const ORB_MODULES = [
         { target: 'damoxing', label: 'Agent' },
         { target: 'jiamishiyanshi', label: '加密实验室' },
@@ -3036,6 +3041,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 didDragOrb = false;
                 return;
             }
+            if (orbEdge) {
+                restoreOrbFromEdge();
+                return;
+            }
             restoreAgent();
         });
         createOrbRadialMenu();
@@ -3051,9 +3060,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const finishDock = () => {
             dockTimer = null;
             isDocked = true;
-            applyOrbPosition();
             orb.parentElement.classList.remove('agent-docking');
             orb.parentElement.classList.add('agent-docked');
+            applyOrbPosition();
         };
         if (immediate) {
             finishDock();
@@ -3068,6 +3077,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function restoreAgent() {
+        clearOrbEdgeState();
         if (dockTimer) {
             clearTimeout(dockTimer);
             dockTimer = null;
@@ -3088,6 +3098,13 @@ document.addEventListener('DOMContentLoaded', () => {
     function applyOrbPosition() {
         const saved = readOrbPosition();
         const pos = saved || getDefaultOrbPosition();
+        orbEdge = saved?.edge || '';
+        orb.parentElement.classList.toggle('agent-edge-peek', Boolean(orbEdge));
+        orb.setAttribute('aria-label', orbEdge ? '点击恢复悬浮球；长按切换模块' : '展开助手；长按切换模块');
+        if (orbEdge) {
+            positionOrbAtEdge(orbEdge, pos.left, pos.top, false);
+            return;
+        }
         moveOrbTo(pos.left, pos.top);
     }
 
@@ -3139,6 +3156,7 @@ document.addEventListener('DOMContentLoaded', () => {
             activePointerId = event.pointerId;
             dragging = false;
             didDragOrb = false;
+            stopOrbEdgeAnimation();
             startX = event.clientX;
             startY = event.clientY;
             const rect = button.parentElement.getBoundingClientRect();
@@ -3178,6 +3196,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 clearLongPress();
                 dragging = true;
                 didDragOrb = true;
+                if (orbEdge) {
+                    // Dragging a tucked orb pops it fully into view before it follows the pointer.
+                    const rect = button.parentElement.getBoundingClientRect();
+                    const visible = getOrbVisiblePosition(rect.left, rect.top);
+                    startLeft = visible.left;
+                    startTop = visible.top;
+                    orbEdge = '';
+                    button.parentElement.classList.remove('agent-edge-peek');
+                    button.setAttribute('aria-label', '展开助手；长按切换模块');
+                    saveOrbPosition(visible.left, visible.top);
+                }
             }
             moveOrbTo(startLeft + dx, startTop + dy);
         });
@@ -3211,7 +3240,7 @@ document.addEventListener('DOMContentLoaded', () => {
             dragging = false;
             if (!cancelled) {
                 const rect = button.parentElement.getBoundingClientRect();
-                saveOrbPosition(rect.left, rect.top);
+                settleOrbAfterDrag(rect.left, rect.top);
             }
         };
 
@@ -3385,20 +3414,144 @@ document.addEventListener('DOMContentLoaded', () => {
         wrapper.style.transform = 'none';
     }
 
+    function getOrbVisiblePosition(left, top) {
+        const wrapper = orb.parentElement;
+        const width = wrapper.offsetWidth || 58;
+        const height = wrapper.offsetHeight || 58;
+        const maxLeft = Math.max(ORB_VIEW_MARGIN, window.innerWidth - width - ORB_VIEW_MARGIN);
+        const maxTop = Math.max(ORB_VIEW_MARGIN, window.innerHeight - height - ORB_VIEW_MARGIN);
+        return {
+            left: Math.min(Math.max(ORB_VIEW_MARGIN, left), maxLeft),
+            top: Math.min(Math.max(ORB_VIEW_MARGIN, top), maxTop)
+        };
+    }
+
+    function startOrbEdgeAnimation() {
+        const wrapper = orb.parentElement;
+        if (orbEdgeAnimTimer) clearTimeout(orbEdgeAnimTimer);
+        wrapper.style.transition = 'left .22s cubic-bezier(.16, 1, .3, 1), top .22s cubic-bezier(.16, 1, .3, 1)';
+        orbEdgeAnimTimer = setTimeout(() => {
+            orbEdgeAnimTimer = null;
+            wrapper.style.transition = '';
+        }, 260);
+    }
+
+    function stopOrbEdgeAnimation() {
+        if (orbEdgeAnimTimer) {
+            clearTimeout(orbEdgeAnimTimer);
+            orbEdgeAnimTimer = null;
+        }
+        orb.parentElement.style.transition = '';
+    }
+
+    function placeOrbAt(left, top, animate) {
+        if (animate) startOrbEdgeAnimation();
+        const wrapper = orb.parentElement;
+        wrapper.style.left = `${left}px`;
+        wrapper.style.top = `${top}px`;
+        wrapper.style.right = 'auto';
+        wrapper.style.bottom = 'auto';
+        wrapper.style.transform = 'none';
+    }
+
+    function positionOrbAtEdge(edge, left, top, animate) {
+        const wrapper = orb.parentElement;
+        const width = wrapper.offsetWidth || 58;
+        const height = wrapper.offsetHeight || 58;
+        const visible = getOrbVisiblePosition(left, top);
+        const hiddenWidth = Math.min(width - 1, Math.round(width * ORB_EDGE_HIDDEN_RATIO));
+        const hiddenHeight = Math.min(height - 1, Math.round(height * ORB_EDGE_HIDDEN_RATIO));
+        if (edge === 'left') {
+            placeOrbAt(-hiddenWidth, visible.top, animate);
+        } else if (edge === 'right') {
+            placeOrbAt(window.innerWidth - (width - hiddenWidth), visible.top, animate);
+        } else if (edge === 'top') {
+            placeOrbAt(visible.left, -hiddenHeight, animate);
+        } else if (edge === 'bottom') {
+            placeOrbAt(visible.left, window.innerHeight - (height - hiddenHeight), animate);
+        }
+    }
+
+    function setOrbEdge(edge, left, top) {
+        orbEdge = edge;
+        const wrapper = orb.parentElement;
+        wrapper.classList.toggle('agent-edge-peek', Boolean(edge));
+        orb.setAttribute('aria-label', edge ? '点击恢复悬浮球；长按切换模块' : '展开助手；长按切换模块');
+        saveOrbPosition(left, top, edge);
+        if (!edge) {
+            moveOrbTo(left, top);
+            return;
+        }
+        positionOrbAtEdge(edge, left, top, true);
+    }
+
+    function settleOrbAfterDrag(left, top) {
+        const wrapper = orb.parentElement;
+        const width = wrapper.offsetWidth || 58;
+        const height = wrapper.offsetHeight || 58;
+        const distances = [
+            { edge: 'left', distance: left },
+            { edge: 'right', distance: window.innerWidth - left - width },
+            { edge: 'top', distance: top },
+            { edge: 'bottom', distance: window.innerHeight - top - height }
+        ];
+        let nearest = distances[0];
+        distances.forEach(candidate => {
+            if (candidate.distance < nearest.distance - 0.5) nearest = candidate;
+        });
+        if (nearest.distance <= ORB_EDGE_SNAP_DISTANCE) {
+            setOrbEdge(nearest.edge, left, top);
+            return;
+        }
+        setOrbEdge('', left, top);
+    }
+
+    function restoreOrbFromEdge() {
+        if (!orbEdge) return;
+        const saved = readOrbPosition();
+        const fallback = getDefaultOrbPosition();
+        const visible = getOrbVisiblePosition(
+            Number.isFinite(saved?.left) ? saved.left : fallback.left,
+            Number.isFinite(saved?.top) ? saved.top : fallback.top
+        );
+        orbEdge = '';
+        const wrapper = orb.parentElement;
+        wrapper.classList.remove('agent-edge-peek');
+        orb.setAttribute('aria-label', '展开助手；长按切换模块');
+        saveOrbPosition(visible.left, visible.top);
+        startOrbEdgeAnimation();
+        moveOrbTo(visible.left, visible.top);
+    }
+
+    function clearOrbEdgeState() {
+        stopOrbEdgeAnimation();
+        if (!orbEdge) return;
+        orbEdge = '';
+        orb.parentElement.classList.remove('agent-edge-peek');
+        orb.setAttribute('aria-label', '展开助手；长按切换模块');
+        const saved = readOrbPosition();
+        if (saved?.edge) saveOrbPosition(saved.left, saved.top);
+    }
+
     function readOrbPosition() {
         try {
             const raw = localStorage.getItem('AGENTMASTER_ORB_POSITION');
             if (!raw) return null;
             const parsed = JSON.parse(raw);
-            if (Number.isFinite(parsed.left) && Number.isFinite(parsed.top)) return parsed;
+            if (Number.isFinite(parsed.left) && Number.isFinite(parsed.top)) {
+                const edge = ['left', 'right', 'top', 'bottom'].includes(parsed.edge) ? parsed.edge : '';
+                return { left: parsed.left, top: parsed.top, edge };
+            }
         } catch {
             return null;
         }
         return null;
     }
 
-    function saveOrbPosition(left, top) {
-        localStorage.setItem('AGENTMASTER_ORB_POSITION', JSON.stringify({ left, top }));
+    function saveOrbPosition(left, top, edge = '') {
+        const payload = { left, top };
+        if (edge) payload.edge = edge;
+        localStorage.setItem('AGENTMASTER_ORB_POSITION', JSON.stringify(payload));
     }
 
     function isMobileAgentViewport() {
