@@ -4,6 +4,12 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!--
+      WebView 的 getUserMedia 录音走 Chromium 的 AudioManagerAndroid：缺少该权限时
+      无法把输入设备切换成通信设备（logcat: Unable to select communication device!），
+      网页会收到 NotReadableError: Could not start audio source。
+    -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
