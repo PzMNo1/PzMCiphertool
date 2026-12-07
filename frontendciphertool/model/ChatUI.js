@@ -216,6 +216,7 @@ class ChatUI {
             const img = document.createElement('img');
             img.src = node.src;
             img.alt = node.alt || label;
+            img.draggable = false;
             content.appendChild(img);
         } else {
             const clone = node.cloneNode(true);
@@ -231,14 +232,116 @@ class ChatUI {
         document.body.appendChild(overlay);
         document.body.classList.add('agent-lightbox-open');
 
-        const state = { scale: 1, x: 0, y: 0, dragging: false, startX: 0, startY: 0, originX: 0, originY: 0 };
+        const MIN_SCALE = 1;
+        const MAX_SCALE = 8;
+        const ZOOM_TAP_SCALE = 2.5;
+        const TAP_MAX_DELAY = 300;
+        const TAP_MAX_DISTANCE = 30;
+        const state = {
+            scale: 1,
+            x: 0,
+            y: 0,
+            pointers: new Map(),
+            dragging: false,
+            dragPointerId: null,
+            moved: false,
+            lastX: 0,
+            lastY: 0,
+            pinch: null,
+            gestureMultiTouch: false,
+            lastTap: null,
+            lastTouchTapAt: 0,
+            backgroundPressed: false,
+        };
+        const isZoomed = () => state.scale > MIN_SCALE + 0.001;
         const apply = () => {
+            if (!isZoomed()) {
+                state.x = 0;
+                state.y = 0;
+            }
             content.style.transform = `translate(${state.x}px, ${state.y}px) scale(${state.scale})`;
+            stage.classList.toggle('zoomed', isZoomed());
         };
         const reset = () => {
-            state.scale = 1;
+            state.scale = MIN_SCALE;
             state.x = 0;
             state.y = 0;
+            state.dragging = false;
+            state.dragPointerId = null;
+            state.pinch = null;
+            state.moved = false;
+            stage.classList.remove('dragging');
+            apply();
+        };
+        const clampScale = scale => Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale));
+        const stageCenter = () => {
+            const rect = stage.getBoundingClientRect();
+            return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+        };
+        const zoomAt = (targetScale, clientX, clientY) => {
+            const nextScale = clampScale(targetScale);
+            const center = stageCenter();
+            const px = clientX - center.x;
+            const py = clientY - center.y;
+            if (nextScale <= MIN_SCALE) {
+                state.scale = MIN_SCALE;
+                state.x = 0;
+                state.y = 0;
+                apply();
+                return;
+            }
+            const ratio = nextScale / state.scale;
+            state.x = px - (px - state.x) * ratio;
+            state.y = py - (py - state.y) * ratio;
+            state.scale = nextScale;
+            apply();
+        };
+        const toggleTapZoom = (clientX, clientY) => {
+            if (isZoomed()) {
+                reset();
+            } else {
+                zoomAt(ZOOM_TAP_SCALE, clientX, clientY);
+            }
+        };
+        const beginPinch = () => {
+            const points = Array.from(state.pointers.values()).slice(0, 2);
+            if (points.length < 2) return;
+            const center = stageCenter();
+            const [a, b] = points;
+            state.dragging = false;
+            state.dragPointerId = null;
+            stage.classList.remove('dragging');
+            state.pinch = {
+                ids: [a.id, b.id],
+                startDistance: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)),
+                startScale: state.scale,
+                startX: state.x,
+                startY: state.y,
+                startCenterX: (a.x + b.x) / 2 - center.x,
+                startCenterY: (a.y + b.y) / 2 - center.y,
+            };
+        };
+        const updatePinch = () => {
+            if (!state.pinch) return;
+            const a = state.pointers.get(state.pinch.ids[0]);
+            const b = state.pointers.get(state.pinch.ids[1]);
+            if (!a || !b) return;
+            const center = stageCenter();
+            const distance = Math.hypot(a.x - b.x, a.y - b.y);
+            const nextScale = clampScale(state.pinch.startScale * (distance / state.pinch.startDistance));
+            if (nextScale <= MIN_SCALE) {
+                state.scale = MIN_SCALE;
+                state.x = 0;
+                state.y = 0;
+                apply();
+                return;
+            }
+            const ratio = nextScale / state.pinch.startScale;
+            const currentCenterX = (a.x + b.x) / 2 - center.x;
+            const currentCenterY = (a.y + b.y) / 2 - center.y;
+            state.scale = nextScale;
+            state.x = currentCenterX - (state.pinch.startCenterX - state.pinch.startX) * ratio;
+            state.y = currentCenterY - (state.pinch.startCenterY - state.pinch.startY) * ratio;
             apply();
         };
         this._lightbox = { overlay, reset };
@@ -248,40 +351,137 @@ class ChatUI {
         stage.addEventListener('wheel', event => {
             event.preventDefault();
             const factor = Math.exp(-event.deltaY * 0.0012);
-            state.scale = Math.min(8, Math.max(0.2, state.scale * factor));
-            apply();
+            zoomAt(state.scale * factor, event.clientX, event.clientY);
         }, { passive: false });
 
-        stage.addEventListener('dblclick', reset);
+        stage.addEventListener('dblclick', event => {
+            // 触摸双击由 pointerup 手动识别，忽略浏览器合成的 dblclick，避免切换两次。
+            if (Date.now() - state.lastTouchTapAt < 600) return;
+            event.preventDefault();
+            toggleTapZoom(event.clientX, event.clientY);
+        });
 
         stage.addEventListener('pointerdown', event => {
             if (event.target.closest('.agent-lightbox-btn')) return;
-            state.dragging = true;
-            state.startX = event.clientX;
-            state.startY = event.clientY;
-            state.originX = state.x;
-            state.originY = state.y;
-            stage.classList.add('dragging');
-            stage.setPointerCapture(event.pointerId);
+            if (event.pointerType === 'mouse' && event.button !== 0) return;
+            if (stage.setPointerCapture) {
+                try { stage.setPointerCapture(event.pointerId); } catch (error) { /* 忽略无效指针 */ }
+            }
+            state.pointers.set(event.pointerId, {
+                id: event.pointerId,
+                x: event.clientX,
+                y: event.clientY,
+                startX: event.clientX,
+                startY: event.clientY,
+                startedAt: Date.now(),
+                moved: false,
+            });
+            state.moved = false;
+            state.backgroundPressed = event.target === stage;
+            if (state.pointers.size === 1) {
+                // 只有放大之后才允许拖拽；未放大时图片固定在居中位置。
+                if (isZoomed()) {
+                    state.dragging = true;
+                    state.dragPointerId = event.pointerId;
+                    state.lastX = event.clientX;
+                    state.lastY = event.clientY;
+                    stage.classList.add('dragging');
+                }
+            } else if (state.pointers.size === 2) {
+                state.gestureMultiTouch = true;
+                state.lastTap = null;
+                beginPinch();
+            }
         });
 
         stage.addEventListener('pointermove', event => {
-            if (!state.dragging) return;
-            state.x = state.originX + (event.clientX - state.startX);
-            state.y = state.originY + (event.clientY - state.startY);
+            const pointer = state.pointers.get(event.pointerId);
+            if (!pointer) return;
+            pointer.x = event.clientX;
+            pointer.y = event.clientY;
+            if (state.pointers.size >= 2) {
+                if (!state.pinch) beginPinch();
+                else updatePinch();
+                return;
+            }
+            if (state.pinch) return;
+            if (!state.dragging || state.dragPointerId !== event.pointerId) {
+                if (Math.hypot(event.clientX - pointer.startX, event.clientY - pointer.startY) > 8) {
+                    pointer.moved = true;
+                    state.lastTap = null;
+                }
+                return;
+            }
+            const dx = event.clientX - state.lastX;
+            const dy = event.clientY - state.lastY;
+            if (Math.hypot(event.clientX - pointer.startX, event.clientY - pointer.startY) > 3) {
+                state.moved = true;
+                pointer.moved = true;
+                state.lastTap = null;
+            }
+            state.x += dx;
+            state.y += dy;
+            state.lastX = event.clientX;
+            state.lastY = event.clientY;
             apply();
         });
 
-        const stopDrag = () => {
-            state.dragging = false;
-            stage.classList.remove('dragging');
+        const finishPointer = (event, cancelled) => {
+            const pointer = state.pointers.get(event.pointerId);
+            state.pointers.delete(event.pointerId);
+            const wasMultiTouch = state.gestureMultiTouch;
+            if (state.pointers.size === 0) state.gestureMultiTouch = false;
+            if (state.pinch) {
+                if (state.pointers.size < 2) {
+                    state.pinch = null;
+                    const remaining = state.pointers.values().next().value;
+                    if (remaining && isZoomed()) {
+                        state.dragging = true;
+                        state.dragPointerId = remaining.id;
+                        state.lastX = remaining.x;
+                        state.lastY = remaining.y;
+                        stage.classList.add('dragging');
+                    } else {
+                        state.dragging = false;
+                        state.dragPointerId = null;
+                        stage.classList.remove('dragging');
+                    }
+                }
+            } else if (state.dragging && state.dragPointerId === event.pointerId) {
+                state.dragging = false;
+                state.dragPointerId = null;
+                stage.classList.remove('dragging');
+            }
+            if (!pointer) return;
+            if (cancelled) {
+                state.lastTap = null;
+                return;
+            }
+            // 只有从空白背景开始的单击/轻点才关闭；点图片不会误关，拖动后也不关闭。
+            const backgroundTap = state.backgroundPressed && !state.moved && !wasMultiTouch
+                && !pointer.moved && state.pointers.size === 0
+                && Date.now() - pointer.startedAt < 500;
+            if (backgroundTap) {
+                state.lastTap = null;
+                this.closeLightbox();
+                return;
+            }
+            if (event.pointerType !== 'touch') return;
+            state.lastTouchTapAt = Date.now();
+            if (wasMultiTouch || pointer.moved || state.moved) return;
+            if (Date.now() - pointer.startedAt > TAP_MAX_DELAY) return;
+            const tap = { time: Date.now(), x: event.clientX, y: event.clientY };
+            const previous = state.lastTap;
+            if (previous && tap.time - previous.time <= TAP_MAX_DELAY
+                && Math.hypot(tap.x - previous.x, tap.y - previous.y) <= TAP_MAX_DISTANCE) {
+                state.lastTap = null;
+                toggleTapZoom(event.clientX, event.clientY);
+            } else {
+                state.lastTap = tap;
+            }
         };
-        stage.addEventListener('pointerup', stopDrag);
-        stage.addEventListener('pointercancel', stopDrag);
-
-        overlay.addEventListener('click', event => {
-            if (event.target === stage) this.closeLightbox();
-        });
+        stage.addEventListener('pointerup', event => finishPointer(event, false));
+        stage.addEventListener('pointercancel', event => finishPointer(event, true));
     }
 
     closeLightbox() {

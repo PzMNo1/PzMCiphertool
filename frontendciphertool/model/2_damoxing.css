@@ -3154,8 +3154,12 @@ body.agent-lightbox-open {
   display: flex;
   align-items: center;
   justify-content: center;
-  cursor: grab;
+  cursor: default;
   touch-action: none;
+}
+
+.agent-lightbox-stage.zoomed {
+  cursor: grab;
 }
 
 .agent-lightbox-stage.dragging {
@@ -3170,6 +3174,8 @@ body.agent-lightbox-open {
   justify-content: center;
   max-width: 100%;
   max-height: 100%;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .agent-lightbox-content svg {
@@ -3184,6 +3190,7 @@ body.agent-lightbox-open {
 
 .agent-lightbox-content img {
   display: block;
+  -webkit-user-drag: none;
   max-width: 94vw;
   max-height: calc(100vh - 40px);
   width: auto;
