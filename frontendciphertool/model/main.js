@@ -2834,18 +2834,14 @@
     }
 
     function renderAgentHistoryFromLocal() {
-        const history = window.historyManager.getChatHistory();
-        recoverDurableRunsIntoHistory();
+        // 只恢复历史列表并停留在欢迎面板，不自动打开会话；发送消息时会新建会话。
+        window.historyManager.clearCurrentChatId?.();
         selectedChatIds.clear();
-        const currentId = window.historyManager.getCurrentChatId();
-        if (currentId && history[currentId]) {
-            loadChat(currentId);
-        } else {
-            const latest = window.historyManager.getSortedHistory(history)[0];
-            if (latest) loadChat(latest.id);
-            else newChat();
-        }
+        window.chatUI.clearMessages();
+        window.chatUI.syncWelcomeMode?.();
+        recoverDurableRunsIntoHistory();
         updateHistoryUI();
+        refreshSendButtonState();
     }
 
     async function refreshAgentForCurrentAccount() {

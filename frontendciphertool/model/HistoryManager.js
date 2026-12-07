@@ -381,6 +381,14 @@ class HistoryManager {
         return chatId;
     }
 
+    clearCurrentChatId() {
+        try {
+            localStorage.removeItem(this.CURRENT_CHAT_KEY);
+        } catch (error) {
+            // Ignore storage failures.
+        }
+    }
+
     createMessageId(role = 'message') {
         const prefix = String(role || 'message').replace(/[^a-z0-9_-]/gi, '').toLowerCase() || 'message';
         return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(16).slice(2, 8)}`;
