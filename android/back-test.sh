@@ -133,3 +133,5 @@ with open(f'{out}/back-test.txt', 'w', encoding='utf-8') as handle:
         case_panel, case_chat, focus_text))
 sys.exit(0 if ok else 1)
 PY
+
+# probe retry
