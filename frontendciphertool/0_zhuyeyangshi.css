@@ -1510,6 +1510,12 @@ body {
   transform: translateY(-3px);
 }
 
+/* 欢迎卡的“使用说明”与“换一批”同为纯文字按钮：去掉经典区按钮的磨砂底 */
+.agent-welcome-actions .agent-welcome-guide-btn {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
 .neon-title {
   font-family: 'Orbitron', 'Segoe UI', sans-serif;
   font-size: 3rem;
