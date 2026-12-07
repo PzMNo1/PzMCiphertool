@@ -107,4 +107,11 @@ jobs:
             artifact/font-scale-1.3.png
             artifact/knowledge-graph.txt
             artifact/font-scale.txt
+            artifact/back-test.txt
+            artifact/back-test-result.txt
+            artifact/back-01-start.png
+            artifact/back-02-panel.png
+            artifact/back-03-after-panel-back.png
+            artifact/back-04-chat.png
+            artifact/back-05-after-chat-back.png
           if-no-files-found: warn

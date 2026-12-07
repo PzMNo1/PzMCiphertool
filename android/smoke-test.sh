@@ -205,3 +205,19 @@ if [ "$KG_RESULT" = "failed" ]; then
   echo "knowledge graph reported a load failure" >&2
   exit 1
 fi
+
+# Mobile back navigation: the history drawer and a history-opened chat must be
+# walkable with the Android back key rather than finishing the activity.
+BACK_RESULT="skipped"
+if [ "$APP_OK" -eq 1 ]; then
+  if timeout 180 bash android/back-test.sh; then
+    BACK_RESULT="pass"
+  else
+    BACK_RESULT="fail"
+  fi
+fi
+echo "back_test=$BACK_RESULT" | tee "$OUT/back-test-result.txt"
+if [ "$BACK_RESULT" = "fail" ]; then
+  echo "Android back key did not return to the history panel" >&2
+  exit 1
+fi
