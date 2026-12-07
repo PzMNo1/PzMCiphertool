@@ -50,6 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let dockTimer = null;
     let orbEdge = '';
     let orbEdgeAnimTimer = null;
+    let topHandleRetryTimer = null;
 
     /* ---- 悬浮球长按径向模块切换 ---- */
     let orbRadialEl = null;
@@ -3102,7 +3103,12 @@ document.addEventListener('DOMContentLoaded', () => {
         orb.parentElement.classList.toggle('agent-edge-peek', Boolean(orbEdge));
         orb.setAttribute('aria-label', orbEdge ? '点击恢复悬浮球；长按切换模块' : '展开助手；长按切换模块');
         if (orbEdge) {
-            positionOrbAtEdge(orbEdge, pos.left, pos.top, false);
+            const docked = resolveOrbEdgePosition(orbEdge, pos.left, pos.top);
+            if (docked.left !== pos.left || docked.top !== pos.top) {
+                saveOrbPosition(docked.left, docked.top, orbEdge);
+            }
+            positionOrbAtEdge(orbEdge, docked.left, docked.top, false);
+            ensureTopHandleAvoidance();
             return;
         }
         moveOrbTo(pos.left, pos.top);
@@ -3454,6 +3460,49 @@ document.addEventListener('DOMContentLoaded', () => {
         wrapper.style.transform = 'none';
     }
 
+    function resolveOrbEdgePosition(edge, left, top) {
+        // The engineering-mode handle sits at the top center above the orb's z-index,
+        // so a top-docked orb would be covered and unclickable. Shift it beside the handle.
+        if (edge !== 'top') return { left, top };
+        const handle = document.getElementById('hcp-handle');
+        if (!handle) return { left, top };
+        const handleRect = handle.getBoundingClientRect();
+        if (!handleRect.width || !handleRect.height) return { left, top };
+        const width = orb.parentElement.offsetWidth || 58;
+        const gap = ORB_VIEW_MARGIN;
+        if (left + width <= handleRect.left - gap || left >= handleRect.right + gap) {
+            return { left, top };
+        }
+        const maxLeft = Math.max(ORB_VIEW_MARGIN, window.innerWidth - width - ORB_VIEW_MARGIN);
+        const leftCandidate = handleRect.left - gap - width;
+        const rightCandidate = handleRect.right + gap;
+        const preferLeft = left + width / 2 <= handleRect.left + handleRect.width / 2;
+        const candidates = preferLeft
+            ? [leftCandidate, rightCandidate]
+            : [rightCandidate, leftCandidate];
+        const candidate = candidates.find(value => value >= ORB_VIEW_MARGIN && value <= maxLeft);
+        return candidate === undefined ? { left, top } : { left: candidate, top };
+    }
+
+    function ensureTopHandleAvoidance() {
+        if (orbEdge !== 'top' || !isDocked) return;
+        const handle = document.getElementById('hcp-handle');
+        if (handle && handle.getBoundingClientRect().width) return;
+        if (topHandleRetryTimer) return;
+        // The Agent module mounts the engineering-mode handle asynchronously; re-apply once it exists.
+        let attempts = 0;
+        topHandleRetryTimer = setInterval(() => {
+            attempts += 1;
+            const mounted = document.getElementById('hcp-handle');
+            const ready = Boolean(mounted && mounted.getBoundingClientRect().width);
+            if (ready || attempts >= 50 || !isDocked || orbEdge !== 'top') {
+                clearInterval(topHandleRetryTimer);
+                topHandleRetryTimer = null;
+                if (ready && isDocked && orbEdge === 'top') applyOrbPosition();
+            }
+        }, 200);
+    }
+
     function positionOrbAtEdge(edge, left, top, animate) {
         const wrapper = orb.parentElement;
         const width = wrapper.offsetWidth || 58;
@@ -3473,6 +3522,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function setOrbEdge(edge, left, top) {
+        const docked = resolveOrbEdgePosition(edge, left, top);
+        left = docked.left;
+        top = docked.top;
         orbEdge = edge;
         const wrapper = orb.parentElement;
         wrapper.classList.toggle('agent-edge-peek', Boolean(edge));
