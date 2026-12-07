@@ -804,6 +804,10 @@
             });
             const result = await response.json();
             if (seq !== agentUsageRequestSeq) return;
+            if (!checkLogin()) {
+                badge.textContent = '登录后启用';
+                return;
+            }
             const agentUsage = result?.data?.agent;
             if (!result?.success || !agentUsage) {
                 badge.textContent = '暂不可用';
@@ -2791,15 +2795,20 @@
 
     async function syncAgentHistoryFromRemote() {
         if (!checkLogin() || agentHistorySyncPromise) return;
+        const syncScope = window.historyManager.getAccountScope();
         agentHistorySyncPromise = (async () => {
             const currentIdBefore = window.historyManager.getCurrentChatId();
             const signatureBefore = getChatSyncSignature(currentIdBefore);
             const result = await window.historyManager.syncFromBackend({ checkVersion: true });
+            // 同步期间退出登录或切号：结果属于旧账号，直接丢弃，既不刷新列表也不打开会话。
+            if (!checkLogin() || window.historyManager.getAccountScope() !== syncScope) return;
             if (!result?.remoteChanged) return;
             const history = window.historyManager.getChatHistory();
             const currentId = window.historyManager.getCurrentChatId();
             updateHistoryUI();
             if (!currentId || !history[currentId]) {
+                // 用户已经回到首页欢迎面板时，只更新历史列表，不再自动把某个会话顶上来。
+                if (document.querySelector('#chat-messages .agent-welcome')) return;
                 const latest = window.historyManager.getSortedHistory(history)[0];
                 if (latest) loadChat(latest.id);
                 else newChat();
@@ -2850,6 +2859,7 @@
         }
 
         updateAgentUsageBadge();
+        const accountScope = window.historyManager.getAccountScope();
         if (window.historyManager.hasLocalHistoryCache()) {
             // 本地有缓存：先立即渲染历史，远端同步放到后台，避免每次进入都等网络。
             renderAgentHistoryFromLocal();
@@ -2865,6 +2875,8 @@
         } catch (error) {
             console.warn('Failed to sync chat history from backend.', error);
         }
+        // 等待期间退出登录/切号时不能继续渲染旧账号结果，否则会把历史写进当前状态。
+        if (!checkLogin() || window.historyManager.getAccountScope() !== accountScope) return;
         renderAgentHistoryFromLocal();
     }
 

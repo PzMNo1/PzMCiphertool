@@ -18,6 +18,7 @@ class HistoryManager {
         this.MAX_STORED_IMAGE_URL_CHARS = 4200000;
         this.backendSyncTimer = null;
         this.backendSyncPromise = null;
+        this.backendSyncScope = '';
         this.syncedAccount = '';
         this.localWriteRevision = 0;
     }
@@ -212,18 +213,30 @@ class HistoryManager {
         const user = window.CipherAuth?.getUser?.() || null;
         if (!user?.token) return { remoteChanged: false, reason: 'anonymous' };
         const account = String(user.phone || user.username || user.email || '').trim();
+        const scope = this.getAccountScope();
+        const isStale = () => this.getAccountScope() !== scope;
         if (account && this.syncedAccount && this.syncedAccount !== account) {
             this.syncedAccount = '';
         }
         if (!force && !checkVersion && account && this.syncedAccount === account) {
             return { remoteChanged: false, reason: 'synced' };
         }
-        if (this.backendSyncPromise) return this.backendSyncPromise;
-        this.backendSyncPromise = (async () => {
+        if (this.backendSyncPromise) {
+            const pending = this.backendSyncPromise;
+            if (this.backendSyncScope === scope) return pending;
+            // 账号已切换：等旧请求收尾（它不会写当前账号的数据），再按新账号同步。
+            await pending.catch(() => {});
+            if (this.backendSyncPromise && this.backendSyncScope === scope) {
+                return this.backendSyncPromise;
+            }
+        }
+        this.backendSyncScope = scope;
+        const promise = (async () => {
             try {
                 let checkedVersion = null;
                 if (checkVersion && !force) {
                     const version = await this.fetchBackendHistoryVersion();
+                    if (isStale()) return { remoteChanged: false, reason: 'account-changed' };
                     // 本地已有完整缓存且版本未变时直接复用，避免每次进入页面都重拉整份历史。
                     if (version !== null
                         && version === this.readCachedRemoteVersion()
@@ -240,9 +253,11 @@ class HistoryManager {
                 if (!response.ok) return { remoteChanged: false, reason: 'http' };
                 const result = await response.json();
                 if (!result?.success) return { remoteChanged: false, reason: 'result' };
+                if (isStale()) return { remoteChanged: false, reason: 'account-changed' };
                 if (account) this.syncedAccount = account;
                 const remote = result.data;
                 if (remote && typeof remote === 'object' && Object.keys(remote).length > 0) {
+                    if (isStale()) return { remoteChanged: false, reason: 'account-changed' };
                     const local = this.getChatHistory();
                     const merged = this.mergeHistory(local, remote);
                     const remoteChanged = this.summarizeHistory(merged) !== this.summarizeHistory(local);
@@ -255,10 +270,13 @@ class HistoryManager {
                     }
                     localStorage.removeItem(this.LEGACY_STORAGE_KEY);
                     if (checkedVersion === null) {
-                        this.cacheRemoteVersion(await this.fetchBackendHistoryVersion());
+                        const version = await this.fetchBackendHistoryVersion();
+                        if (isStale()) return { remoteChanged: false, reason: 'account-changed' };
+                        this.cacheRemoteVersion(version);
                     }
                     return { remoteChanged, hasRemote: true };
                 }
+                if (isStale()) return { remoteChanged: false, reason: 'account-changed' };
                 let local = localStorage.getItem(this.STORAGE_KEY);
                 if (!local) {
                     const legacy = localStorage.getItem(this.LEGACY_STORAGE_KEY);
@@ -272,6 +290,7 @@ class HistoryManager {
                         // Keep local history when the initial upload fails.
                     }
                 }
+                if (isStale()) return { remoteChanged: false, reason: 'account-changed' };
                 if (!pushed && checkedVersion !== null) {
                     this.cacheRemoteVersion(checkedVersion);
                 }
@@ -281,16 +300,22 @@ class HistoryManager {
                 return { remoteChanged: false, hasRemote: false };
             } catch (error) {
                 return { remoteChanged: false, reason: 'error' };
-            } finally {
-                this.backendSyncPromise = null;
             }
         })();
-        return this.backendSyncPromise;
+        this.backendSyncPromise = promise;
+        promise.finally(() => {
+            if (this.backendSyncPromise === promise) {
+                this.backendSyncPromise = null;
+                this.backendSyncScope = '';
+            }
+        });
+        return promise;
     }
 
     async pushHistoryToBackend(history) {
         if (!window.CipherAuth?.getUser?.()?.token) return false;
         if (!history || typeof history !== 'object') return false;
+        const scope = this.getAccountScope();
         const revision = this.localWriteRevision;
         try {
             const response = await fetch(this.resolveBackendHistoryUrl(), {
@@ -302,6 +327,8 @@ class HistoryManager {
                 body: JSON.stringify({ history })
             });
             if (!response.ok) return false;
+            // 请求期间退出登录/切号：结果属于旧账号，不能写进当前账号的版本和待推送状态。
+            if (this.getAccountScope() !== scope) return false;
             const result = await response.json().catch(() => null);
             if (result?.data) this.cacheRemoteVersion(result.data);
             if (revision === this.localWriteRevision) this.clearLocalWritePending();
@@ -313,11 +340,14 @@ class HistoryManager {
 
     scheduleBackendSync(history) {
         if (!window.CipherAuth?.getUser?.()?.token) return;
+        const scope = this.getAccountScope();
         if (this.backendSyncTimer) {
             clearTimeout(this.backendSyncTimer);
         }
         this.backendSyncTimer = setTimeout(() => {
             this.backendSyncTimer = null;
+            // 延迟期间退出登录或切号：不要用新账号的 token 推旧账号的历史。
+            if (this.getAccountScope() !== scope) return;
             this.pushHistoryToBackend(history);
         }, 1200);
     }
