@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.nio.file.Files;
@@ -31,8 +32,10 @@ public class GeneratedImageController {
     }
 
     @GetMapping("/{name}")
-    public ResponseEntity<Resource> get(@PathVariable String name) {
-        Path file = generatedImageStore.resolve(name);
+    public ResponseEntity<Resource> get(@PathVariable String name,
+                                        @RequestParam(name = "preview", defaultValue = "false") boolean preview) {
+        // ?preview=1 返回长边 1600 的压缩 JPEG，聊天区默认用它；原图仍走不带参数的地址。
+        Path file = preview ? generatedImageStore.preview(name) : generatedImageStore.resolve(name);
         if (file == null) {
             return ResponseEntity.notFound().build();
         }
@@ -40,7 +43,8 @@ public class GeneratedImageController {
             return ResponseEntity.ok()
                     .header(HttpHeaders.CACHE_CONTROL, "public, max-age=31536000, immutable")
                     .header("X-Content-Type-Options", "nosniff")
-                    .contentType(MediaType.parseMediaType(generatedImageStore.mimeType(name)))
+                    .contentType(MediaType.parseMediaType(
+                            generatedImageStore.mimeType(file.getFileName().toString())))
                     .contentLength(Files.size(file))
                     .body(new FileSystemResource(file));
         } catch (Exception e) {
