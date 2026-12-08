@@ -81,18 +81,19 @@ document.addEventListener('DOMContentLoaded', () => {
     const voiceInput = {
         pressTimer: null,
         pointerId: null,
-        suppressClickUntil: 0,
-        pressBecameVoice: false,
-        recognition: null,
+        holdStartX: 0,
+        holdStartY: 0,
+        releaseRequested: false,
+        pendingAction: null,
+        hud: null,
+        client: null,
         active: false,
+        starting: false,
         stopping: false,
         sendOnEnd: false,
-        stopOnRelease: false,
         maxTimer: null,
         initialText: '',
-        transcript: '',
-        latestTranscript: '',
-        error: ''
+        transcript: ''
     };
     let messages = [
         {
@@ -503,9 +504,14 @@ document.addEventListener('DOMContentLoaded', () => {
         this.style.height = Math.min(this.scrollHeight, 120) + 'px';
     });
     textarea.addEventListener('keydown', e => {
+        if (voiceInput.active || voiceInput.starting) {
+            e.preventDefault();
+            return;
+        }
         if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
     });
     setupSubmitVoiceButton();
+    setupTextareaVoiceHold();
 
     collapseBtn.addEventListener('click', closeChatWindow);
     const openChatFromInput = () => {
@@ -689,221 +695,267 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function setupSubmitVoiceButton() {
-        submitBtn.title = '点击收起；长按开始语音，开始后再点一下结束并发送';
-        submitBtn.setAttribute('aria-label', '收纳助手；长按开始语音，再点一下结束并发送');
+        submitBtn.title = '点击收起为悬浮球';
+        submitBtn.setAttribute('aria-label', '收纳助手');
+        submitBtn.addEventListener('click', () => dockAgent());
+    }
 
-        submitBtn.addEventListener('pointerdown', event => {
-            if (event.button !== undefined && event.button !== 0) return;
-            if (voiceInput.active || voiceInput.recognition) {
-                voiceInput.pointerId = event.pointerId;
-                voiceInput.pressBecameVoice = false;
-                voiceInput.stopOnRelease = true;
-                submitBtn.setPointerCapture?.(event.pointerId);
-                return;
+    function setupTextareaVoiceHold() {
+        textarea.title = '长按输入框语音输入';
+        textarea.setAttribute('aria-label', '长按输入框语音输入');
+        const releasePointer = pointerId => {
+            try {
+                textarea.releasePointerCapture?.(pointerId);
+            } catch (error) {
+                // Ignore pointer capture release failures.
             }
-            clearVoicePressTimer();
+        };
+        const clearHold = () => {
+            if (voiceInput.pressTimer) {
+                clearTimeout(voiceInput.pressTimer);
+                voiceInput.pressTimer = null;
+            }
+            if (voiceInput.pointerId !== null) {
+                releasePointer(voiceInput.pointerId);
+                voiceInput.pointerId = null;
+            }
+        };
+
+        textarea.addEventListener('pointerdown', event => {
+            if (event.button !== undefined && event.button !== 0) return;
+            if (voiceInput.active || voiceInput.starting || voiceInput.stopping) return;
+            clearHold();
             voiceInput.pointerId = event.pointerId;
-            voiceInput.pressBecameVoice = false;
-            voiceInput.stopOnRelease = false;
-            submitBtn.classList.add('agent-voice-arming');
-            submitBtn.setPointerCapture?.(event.pointerId);
+            voiceInput.holdStartX = event.clientX;
+            voiceInput.holdStartY = event.clientY;
+            voiceInput.releaseRequested = false;
+            voiceInput.pendingAction = null;
+            try {
+                textarea.setPointerCapture?.(event.pointerId);
+            } catch (error) {
+                // Synthetic/expired pointer ids cannot be captured; recording still works.
+            }
             voiceInput.pressTimer = setTimeout(() => {
                 voiceInput.pressTimer = null;
-                voiceInput.pressBecameVoice = true;
                 beginVoiceInput();
             }, VOICE_LONG_PRESS_MS);
         });
 
-        submitBtn.addEventListener('pointerup', finishSubmitPointerPress);
-        submitBtn.addEventListener('pointercancel', cancelSubmitPointerPress);
-        submitBtn.addEventListener('contextmenu', event => event.preventDefault());
+        // 上滑是语音手势，不取消长按；横向拖动（选词）或明显下滑才放弃。
+        textarea.addEventListener('pointermove', event => {
+            if (!voiceInput.pressTimer) return;
+            const dx = event.clientX - voiceInput.holdStartX;
+            const dy = event.clientY - voiceInput.holdStartY;
+            if (dy > 28 || (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy))) clearHold();
+        });
 
-        submitBtn.addEventListener('click', event => {
-            if (Date.now() < voiceInput.suppressClickUntil) {
-                event.preventDefault();
-                event.stopPropagation();
+        textarea.addEventListener('pointerup', event => {
+            if (voiceInput.hud) return;
+            clearHold();
+            releasePointer(event.pointerId);
+            if (voiceInput.starting) {
+                voiceInput.releaseRequested = true;
                 return;
             }
-            if (voiceInput.active || voiceInput.recognition) {
+            if (voiceInput.active) stopVoiceInput(true);
+        });
+
+        textarea.addEventListener('pointercancel', event => {
+            if (voiceInput.hud) return;
+            clearHold();
+            releasePointer(event.pointerId);
+            if (voiceInput.active || voiceInput.starting) cancelVoiceInput();
+        });
+
+        textarea.addEventListener('contextmenu', event => {
+            if (voiceInput.pressTimer || voiceInput.active || voiceInput.starting || voiceInput.hud) {
                 event.preventDefault();
-                event.stopPropagation();
-                stopVoiceInput(true);
+            }
+        });
+
+        // 长按/录音期间禁止页面跟着手指滚动，否则浏览器会抛 pointercancel，
+        // 表现为“上滑一点就取消录音并弹出键盘”。
+        window.addEventListener('touchmove', event => {
+            if (!(voiceInput.pressTimer || voiceInput.active || voiceInput.starting || voiceInput.hud)) return;
+            if (event.cancelable) event.preventDefault();
+        }, { passive: false, capture: true });
+    }
+
+    function closeVoiceHud() {
+        if (!voiceInput.hud) return;
+        voiceInput.hud.close();
+        voiceInput.hud = null;
+    }
+
+    function handleVoiceAction(action) {
+        if (action === 'cancel') {
+            if (voiceInput.starting) {
+                voiceInput.pendingAction = 'cancel';
                 return;
             }
-            dockAgent();
+            if (voiceInput.active || voiceInput.client) cancelVoiceInput();
+            return;
+        }
+        if (voiceInput.starting) {
+            voiceInput.pendingAction = action === 'edit' ? 'edit' : 'send';
+            return;
+        }
+        if (voiceInput.active && !voiceInput.stopping) stopVoiceInput(action !== 'edit');
+    }
+
+    function createVoiceHud() {
+        if (!window.PzMVoiceGesture) return null;
+        return new window.PzMVoiceGesture({
+            defaultAction: 'send',
+            defaultHint: '松手发送',
+            onAction: handleVoiceAction,
+            onCancel: () => {
+                if (voiceInput.starting) {
+                    voiceInput.pendingAction = 'cancel';
+                    return;
+                }
+                if (voiceInput.active || voiceInput.client) cancelVoiceInput();
+            }
         });
     }
 
-    function finishSubmitPointerPress(event) {
-        const stopOnRelease = voiceInput.stopOnRelease;
-        const becameVoice = voiceInput.pressBecameVoice || voiceInput.active || voiceInput.recognition;
-        clearVoicePressTimer();
-        submitBtn.classList.remove('agent-voice-arming');
-        submitBtn.releasePointerCapture?.(event.pointerId);
-        if (becameVoice) {
-            event.preventDefault();
-            suppressSubmitClickOnce();
-            if (stopOnRelease) stopVoiceInput(true);
-        }
-        voiceInput.pointerId = null;
-        voiceInput.pressBecameVoice = false;
-        voiceInput.stopOnRelease = false;
-    }
-
-    function cancelSubmitPointerPress(event) {
-        const becameVoice = voiceInput.pressBecameVoice || voiceInput.active || voiceInput.recognition;
-        clearVoicePressTimer();
-        submitBtn.classList.remove('agent-voice-arming');
-        submitBtn.releasePointerCapture?.(event.pointerId);
-        if (becameVoice) {
-            suppressSubmitClickOnce();
-            stopVoiceInput(false);
-        }
-        voiceInput.pointerId = null;
-        voiceInput.pressBecameVoice = false;
-        voiceInput.stopOnRelease = false;
-    }
-
-    function clearVoicePressTimer() {
-        if (!voiceInput.pressTimer) return;
-        clearTimeout(voiceInput.pressTimer);
-        voiceInput.pressTimer = null;
-    }
-
-    function suppressSubmitClickOnce() {
-        voiceInput.suppressClickUntil = Date.now() + 1200;
-    }
-
-    function beginVoiceInput() {
-        const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!Recognition) {
+    async function beginVoiceInput() {
+        const VoiceInput = window.PzMVoiceInput;
+        if (!VoiceInput) {
             resetVoiceInputUi();
-            addToolMsg('当前浏览器不支持语音识别。请使用 Chrome/Edge，或启用 Web Speech API。');
+            addToolMsg('语音输入组件未加载，请刷新页面重试。');
             return false;
         }
-
-        if (voiceInput.recognition) {
-            stopVoiceInput(false);
-        }
-
-        const recognition = new Recognition();
-        voiceInput.recognition = recognition;
-        voiceInput.active = true;
+        const client = new VoiceInput();
+        voiceInput.client = client;
+        voiceInput.active = false;
+        voiceInput.starting = true;
         voiceInput.stopping = false;
         voiceInput.sendOnEnd = true;
+        voiceInput.pendingAction = null;
         voiceInput.initialText = textarea.value.trim();
         voiceInput.transcript = '';
-        voiceInput.latestTranscript = '';
-        voiceInput.error = '';
-
-        recognition.lang = document.documentElement.lang || navigator.language || 'zh-CN';
-        recognition.continuous = true;
-        recognition.interimResults = true;
-        recognition.maxAlternatives = 1;
-
-        recognition.onstart = () => {
-            if (voiceInput.recognition !== recognition) return;
-            submitBtn.classList.remove('agent-voice-arming');
-            submitBtn.classList.add('agent-voice-recording');
-            submitBtn.setAttribute('aria-pressed', 'true');
-            textarea.placeholder = '正在听写，再点一下按钮结束并发送';
-            addToolMsg('语音识别已开始。说完后再点一下按钮结束并发送。');
-            clearTimeout(voiceInput.maxTimer);
-            voiceInput.maxTimer = setTimeout(() => {
-                if (voiceInput.recognition === recognition && (voiceInput.active || voiceInput.recognition)) {
-                    stopVoiceInput(Boolean(normalizeVoiceTranscript(voiceInput.latestTranscript || voiceInput.transcript)));
-                }
-            }, 30000);
-        };
-
-        recognition.onresult = event => {
-            if (voiceInput.recognition !== recognition) return;
-            let finalText = voiceInput.transcript;
-            let interimText = '';
-            for (let i = event.resultIndex; i < event.results.length; i++) {
-                const chunk = event.results[i][0]?.transcript || '';
-                if (event.results[i].isFinal) finalText += chunk;
-                else interimText += chunk;
-            }
-            voiceInput.transcript = finalText;
-            voiceInput.latestTranscript = normalizeVoiceTranscript(`${finalText}${interimText}`);
-            voiceInput.error = '';
-            updateVoiceTextarea(voiceInput.latestTranscript);
-        };
-
-        recognition.onerror = event => {
-            if (voiceInput.recognition !== recognition) return;
-            const error = event.error || 'unknown';
-            if (error === 'aborted') {
-                const hasTranscript = Boolean(normalizeVoiceTranscript(voiceInput.latestTranscript || voiceInput.transcript));
-                voiceInput.sendOnEnd = hasTranscript || voiceInput.stopping;
-                voiceInput.error = '';
-                if (!hasTranscript && !voiceInput.stopping) {
-                    addToolMsg('语音识别被中断，请重新长按按钮开始。');
-                }
-                return;
-            }
-            voiceInput.error = error;
-            voiceInput.sendOnEnd = false;
-            addToolMsg(formatVoiceError(error));
-        };
-
-        recognition.onend = () => {
-            if (voiceInput.recognition !== recognition) return;
-            finishVoiceInput();
-        };
-
+        clearTimeout(voiceInput.maxTimer);
+        voiceInput.maxTimer = null;
+        voiceInput.hud = createVoiceHud();
+        const hasVoiceHud = Boolean(voiceInput.hud);
+        voiceInput.hud?.prepare({
+            pointerId: voiceInput.pointerId,
+            clientX: voiceInput.holdStartX,
+            clientY: voiceInput.holdStartY
+        });
+        textarea.readOnly = true;
+        textarea.blur();
+        textarea.placeholder = hasVoiceHud ? '' : '正在请求麦克风权限…';
+        const statusMessage = voiceInput.hud ? null : addToolMsg('正在请求麦克风权限…');
         try {
-            recognition.start();
+            await client.start();
+            if (voiceInput.client !== client) return false;
+            voiceInput.active = true;
+            voiceInput.starting = false;
+            textarea.placeholder = hasVoiceHud ? '' : '正在录音，松开结束并转文字';
+            if (statusMessage) statusMessage.textContent = '正在录音。松开输入框结束并转为文字。';
+            voiceInput.hud?.begin(client.stream);
+            if (voiceInput.pendingAction) {
+                const action = voiceInput.pendingAction;
+                voiceInput.pendingAction = null;
+                if (action === 'cancel') {
+                    cancelVoiceInput();
+                } else {
+                    stopVoiceInput(action !== 'edit');
+                }
+                return true;
+            }
+            if (voiceInput.releaseRequested) {
+                voiceInput.releaseRequested = false;
+                stopVoiceInput(true);
+                return true;
+            }
+            voiceInput.maxTimer = setTimeout(() => stopVoiceInput(true), 115000);
             return true;
-        } catch (err) {
+        } catch (error) {
+            statusMessage?.remove();
+            closeVoiceHud();
             resetVoiceInputUi();
-            addToolMsg(`语音识别启动失败：${err.message}`);
+            addToolMsg(`录音启动失败：${error.message}`);
             return false;
         }
     }
 
-    function stopVoiceInput(sendOnEnd) {
-        if (!voiceInput.recognition) {
+    async function stopVoiceInput(sendOnEnd) {
+        if (!voiceInput.client) {
             resetVoiceInputUi();
+            return;
+        }
+        if (voiceInput.starting) {
+            voiceInput.releaseRequested = true;
             return;
         }
         if (voiceInput.stopping) return;
         voiceInput.sendOnEnd = Boolean(sendOnEnd);
         voiceInput.stopping = true;
+        voiceInput.hud?.transcribing();
+        const hasVoiceHud = Boolean(voiceInput.hud);
         clearTimeout(voiceInput.maxTimer);
         voiceInput.maxTimer = null;
+        textarea.placeholder = hasVoiceHud ? '' : '正在识别…';
         try {
-            voiceInput.recognition.stop();
-        } catch {
+            const result = await voiceInput.client.stop();
+            voiceInput.transcript = normalizeVoiceTranscript(result.text);
             finishVoiceInput();
+        } catch (error) {
+            resetVoiceInputUi();
+            addToolMsg(`语音识别失败：${error.message}`);
         }
     }
 
+    function cancelVoiceInput() {
+        closeVoiceHud();
+        resetVoiceInputUi({ focus: false });
+        addToolMsg('已取消语音输入。');
+    }
+
     function finishVoiceInput() {
-        const shouldSend = voiceInput.sendOnEnd && !voiceInput.error;
-        const transcript = normalizeVoiceTranscript(voiceInput.latestTranscript || voiceInput.transcript);
+        const shouldSend = voiceInput.sendOnEnd;
+        const transcript = normalizeVoiceTranscript(voiceInput.transcript);
         resetVoiceInputUi();
-        if (!shouldSend) return;
         if (!transcript) {
             addToolMsg('没有识别到语音内容。');
             return;
         }
-
         updateVoiceTextarea(transcript);
-        send();
+        if (!getAuthUser()) {
+            addToolMsg('语音已转为文字。登录后才能发送给 Agentmaster。');
+            textarea.focus();
+            return;
+        }
+        if (shouldSend) send();
+        else textarea.focus();
     }
 
-    function resetVoiceInputUi() {
+    function resetVoiceInputUi(options) {
+        const focus = !options || options.focus !== false;
+        closeVoiceHud();
         clearTimeout(voiceInput.maxTimer);
         voiceInput.maxTimer = null;
-        submitBtn.classList.remove('agent-voice-arming', 'agent-voice-recording');
-        submitBtn.removeAttribute('aria-pressed');
-        textarea.placeholder = 'Reply...';
+        textarea.readOnly = false;
+        textarea.placeholder = '请输入你的问题…长按语音';
+        if (focus) textarea.focus();
+        else textarea.blur();
+        if (voiceInput.client) {
+            try {
+                voiceInput.client.cancel();
+            } catch (error) {
+                // Ignore recorder shutdown errors.
+            }
+        }
+        voiceInput.client = null;
         voiceInput.active = false;
+        voiceInput.starting = false;
         voiceInput.stopping = false;
         voiceInput.sendOnEnd = false;
-        voiceInput.recognition = null;
+        voiceInput.releaseRequested = false;
+        voiceInput.pendingAction = null;
     }
 
     function updateVoiceTextarea(transcript) {
@@ -915,18 +967,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function normalizeVoiceTranscript(value) {
         return String(value || '').replace(/\s+/g, ' ').trim();
-    }
-
-    function formatVoiceError(error) {
-        const messages = {
-            'not-allowed': '语音识别权限被拒绝。请允许麦克风权限后重试。',
-            'service-not-allowed': '语音识别服务不可用或被浏览器阻止。',
-            'no-speech': '没有识别到语音内容。',
-            network: '语音识别网络服务不可用，请稍后重试。',
-            aborted: '语音识别被中断，请重试。',
-            'audio-capture': '没有检测到可用麦克风。'
-        };
-        return messages[error] || `语音识别失败：${error}`;
     }
 
     async function send() {
