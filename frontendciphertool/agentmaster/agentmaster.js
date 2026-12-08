@@ -4198,3 +4198,86 @@ document.addEventListener('DOMContentLoaded', () => {
         return `${base}/api/chat/completions`;
     }
 });
+
+/* 前端构建更新检测
+ * 安卓 App 是 WebView 壳，页面可能长时间不重新加载；前端修好上线后，App 里仍在跑旧脚本
+ * （长按语音就是一个典型：网页已恢复，App 里还是旧版）。页面重新可见时对比线上 index.html
+ * 引用的带版本号资源，发现新构建就刷新一次，让壳里的页面跟上网页。
+ */
+(function () {
+    'use strict';
+    if (window.__pzmBuildWatchInstalled) return;
+    window.__pzmBuildWatchInstalled = true;
+
+    var CHECK_DELAY_MS = 400;
+    var checking = false;
+
+    function collectVersioned(entries) {
+        var assets = Object.create(null);
+        for (var i = 0; i < entries.length; i += 1) {
+            var match = String(entries[i] || '').match(/^(.*?)\?v=([\w.\-]+)$/);
+            if (!match) continue;
+            try {
+                var url = new URL(match[1], location.href);
+                if (url.origin !== location.origin) continue;
+                assets[url.pathname] = match[2];
+            } catch (error) {
+                // 非法 URL 忽略。
+            }
+        }
+        return assets;
+    }
+
+    function loadedAssets() {
+        var nodes = document.querySelectorAll('script[src],link[href]');
+        var entries = [];
+        for (var i = 0; i < nodes.length; i += 1) {
+            entries.push(nodes[i].getAttribute('src') || nodes[i].getAttribute('href'));
+        }
+        return collectVersioned(entries);
+    }
+
+    function indexAssets(html) {
+        var entries = [];
+        var pattern = /(?:src|href)\s*=\s*["']([^"']+\?v=[\w.\-]+)["']/gi;
+        var match;
+        while ((match = pattern.exec(html))) entries.push(match[1]);
+        return collectVersioned(entries);
+    }
+
+    function hasNewBuild(loaded, latest) {
+        for (var path in latest) {
+            // 只比较两边都有的构建资源；index.html 里的图片等非脚本资源不参与判断。
+            if (!Object.prototype.hasOwnProperty.call(loaded, path)) continue;
+            if (loaded[path] !== latest[path]) return true;
+        }
+        return false;
+    }
+
+    function checkForBuild() {
+        if (checking || document.visibilityState !== 'visible') return;
+        checking = true;
+        var loaded = loadedAssets();
+        fetch(new URL('index.html', location.href).href + '?_build_check=' + Date.now(), {
+            cache: 'no-store',
+            credentials: 'same-origin'
+        }).then(function (response) {
+            return response.ok ? response.text() : '';
+        }).then(function (html) {
+            if (html && hasNewBuild(loaded, indexAssets(html))) {
+                location.reload();
+            }
+        }).catch(function () {
+            // 网络异常时保留当前页面，下次回到前台再检查。
+        }).then(function () {
+            checking = false;
+        });
+    }
+
+    document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') setTimeout(checkForBuild, CHECK_DELAY_MS);
+    });
+    window.addEventListener('pageshow', function (event) {
+        if (event.persisted) setTimeout(checkForBuild, CHECK_DELAY_MS);
+    });
+})();
