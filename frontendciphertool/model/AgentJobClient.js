@@ -764,7 +764,7 @@
             const list = await loadEngineeringRepairIndex();
             const job = list.find(item => item && item.kind === 'engineering'
                 && item.chatId === chatId && item.messageId === messageId
-                && isTerminal(item.status));
+                && item.status === 'completed');
             if (!job) return;
             const record = getJobRecord(chatId, messageId) || registerJob(job);
             if (!record) return;
