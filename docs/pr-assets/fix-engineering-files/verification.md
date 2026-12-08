@@ -34,7 +34,7 @@
 ```sh
 node --check frontendciphertool/model/HistoryManager.js
 node --check frontendciphertool/model/AgentJobClient.js
-node /tmp/hm_test.js   # 上述 addMessage/updateMessage/JSON 往返断言，输出 ALL OK
+node docs/pr-assets/fix-engineering-files/history_files_test.js   # addMessage/updateMessage/JSON 往返断言，输出 ALL OK
 ```
 
 ## 部署
