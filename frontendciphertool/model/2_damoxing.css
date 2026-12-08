@@ -3174,6 +3174,81 @@ body.agent-lightbox-open {
   box-shadow: 0 18px 60px rgba(0, 0, 0, 0.55);
 }
 
+/* 图片预览：左下角「显示原图」 */
+.agent-lightbox-original {
+  position: absolute;
+  left: 16px;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  z-index: 3;
+  padding: 7px 14px;
+  border: 1px solid rgba(142, 231, 255, 0.38);
+  border-radius: 999px;
+  background: rgba(3, 9, 14, 0.62);
+  color: #e8fbff;
+  font-size: 0.78rem;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: border-color 0.2s ease, opacity 0.2s ease;
+}
+
+.agent-lightbox-original:active {
+  border-color: rgba(64, 224, 255, 0.9);
+}
+
+.agent-lightbox-original[disabled] {
+  opacity: 0.62;
+  cursor: default;
+}
+
+/* App 内长按图片弹出的保存/转发菜单 */
+#agent-lightbox-actionsheet {
+  position: fixed;
+  inset: 0;
+  z-index: 10020;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: rgba(0, 0, 0, 0.42);
+}
+
+.agent-lightbox-actionsheet-panel {
+  margin: 0 8px;
+  padding: 0 0 calc(8px + env(safe-area-inset-bottom, 0px));
+  border-radius: 14px;
+  background: #1b1c20;
+  box-shadow: 0 -12px 36px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+
+.agent-lightbox-actionsheet-btn {
+  display: block;
+  width: 100%;
+  padding: 16px 12px;
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  background: transparent;
+  color: #f2f5f8;
+  font-size: 1rem;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+}
+
+.agent-lightbox-actionsheet-btn:first-child {
+  border-top: 0;
+}
+
+.agent-lightbox-actionsheet-btn:active {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.agent-lightbox-actionsheet-cancel {
+  margin-top: 8px;
+  color: rgba(226, 235, 243, 0.72);
+}
+
 /* 引用跳转时的高亮 */
 @keyframes citationFlash {
   0% {

@@ -207,12 +207,17 @@ class ChatUI {
         const content = document.createElement('div');
         content.className = 'agent-lightbox-content';
 
+        let lightboxImage = null;
+        let originalImageSrc = '';
         if (node.tagName === 'IMG') {
             const img = document.createElement('img');
             img.src = node.src;
             img.alt = node.alt || label;
             img.draggable = false;
             content.appendChild(img);
+            lightboxImage = img;
+            // 聊天区默认加载压缩预览；只有点「显示原图」才切到真正的原图。
+            originalImageSrc = String(node.dataset?.originalSrc || '');
         } else {
             const clone = node.cloneNode(true);
             clone.removeAttribute('style');
@@ -225,6 +230,32 @@ class ChatUI {
         overlay.appendChild(stage);
         document.body.appendChild(overlay);
         document.body.classList.add('agent-lightbox-open');
+
+        const originalAbsolute = value => {
+            try { return new URL(value, window.location.href).href; } catch (error) { return value; }
+        };
+        if (lightboxImage && originalImageSrc
+            && originalAbsolute(originalImageSrc) !== originalAbsolute(lightboxImage.src)) {
+            const originalButton = document.createElement('button');
+            originalButton.type = 'button';
+            originalButton.className = 'agent-lightbox-original';
+            originalButton.textContent = '显示原图';
+            originalButton.setAttribute('aria-label', '显示原图');
+            originalButton.addEventListener('click', () => {
+                if (originalButton.disabled) return;
+                originalButton.disabled = true;
+                originalButton.textContent = '正在加载原图…';
+                const onLoad = () => originalButton.remove();
+                const onError = () => {
+                    originalButton.disabled = false;
+                    originalButton.textContent = '原图加载失败，重试';
+                };
+                lightboxImage.addEventListener('load', onLoad, { once: true });
+                lightboxImage.addEventListener('error', onError, { once: true });
+                lightboxImage.src = originalImageSrc;
+            });
+            overlay.appendChild(originalButton);
+        }
 
         const MIN_SCALE = 1;
         const MAX_SCALE = 8;
@@ -491,6 +522,16 @@ class ChatUI {
         };
         stage.addEventListener('pointerup', event => finishPointer(event, false));
         stage.addEventListener('pointercancel', event => finishPointer(event, true));
+
+        // App 内 WebView 没有微信那种长按保存/转发菜单，这里补一套（网页/微信不拦截，保留系统菜单）。
+        this.setupImageLongPress({
+            stage,
+            img: lightboxImage,
+            onLongPress: () => {
+                state.moved = true;
+                state.lastTap = null;
+            }
+        });
     }
 
     closeLightbox() {
@@ -499,8 +540,157 @@ class ChatUI {
         }
         const overlay = document.getElementById('agent-media-lightbox');
         if (overlay) overlay.remove();
+        const actionSheet = document.getElementById('agent-lightbox-actionsheet');
+        if (actionSheet) actionSheet.remove();
         document.body.classList.remove('agent-lightbox-open');
         this._lightbox = null;
+    }
+
+    /**
+     * Android App（WebView 壳）内的图片长按菜单：保存到手机 / 转发给朋友。
+     * 只有存在 PzMAndroid 桥时才启用；普通网页和微信内置浏览器保留各自的原生长按菜单。
+     */
+    setupImageLongPress({ stage, img, onLongPress }) {
+        const bridge = window.PzMAndroid;
+        if (!stage || !img || !bridge) return;
+        const canSave = typeof bridge.saveBlob === 'function';
+        const canShare = typeof bridge.shareImage === 'function';
+        if (!canSave && !canShare) return;
+
+        const LONG_PRESS_MS = 550;
+        const MOVE_LIMIT = 12;
+        let timer = null;
+        let startX = 0;
+        let startY = 0;
+
+        const clearTimer = () => {
+            if (timer) clearTimeout(timer);
+            timer = null;
+        };
+        const cancel = () => {
+            clearTimer();
+            startX = 0;
+            startY = 0;
+        };
+        stage.addEventListener('touchstart', event => {
+            if (event.touches.length !== 1) {
+                cancel();
+                return;
+            }
+            const touch = event.touches[0];
+            startX = touch.clientX;
+            startY = touch.clientY;
+            clearTimer();
+            timer = setTimeout(() => {
+                timer = null;
+                onLongPress?.();
+                this.openLightboxImageActions(img, { canSave, canShare, bridge });
+            }, LONG_PRESS_MS);
+        }, { passive: true });
+        stage.addEventListener('touchmove', event => {
+            if (!timer) return;
+            const touch = event.touches[0];
+            if (!touch) return;
+            if (Math.hypot(touch.clientX - startX, touch.clientY - startY) > MOVE_LIMIT) cancel();
+        }, { passive: true });
+        stage.addEventListener('touchend', cancel, { passive: true });
+        stage.addEventListener('touchcancel', cancel, { passive: true });
+        // 拦住 WebView 自带的长按图片菜单，避免和自定义菜单叠在一起。
+        stage.addEventListener('contextmenu', event => event.preventDefault());
+    }
+
+    openLightboxImageActions(img, { canSave, canShare, bridge }) {
+        if (document.getElementById('agent-lightbox-actionsheet')) return;
+        const sheet = document.createElement('div');
+        sheet.id = 'agent-lightbox-actionsheet';
+        sheet.className = 'agent-lightbox-actionsheet';
+        // 长按松手时系统可能把这次触摸补成一次 click；刚弹出的 400ms 内忽略背景点击，
+        // 否则菜单会瞬间被自己关掉。
+        const openedAt = Date.now();
+        const panel = document.createElement('div');
+        panel.className = 'agent-lightbox-actionsheet-panel';
+
+        const close = () => sheet.remove();
+        const addAction = (label, run) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'agent-lightbox-actionsheet-btn';
+            button.textContent = label;
+            button.addEventListener('click', () => {
+                close();
+                run();
+            });
+            panel.appendChild(button);
+        };
+
+        if (canSave) addAction('保存到手机', () => this.saveLightboxImage(img, bridge));
+        if (canShare) addAction('转发给朋友', () => this.shareLightboxImage(img, bridge));
+
+        const cancelButton = document.createElement('button');
+        cancelButton.type = 'button';
+        cancelButton.className = 'agent-lightbox-actionsheet-btn agent-lightbox-actionsheet-cancel';
+        cancelButton.textContent = '取消';
+        cancelButton.addEventListener('click', close);
+        panel.appendChild(cancelButton);
+
+        sheet.appendChild(panel);
+        sheet.addEventListener('click', event => {
+            if (event.target !== sheet) return;
+            if (Date.now() - openedAt < 400) return;
+            close();
+        });
+        document.body.appendChild(sheet);
+    }
+
+    lightboxImageFile(img) {
+        const src = img.currentSrc || img.src;
+        let mime = 'image/png';
+        if (/^data:image\/jpeg/i.test(src) || /\.jpe?g(?:[?#]|$)/i.test(src)) mime = 'image/jpeg';
+        else if (/^data:image\/webp/i.test(src) || /\.webp(?:[?#]|$)/i.test(src)) mime = 'image/webp';
+        else if (/^data:image\/gif/i.test(src) || /\.gif(?:[?#]|$)/i.test(src)) mime = 'image/gif';
+        return { src, mime, name: this.imageFileName(mime) };
+    }
+
+    imageFileName(mime) {
+        const type = String(mime || 'image/png').toLowerCase();
+        const extension = type === 'image/jpeg' ? 'jpg' : (type.split('/')[1] || 'png');
+        const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\..+$/, '');
+        return `M-Agent-${stamp}.${extension}`;
+    }
+
+    async lightboxImageDataUrl(img) {
+        const { src } = this.lightboxImageFile(img);
+        const response = await fetch(src, { credentials: 'same-origin' });
+        if (!response.ok) throw new Error(`图片读取失败：HTTP ${response.status}`);
+        const blob = await response.blob();
+        return await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve({ dataUrl: String(reader.result || ''), mime: blob.type || '' });
+            reader.onerror = () => reject(reader.error || new Error('图片读取失败'));
+            reader.readAsDataURL(blob);
+        });
+    }
+
+    async saveLightboxImage(img, bridge) {
+        const { mime } = this.lightboxImageFile(img);
+        try {
+            const result = await this.lightboxImageDataUrl(img);
+            const type = result.mime || mime;
+            bridge.saveBlob(this.imageFileName(type), type, result.dataUrl);
+        } catch (error) {
+            window.alert('保存失败，请稍后重试');
+        }
+    }
+
+    async shareLightboxImage(img, bridge) {
+        const { mime } = this.lightboxImageFile(img);
+        try {
+            const result = await this.lightboxImageDataUrl(img);
+            const type = result.mime || mime;
+            bridge.shareImage(this.imageFileName(type), type, result.dataUrl);
+        } catch (error) {
+            window.alert('转发失败，请稍后重试');
+        }
     }
 
     /**
@@ -1448,7 +1638,12 @@ class ChatUI {
             link.setAttribute('aria-label', `打开生成图片 ${index + 1}`);
 
             const img = document.createElement('img');
-            img.src = imageUrl;
+            // 默认加载服务端压缩预览（长边约 1600 的 JPEG）；点开大图后可切换原图。
+            const previewUrl = this.getImagePreviewUrl(imageUrl);
+            img.src = previewUrl;
+            if (previewUrl !== imageUrl) {
+                img.dataset.originalSrc = imageUrl;
+            }
             img.alt = image.revisedPrompt || `生成图片 ${index + 1}`;
             img.loading = 'lazy';
 
@@ -1460,6 +1655,26 @@ class ChatUI {
 
     isOmittedImageUrl(url) {
         return /^\[(data|base64) image omitted,/i.test(String(url || '').trim());
+    }
+
+    /**
+     * 生成图的压缩预览地址：后端对 /api/images/generated/ 文件支持 ?preview=1，
+     * 返回长边约 1600 的 JPEG（通常几百 KB）；原图只在用户点「显示原图」时加载。
+     * data URL 和外链图片无法走该接口，直接返回原地址。
+     */
+    getImagePreviewUrl(url) {
+        const value = String(url || '');
+        if (!/\/api\/images\/generated\/[^/?#]+\.(?:png|jpe?g|webp|gif)(?:[?#]|$)/i.test(value)) {
+            return value;
+        }
+        try {
+            const parsed = new URL(value, window.location.href);
+            if (parsed.searchParams.get('preview') === '1') return value;
+            parsed.searchParams.set('preview', '1');
+            return parsed.href;
+        } catch (error) {
+            return value + (value.includes('?') ? '&' : '?') + 'preview=1';
+        }
     }
 
     appendGeneratedVideos(parent, videos = []) {
