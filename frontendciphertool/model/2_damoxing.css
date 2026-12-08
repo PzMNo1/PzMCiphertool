@@ -4961,3 +4961,15 @@ body.agent-recharge-modal-open {
   letter-spacing: 0.05em;
   text-align: center;
 }
+
+
+/* ===== Agent 用量行：窄屏允许换行，避免充值入口把文字挤断 ===== */
+.agent-usage-line {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
+.agent-usage-label,
+#agent-usage-count {
+  white-space: nowrap;
+}

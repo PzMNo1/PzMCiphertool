@@ -823,8 +823,8 @@
                 badge.textContent = '不限次';
             } else {
                 badge.textContent = purchased > 0
-                    ? `今日 ${agentUsage.remaining} 次 · 已购 ${purchased} 次`
-                    : `今日 ${agentUsage.remaining} 次`;
+                    ? `${agentUsage.remaining} 次 · 已购 ${purchased} 次`
+                    : `${agentUsage.remaining} 次`;
             }
         } catch (error) {
             if (seq === agentUsageRequestSeq) badge.textContent = '暂不可用';
