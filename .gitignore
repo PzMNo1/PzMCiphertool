@@ -51,6 +51,10 @@ mingit_temp/
 backendcipher/generated-videos/
 generated-videos/
 
+# Generated image files (runtime data; never commit)
+backendcipher/generated-images/
+generated-images/
+
 # Background agent job state (runtime data; never commit)
 backendcipher/agent-jobs/
 agent-jobs/
