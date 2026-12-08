@@ -6,6 +6,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.DownloadManager;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
@@ -485,6 +486,53 @@ public class MainActivity extends Activity {
         }
     }
 
+    /**
+     * App 内长按图片「转发给朋友」：把网页传过来的 data URL 写成缓存文件，
+     * 再通过系统分享面板（微信/QQ/相册等）转发。用 FileProvider 授权临时读权限。
+     */
+    private void shareImage(String fileName, String mimeType, String dataUrl) {
+        if (dataUrl == null || dataUrl.isEmpty()) {
+            toast("转发失败：图片内容为空");
+            return;
+        }
+        int comma = dataUrl.indexOf(',');
+        if (comma < 0) {
+            toast("转发失败：无法解析图片内容");
+            return;
+        }
+        try {
+            byte[] bytes = Base64.decode(dataUrl.substring(comma + 1), Base64.DEFAULT);
+            String mime = mimeType == null || mimeType.isEmpty() ? "image/png" : mimeType;
+            File dir = new File(getCacheDir(), "share");
+            if (!dir.exists() && !dir.mkdirs()) {
+                throw new IllegalStateException("无法创建临时目录");
+            }
+            File file = new File(dir, sanitizeFileName(fileName));
+            try (FileOutputStream out = new FileOutputStream(file)) {
+                out.write(bytes);
+            }
+            Uri uri = SharedImageProvider.uriFor(this, file);
+            Intent send = new Intent(Intent.ACTION_SEND);
+            send.setType(mime);
+            send.putExtra(Intent.EXTRA_STREAM, uri);
+            send.setClipData(ClipData.newRawUri("image", uri));
+            send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            runOnUiThread(() -> {
+                try {
+                    Intent chooser = Intent.createChooser(send, "转发图片");
+                    chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivity(chooser);
+                } catch (ActivityNotFoundException e) {
+                    toast("没有可用的分享应用");
+                } catch (Exception e) {
+                    toast("转发失败：" + e.getMessage());
+                }
+            });
+        } catch (Exception e) {
+            toast("转发失败：" + e.getMessage());
+        }
+    }
+
     private void handleDownload(String url, String userAgent, String contentDisposition, String mimetype) {
         if (url == null) return;
         if (url.startsWith("blob:")) {
@@ -797,6 +845,12 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void onDownloadError(String message) {
             toast("下载失败：" + message);
+        }
+
+        /** 长按图片菜单「转发给朋友」：文件写缓存后走系统分享面板。 */
+        @JavascriptInterface
+        public void shareImage(String fileName, String mimeType, String dataUrl) {
+            MainActivity.this.shareImage(fileName, mimeType, dataUrl);
         }
 
         /** 网页首屏/资源就绪后由注入脚本调用，撤掉启动 M 并淡入页面。 */
