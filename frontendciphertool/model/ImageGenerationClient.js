@@ -50,9 +50,21 @@
         return Math.min(600000, Math.round(timeout));
     }
 
+    function resolveMediaUrl(url) {
+        const value = String(url || '');
+        if (!value.startsWith('/api/images/generated/')) return value;
+        const base = resolveApiBase();
+        try {
+            if (new URL(base).origin !== window.location.origin) return `${base}${value}`;
+        } catch (error) {
+            // 解析失败时保留相对 URL，同源部署仍可加载。
+        }
+        return value;
+    }
+
     function normalizeImageItem(item) {
         if (!item || typeof item !== 'object') return null;
-        const url = item.url || item.image_url || '';
+        const url = resolveMediaUrl(item.url || item.image_url || '');
         if (!url) return null;
         return {
             url,

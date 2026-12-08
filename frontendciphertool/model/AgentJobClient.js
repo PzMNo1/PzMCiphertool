@@ -58,6 +58,24 @@
         return `${apiBase()}${path}`;
     }
 
+    function resolveMediaUrl(url) {
+        const value = String(url || '');
+        if (!value.startsWith('/api/images/generated/')) return value;
+        const base = apiBase();
+        try {
+            if (base && new URL(base).origin !== window.location.origin) return `${base}${value}`;
+        } catch (error) {
+            // 解析失败时保留相对 URL，同源部署仍可加载。
+        }
+        return value;
+    }
+
+    function normalizeJobImages(images) {
+        return (Array.isArray(images) ? images : []).map(image => (
+            image && image.url ? { ...image, url: resolveMediaUrl(image.url) } : image
+        ));
+    }
+
     function authHeaders() {
         try {
             const headers = window.CipherAuth?.getAuthHeaders?.() || {};
@@ -682,7 +700,7 @@
             };
             // 结果里没有图片时不要显式写 images: undefined：展开合并会把历史里
             // 已有的图片字段覆盖掉，导致一条已保存图片的消息被改成纯文字。
-            if (hasResultImages(view)) patch.images = result.images;
+            if (hasResultImages(view)) patch.images = normalizeJobImages(result.images);
             return patch;
         }
         if (view.kind === 'video') {
@@ -1488,7 +1506,7 @@
                         const result = view.result || {};
                         finish(null, kind === 'video'
                             ? { content: result.content || '已生成视频。', videos: result.videos || [], taskId: result.taskId || view.taskId || job.id }
-                            : { content: result.content || '已生成图片。', images: result.images || [] });
+                            : { content: result.content || '已生成图片。', images: normalizeJobImages(result.images) });
                     } else if (view.status === 'cancelled') {
                         finish(new DOMException('Aborted', 'AbortError'));
                     } else {
