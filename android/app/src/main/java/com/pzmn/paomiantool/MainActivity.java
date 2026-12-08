@@ -133,7 +133,7 @@ public class MainActivity extends Activity {
             errorPanel.setVisibility(View.GONE);
             String target = lastFailedUrl == null || lastFailedUrl.isEmpty() ? START_URL : lastFailedUrl;
             startSplashHold();
-            webView.loadUrl(target);
+            webView.loadUrl(freshStartUrl(target));
         });
 
         if (savedInstanceState != null) {
@@ -197,10 +197,30 @@ public class MainActivity extends Activity {
         created.setAlpha(savedInstanceState != null ? 1f : 0f);
         configureWebView();
         if (savedInstanceState != null) {
+            // 进程恢复时 restoreState 会重新加载历史里的 URL；临时绕过缓存，避免
+            // 恢复出前端修复前的旧页面（onPageFinished 后再恢复 LOAD_DEFAULT）。
+            created.getSettings().setCacheMode(WebSettings.LOAD_NO_CACHE);
+            created.clearCache(true);
             created.restoreState(savedInstanceState);
         } else {
-            created.loadUrl(START_URL);
+            created.loadUrl(freshStartUrl(START_URL));
         }
+    }
+
+    /**
+     * 给页面 URL 加一个一次性参数，强制 WebView 重新拉取 index.html。
+     *
+     * 站点由 nginx 直接托管静态文件、没有 Cache-Control 响应头，WebView 会按
+     * Last-Modified 做启发式缓存（实测可把旧 index.html 继续用约 2 小时）。
+     * 前端发版后即使冷启动 App，也可能一直加载旧页面、跑旧 agentmaster.js，
+     * 长按语音因此在 App 里失效。每次启动换一个 URL 可以稳定拿到最新页面。
+     */
+    private String freshStartUrl(String url) {
+        String target = (url == null || url.isEmpty()) ? START_URL : url;
+        // 重试的 URL 里可能已经带过上一条 app_ts，先去掉再加新的。
+        target = target.replaceAll("[?&]app_ts=\\d+", "");
+        String separator = target.contains("?") ? "&" : "?";
+        return target + separator + "app_ts=" + System.currentTimeMillis();
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -254,6 +274,8 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 progressBar.setVisibility(View.GONE);
+                // 恢复流程临时把 cacheMode 设成 LOAD_NO_CACHE，页面加载完恢复默认。
+                view.getSettings().setCacheMode(WebSettings.LOAD_DEFAULT);
                 if (!pageRevealed) {
                     // 等网页 DOM/资源加载完，再由网页侧通过 bridge 通知原生进入。
                     view.evaluateJavascript(PAGE_READY_JS, null);

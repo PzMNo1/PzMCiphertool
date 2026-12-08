@@ -124,6 +124,13 @@ for attempt in 1 2; do
   sleep 12
 done
 echo "page_loaded=$PAGE_LOADED" | tee "$OUT/page-loaded.txt"
+# The app must cold-start with a one-off query so WebView cannot reuse a
+# heuristic-cached index.html (the cause of the stale-page/voice bug).
+if grep -q 'app_ts=' "$OUT/devtools-pages.json" 2>/dev/null; then
+  echo "cache_buster=1" | tee -a "$OUT/page-loaded.txt"
+else
+  echo "cache_buster=0" | tee -a "$OUT/page-loaded.txt"
+fi
 
 sleep 3
 timeout 30 adb exec-out screencap -p > "$OUT/app-after.png"
