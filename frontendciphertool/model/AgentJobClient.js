@@ -576,6 +576,93 @@
         }
     }
 
+    const STORED_IMAGE_MAX_SIDE = 1536;
+    const STORED_IMAGE_MAX_CHARS = 1500000;
+    const OMITTED_IMAGE_PATTERN = /^\[(data|base64) image omitted,/i;
+
+    function isOmittedImageUrl(url) {
+        return OMITTED_IMAGE_PATTERN.test(String(url || '').trim());
+    }
+
+    function decodeDataUrlImage(url) {
+        return new Promise(resolve => {
+            try {
+                const image = new Image();
+                let settled = false;
+                const finish = value => {
+                    if (settled) return;
+                    settled = true;
+                    resolve(value);
+                };
+                const timer = setTimeout(() => finish(null), 8000);
+                image.onload = () => {
+                    clearTimeout(timer);
+                    finish(image);
+                };
+                image.onerror = () => {
+                    clearTimeout(timer);
+                    finish(null);
+                };
+                image.src = url;
+            } catch (error) {
+                resolve(null);
+            }
+        });
+    }
+
+    /**
+     * 后台任务恢复时的图片没有经过 main.js 的存储压缩，直接把上游返回的原始
+     * data URL（常见 3–5MB）写进历史。历史层对单图有体积上限，超过后会替换成
+     * “图片数据未保存”的占位，用户就再也看不到图。这里在保留原图分辨率
+     * （最长边不超过 1536px）的前提下转成体积可控的 JPEG 再写入，避免为了
+     * 能存下来而把图缩糊。
+     */
+    async function shrinkImageForHistory(image) {
+        const source = String(image?.url || '');
+        if (!source.startsWith('data:')) return image;
+        const decoded = await decodeDataUrlImage(source);
+        if (!decoded) return image;
+        const width = decoded.naturalWidth || decoded.width || 0;
+        const height = decoded.naturalHeight || decoded.height || 0;
+        if (!width || !height) return image;
+        try {
+            let scale = Math.min(1, STORED_IMAGE_MAX_SIDE / Math.max(width, height));
+            let quality = 0.92;
+            let compressed = '';
+            for (let attempt = 0; attempt < 3; attempt += 1) {
+                const targetWidth = Math.max(1, Math.round(width * scale));
+                const targetHeight = Math.max(1, Math.round(height * scale));
+                const canvas = document.createElement('canvas');
+                canvas.width = targetWidth;
+                canvas.height = targetHeight;
+                const context = canvas.getContext('2d');
+                if (!context) return image;
+                context.fillStyle = '#ffffff';
+                context.fillRect(0, 0, targetWidth, targetHeight);
+                context.drawImage(decoded, 0, 0, targetWidth, targetHeight);
+                compressed = canvas.toDataURL('image/jpeg', quality);
+                if (!compressed || !compressed.startsWith('data:image/jpeg')) return image;
+                if (compressed.length <= STORED_IMAGE_MAX_CHARS) break;
+                scale *= 0.75;
+                quality = Math.max(0.72, quality - 0.06);
+            }
+            if (!compressed || compressed.length >= source.length) return image;
+            return { ...image, url: compressed, mimeType: 'image/jpeg' };
+        } catch (error) {
+            return image;
+        }
+    }
+
+    async function prepareImagesForHistory(images) {
+        const list = Array.isArray(images) ? images.filter(image => image && image.url) : [];
+        return Promise.all(list.map(image => shrinkImageForHistory(image).catch(() => image)));
+    }
+
+    function hasResultImages(view) {
+        return Array.isArray(view?.result?.images)
+            && view.result.images.some(image => image && image.url && !isOmittedImageUrl(image.url));
+    }
+
     function buildTerminalPatch(view) {
         const result = view.result || {};
         if (view.kind === 'engineering') {
@@ -588,20 +675,24 @@
             };
         }
         if (view.kind === 'image') {
-            return {
+            const patch = {
                 status: view.status === 'completed' ? 'completed' : (view.status === 'cancelled' ? 'interrupted' : 'error'),
                 content: result.content || view.content || (view.status === 'completed' ? '已生成图片。' : ''),
-                images: Array.isArray(result.images) ? result.images : undefined,
                 error_message: view.error || undefined
             };
+            // 结果里没有图片时不要显式写 images: undefined：展开合并会把历史里
+            // 已有的图片字段覆盖掉，导致一条已保存图片的消息被改成纯文字。
+            if (hasResultImages(view)) patch.images = result.images;
+            return patch;
         }
         if (view.kind === 'video') {
-            return {
+            const patch = {
                 status: view.status === 'completed' ? 'completed' : (view.status === 'cancelled' ? 'interrupted' : 'error'),
                 content: result.content || view.content || (view.status === 'completed' ? '已生成视频。' : ''),
-                videos: Array.isArray(result.videos) ? result.videos : undefined,
                 error_message: view.error || undefined
             };
+            if (Array.isArray(result.videos) && result.videos.length) patch.videos = result.videos;
+            return patch;
         }
         return {
             status: view.status === 'completed' ? 'completed' : (view.status === 'cancelled' ? 'interrupted' : 'error'),
@@ -616,17 +707,24 @@
         if (!message || message.status !== patch.status) return false;
         if (patch.status !== 'completed') return true;
         if (patch.content && String(message.content || '') !== String(patch.content || '')) return false;
-        if (patch.images && (!Array.isArray(message.images) || message.images.length !== patch.images.length)) return false;
+        if (patch.images) {
+            if (!Array.isArray(message.images) || message.images.length !== patch.images.length) return false;
+            // 历史里只剩“图片数据未保存”的占位时，任务结果仍可把它修回来。
+            if (message.images.some(image => isOmittedImageUrl(image?.url))) return false;
+        }
         if (patch.videos && (!Array.isArray(message.videos) || message.videos.length !== patch.videos.length)) return false;
         if (patch.files && (!Array.isArray(message.files) || message.files.length !== patch.files.length)) return false;
         if (patch.engineering_job_id && message.engineering_job_id !== patch.engineering_job_id) return false;
         return true;
     }
 
-    function updateHistoryFromJob(view) {
+    async function updateHistoryFromJob(view) {
         const patch = buildTerminalPatch(view);
         const message = window.historyManager?.getMessage?.(view.chatId, view.messageId);
         if (!message) return { message: null, patch, changed: false };
+        if (patch.images) {
+            patch.images = await prepareImagesForHistory(patch.images);
+        }
         if (messageAlreadyFinal(message, patch)) {
             return { message, patch, changed: false };
         }
@@ -637,10 +735,23 @@
     /**
      * 终态任务：写入历史（替换占位/可恢复状态），认领任务，必要时刷新当前 DOM。
      */
-    function applyTerminalJob(record, rendered, chatUI) {
+    async function applyTerminalJob(record, rendered, chatUI) {
         const view = record.view || {};
         if (!isTerminal(view.status)) return false;
-        const { message, changed } = updateHistoryFromJob(view);
+        if (view.kind === 'image' && view.status === 'completed' && !hasResultImages(view)) {
+            // active 列表等轻量视图不带 result；先补一次完整结果再写历史。
+            try {
+                const full = await getJob(view.id, 0, -1, true);
+                if (full) applyView(record, full);
+            } catch (error) {
+                console.warn('[AgentJobClient] 拉取任务图片失败', error);
+            }
+            if (!hasResultImages(record.view)) {
+                // 图片还没拿到就先别认领任务，下次进入页面还能继续修复。
+                return false;
+            }
+        }
+        const { message, changed } = await updateHistoryFromJob(record.view);
         if (message && rendered?.element?.parentElement && changed) {
             try {
                 const fresh = ORIGINAL_DISPLAY_MESSAGE.call(chatUI, message);
@@ -650,8 +761,8 @@
             }
         }
         if (message) {
-            acknowledgeJob(view.id);
-            STATE.jobsByMessage.delete(keyOf(view.chatId, view.messageId));
+            acknowledgeJob(record.view.id);
+            STATE.jobsByMessage.delete(keyOf(record.view.chatId, record.view.messageId));
             record.applied = true;
         }
         return changed;
@@ -695,7 +806,7 @@
                 if (view.kind === 'image' || view.kind === 'video') startProgress(chatUI, container, full);
                 if (isTerminal(full.status)) {
                     record.view = { ...record.view, ...full };
-                    applyTerminalJob(record, container, chatUI);
+                    await applyTerminalJob(record, container, chatUI);
                     return;
                 }
                 applyContent(chatUI, container, record, full);
@@ -712,13 +823,13 @@
                 if (current.kind === 'image' || current.kind === 'video') updateProgress(chatUI, container, current);
                 applyContent(chatUI, container, record, current);
             },
-            onTerminal: () => {
+            onTerminal: async () => {
                 try {
                     chatUI.finalizeMessage?.(container);
                 } catch (error) {
                     // ignore
                 }
-                applyTerminalJob(record, container, chatUI);
+                await applyTerminalJob(record, container, chatUI);
             },
             onError: error => {
                 console.warn('[AgentJobClient] 任务轮询失败', error);
@@ -726,11 +837,86 @@
         });
     }
 
+    const imageRepairAttempts = new Set();
+    let jobHistoryPromise = null;
+
+    function isImageMessageAwaitingRepair(msg) {
+        if (!msg || msg.role !== 'assistant') return false;
+        const images = Array.isArray(msg.images) ? msg.images : [];
+        if (images.some(image => image?.url && !isOmittedImageUrl(image.url))) return false;
+        if (images.some(image => isOmittedImageUrl(image?.url))) return true;
+        if (images.length) return false;
+        return /已生成图片|已基于(参考图|上一轮图片)/.test(String(msg.content || ''));
+    }
+
+    function fetchJobHistoryIndex() {
+        if (jobHistoryPromise) return jobHistoryPromise;
+        jobHistoryPromise = (async () => {
+            if (!isLoggedIn()) return [];
+            try {
+                const response = await fetch(apiUrl('/api/agent-jobs/history'), {
+                    headers: { Accept: 'application/json', ...authHeaders() }
+                });
+                const { payload } = await parseResponse(response);
+                if (!response.ok || payload?.success === false) return [];
+                return Array.isArray(payload?.data) ? payload.data : [];
+            } catch (error) {
+                return [];
+            }
+        })().then(list => {
+            const value = Array.isArray(list) ? list : [];
+            // 未登录/网络失败时不要永久缓存空结果，登录或恢复网络后还要能修。
+            if (!value.length) jobHistoryPromise = null;
+            return value;
+        });
+        return jobHistoryPromise;
+    }
+
+    /**
+     * 修复旧版本留下的“图片数据未保存”占位：任务结果还在服务端时，重新取回、
+     * 压缩后写回历史，用户就不用重新出图。
+     */
+    async function repairRenderedImageMessage(chatUI, msg, rendered) {
+        const chatId = currentChatId();
+        const messageId = msg.message_id || msg.id;
+        const key = keyOf(chatId, messageId);
+        if (!chatId || !messageId || imageRepairAttempts.has(key)) return;
+        imageRepairAttempts.add(key);
+        try {
+            const list = await fetchJobHistoryIndex();
+            const job = list.find(item => item && item.kind === 'image'
+                && item.chatId === chatId && item.messageId === messageId
+                && isTerminal(item.status));
+            if (!job) return;
+            const record = getJobRecord(chatId, messageId) || registerJob(job);
+            if (!record) return;
+            record.view = { ...(record.view || {}), ...job };
+            const full = await getJob(job.id, 0, -1, true);
+            if (!full) return;
+            applyView(record, full);
+            if (!hasResultImages(record.view)) return;
+            const { message, changed } = await updateHistoryFromJob(record.view);
+            if (message && changed && rendered?.element?.parentElement && ORIGINAL_DISPLAY_MESSAGE) {
+                const fresh = ORIGINAL_DISPLAY_MESSAGE.call(chatUI, message);
+                rendered.element.replaceWith(fresh.element);
+            }
+            if (message) {
+                acknowledgeJob(job.id);
+                STATE.jobsByMessage.delete(key);
+            }
+        } catch (error) {
+            console.warn('[AgentJobClient] 历史图片修复失败', error);
+        }
+    }
+
     function attachToRenderedMessage(chatUI, msg, rendered) {
         if (!msg || msg.role !== 'assistant') return;
         const chatId = currentChatId();
         const messageId = msg.message_id || msg.id;
         if (!chatId || !messageId) return;
+        if (isImageMessageAwaitingRepair(msg)) {
+            repairRenderedImageMessage(chatUI, msg, rendered).catch(() => {});
+        }
         const existing = getJobRecord(chatId, messageId);
         const handle = record => {
             if (!record) return;
@@ -806,8 +992,8 @@
             console.warn('[AgentJobClient] 拉取任务结果失败', error);
             return;
         }
-        if (!record.view?.result && record.view?.status === 'completed') return;
-        applyTerminalJob(record, rendered, chatUI);
+        if (!record.view?.result && record.view?.status === 'completed' && record.view?.kind !== 'image') return;
+        await applyTerminalJob(record, rendered, chatUI);
     }
 
     /**
@@ -908,6 +1094,10 @@
             const record = registerJob(view);
             if (!record) continue;
             if (!isTerminal(view.status)) continue;
+            // 历史里已经没有这条消息（会话被删）时不要为它下载整份结果——
+            // 作图结果常常是几 MB，白下载还会让任务一直不被认领。
+            const message = window.historyManager?.getMessage?.(view.chatId, view.messageId);
+            if (!message) continue;
             // active 列表只带元数据；终态结果要单独取一次，才能写回聊天记录。
             try {
                 const full = await getJob(view.id, 0, -1, true);
@@ -915,11 +1105,8 @@
             } catch (error) {
                 continue;
             }
-            const { message } = updateHistoryFromJob(record.view);
-            if (message) {
-                acknowledgeJob(record.view.id);
-                STATE.jobsByMessage.delete(keyOf(record.view.chatId, record.view.messageId));
-            }
+            // 图片结果超过历史上限时会被替换成占位；压缩后再写入并认领任务。
+            await applyTerminalJob(record, null, null);
         }
         // 工程任务要留在历史里让用户自己点开；进入工程模式时更应该先看到欢迎面板，
         // 所以不要用工程任务自动打开会话。
