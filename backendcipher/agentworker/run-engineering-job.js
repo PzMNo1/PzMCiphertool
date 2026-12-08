@@ -44,10 +44,22 @@ const STATE_FILE = path.join(JOB_DIR, 'state.json');
 const CANCEL_FILE = path.join(JOB_DIR, 'cancel');
 const PAYLOAD_FILE = path.join(JOB_DIR, 'payload.json');
 
-const DSH_BIN = String(process.env.ENGINEERING_DSH_BIN || '').trim();
-const DSH_HOME = String(process.env.ENGINEERING_DSH_HOME || '').trim();
-const VENV_BIN = String(process.env.ENGINEERING_VENV_BIN || '').trim();
-const PROFILE_PATCH = String(process.env.ENGINEERING_PROFILE_PATCH || '').trim();
+const AGENTWORKER_DIR = __dirname;
+const BACKEND_ROOT = path.dirname(AGENTWORKER_DIR);
+
+// application.yml 的默认值是相对 backendcipher 的路径，而 Java 以 agent-jobs 目录
+// 作为本进程的 cwd 启动；相对路径必须固定按 backendcipher 解析，不能跟随 cwd，
+// 否则换一个启动目录就找不到 dsh / headless profile / venv。
+function resolveRuntimePath(value) {
+    const raw = String(value || '').trim();
+    if (!raw) return '';
+    return path.isAbsolute(raw) ? path.normalize(raw) : path.resolve(BACKEND_ROOT, raw);
+}
+
+const DSH_BIN = resolveRuntimePath(process.env.ENGINEERING_DSH_BIN);
+const DSH_HOME = resolveRuntimePath(process.env.ENGINEERING_DSH_HOME);
+const VENV_BIN = resolveRuntimePath(process.env.ENGINEERING_VENV_BIN);
+const PROFILE_PATCH = resolveRuntimePath(process.env.ENGINEERING_PROFILE_PATCH);
 const TIMEOUT_MS = Math.max(120000, Number(process.env.ENGINEERING_TIMEOUT_MS) || 25 * 60 * 1000);
 const MAX_MEMORY_MB = Math.max(512, Number(process.env.ENGINEERING_MAX_MEMORY_MB) || 2600);
 const MAX_EVENTS = 300;
@@ -206,7 +218,7 @@ function prepareWorkspace() {
         // 每个任务复制一份 profile，避免 DSH 沙箱拒绝跟随工作区外的符号链接。
         fs.cpSync(source, headless, { recursive: true });
     }
-    if (!DSH_BIN || !fs.existsSync(DSH_BIN)) throw new Error('headless DSH 未安装或路径不可用');
+    if (!DSH_BIN || !fs.existsSync(DSH_BIN)) throw new Error(`headless DSH 未安装或路径不可用: ${DSH_BIN || '(未配置)'}`);
 }
 
 function sanitizedEnv() {
