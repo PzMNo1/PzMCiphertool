@@ -437,8 +437,17 @@ public class AgentJobServiceImpl implements AgentJobService {
                         ? "视频生成失败" : response.getErrorMessage());
                 return;
             }
+            String phase = normalizeVideoPhase(upstreamStatus);
+            // 上游长时间返回同一个进度时，不要每 4 秒重写 state.json：文件 mtime 是
+            // reapAndCleanup 判断任务是否停滞的依据，无变化的轮询会把它一直“续命”，
+            // 导致卡在 10% 的视频任务永远不会超时。
+            int knownProgress = state.path("progress").asInt(0);
+            String knownPhase = state.path("phase").asText("");
+            if (progress == knownProgress && phase.equals(knownPhase)) {
+                return;
+            }
             updateState(job, node -> {
-                node.put("phase", normalizeVideoPhase(upstreamStatus));
+                node.put("phase", phase);
                 node.put("progress", progress);
                 node.put("status", "running");
             });
@@ -774,7 +783,13 @@ public class AgentJobServiceImpl implements AgentJobService {
                     if (job.process != null && job.process.isAlive()) {
                         job.process.destroy();
                     }
-                    failJob(job, "后台任务长时间没有更新，已中断");
+                    if ("video".equals(job.kind)) {
+                        long staleMinutes = Math.max(1, staleMillis / 60_000L);
+                        failJob(job, "视频生成超过 " + staleMinutes + " 分钟没有进展（上游模型未响应），"
+                                + "已停止等待，请重试");
+                    } else {
+                        failJob(job, "后台任务长时间没有更新，已中断");
+                    }
                 }
                 continue;
             }
