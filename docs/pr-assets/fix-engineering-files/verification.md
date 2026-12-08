@@ -15,7 +15,7 @@
 
 - **Before**：线上 `20261208-17` 代码（本 PR 部署前的 `HistoryManager.js` / `AgentJobClient.js`，由 Playwright `route` 返回部署前备份，其余走真实线上）。消息正文显示「交付文件：团队项目排期与预算_星云官网2.0.xlsx」，但下方没有任何文件列表或下载按钮。
   ![before](before-no-deliverable.png)
-- **After**：本 PR 部署版本 `20261208-19`（`3eb152a` + `921bece`）。同一条原本没有 `files` 的已存消息，按 `chatId + messageId` 从 `/api/agent-jobs/history` 找回任务，补写 `files` / `engineering_job_id` 并重绘；出现「交付文件 / 团队项目排期与预算_星云官网2.0.xlsx / 37.7 KB / 下载」。
+- **After**：本 PR 部署版本 `20261208-20`（`3eb152a` + `921bece` + `4691fc0`）。同一条原本没有 `files` 的已存消息，按 `chatId + messageId` 从 `/api/agent-jobs/history` 找回任务，补写 `files` / `engineering_job_id` 并重绘；出现「交付文件 / 团队项目排期与预算_星云官网2.0.xlsx / 37.7 KB / 下载」。
   ![after](after-deliverable-restored.png)
 
 说明：无法登录报障用户账号，两张截图是 Playwright 打开同一套线上 App UI，回放该用户真实已存消息，并只替换 `/api/agent-jobs` 的 active / history / 单任务 / ack 响应；其余 App 代码与样式均为线上真实版本。After 截图同时验证了「旧消息修复」路径和最终面板渲染；新消息的落盘由下面的存储验证覆盖。
@@ -39,7 +39,7 @@ node docs/pr-assets/fix-engineering-files/history_files_test.js   # addMessage/u
 
 ## 部署
 
-- 线上资产版本 `20261208-17` → `20261208-19`（`index.html`、`modules.js`）。
+- 线上资产版本 `20261208-17` → `20261208-20`（`index.html`、`modules.js`）。
 - 部署前备份：`/home/ubuntu/10_Leochad/08_Ciphertool/.deploy-backups/fix-engineering-files-20261208-225523`（HistoryManager）与 `...-20261208-225706`（AgentJobClient）。
 
 ## 限制
