@@ -651,6 +651,20 @@ class HistoryManager {
         if (source.video_prompt) {
             stored.video_prompt = this.truncateText(source.video_prompt, 6000);
         }
+        // 工程任务交付文件与后台任务 id：不落盘的话，重新进入网页/切回会话后
+        // 历史里只剩正文，交付文件列表和下载入口会消失（任务结果还在服务端）。
+        if (Array.isArray(source.files) && source.files.length) {
+            stored.files = source.files
+                .map(file => ({
+                    name: this.truncateText(file?.name || '', 260),
+                    size: Number(file?.size) || 0
+                }))
+                .filter(file => file.name);
+            if (!stored.files.length) delete stored.files;
+        }
+        if (source.engineering_job_id) {
+            stored.engineering_job_id = this.truncateText(String(source.engineering_job_id), 120);
+        }
         if (source.agent_run) {
             stored.agent_run = this.compactAgentRunForStorage(source.agent_run, level);
             if (stored.agent_run?.runId) stored.agent_run_id = stored.agent_run.runId;
