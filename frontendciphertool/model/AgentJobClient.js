@@ -28,6 +28,10 @@
         started: false
     };
 
+    // 旧版本没有把交付文件写进历史的工程消息：每个页面会话按消息 id 只尝试修复一次。
+    const engineeringRepairAttempts = new Set();
+    let engineeringRepairIndexPromise = null;
+
     const POLL_INTERVAL_MS = 1500;
     const HIDDEN_POLL_INTERVAL_MS = 6000;
     const ACTIVE_REFRESH_MS = 4000;
@@ -726,6 +730,62 @@
         });
     }
 
+    function engineeringMessageNeedsFileRepair(msg) {
+        if (!msg || msg.role !== 'assistant') return false;
+        if (!isEngineeringMode()) return false;
+        if (msg.status !== 'completed' || msg.engineering_job_id) return false;
+        return !(Array.isArray(msg.files) && msg.files.length);
+    }
+
+    function loadEngineeringRepairIndex() {
+        if (!engineeringRepairIndexPromise) {
+            engineeringRepairIndexPromise = fetchJobHistory()
+                .then(list => (Array.isArray(list) ? list : []))
+                .catch(() => {
+                    // 未登录/网络失败时不要缓存空结果，登录或恢复网络后还要能修。
+                    engineeringRepairIndexPromise = null;
+                    return [];
+                });
+        }
+        return engineeringRepairIndexPromise;
+    }
+
+    /**
+     * 修复旧版本留下的工程消息：交付文件曾经没有随历史落盘，重进网页后只剩正文。
+     * 任务结果还在服务端时按 chatId + messageId 找回，补写 files / job id 并重绘。
+     */
+    async function repairRenderedEngineeringMessage(chatUI, msg, rendered) {
+        const chatId = currentChatId();
+        const messageId = msg.message_id || msg.id;
+        const key = keyOf(chatId, messageId);
+        if (!chatId || !messageId || !isLoggedIn() || engineeringRepairAttempts.has(key)) return;
+        engineeringRepairAttempts.add(key);
+        try {
+            const list = await loadEngineeringRepairIndex();
+            const job = list.find(item => item && item.kind === 'engineering'
+                && item.chatId === chatId && item.messageId === messageId
+                && isTerminal(item.status));
+            if (!job) return;
+            const record = getJobRecord(chatId, messageId) || registerJob(job);
+            if (!record) return;
+            record.view = { ...(record.view || {}), ...job };
+            const full = await getJob(job.id, 0, -1, true);
+            if (!full) return;
+            applyView(record, full);
+            const { message, changed } = await updateHistoryFromJob(record.view);
+            if (message && changed && rendered?.element?.parentElement && ORIGINAL_DISPLAY_MESSAGE) {
+                const fresh = ORIGINAL_DISPLAY_MESSAGE.call(chatUI, message);
+                rendered.element.replaceWith(fresh.element);
+            }
+            if (message) {
+                acknowledgeJob(job.id);
+                STATE.jobsByMessage.delete(key);
+            }
+        } catch (error) {
+            console.warn('[AgentJobClient] 历史工程交付文件修复失败', error);
+        }
+    }
+
     function attachToRenderedMessage(chatUI, msg, rendered) {
         if (!msg || msg.role !== 'assistant') return;
         const chatId = currentChatId();
@@ -769,6 +829,11 @@
                 handle(record);
                 return;
             }
+        }
+        // 旧版工程消息没留下 files / job id：按 chatId + messageId 从任务历史找回交付文件。
+        if (engineeringMessageNeedsFileRepair(msg)) {
+            repairRenderedEngineeringMessage(chatUI, msg, rendered).catch(() => {});
+            return;
         }
         // 历史里显示为 running/recoverable 的消息才值得查后台任务；已完成的消息不打扰。
         if (msg.status !== 'running' && msg.status !== 'recoverable') return;
