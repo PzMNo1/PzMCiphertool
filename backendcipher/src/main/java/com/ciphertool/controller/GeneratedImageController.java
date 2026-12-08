@@ -1,0 +1,50 @@
+package com.ciphertool.controller;
+
+import com.ciphertool.service.GeneratedImageStore;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+/**
+ * 生成图片文件回放。文件名是随机不可猜测的，图片本身不带账号隐私内容，
+ * 用公开 URL 是为了历史记录、Markdown 图片和 WebView 的 {@code <img>} 能直接加载。
+ */
+@RestController
+@RequestMapping("/api/images/generated")
+@CrossOrigin(origins = "*")
+public class GeneratedImageController {
+
+    private final GeneratedImageStore generatedImageStore;
+
+    public GeneratedImageController(GeneratedImageStore generatedImageStore) {
+        this.generatedImageStore = generatedImageStore;
+    }
+
+    @GetMapping("/{name}")
+    public ResponseEntity<Resource> get(@PathVariable String name) {
+        Path file = generatedImageStore.resolve(name);
+        if (file == null) {
+            return ResponseEntity.notFound().build();
+        }
+        try {
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.CACHE_CONTROL, "public, max-age=31536000, immutable")
+                    .header("X-Content-Type-Options", "nosniff")
+                    .contentType(MediaType.parseMediaType(generatedImageStore.mimeType(name)))
+                    .contentLength(Files.size(file))
+                    .body(new FileSystemResource(file));
+        } catch (Exception e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+}

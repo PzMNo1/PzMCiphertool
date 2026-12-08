@@ -95,6 +95,10 @@ image:
   model: ${IMAGE_MODEL:gpt-image-2.5-sunburst}
   size: ${IMAGE_SIZE:1024x1024}
   timeout-seconds: ${IMAGE_TIMEOUT_SECONDS:240}
+  # 生成图片落盘目录：历史只保存 /api/images/generated/<name> URL，不再塞 base64
+  storage-dir: ${IMAGE_STORAGE_DIR:generated-images}
+  storage-retention-days: ${IMAGE_STORAGE_RETENTION_DAYS:365}
+  storage-max-files: ${IMAGE_STORAGE_MAX_FILES:4000}
 
 # Muse 视频创作配置（OpenAI Sora 风格异步接口，Key 只在后端读取）
 video:

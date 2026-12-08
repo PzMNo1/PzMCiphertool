@@ -1,0 +1,43 @@
+{
+  "job": {
+    "id": "job_1901e48e8fb3446eb64b",
+    "status": "completed",
+    "phase": "completed",
+    "progress": 100,
+    "error": ""
+  },
+  "jobImages": [
+    {
+      "url": "/api/images/generated/img_0a5986f97f0a42a9bd592d0229ea5546.png",
+      "mimeType": "image/png",
+      "revisedPrompt": ""
+    }
+  ],
+  "reentry": {
+    "chatId": "chat_1796737304154",
+    "imageCount": 2,
+    "naturalWidth": 1024,
+    "naturalHeight": 1024,
+    "src": "https://www.paomian233.com/api/images/generated/img_2872a776faf3472fbf2270a940cdf34c.png",
+    "placeholder": false,
+    "checkpoint": false,
+    "historyImage": {
+      "url": "/api/images/generated/img_2872a776faf3472fbf2270a940cdf34c.png",
+      "mimeType": "image/png",
+      "revisedPrompt": ""
+    },
+    "storageChars": 869548,
+    "text": "测试图片，一只橘猫坐在窗台\n\n已生成图片。\n\n一只戴着红围巾的白猫坐在窗边，写实摄影，柔和自然光\n\n已生成图片。"
+  },
+  "secondReentry": {
+    "chatId": null,
+    "imageCount": 0,
+    "naturalWidth": 0,
+    "naturalHeight": 0,
+    "src": "",
+    "placeholder": false,
+    "checkpoint": false,
+    "historyImage": null,
+    "storageChars": 869548
+  }
+}

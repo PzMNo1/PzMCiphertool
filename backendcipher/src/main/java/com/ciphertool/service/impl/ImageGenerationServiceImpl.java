@@ -5,6 +5,7 @@ import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.ciphertool.dto.ImageGenerationRequest;
 import com.ciphertool.dto.ImageGenerationResponse;
+import com.ciphertool.service.GeneratedImageStore;
 import com.ciphertool.service.ImageGenerationException;
 import com.ciphertool.service.ImageGenerationService;
 import lombok.extern.slf4j.Slf4j;
@@ -15,7 +16,10 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Base64;
@@ -32,6 +36,7 @@ public class ImageGenerationServiceImpl implements ImageGenerationService {
     private final String apiKey;
     private final String generationsUrl;
     private final String editsUrl;
+    private final GeneratedImageStore generatedImageStore;
     private final String defaultModel;
     private final String defaultSize;
     private final long timeoutSeconds;
@@ -41,13 +46,15 @@ public class ImageGenerationServiceImpl implements ImageGenerationService {
             @Value("${image.base-url:${llm.base-url:https://api.openai.com/v1}}") String baseUrl,
             @Value("${image.model:gpt-image-2.5-sunburst}") String defaultModel,
             @Value("${image.size:1024x1024}") String defaultSize,
-            @Value("${image.timeout-seconds:180}") long timeoutSeconds) {
+            @Value("${image.timeout-seconds:180}") long timeoutSeconds,
+            GeneratedImageStore generatedImageStore) {
         this.httpClient = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(Math.max(5, Math.min(timeoutSeconds, 300))))
                 .build();
         this.apiKey = apiKey == null ? "" : apiKey.trim();
         this.generationsUrl = resolveGenerationsUrl(baseUrl);
         this.editsUrl = resolveEditsUrl(baseUrl);
+        this.generatedImageStore = generatedImageStore;
         this.defaultModel = normalizeDefault(defaultModel, "gpt-image-2.5-sunburst");
         this.defaultSize = normalizeDefault(defaultSize, "1024x1024");
         this.timeoutSeconds = Math.max(30, Math.min(timeoutSeconds, 300));
@@ -108,7 +115,7 @@ public class ImageGenerationServiceImpl implements ImageGenerationService {
 
             ImageGenerationResponse result = new ImageGenerationResponse();
             result.setContent("已生成图片。");
-            result.setImages(images);
+            result.setImages(persistImages(images));
             return result;
         } catch (IllegalArgumentException | ImageGenerationException e) {
             throw e;
@@ -155,6 +162,10 @@ public class ImageGenerationServiceImpl implements ImageGenerationService {
         if (reference.startsWith("[data image omitted") || reference.startsWith("[base64 image omitted")) {
             throw new ImageGenerationException("上一轮图片数据未保存，无法作为参考图，请重新生成上一轮图片或改用文字描述。");
         }
+        String localGenerated = generatedImageDataUrl(reference);
+        if (localGenerated != null) {
+            return localGenerated;
+        }
         if (reference.startsWith("data:image/")) {
             if (!reference.contains(";base64,")) {
                 throw new ImageGenerationException("参考图 data URL 缺少 base64 数据");
@@ -175,6 +186,61 @@ public class ImageGenerationServiceImpl implements ImageGenerationService {
             return "data:image/png;base64," + compact;
         }
         throw new ImageGenerationException("参考图格式不支持，请传 data URL、http(s) URL 或 Base64");
+    }
+
+    /**
+     * 生成图片改为落盘文件后，历史记录里是 /api/images/generated/<name>。
+     * 继续精调时后端直接读本地文件转成 data URL，避免让上游再下载一次。
+     */
+    private String generatedImageDataUrl(String reference) {
+        String name = generatedImageName(reference);
+        if (name == null) return null;
+        Path file = generatedImageStore.resolve(name);
+        if (file == null) return null;
+        try {
+            if (Files.size(file) > MAX_REFERENCE_DATA_URL_CHARS) {
+                throw new ImageGenerationException("参考图超过上游 20MB 限制");
+            }
+            byte[] bytes = Files.readAllBytes(file);
+            String mime = generatedImageStore.mimeType(name);
+            return "data:" + mime + ";base64," + Base64.getEncoder().encodeToString(bytes);
+        } catch (IOException e) {
+            log.warn("Failed to read generated image reference {}", name, e);
+            return null;
+        }
+    }
+
+    private String generatedImageName(String reference) {
+        String value = reference == null ? "" : reference.trim();
+        if (value.isBlank()) return null;
+        String path;
+        try {
+            path = URI.create(value).getPath();
+        } catch (Exception e) {
+            path = value;
+        }
+        if (path == null) return null;
+        String marker = "/api/images/generated/";
+        int index = path.indexOf(marker);
+        if (index < 0) return null;
+        String name = path.substring(index + marker.length());
+        int query = name.indexOf('?');
+        if (query >= 0) name = name.substring(0, query);
+        return name.isBlank() ? null : name;
+    }
+
+    private List<ImageGenerationResponse.ImageItem> persistImages(List<ImageGenerationResponse.ImageItem> images) {
+        List<ImageGenerationResponse.ImageItem> stored = new ArrayList<>();
+        for (ImageGenerationResponse.ImageItem item : images) {
+            if (item == null) continue;
+            String url = generatedImageStore.store(item.getUrl(), item.getMimeType());
+            ImageGenerationResponse.ImageItem next = new ImageGenerationResponse.ImageItem(
+                    url,
+                    item.getMimeType(),
+                    item.getRevisedPrompt());
+            stored.add(next);
+        }
+        return stored;
     }
 
     private String normalizeDefault(String value, String fallback) {

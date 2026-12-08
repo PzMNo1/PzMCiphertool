@@ -6,6 +6,7 @@ import com.ciphertool.dto.ImageGenerationResponse;
 import com.ciphertool.dto.VideoGenerationRequest;
 import com.ciphertool.dto.VideoGenerationResponse;
 import com.ciphertool.service.AgentJobService;
+import com.ciphertool.service.GeneratedImageStore;
 import com.ciphertool.service.ImageGenerationService;
 import com.ciphertool.service.VideoGenerationService;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -74,6 +75,7 @@ public class AgentJobServiceImpl implements AgentJobService {
     private static final long MAX_JOB_AGE_MS = 24L * 60 * 60 * 1000;
 
     private final ObjectMapper objectMapper;
+    private final GeneratedImageStore generatedImageStore;
     private final ImageGenerationService imageGenerationService;
     private final VideoGenerationService videoGenerationService;
 
@@ -106,6 +108,7 @@ public class AgentJobServiceImpl implements AgentJobService {
 
     public AgentJobServiceImpl(
             ObjectMapper objectMapper,
+            GeneratedImageStore generatedImageStore,
             ImageGenerationService imageGenerationService,
             VideoGenerationService videoGenerationService,
             @Value("${agent.jobs.dir:agent-jobs}") String jobsDir,
@@ -130,6 +133,7 @@ public class AgentJobServiceImpl implements AgentJobService {
             @Value("${agent.jobs.max:300}") int maxJobs,
             @Value("${agent.jobs.stale-seconds:900}") long staleSeconds) {
         this.objectMapper = objectMapper;
+        this.generatedImageStore = generatedImageStore;
         this.imageGenerationService = imageGenerationService;
         this.videoGenerationService = videoGenerationService;
         this.rootDir = Path.of(jobsDir).toAbsolutePath().normalize();
@@ -173,6 +177,7 @@ public class AgentJobServiceImpl implements AgentJobService {
         loadExistingJobs();
         scheduler.scheduleWithFixedDelay(this::refreshVideoJobs, 3, 4, TimeUnit.SECONDS);
         scheduler.scheduleWithFixedDelay(this::reapAndCleanup, 60, 60, TimeUnit.SECONDS);
+        scheduler.schedule(this::migrateLegacyImageResults, 3, TimeUnit.SECONDS);
         log.info("Agent job store ready: dir={}, workerScript={}, frontendRoot={}, apiBase={}",
                 rootDir, workerScript, frontendRoot, apiBase);
     }
@@ -485,7 +490,7 @@ public class AgentJobServiceImpl implements AgentJobService {
                     for (ImageGenerationResponse.ImageItem item : response.getImages()) {
                         if (item == null || item.getUrl() == null || item.getUrl().isBlank()) continue;
                         ObjectNode image = images.addObject();
-                        image.put("url", item.getUrl());
+                        image.put("url", generatedImageStore.store(item.getUrl(), item.getMimeType()));
                         image.put("mimeType", item.getMimeType() == null ? "image/png" : item.getMimeType());
                         image.put("revisedPrompt", item.getRevisedPrompt() == null ? "" : item.getRevisedPrompt());
                     }
@@ -884,6 +889,47 @@ public class AgentJobServiceImpl implements AgentJobService {
     /* ------------------------------------------------------------------ */
     /* 持久化 / 恢复 / 清理                                                */
     /* ------------------------------------------------------------------ */
+
+    /**
+     * 旧版本把上游的 3–5MB data URL 直接写进任务结果，历史恢复后容易触发前端
+     * localStorage 配额而被替换成“未保存”占位。启动后把这些结果转存成文件，
+     * 旧任务也能按 URL 回放，用户不用重新出图。
+     */
+    private void migrateLegacyImageResults() {
+        int migratedImages = 0;
+        int migratedJobs = 0;
+        for (Job job : jobs.values()) {
+            if (!"image".equals(job.kind)) continue;
+            synchronized (job.lock) {
+                ObjectNode state = readState(job, true);
+                if (state == null || !"completed".equals(state.path("status").asText(""))) continue;
+                JsonNode result = state.get("result");
+                if (result == null || !result.isObject()) continue;
+                JsonNode images = result.get("images");
+                if (images == null || !images.isArray()) continue;
+                boolean changed = false;
+                for (JsonNode node : images) {
+                    if (!(node instanceof ObjectNode image)) continue;
+                    String url = image.path("url").asText("");
+                    if (!url.startsWith("data:")) continue;
+                    String stored = generatedImageStore.store(url, image.path("mimeType").asText("image/png"));
+                    if (stored != null && !stored.equals(url)) {
+                        image.put("url", stored);
+                        changed = true;
+                        migratedImages += 1;
+                    }
+                }
+                if (changed) {
+                    state.put("updatedAt", nowIso());
+                    writeStateFile(job, state);
+                    migratedJobs += 1;
+                }
+            }
+        }
+        if (migratedImages > 0) {
+            log.info("Migrated {} legacy image data URL(s) from {} job(s) to files", migratedImages, migratedJobs);
+        }
+    }
 
     private void loadExistingJobs() {
         if (!Files.isDirectory(rootDir)) return;

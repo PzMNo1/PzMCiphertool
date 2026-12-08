@@ -607,6 +607,8 @@
         const url = String(value || '').trim();
         if (!url) return false;
         if (/^\[(data|base64) image omitted,/i.test(url)) return false;
+        // 生图改用服务端文件后，历史里存的是 /api/images/generated/<name> 相对 URL。
+        if (/^\/api\/images\/generated\/[A-Za-z0-9_-]+\.(png|jpe?g|webp|gif)$/i.test(url)) return true;
         return /^data:image\/[a-z0-9.+-]+;base64,/i.test(url) || /^https?:\/\//i.test(url);
     }
 
