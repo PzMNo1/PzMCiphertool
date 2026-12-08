@@ -254,11 +254,23 @@ class ChatUI {
             backgroundPressed: false,
         };
         const isZoomed = () => state.scale > MIN_SCALE + 0.001;
+        // 放大后图片边缘不能进入视口内部：图片在某一方向大于视口时，平移量最多
+        // 等于溢出那一半（图片边贴住视口边）；小于视口的方向保持居中。
+        const clampPan = () => {
+            if (!isZoomed()) return;
+            const stageWidth = stage.clientWidth;
+            const stageHeight = stage.clientHeight;
+            const maxX = Math.max(0, (content.offsetWidth * state.scale - stageWidth) / 2);
+            const maxY = Math.max(0, (content.offsetHeight * state.scale - stageHeight) / 2);
+            state.x = Math.min(maxX, Math.max(-maxX, state.x));
+            state.y = Math.min(maxY, Math.max(-maxY, state.y));
+        };
         const apply = () => {
             if (!isZoomed()) {
                 state.x = 0;
                 state.y = 0;
             }
+            clampPan();
             content.style.transform = `translate(${state.x}px, ${state.y}px) scale(${state.scale})`;
             stage.classList.toggle('zoomed', isZoomed());
         };
