@@ -206,11 +206,6 @@ class ChatUI {
         stage.className = 'agent-lightbox-stage';
         const content = document.createElement('div');
         content.className = 'agent-lightbox-content';
-        const closeButton = document.createElement('button');
-        closeButton.type = 'button';
-        closeButton.className = 'agent-lightbox-close';
-        closeButton.setAttribute('aria-label', '关闭');
-        closeButton.textContent = '×';
 
         if (node.tagName === 'IMG') {
             const img = document.createElement('img');
@@ -228,7 +223,6 @@ class ChatUI {
 
         stage.appendChild(content);
         overlay.appendChild(stage);
-        overlay.appendChild(closeButton);
         document.body.appendChild(overlay);
         document.body.classList.add('agent-lightbox-open');
 
@@ -250,8 +244,6 @@ class ChatUI {
             pinch: null,
             gestureMultiTouch: false,
             lastTap: null,
-            lastTouchTapAt: 0,
-            backgroundPressed: false,
         };
         const isZoomed = () => state.scale > MIN_SCALE + 0.001;
         // 放大后图片边缘不能进入视口内部：图片在某一方向大于视口时，平移量最多
@@ -356,9 +348,21 @@ class ChatUI {
             state.y = currentCenterY - (state.pinch.startCenterY - state.pinch.startY) * ratio;
             apply();
         };
-        this._lightbox = { overlay, reset };
-
-        closeButton.addEventListener('click', () => this.closeLightbox());
+        let closeTimer = null;
+        const cancelClose = () => {
+            if (closeTimer) {
+                clearTimeout(closeTimer);
+                closeTimer = null;
+            }
+        };
+        const scheduleClose = () => {
+            cancelClose();
+            closeTimer = setTimeout(() => {
+                closeTimer = null;
+                this.closeLightbox();
+            }, TAP_MAX_DELAY);
+        };
+        this._lightbox = { overlay, reset, cancelClose };
 
         stage.addEventListener('wheel', event => {
             event.preventDefault();
@@ -366,16 +370,10 @@ class ChatUI {
             zoomAt(state.scale * factor, event.clientX, event.clientY);
         }, { passive: false });
 
-        stage.addEventListener('dblclick', event => {
-            // 触摸双击由 pointerup 手动识别，忽略浏览器合成的 dblclick，避免切换两次。
-            if (Date.now() - state.lastTouchTapAt < 600) return;
-            event.preventDefault();
-            toggleTapZoom(event.clientX, event.clientY);
-        });
-
         stage.addEventListener('pointerdown', event => {
             if (event.target.closest('.agent-lightbox-btn')) return;
             if (event.pointerType === 'mouse' && event.button !== 0) return;
+            cancelClose();
             if (stage.setPointerCapture) {
                 try { stage.setPointerCapture(event.pointerId); } catch (error) { /* 忽略无效指针 */ }
             }
@@ -389,7 +387,6 @@ class ChatUI {
                 moved: false,
             });
             state.moved = false;
-            state.backgroundPressed = event.target === stage;
             if (state.pointers.size === 1) {
                 // 只有放大之后才允许拖拽；未放大时图片固定在居中位置。
                 if (isZoomed()) {
@@ -466,37 +463,40 @@ class ChatUI {
             }
             if (!pointer) return;
             if (cancelled) {
+                cancelClose();
                 state.lastTap = null;
                 return;
             }
-            // 只有从空白背景开始的单击/轻点才关闭；点图片不会误关，拖动后也不关闭。
-            const backgroundTap = state.backgroundPressed && !state.moved && !wasMultiTouch
-                && !pointer.moved && state.pointers.size === 0
+            // 轻点图片或背景都关闭预览；长按（如微信保存菜单）、拖动、双指操作不关闭。
+            const isTap = !wasMultiTouch && !pointer.moved && !state.moved
+                && state.pointers.size === 0
                 && Date.now() - pointer.startedAt < 500;
-            if (backgroundTap) {
+            if (!isTap) {
+                cancelClose();
                 state.lastTap = null;
-                this.closeLightbox();
                 return;
             }
-            if (event.pointerType !== 'touch') return;
-            state.lastTouchTapAt = Date.now();
-            if (wasMultiTouch || pointer.moved || state.moved) return;
-            if (Date.now() - pointer.startedAt > TAP_MAX_DELAY) return;
             const tap = { time: Date.now(), x: event.clientX, y: event.clientY };
             const previous = state.lastTap;
+            // 双击/双击触摸仍用于放大/复位：先等待一次轻点的时间窗。
             if (previous && tap.time - previous.time <= TAP_MAX_DELAY
                 && Math.hypot(tap.x - previous.x, tap.y - previous.y) <= TAP_MAX_DISTANCE) {
+                cancelClose();
                 state.lastTap = null;
                 toggleTapZoom(event.clientX, event.clientY);
-            } else {
-                state.lastTap = tap;
+                return;
             }
+            state.lastTap = tap;
+            scheduleClose();
         };
         stage.addEventListener('pointerup', event => finishPointer(event, false));
         stage.addEventListener('pointercancel', event => finishPointer(event, true));
     }
 
     closeLightbox() {
+        if (this._lightbox && typeof this._lightbox.cancelClose === 'function') {
+            this._lightbox.cancelClose();
+        }
         const overlay = document.getElementById('agent-media-lightbox');
         if (overlay) overlay.remove();
         document.body.classList.remove('agent-lightbox-open');
