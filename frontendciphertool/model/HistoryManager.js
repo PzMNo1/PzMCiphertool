@@ -18,8 +18,13 @@ class HistoryManager {
         this.MAX_STORED_IMAGE_URL_CHARS = 4200000;
         this.backendSyncTimer = null;
         this.backendSyncPromise = null;
+        this.backendPushPromise = Promise.resolve();
         this.syncedAccount = '';
         this.lastRemoteVersion = null;
+        // 删除是永久意图：会话 id 不会复用，标记保留到用户显式重新导入同名会话为止。
+        // 只设总量上限，避免极端情况下无限增长；超出时丢弃最早的标记。
+        this.MAX_DELETED_CHAT_IDS = 10000;
+        this.BACKEND_SYNC_DELAY_MS = 1200;
     }
 
     getAccountScope() {
@@ -40,6 +45,102 @@ class HistoryManager {
         return `currentChatId::${this.getAccountScope()}`;
     }
 
+    get DELETED_CHAT_IDS_KEY() {
+        return `deletedChatIds::${this.getAccountScope()}`;
+    }
+
+    /**
+     * 读取本账号的“已删除会话”标记。
+     *
+     * 后端历史是一整包 JSON，没有按会话删除的能力；如果删除只写本地、推送前用户关掉页面，
+     * 下次 syncFromBackend 里的 mergeHistory 会把远端旧会话重新并回本地，表现就是聊天删了又回来。
+     * 这里把删除过的 chatId 记在本地下，mergeHistory 永远不再从远端恢复这些会话。
+     * 局限：标记只在本浏览器；同一账号换设备时，另一台没有标记的设备仍可能把旧副本推回来，
+     * 彻底解决需要后端支持按会话墓碑/删除接口。
+     */
+    readDeletedChatIds() {
+        let deleted = {};
+        try {
+            const raw = localStorage.getItem(this.DELETED_CHAT_IDS_KEY);
+            deleted = raw ? JSON.parse(raw) : {};
+        } catch (error) {
+            // 损坏的标记直接清掉，否则会静默失去全部删除保护；本地删除结果仍在历史里。
+            try {
+                localStorage.removeItem(this.DELETED_CHAT_IDS_KEY);
+            } catch (removeError) {
+                // Ignore storage failures.
+            }
+            return {};
+        }
+        if (!deleted || typeof deleted !== 'object' || Array.isArray(deleted)) {
+            try {
+                localStorage.removeItem(this.DELETED_CHAT_IDS_KEY);
+            } catch (removeError) {
+                // Ignore storage failures.
+            }
+            return {};
+        }
+        const ids = Object.keys(deleted);
+        let changed = false;
+        if (ids.length > this.MAX_DELETED_CHAT_IDS) {
+            ids.sort((a, b) => (Number(deleted[a]) || 0) - (Number(deleted[b]) || 0));
+            ids.slice(0, ids.length - this.MAX_DELETED_CHAT_IDS).forEach(chatId => {
+                delete deleted[chatId];
+                changed = true;
+            });
+        }
+        if (changed) this.writeDeletedChatIds(deleted);
+        return deleted;
+    }
+
+    writeDeletedChatIds(deleted) {
+        try {
+            if (!deleted || !Object.keys(deleted).length) {
+                localStorage.removeItem(this.DELETED_CHAT_IDS_KEY);
+                return;
+            }
+            localStorage.setItem(this.DELETED_CHAT_IDS_KEY, JSON.stringify(deleted));
+        } catch (error) {
+            // 标记写不进去时仍以本地删除为准；下次同步最多退回旧行为，不会丢数据。
+        }
+    }
+
+    normalizeChatIds(chatIds) {
+        return (Array.isArray(chatIds) ? chatIds : [])
+            .filter(id => id !== null && id !== undefined && String(id).trim())
+            .map(id => String(id).trim());
+    }
+
+    markChatsDeleted(chatIds, deletedAt = Date.now()) {
+        const ids = this.normalizeChatIds(chatIds);
+        if (!ids.length) return;
+        const deleted = this.readDeletedChatIds();
+        ids.forEach(chatId => {
+            if (!deleted[chatId]) deleted[chatId] = deletedAt;
+        });
+        this.writeDeletedChatIds(deleted);
+    }
+
+    clearChatDeletion(chatIds) {
+        const ids = this.normalizeChatIds(chatIds);
+        if (!ids.length) return;
+        const deleted = this.readDeletedChatIds();
+        let changed = false;
+        ids.forEach(chatId => {
+            if (Object.prototype.hasOwnProperty.call(deleted, chatId)) {
+                delete deleted[chatId];
+                changed = true;
+            }
+        });
+        if (changed) this.writeDeletedChatIds(deleted);
+    }
+
+    isChatDeleted(chatId) {
+        const key = String(chatId || '');
+        if (!key) return false;
+        return Object.prototype.hasOwnProperty.call(this.readDeletedChatIds(), key);
+    }
+
     getChatHistory() {
         let history = localStorage.getItem(this.STORAGE_KEY);
         if (history) {
@@ -57,7 +158,13 @@ class HistoryManager {
         }
         if (!history) return {};
         try {
-            return JSON.parse(history) || {};
+            const parsed = JSON.parse(history) || {};
+            // 防御旧标签页/旧缓存把已删除会话重新写回本地：内存视图同样过滤删除标记。
+            const deleted = this.readDeletedChatIds();
+            Object.keys(deleted).forEach(chatId => {
+                if (parsed[chatId]) delete parsed[chatId];
+            });
+            return parsed;
         } catch (error) {
             console.warn('Failed to parse chat history; starting with an empty history.', error);
             return {};
@@ -174,7 +281,9 @@ class HistoryManager {
                         return { remoteChanged: false, reason: 'storage' };
                     }
                     if (checkedVersion !== null) this.lastRemoteVersion = checkedVersion;
-                    if (this.summarizeHistory(merged) !== this.summarizeHistory(remote)) {
+                    // 只比消息数/最新时间会漏掉“空会话”删除：键集合不同也必须把修正后的历史推回去。
+                    if (this.summarizeHistory(merged) !== this.summarizeHistory(remote)
+                        || Object.keys(merged).length !== Object.keys(remote).length) {
                         this.scheduleBackendSync(merged);
                     }
                     localStorage.removeItem(this.LEGACY_STORAGE_KEY);
@@ -183,14 +292,11 @@ class HistoryManager {
                     }
                     return { remoteChanged, hasRemote: true };
                 }
-                let local = localStorage.getItem(this.STORAGE_KEY);
-                if (!local) {
-                    const legacy = localStorage.getItem(this.LEGACY_STORAGE_KEY);
-                    if (legacy) local = this.migrateLegacyHistory(legacy);
-                }
-                if (local) {
+                // 用 getChatHistory 过滤掉已删除会话，避免把旧标签页残留的删除会话重新上传。
+                const localHistory = this.getChatHistory();
+                if (Object.keys(localHistory).length > 0) {
                     try {
-                        await this.pushHistoryToBackend(JSON.parse(local));
+                        await this.pushHistoryToBackend(localHistory);
                     } catch (error) {
                         // Keep local history when the initial upload fails.
                     }
@@ -209,18 +315,42 @@ class HistoryManager {
         return this.backendSyncPromise;
     }
 
-    async pushHistoryToBackend(history) {
+    pushHistoryToBackend(history, options = {}) {
+        if (!window.CipherAuth?.getUser?.()?.token) return Promise.resolve(false);
+        if (!history || typeof history !== 'object') return Promise.resolve(false);
+        const payload = history;
+        const scope = this.getAccountScope();
+        // 串行化整包推送：删除后的推送必须排在删除前的旧推送之后，避免旧快照后到覆盖删除结果。
+        // 排队期间切号：丢弃旧账号的载荷，绝不能用新账号的 token 推旧账号历史。
+        const request = () => {
+            if (this.getAccountScope() !== scope) return false;
+            return this.sendHistoryToBackend(payload, options);
+        };
+        const queued = this.backendPushPromise.then(request, request);
+        this.backendPushPromise = queued.then(() => undefined, () => undefined);
+        return queued;
+    }
+
+    async sendHistoryToBackend(history, options = {}) {
         if (!window.CipherAuth?.getUser?.()?.token) return false;
-        if (!history || typeof history !== 'object') return false;
         try {
-            const response = await fetch(this.resolveBackendHistoryUrl(), {
+            const send = keepalive => fetch(this.resolveBackendHistoryUrl(), {
                 method: 'POST',
                 headers: {
                     ...this.getBackendAuthHeaders(),
                     'Content-Type': 'application/json'
                 },
-                body: JSON.stringify({ history })
+                body: JSON.stringify({ history }),
+                keepalive: Boolean(keepalive)
             });
+            let response;
+            try {
+                response = await send(options.keepalive);
+            } catch (error) {
+                // keepalive 请求体上限约 64KB；超限时退回普通请求，别把这次推送直接丢掉。
+                if (!options.keepalive) throw error;
+                response = await send(false);
+            }
             if (!response.ok) return false;
             const result = await response.json().catch(() => null);
             if (result?.data) this.lastRemoteVersion = String(result.data);
@@ -232,18 +362,49 @@ class HistoryManager {
 
     scheduleBackendSync(history) {
         if (!window.CipherAuth?.getUser?.()?.token) return;
+        const scope = this.getAccountScope();
         if (this.backendSyncTimer) {
             clearTimeout(this.backendSyncTimer);
         }
         this.backendSyncTimer = setTimeout(() => {
             this.backendSyncTimer = null;
+            // 延迟期间退出登录或切号：不要用新账号的 token 推旧账号的历史。
+            if (this.getAccountScope() !== scope) return;
             this.pushHistoryToBackend(history);
-        }, 1200);
+        }, this.BACKEND_SYNC_DELAY_MS);
+    }
+
+    hasPendingBackendSync() {
+        return Boolean(this.backendSyncTimer);
+    }
+
+    /**
+     * 立即推送当前历史（不等防抖），并取消已排队的延迟推送。
+     * 删除会话后调用它，避免用户紧接着退出网页时删除结果还没发到后端。
+     */
+    flushBackendSync(options = {}) {
+        if (!window.CipherAuth?.getUser?.()?.token) return Promise.resolve(false);
+        const scope = this.getAccountScope();
+        if (this.backendSyncTimer) {
+            clearTimeout(this.backendSyncTimer);
+            this.backendSyncTimer = null;
+        }
+        const history = this.getChatHistory();
+        return this.pushHistoryToBackend(history, options).then(saved => {
+            // 排队期间切号时 pushHistoryToBackend 会以 false 丢弃旧账号载荷；
+            // 这时不能把旧账号快照排成重试，否则会用新账号 token 推旧历史。
+            if (!saved && options.retryOnFailure !== false && this.getAccountScope() === scope) {
+                this.scheduleBackendSync(history);
+            }
+            return saved;
+        });
     }
 
     saveChatHistory(chatId, title, messages = []) {
 
         const history = this.getChatHistory();
+        // 显式保存/重建同名会话（如导入）时解除删除标记，之后才允许从远端恢复。
+        this.clearChatDeletion([chatId]);
         history[chatId] = {
             id: chatId,
             title: title || `对话 ${Object.keys(history).length + 1}`,
@@ -282,6 +443,8 @@ class HistoryManager {
 
     addMessage(chatId, message) {
         const history = this.getChatHistory();
+        // 会话已删除后，迟到的运行回调不允许把它重新建出来（删除优先）。
+        if (!history[chatId] && this.isChatDeleted(chatId)) return false;
         const storedMessage = this.prepareMessageForStorage(message);
 
         if (!history[chatId]) {
@@ -357,18 +520,20 @@ class HistoryManager {
     }
 
     deleteChats(chatIds) {
+        const ids = this.normalizeChatIds(chatIds);
         const history = this.getChatHistory();
         const currentChatId = this.getCurrentChatId();
         let currentChatDeleted = false;
 
-        chatIds.forEach(chatId => {
+        ids.forEach(chatId => {
             if (chatId === currentChatId) {
                 currentChatDeleted = true;
             }
             delete history[chatId];
         });
 
-
+        // 先记删除标记：即使随后推送失败，mergeHistory 也不会把远端旧会话并回来。
+        this.markChatsDeleted(ids);
         this.persistHistory(history);
 
         if (currentChatDeleted) {
@@ -381,6 +546,11 @@ class HistoryManager {
             } else {
                 localStorage.removeItem(this.CURRENT_CHAT_KEY);
             }
+        }
+
+        // 删除必须立即落库，不能只依赖 1.2s 防抖：用户习惯删完就退出网页。
+        if (ids.length > 0) {
+            this.flushBackendSync();
         }
 
         return currentChatDeleted;
@@ -455,6 +625,7 @@ class HistoryManager {
 
         this.persistHistory(history);
         if (importedIds.length > 0) {
+            this.clearChatDeletion(importedIds);
             this.setCurrentChatId(importedIds[0]);
         }
         return importedIds;
@@ -497,12 +668,15 @@ class HistoryManager {
     mergeHistory(local, remote) {
         const left = local && typeof local === 'object' ? local : {};
         const right = remote && typeof remote === 'object' ? remote : {};
+        const deletedChats = this.readDeletedChatIds();
         const merged = {};
         new Set([...Object.keys(left), ...Object.keys(right)]).forEach(chatId => {
             const a = left[chatId];
             const b = right[chatId];
             if (!a && !b) return;
             if (!a) {
+                // 本地已删除的会话不能被远端旧快照复活。
+                if (deletedChats[chatId]) return;
                 merged[chatId] = b;
                 return;
             }

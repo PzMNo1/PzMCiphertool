@@ -2789,6 +2789,27 @@
         }, AGENT_HISTORY_SYNC_INTERVAL_MS);
     }
 
+    /**
+     * 退出网页/切到后台时把还没推送的历史（含删除结果）立即发出去。
+     * 只处理已有待推送任务的场景，平时不额外发整包历史。
+     */
+    function bindHistoryFlushOnExit() {
+        if (window.__agentHistoryExitFlushBound) return;
+        window.__agentHistoryExitFlushBound = true;
+        const flushPendingHistory = () => {
+            try {
+                if (!window.historyManager?.hasPendingBackendSync?.()) return;
+                window.historyManager.flushBackendSync({ keepalive: true });
+            } catch (error) {
+                // 退出时的推送只做尽力而为；删除本身已在 deleteChats 中立即推送过。
+            }
+        };
+        window.addEventListener('pagehide', flushPendingHistory);
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) flushPendingHistory();
+        });
+    }
+
     async function syncAgentHistoryFromRemote() {
         if (!checkLogin() || agentHistorySyncPromise) return;
         agentHistorySyncPromise = (async () => {
@@ -2898,6 +2919,7 @@
 
         // 登录后才能加载该账号的历史与 Agent
         startAgentHistorySync();
+        bindHistoryFlushOnExit();
         refreshAgentForCurrentAccount();
     }
 
