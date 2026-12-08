@@ -46,9 +46,9 @@ public class ImageGenerationServiceImpl implements ImageGenerationService {
             @Value("${image.api-key:${llm.api-key:}}") String apiKey,
             @Value("${image.base-url:${llm.base-url:https://api.openai.com/v1}}") String baseUrl,
             @Value("${image.model:gpt-image-2.5-sunburst}") String defaultModel,
-            @Value("${image.size:1024x1024}") String defaultSize,
-            @Value("${image.quality:xhigh}") String defaultQuality,
-            @Value("${image.resolution:1k}") String defaultResolution,
+            @Value("${image.size:2880x2880}") String defaultSize,
+            @Value("${image.quality:max}") String defaultQuality,
+            @Value("${image.resolution:4k}") String defaultResolution,
             @Value("${image.timeout-seconds:180}") long timeoutSeconds) {
         this.httpClient = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(Math.max(5, Math.min(timeoutSeconds, 300))))
@@ -57,7 +57,7 @@ public class ImageGenerationServiceImpl implements ImageGenerationService {
         this.generationsUrl = resolveGenerationsUrl(baseUrl);
         this.editsUrl = resolveEditsUrl(baseUrl);
         this.defaultModel = normalizeDefault(defaultModel, "gpt-image-2.5-sunburst");
-        this.defaultSize = normalizeDefault(defaultSize, "1024x1024");
+        this.defaultSize = normalizeDefault(defaultSize, "2880x2880");
         this.defaultQuality = normalizeQuality(defaultQuality);
         this.defaultResolution = normalizeResolution(defaultResolution);
         this.timeoutSeconds = Math.max(30, Math.min(timeoutSeconds, 300));
@@ -202,7 +202,7 @@ public class ImageGenerationServiceImpl implements ImageGenerationService {
 
     /**
      * 上游 quality 只接受 auto/low/medium/high/xhigh/max（gpt-image-2.6）。
-     * 非法值会被上游直接 400，这里统一回落默认档位（xhigh）。
+     * 非法值会被上游直接 400，这里统一回落默认档位（max）。
      */
     private String normalizeQuality(String value) {
         String normalized = value == null ? "" : value.trim().toLowerCase(Locale.ROOT);
@@ -214,7 +214,7 @@ public class ImageGenerationServiceImpl implements ImageGenerationService {
 
     /**
      * 上游 resolution 只接受 1k/2k/4k；size 为精确像素时上游会忽略该字段。
-     * 留空时不传，由上游按默认 1k 处理。
+     * 默认按最高档 4k 下发，留空时由上游按默认 1k 处理。
      */
     private String normalizeResolution(String value) {
         String normalized = value == null ? "" : value.trim().toLowerCase();

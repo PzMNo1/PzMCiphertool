@@ -4,18 +4,18 @@
  */
 (function () {
     const DEFAULT_MODEL = 'gpt-image-2.5-sunburst';
-    // 上游 quality 默认 auto 会自行降档；这里显式锁到高档位，保证质感与细节。
-    const DEFAULT_QUALITY = 'xhigh';
+    // 上游 quality 默认 auto 会自行降档；这里显式锁到最高档 max，保证质感与细节。
+    const DEFAULT_QUALITY = 'max';
     const DEFAULT_TIMEOUT_MS = 270000;
 
-    // 构图比例预设：上游支持任意 WIDTHxHEIGHT，这里统一按 16 的倍数取像素。
-    // 使用官方文档给出的档位尺寸，避免长边偏小导致细节不足。
+    // 构图比例预设：统一取上游 4k 档的官方像素（宽高均为 16 的倍数）。
+    // 上游约束：单边 ≤ 3840、宽高比 ≤ 3:1、总像素 ≤ 8,294,400，4k 档已是各比例上限。
     const ASPECT_PRESETS = {
-        '9:16': { ratio: '9:16', width: 864, height: 1536, orientation: '竖版' },
-        '3:4': { ratio: '3:4', width: 1024, height: 1536, orientation: '竖版' },
-        '1:1': { ratio: '1:1', width: 1024, height: 1024, orientation: '方形' },
-        '4:3': { ratio: '4:3', width: 1536, height: 1024, orientation: '横版' },
-        '16:9': { ratio: '16:9', width: 1536, height: 864, orientation: '横版' }
+        '9:16': { ratio: '9:16', width: 2160, height: 3840, orientation: '竖版' },
+        '3:4': { ratio: '3:4', width: 2480, height: 3312, orientation: '竖版' },
+        '1:1': { ratio: '1:1', width: 2880, height: 2880, orientation: '方形' },
+        '4:3': { ratio: '4:3', width: 3312, height: 2480, orientation: '横版' },
+        '16:9': { ratio: '16:9', width: 3840, height: 2160, orientation: '横版' }
     };
 
     const EXPLICIT_PORTRAIT_PATTERN = /竖屏|竖版|竖构图|竖图|纵向构图|手机壁纸|手机海报|portrait/i;

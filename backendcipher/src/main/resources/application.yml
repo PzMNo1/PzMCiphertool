@@ -93,11 +93,12 @@ image:
   api-key: ${IMAGE_API_KEY:${OPENAI_API_KEY:}}
   base-url: ${IMAGE_BASE_URL:https://api.aisenyu.com/v1}
   model: ${IMAGE_MODEL:gpt-image-2.5-sunburst}
-  size: ${IMAGE_SIZE:1024x1024}
-  # 渲染质量档位：auto/low/medium/high/xhigh/max；上游默认 auto 会自行降档，这里显式锁高档位保证细节
-  quality: ${IMAGE_QUALITY:xhigh}
+  # 最高像素档位：默认 1:1 2880x2880（上游尺寸上限内总像素最高）
+  size: ${IMAGE_SIZE:2880x2880}
+  # 渲染质量档位：auto/low/medium/high/xhigh/max；这里默认锁最高档 max 保证质感与细节
+  quality: ${IMAGE_QUALITY:max}
   # 输出分辨率档位：1k/2k/4k；只在 size 为比例（如 3:4）时生效，精确像素尺寸时上游忽略
-  resolution: ${IMAGE_RESOLUTION:1k}
+  resolution: ${IMAGE_RESOLUTION:4k}
   timeout-seconds: ${IMAGE_TIMEOUT_SECONDS:240}
 
 # Muse 视频创作配置（OpenAI Sora 风格异步接口，Key 只在后端读取）
