@@ -1,0 +1,146 @@
+{
+  "job": {
+    "id": "job_4e9f51bf8199466c99fa",
+    "status": "completed",
+    "phase": "completed",
+    "progress": 100,
+    "error": "",
+    "chatId": "chat_1796818746130",
+    "messageId": "assistant_mxg3hlpk_e67afc"
+  },
+  "jobVideos": [
+    {
+      "url": "/api/videos/generations/muse_09e1dd3c-931a-4119-8636-c41ae6a6d450/content",
+      "mimeType": "video/mp4",
+      "durationSeconds": 6,
+      "aspectRatio": ""
+    }
+  ],
+  "localBeforeClose": {
+    "hist": {
+      "chat_mirror_rootfix": {
+        "id": "chat_mirror_rootfix",
+        "title": "旧版大图持久化复现",
+        "timestamp": 1796737500000,
+        "messages": [
+          {
+            "id": "user_mirror",
+            "message_id": "user_mirror",
+            "role": "user",
+            "content": "旧版大图持久化复现",
+            "status": "completed",
+            "created_at": 1796737400000,
+            "updated_at": 1796737400000
+          },
+          {
+            "id": "assistant_mirror_rootfix",
+            "message_id": "assistant_mirror_rootfix",
+            "role": "assistant",
+            "content": "已生成图片。",
+            "status": "completed",
+            "created_at": 1796737401000,
+            "updated_at": 1796737401000,
+            "images": [
+              {
+                "url": "/api/images/generated/img_2872a776faf3472fbf2270a940cdf34c.png",
+                "mimeType": "image/png",
+                "revisedPrompt": ""
+              }
+            ]
+          }
+        ]
+      },
+      "chat_1796818746130": {
+        "id": "chat_1796818746130",
+        "title": "帮我生成一个 3 秒的海边日落视频，镜头...",
+        "messages": [
+          {
+            "id": "user_mxg3hlpd_85a280",
+            "message_id": "user_mxg3hlpd_85a280",
+            "role": "user",
+            "content": "帮我生成一个 3 秒的海边日落视频，镜头缓慢推进，电影感",
+            "status": "completed",
+            "created_at": 1796818746145,
+            "updated_at": 1796818746145
+          },
+          {
+            "id": "assistant_mxg3hlpk_e67afc",
+            "message_id": "assistant_mxg3hlpk_e67afc",
+            "role": "assistant",
+            "content": "",
+            "status": "running",
+            "created_at": 1796818746153,
+            "updated_at": 1796818746156,
+            "durable_run_id": "durable-mxg3hlpn-ea15b3",
+            "resume_prompt": "继续刚才中断的 Agent 任务。\n请基于上一条 Agent Run 状态、已保存的 checkpoint、已有工具结果和证据继续推进，避免重复已经完成的读取或检索。\n原始任务：帮我生成一个 3 秒的海边日落视频，镜头缓慢推进，电影感\n如果不能真正从后台进程恢复，就把已有快照当作上下文，继续完成剩余工作。"
+          }
+        ],
+        "timestamp": 1796818746156
+      }
+    },
+    "durable": "[{\"contract_version\":\"agent-contract-v1\",\"durable_version\":\"durable-local-v1\",\"durableRunId\":\"durable-mxg3hlpn-ea15b3\",\"runId\":\"\",\"chatId\":\"chat_1796818746130\",\"messageId\":\"assistant_mxg3hlpk_e67afc\",\"status\":\"running\",\"created_at\":\"2026-12-09T12:19:06.154Z\",\"updated_at\":\"2026-12-09T12:19:06.156Z\",\"completed_at\":null,\"checkpoint_seq\":1,\"checkpoint_reason\":\"running\",\"last_checkpoint\":{\"ts\":\"2026-12-09T12:19:06.156Z\",\"seq\":1,\"reason\":\"running\",\"stage\":\"\",\"stage_state\":\"\",\"event_type\":\"\",\"content_chars\":0,\"metrics\":null},\"user_message_preview\":\"帮我生成一个 3 秒的海边日落视频，镜头缓慢推进，电影感\",\"routing_message_preview\":\"视频创作\\n帮我生成一个 3 秒的海边日落视频，镜头缓慢推进，电影感\",\"context_pack_summary\":{\"chatId\":\"chat_1796818746130\",\"priorMessageCount\":0,\"attachmentCount\":0,\"textAttachmentCount\":0,\"imageAttachmentCount\":0,\"hasAttachmentContext\":false,\"priorAgentRunCount\":0,\"priorEvidenceCount\":0,\"priorToolSummaryCount\":0},\"content\":\"\",\"content_preview\":\"\",\"reasoning_preview\":\"\",\"agent_run\":null,\"resume_prompt\":\"继续刚才中断的 Agent 任务。\\n请基于上一条 Agent Run 状态、已保存的 checkpoint、已有工具结果和证据继续推进，避免重复已经完成的读取或检索。\\n原始任务：帮我生成一个 3 秒的海边日落视频，镜头缓慢推进，电影感\\n如果不能真正从后台进程恢复，就把已有快照当作上下文，继续完成剩余工作。\",\"resume_policy\":{\"canResumeFromPrompt\":true,\"actualBackgroundExecution\":false,\"storage\":\"localStorage\"}}]",
+    "cur": "chat_1796818746130"
+  },
+  "phase2": {
+    "serverOk": true,
+    "info": {
+      "cur": "chat_1796818746130",
+      "text": "帮我生成一个 3 秒的海边日落视频，镜头缓慢推进，电影感\n\n已生成视频。\n\n6 秒\n打开视频",
+      "videoCount": 1,
+      "checkpoint": false
+    },
+    "serverMessage": {
+      "id": "assistant_mxg3hlpk_e67afc",
+      "message_id": "assistant_mxg3hlpk_e67afc",
+      "role": "assistant",
+      "content": "已生成视频。",
+      "status": "completed",
+      "created_at": 1796818746153,
+      "updated_at": 1796818896471,
+      "durable_run_id": "durable-mxg3hlpn-ea15b3",
+      "resume_prompt": "继续刚才中断的 Agent 任务。\n请基于上一条 Agent Run 状态、已保存的 checkpoint、已有工具结果和证据继续推进，避免重复已经完成的读取或检索。\n原始任务：帮我生成一个 3 秒的海边日落视频，镜头缓慢推进，电影感\n如果不能真正从后台进程恢复，就把已有快照当作上下文，继续完成剩余工作。",
+      "videos": [
+        {
+          "url": "/api/videos/generations/muse_09e1dd3c-931a-4119-8636-c41ae6a6d450/content",
+          "mimeType": "video/mp4",
+          "durationSeconds": 6,
+          "aspectRatio": ""
+        }
+      ]
+    }
+  },
+  "phase3": {
+    "click": "clicked",
+    "info": {
+      "cur": "chat_1796818746130",
+      "text": "帮我生成一个 3 秒的海边日落视频，镜头缓慢推进，电影感\n\n运行已恢复到本地检查点。可以继续此任务，系统会带上上次的 AgentRun 状态。\n\n本地检查点已恢复，可从上次阶段继续。\n继续此任务",
+      "videoCount": 0,
+      "hasRecoveryBtn": true,
+      "checkpoint": true,
+      "histMsg": {
+        "id": "assistant_mxg3hlpk_e67afc",
+        "message_id": "assistant_mxg3hlpk_e67afc",
+        "role": "assistant",
+        "content": "运行已恢复到本地检查点。可以继续此任务，系统会带上上次的 AgentRun 状态。",
+        "status": "recoverable",
+        "created_at": 1796818746153,
+        "updated_at": 1796818904384,
+        "error_message": "页面或会话中断后，运行已恢复为可继续状态。",
+        "durable_run_id": "durable-mxg3hlpn-ea15b3",
+        "resume_prompt": "继续刚才中断的 Agent 任务。\n请基于上一条 Agent Run 状态、已保存的 checkpoint、已有工具结果和证据继续推进，避免重复已经完成的读取或检索。\n原始任务：帮我生成一个 3 秒的海边日落视频，镜头缓慢推进，电影感\n如果不能真正从后台进程恢复，就把已有快照当作上下文，继续完成剩余工作。"
+      }
+    },
+    "serverMessage": {
+      "id": "assistant_mxg3hlpk_e67afc",
+      "message_id": "assistant_mxg3hlpk_e67afc",
+      "role": "assistant",
+      "content": "运行已恢复到本地检查点。可以继续此任务，系统会带上上次的 AgentRun 状态。",
+      "status": "recoverable",
+      "created_at": 1796818746153,
+      "updated_at": 1796818904384,
+      "error_message": "页面或会话中断后，运行已恢复为可继续状态。",
+      "durable_run_id": "durable-mxg3hlpn-ea15b3",
+      "resume_prompt": "继续刚才中断的 Agent 任务。\n请基于上一条 Agent Run 状态、已保存的 checkpoint、已有工具结果和证据继续推进，避免重复已经完成的读取或检索。\n原始任务：帮我生成一个 3 秒的海边日落视频，镜头缓慢推进，电影感\n如果不能真正从后台进程恢复，就把已有快照当作上下文，继续完成剩余工作。"
+    }
+  }
+}

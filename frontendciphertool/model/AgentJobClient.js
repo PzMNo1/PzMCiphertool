@@ -681,6 +681,10 @@
             && view.result.images.some(image => image && image.url && !isOmittedImageUrl(image.url));
     }
 
+    function hasResultVideos(view) {
+        return Array.isArray(view?.result?.videos) && view.result.videos.length > 0;
+    }
+
     function buildTerminalPatch(view) {
         const result = view.result || {};
         if (view.kind === 'engineering') {
@@ -751,6 +755,26 @@
     }
 
     /**
+     * 任务已经有终态结果并写回历史后，把这条消息对应的本地 durable checkpoint
+     * 一并收尾。否则这条记录会永远停在 running，下次进页面时被 recoverStaleRuns
+     * 当成中断运行，用「已恢复到本地检查点」的占位文盖掉刚拿到的视频/图片。
+     */
+    function finishDurableCheckpointForMessage(message, jobStatus) {
+        const store = window.agentDurableStore;
+        const durableRunId = String(message?.durable_run_id || '').trim();
+        if (!store || !durableRunId || typeof store.finish !== 'function') return null;
+        const status = jobStatus === 'completed'
+            ? 'completed'
+            : (jobStatus === 'cancelled' ? 'interrupted' : 'error');
+        try {
+            return store.finish(durableRunId, status, { content: String(message?.content || '') });
+        } catch (error) {
+            // checkpoint 收尾失败不能影响任务结果落盘。
+            return null;
+        }
+    }
+
+    /**
      * 终态任务：写入历史（替换占位/可恢复状态），认领任务，必要时刷新当前 DOM。
      */
     async function applyTerminalJob(record, rendered, chatUI) {
@@ -769,6 +793,18 @@
                 return false;
             }
         }
+        if (view.kind === 'video' && view.status === 'completed' && !hasResultVideos(view)) {
+            // 视频与图片同理：没有结果就认领会让视频永久丢失，先补一次完整结果。
+            try {
+                const full = await getJob(view.id, 0, -1, true);
+                if (full) applyView(record, full);
+            } catch (error) {
+                console.warn('[AgentJobClient] 拉取任务视频失败', error);
+            }
+            if (!hasResultVideos(record.view)) {
+                return false;
+            }
+        }
         const { message, changed } = await updateHistoryFromJob(record.view);
         if (message && rendered?.element?.parentElement && changed) {
             try {
@@ -779,6 +815,7 @@
             }
         }
         if (message) {
+            finishDurableCheckpointForMessage(message, record.view.status);
             acknowledgeJob(record.view.id);
             STATE.jobsByMessage.delete(keyOf(record.view.chatId, record.view.messageId));
             record.applied = true;
@@ -927,6 +964,62 @@
         }
     }
 
+    const videoRepairAttempts = new Set();
+
+    /**
+     * 只认「视频已经生成、但消息里没有 videos」的旧占位：包括
+     * recoverable 的 checkpoint 占位文和旧版只写了“已生成视频。”的消息。
+     */
+    function isVideoMessageAwaitingRepair(msg) {
+        if (!msg || msg.role !== 'assistant') return false;
+        if (Array.isArray(msg.videos) && msg.videos.length) return false;
+        if (Array.isArray(msg.images) && msg.images.length) return false;
+        const content = String(msg.content || '').trim();
+        const generated = /已生成视频/.test(content);
+        if (content && content !== RECOVERY_PLACEHOLDER_TEXT && !generated) return false;
+        return generated || msg.status === 'recoverable' || msg.status === 'running';
+    }
+
+    /**
+     * 修复「视频任务已完成、但消息停在本地检查点占位」的旧记录：
+     * 按 chatId + messageId 在任务历史里找回唯一最新的视频任务，取回结果写回历史。
+     * 最新任务仍在跑/已取消时不动，避免把用户主动重跑的结果盖掉。
+     */
+    async function repairRenderedVideoMessage(chatUI, msg, rendered) {
+        const chatId = currentChatId();
+        const messageId = msg.message_id || msg.id;
+        const key = keyOf(chatId, messageId);
+        if (!chatId || !messageId || !isLoggedIn() || videoRepairAttempts.has(key)) return;
+        videoRepairAttempts.add(key);
+        try {
+            const list = await fetchJobHistoryIndex();
+            const job = list
+                .filter(item => item && item.kind === 'video'
+                    && item.chatId === chatId && item.messageId === messageId)
+                .sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0))[0];
+            if (!job || job.status !== 'completed') return;
+            const record = getJobRecord(chatId, messageId) || registerJob(job);
+            if (!record) return;
+            record.view = { ...(record.view || {}), ...job };
+            const full = await getJob(job.id, 0, -1, true);
+            if (!full) return;
+            applyView(record, full);
+            if (!hasResultVideos(record.view)) return;
+            const { message, changed } = await updateHistoryFromJob(record.view);
+            if (message && changed && rendered?.element?.parentElement && ORIGINAL_DISPLAY_MESSAGE) {
+                const fresh = ORIGINAL_DISPLAY_MESSAGE.call(chatUI, message);
+                rendered.element.replaceWith(fresh.element);
+            }
+            if (message) {
+                finishDurableCheckpointForMessage(message, 'completed');
+                acknowledgeJob(job.id);
+                STATE.jobsByMessage.delete(key);
+            }
+        } catch (error) {
+            console.warn('[AgentJobClient] 历史视频修复失败', error);
+        }
+    }
+
     function attachToRenderedMessage(chatUI, msg, rendered) {
         if (!msg || msg.role !== 'assistant') return;
         const chatId = currentChatId();
@@ -934,6 +1027,9 @@
         if (!chatId || !messageId) return;
         if (isImageMessageAwaitingRepair(msg)) {
             repairRenderedImageMessage(chatUI, msg, rendered).catch(() => {});
+        }
+        if (isVideoMessageAwaitingRepair(msg)) {
+            repairRenderedVideoMessage(chatUI, msg, rendered).catch(() => {});
         }
         const existing = getJobRecord(chatId, messageId);
         const handle = record => {
