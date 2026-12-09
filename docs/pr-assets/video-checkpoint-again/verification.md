@@ -29,6 +29,14 @@
 - 额外：对一条已经损坏的旧占位会话，打开后自动从后台任务历史修复出视频（`phase4.repaired=true`，服务端消息变为 `completed + videos`）。
 - 证据：`after-phase3-stale-device.png`、`after-phase4-old-placeholder-repaired.png`、`after-repro.json`。
 
+## 线上部署后复验（`20261209-01`）
+
+部署后从线上实际加载到的 `main.js` / `AgentJobClient.js` / `HistoryManager.js` 资源版本为 `20261209-01`，用同一套脚本在线上（未拦截资源）再跑一遍：
+
+- 步骤 4：`videoCount=1`、`checkpoint=false`。
+- 步骤 5：`videoCount=1`、`checkpoint=false`、无「继续此任务」按钮；服务端消息保持 `status=completed` 且 `videos=1`。
+- 证据：`live-phase2-fresh-reentry.png`、`live-phase3-stale-device.png`、`live-repro.json`。
+
 ## 自动检查
 
 - `node --check frontendciphertool/model/main.js`
