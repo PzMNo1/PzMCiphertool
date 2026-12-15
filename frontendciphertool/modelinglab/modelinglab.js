@@ -16,7 +16,7 @@
             tab: '工业建模'
         },
         world: {
-            src: './worldmodel/worldmodel.html?v=20261030-22',
+            src: './worldmodel/worldmodel.html?v=20261216-09',
             title: '世界模型工作台',
             tab: '世界模型'
         },
@@ -110,6 +110,8 @@
 
         const showView = view => {
             if (!VIEWS[view]) return;
+            const shell = root.querySelector('.modelinglab-shell');
+            if (shell) shell.classList.toggle('is-world-view', view === 'world');
             tabs.forEach(tab => {
                 const on = tab.getAttribute('data-view') === view;
                 tab.classList.toggle('active', on);

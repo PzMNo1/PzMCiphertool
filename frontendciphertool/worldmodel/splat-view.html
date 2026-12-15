@@ -241,16 +241,6 @@
         <div id="hint">左键拖动转视角 · WASD 移动 · 滚轮前后移动 · 右键或双指平移 · R 键回到原点</div>
 
         <div class="overlay" id="bottombar">
-            <span class="field">
-                <label for="offset">地面高度</label>
-                <input type="range" id="offset" min="-5" max="5" step="0.05" value="0" />
-                <output id="offset-value">0.00</output>
-            </span>
-            <span class="field">
-                <label for="scale">模型比例</label>
-                <input type="range" id="scale" min="0.2" max="4" step="0.05" value="1" />
-                <output id="scale-value">1.00</output>
-            </span>
             <span class="field" id="stats">—</span>
         </div>
 
@@ -290,9 +280,7 @@
             metricScale: 1,
             groundOffset: 0,
             /** 上游是 OpenCV 坐标系：绕 X 轴转 180° 翻到 OpenGL 的「上」 */
-            rawQuaternion: new THREE.Quaternion(1, 0, 0, 0),
-            userScale: 1,
-            userOffset: 0
+            rawQuaternion: new THREE.Quaternion(1, 0, 0, 0)
         };
         let renderProbeFrames = 0;
         /** 复用的尺寸临时对象，避免每帧分配 */
@@ -490,10 +478,10 @@
         /** 把语义元数据里的米制比例和地面偏移应用到对象上 */
         function applyTransform() {
             if (!state.splat) return;
-            const scale = state.metricScale * state.userScale;
+            const scale = state.metricScale;
             state.splat.scale.setScalar(scale);
             // 上游生成了 ~2M 个点，整体平移比逐点改坐标省得多。
-            state.splat.position.set(0, -(state.groundOffset * scale) + state.userOffset, 0);
+            state.splat.position.set(0, -(state.groundOffset * scale), 0);
         }
 
         /** 用包围球把相机放到能看见场景的位置（原点看不见东西时的兜底） */
@@ -502,8 +490,8 @@
             const sphere = state.splat.geometry?.boundingSphere;
             if (!sphere || !isFinite(sphere.radius) || sphere.radius <= 0) return;
             const center = sphere.center.clone().applyQuaternion(state.rawQuaternion)
-                .multiplyScalar(state.metricScale * state.userScale);
-            const distance = Math.max(0.6, sphere.radius * state.metricScale * state.userScale * 1.15);
+                .multiplyScalar(state.metricScale);
+            const distance = Math.max(0.6, sphere.radius * state.metricScale * 1.15);
             camera.position.copy(center);
             camera.lookAt(center.x, center.y, center.z - distance);
             controls.target.set(center.x, center.y, center.z - distance);
@@ -585,22 +573,6 @@
             loadCurrent();
         };
 
-        const offsetInput = document.getElementById('offset');
-        const offsetValue = document.getElementById('offset-value');
-        offsetInput.oninput = () => {
-            state.userOffset = Number(offsetInput.value);
-            offsetValue.textContent = state.userOffset.toFixed(2);
-            applyTransform();
-        };
-
-        const scaleInput = document.getElementById('scale');
-        const scaleValue = document.getElementById('scale-value');
-        scaleInput.oninput = () => {
-            state.userScale = Number(scaleInput.value);
-            scaleValue.textContent = state.userScale.toFixed(2);
-            applyTransform();
-        };
-
         window.addEventListener('keydown', event => {
             if (event.key === 'r' || event.key === 'R') resetView();
             if (!MOVE_CODES.has(event.code)) return;
@@ -646,12 +618,6 @@
                 state.resolution = state.spzUrls['500k'] ? '500k' : (Object.keys(state.spzUrls)[0] || '500k');
             }
             document.getElementById('res').value = state.resolution;
-            state.userOffset = 0;
-            state.userScale = 1;
-            offsetInput.value = '0';
-            offsetValue.textContent = '0.00';
-            scaleInput.value = '1';
-            scaleValue.textContent = '1.00';
             loadCurrent();
         }
 
@@ -719,12 +685,6 @@
             state.resolution = '500k';
             state.metricScale = 1;
             state.groundOffset = 0;
-            state.userScale = 1;
-            state.userOffset = 0;
-            offsetInput.value = '0';
-            offsetValue.textContent = '0.00';
-            scaleInput.value = '1';
-            scaleValue.textContent = '1.00';
             titleBox.textContent = '内置样片 · 阳光厨房（World Labs 官方示例）';
             document.getElementById('res').value = '500k';
             loadSplat(DEMO_SPZ);

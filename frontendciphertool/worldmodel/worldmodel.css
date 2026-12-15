@@ -53,34 +53,43 @@ body {
   position: relative;
   flex: 1 1 auto;
   min-height: 0;
-  display: block;
-  padding: 10px;
+  display: flex;
+  padding: 0;
 }
 
 /* ---------------- 视口 ---------------- */
 
 .wm-stage {
-  position: absolute;
-  inset: 10px;
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
   min-width: 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  border: 1px solid rgba(142, 231, 255, 0.14);
-  border-radius: 4px;
+  border: 0;
+  border-radius: 0;
   background: rgba(4, 8, 13, 0.9);
   overflow: hidden;
 }
 
-.wm-stage-head {
-  flex: 0 0 auto;
+.wm-workbench-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
   padding: 8px 10px;
-  border-bottom: 1px solid rgba(142, 231, 255, 0.12);
-  background: rgba(6, 12, 20, 0.8);
+  pointer-events: none;
+}
+
+.wm-workbench-bar > * {
+  pointer-events: auto;
 }
 
 .wm-stage-tabs {
@@ -90,7 +99,8 @@ body {
 }
 
 .wm-stage-tab,
-.wm-library-toggle {
+.wm-library-toggle,
+.wm-global-preview-toggle {
   box-sizing: border-box;
   flex: 0 0 auto;
   width: 108px;
@@ -103,7 +113,8 @@ body {
   letter-spacing: 0.6px;
 }
 
-.wm-library-toggle {
+.wm-library-toggle,
+.wm-global-preview-toggle {
   padding: 0.42rem 0.7rem;
   font-size: 0.72rem;
   letter-spacing: 0.6px;
@@ -186,7 +197,7 @@ body {
   flex-direction: column;
   align-items: center;
   gap: 18px;
-  padding: clamp(16px, 3vh, 32px) clamp(14px, 3vw, 36px) 20px;
+  padding: 64px clamp(14px, 3vw, 36px) 20px;
   overflow-y: auto;
   background:
     radial-gradient(ellipse at 50% 84%, rgba(255, 255, 255, 0.05), transparent 38%),
@@ -915,11 +926,20 @@ body {
   box-shadow: 0 0 12px var(--glow-clr), inset 0 0 8px var(--glow-clr);
 }
 
-.wm-library-toggle.on {
+.wm-library-toggle.on,
+.wm-global-preview-toggle.on {
   color: #ffffff;
   border-color: rgba(64, 224, 255, 0.55);
   text-shadow: 0 0 4px #ffffff;
   box-shadow: 0 0 12px rgba(64, 224, 255, 0.18), inset 0 0 8px rgba(64, 224, 255, 0.1);
+}
+
+.wm-shell.is-global-preview .wm-stage-empty {
+  display: none;
+}
+
+.wm-shell.is-global-preview .wm-stage {
+  background: #04070c;
 }
 
 /* ---------------- 窄屏 / 矮屏 ---------------- */
@@ -927,7 +947,7 @@ body {
 @media (max-height: 560px) {
   .wm-stage-empty {
     gap: 10px;
-    padding: 10px 14px 18px;
+    padding: 56px 14px 18px;
   }
 
   .wm-stage-empty.is-scene { padding-bottom: 112px; }
@@ -956,30 +976,32 @@ body {
 }
 
 @media (max-width: 720px) {
-  .wm-stage-head {
-    gap: 6px;
-    padding: 6px 8px;
+  .wm-workbench-bar {
+    gap: 4px;
+    padding: 8px;
   }
 
   .wm-stage-tab,
-  .wm-library-toggle {
-    width: 92px;
+  .wm-library-toggle,
+  .wm-global-preview-toggle {
+    width: auto;
     min-width: 0;
+    padding: 0.36rem 0.45rem;
+    font-size: 0.64rem;
+    letter-spacing: 0.2px;
   }
 
-  .wm-stage-tab {
-    padding: 0.38rem 0.5rem;
-    font-size: 0.68rem;
+  .wm-stage-actions {
+    gap: 4px;
   }
 
-  .wm-library-toggle {
-    padding: 0.38rem 0.55rem;
-    font-size: 0.68rem;
-  }
-
-  .wm-stage-empty { padding: 14px 10px 20px; }
+  .wm-stage-empty { padding: 60px 10px 20px; }
 
   .wm-stage-empty.is-scene { padding-bottom: 128px; }
+
+  body.wm-embedded .wm-stage-empty { padding-bottom: 96px; }
+
+  body.wm-embedded .wm-stage-empty.is-scene { padding-bottom: 128px; }
 
   .wm-stage-empty.is-scene .wm-composer textarea {
     height: 64px;
@@ -995,7 +1017,8 @@ body {
 
 /* 宿主内运行时，为全局 Agent 输入坞留出底部安全区；窄屏会收成悬浮球，不需要留白 */
 @media (min-width: 1101px) {
-  body.wm-embedded .wm-stage-empty {
+  body.wm-embedded .wm-stage-empty,
+  body.wm-embedded .wm-stage-empty.is-scene {
     padding-bottom: 104px;
   }
 
@@ -1022,5 +1045,12 @@ body {
     order: 3;
     flex: 1 1 100%;
     margin-left: 0;
+  }
+}
+
+@media (min-width: 721px) and (max-width: 1100px) {
+  body.wm-embedded .wm-stage-empty,
+  body.wm-embedded .wm-stage-empty.is-scene {
+    padding-bottom: 104px;
   }
 }

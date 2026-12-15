@@ -5,7 +5,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>世界模型 · World Model Studio</title>
-    <link rel="stylesheet" href="./worldmodel.css?v=20261030-25" />
+    <link rel="stylesheet" href="./worldmodel.css?v=20261216-09" />
   <style>
     /* 滚动条样式：从 0_zhuyeyangshi.css 复制，iframe 内部文档无法继承父页面样式 */
     /* ===== 滚动条样式（从 0_zhuyeyangshi.css 复制；iframe 内部文档不会继承父页面样式） ===== */
@@ -51,20 +51,24 @@
 
         <div class="wm-body">
             <main class="wm-stage">
-                <div class="wm-stage-head">
-                    <div class="wm-stage-tabs" role="tablist" aria-label="视口模式">
-                        <button type="button" class="cyber-button wm-stage-tab on" data-view="splat" role="tab" aria-selected="true"><span class="cyber-button__glitch"></span><span class="cyber-button__tag">高斯溅射 3D</span></button>
-                        <button type="button" class="cyber-button wm-stage-tab" data-view="pano" role="tab" aria-selected="false"><span class="cyber-button__glitch"></span><span class="cyber-button__tag">全景图</span></button>
-                    </div>
-                    <button type="button" class="cyber-button wm-library-toggle" id="wm-library-toggle" aria-expanded="false" aria-controls="wm-library">
-                        <span class="cyber-button__glitch"></span>
-                        <span class="cyber-button__tag">作品库<span class="wm-library-count" id="wm-library-count" hidden>0</span></span>
-                    </button>
-                    <div class="wm-stage-actions" id="wm-stage-actions"></div>
-                </div>
-
                 <div class="wm-stage-view">
-                    <iframe id="wm-splat-frame" class="wm-frame" src="./splat-view.html"
+                    <div class="wm-workbench-bar" id="wm-workbench-bar">
+                        <div class="wm-stage-tabs" role="tablist" aria-label="视口模式">
+                            <button type="button" class="cyber-button wm-stage-tab on" data-view="splat" role="tab" aria-selected="true"><span class="cyber-button__glitch"></span><span class="cyber-button__tag">高斯溅射 3D</span></button>
+                            <button type="button" class="cyber-button wm-stage-tab" data-view="pano" role="tab" aria-selected="false"><span class="cyber-button__glitch"></span><span class="cyber-button__tag">全景图</span></button>
+                        </div>
+                        <button type="button" class="cyber-button wm-library-toggle" id="wm-library-toggle" aria-expanded="false" aria-controls="wm-library">
+                            <span class="cyber-button__glitch"></span>
+                            <span class="cyber-button__tag">作品库<span class="wm-library-count" id="wm-library-count" hidden>0</span></span>
+                        </button>
+                        <button type="button" class="cyber-button wm-global-preview-toggle" id="wm-global-preview" aria-pressed="false" title="全屏预览当前世界">
+                            <span class="cyber-button__glitch"></span>
+                            <span class="cyber-button__tag">全局预览</span>
+                        </button>
+                        <div class="wm-stage-actions" id="wm-stage-actions"></div>
+                    </div>
+
+                    <iframe id="wm-splat-frame" class="wm-frame" src="./splat-view.html?v=20261216-09"
                         title="世界模型高斯溅射视口" allowfullscreen></iframe>
                     <div class="wm-pano-wrap" id="wm-pano-wrap" hidden>
                         <img id="wm-pano" alt="世界全景图" />
@@ -154,8 +158,8 @@
     </div>
 
     <script src="../backendconfig.js?v=20261030-02"></script>
-    <script src="./worldmodel-client.js?v=20261030-02"></script>
-    <script src="./worldmodel.js?v=20261030-07"></script>
+    <script src="./worldmodel-client.js?v=20261216-09"></script>
+    <script src="./worldmodel.js?v=20261216-09"></script>
 </body>
 
 </html>

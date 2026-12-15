@@ -20,7 +20,8 @@
         worlds: [],
         polling: null,
         pollStartedAt: 0,
-        status: null
+        status: null,
+        globalPreview: false
     };
 
     const $ = id => document.getElementById(id);
@@ -65,6 +66,10 @@
         $('wm-refresh').addEventListener('click', () => loadWorlds({ silent: false }));
         $('wm-notice-retry').addEventListener('click', () => boot({ force: true }));
         $('wm-cancel').addEventListener('click', () => stopPolling('已取消等待（生成仍会在上游继续，完成后可在作品库看到）'));
+        $('wm-global-preview').addEventListener('click', () => setGlobalPreview(!state.globalPreview));
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement && state.globalPreview) setGlobalPreview(false);
+        });
 
         bindImageInput();
         bindLibrary();
@@ -79,7 +84,12 @@
         $('wm-library-close').addEventListener('click', () => setLibraryOpen(false));
         $('wm-library-backdrop').addEventListener('click', () => setLibraryOpen(false));
         document.addEventListener('keydown', event => {
-            if (event.key === 'Escape' && !$('wm-library').hidden) setLibraryOpen(false);
+            if (event.key !== 'Escape') return;
+            if (!$('wm-library').hidden) {
+                setLibraryOpen(false);
+            } else if (state.globalPreview) {
+                setGlobalPreview(false);
+            }
         });
         updateLibraryCount();
     }
@@ -97,6 +107,56 @@
         const count = state.worlds.length;
         badge.textContent = String(count);
         badge.hidden = count === 0;
+    }
+
+    function updateGlobalPreviewButton() {
+        const btn = $('wm-global-preview');
+        if (!btn) return;
+        const on = state.globalPreview;
+        btn.classList.toggle('on', on);
+        btn.setAttribute('aria-pressed', String(on));
+        const tag = btn.querySelector('.cyber-button__tag');
+        if (tag) tag.textContent = on ? '退出预览' : '全局预览';
+    }
+
+    function setGlobalPreview(open) {
+        const next = Boolean(open);
+        const shell = $('wm-shell');
+        if (!shell) return;
+        if (next && !state.activeWorld) {
+            alert('请先从作品库选择一个作品，或先生成一个世界，再使用全局预览。');
+            return;
+        }
+        state.globalPreview = next;
+        shell.classList.toggle('is-global-preview', next);
+        updateGlobalPreviewButton();
+        if (next) {
+            const world = state.activeWorld;
+            if (world && world.spzUrls && Object.keys(world.spzUrls).length) {
+                setStageView('splat');
+                loadIntoViewport(world);
+            } else if (world && world.panoUrl) {
+                setStageView('pano');
+                showPano(world);
+            }
+            setLibraryOpen(false);
+            const rootEl = document.documentElement;
+            if (rootEl && typeof rootEl.requestFullscreen === 'function' && !document.fullscreenElement) {
+                try {
+                    const request = rootEl.requestFullscreen();
+                    if (request && typeof request.catch === 'function') request.catch(() => {});
+                } catch (error) {
+                    // 某些移动端浏览器不允许 iframe 全屏，退回工作台内铺满预览。
+                }
+            }
+        } else if (document.fullscreenElement && typeof document.exitFullscreen === 'function') {
+            try {
+                const exit = document.exitFullscreen();
+                if (exit && typeof exit.catch === 'function') exit.catch(() => {});
+            } catch (error) {
+                // 忽略退出全屏失败，界面已退出预览态。
+            }
+        }
     }
 
     /**
@@ -629,6 +689,7 @@
     }
 
     function showWorkbench() {
+        if (state.globalPreview) setGlobalPreview(false);
         state.activeWorld = null;
         setLibraryOpen(false);
         $('wm-stage-actions').innerHTML = '';
