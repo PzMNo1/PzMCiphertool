@@ -368,9 +368,8 @@
             showPreviewNotice(state, 'PDF 内容为空', '该 PDF 没有可预览的页面，请下载后查看。');
             return;
         }
-        const bodyWidth = state.body.clientWidth || Math.min(window.innerWidth - 32, 1040);
-        const horizontalPadding = window.innerWidth <= 640 ? 16 : 24;
-        const pageWidth = Math.max(240, Math.min(1024, Math.floor(bodyWidth - horizontalPadding)));
+        const bodyWidth = state.body.clientWidth || window.innerWidth;
+        const pageWidth = Math.max(240, Math.min(2048, Math.floor(bodyWidth)));
         const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
         const maxPages = 30;
         const count = Math.min(total, maxPages);
@@ -447,9 +446,8 @@
             // 读取演示文稿尺寸失败时沿用 16:9。
         }
         if (activeFilePreview !== state) return;
-        const bodyWidth = state.body.clientWidth || Math.min(window.innerWidth - 32, 1040);
-        const horizontalPadding = window.innerWidth <= 640 ? 16 : 24;
-        const width = Math.max(240, Math.min(1024, Math.floor(bodyWidth - horizontalPadding)));
+        const bodyWidth = state.body.clientWidth || window.innerWidth;
+        const width = Math.max(240, Math.min(2048, Math.floor(bodyWidth)));
         const height = Math.max(160, Math.round(width * ratio));
         const content = createPreviewContent(state, 'pptx');
         if (!content) return;
@@ -654,7 +652,7 @@
     async function loadEngineeringFilePreview(state, jobId, file) {
         const kind = previewFileKind(file.name);
         if (!kind) {
-            showPreviewNotice(state, '暂不支持页面内预览', `该文件格式（.${previewFileExtension(file.name) || '未知'}）无法在页面内直接预览，请点击右上角“下载”后查看。`);
+            showPreviewNotice(state, '暂不支持页面内预览', `该文件格式（.${previewFileExtension(file.name) || '未知'}）无法在页面内直接预览，请关闭预览后点击文件行中的“下载”查看。`);
             return;
         }
         try {
@@ -693,41 +691,18 @@
         overlay.setAttribute('aria-modal', 'true');
         overlay.setAttribute('aria-label', `预览 ${name}`);
 
-        const backdrop = document.createElement('div');
-        backdrop.className = 'agent-file-preview-backdrop';
         const dialog = document.createElement('div');
         dialog.className = 'agent-file-preview-dialog';
-        const head = document.createElement('div');
-        head.className = 'agent-file-preview-head';
-        const titleWrap = document.createElement('div');
-        titleWrap.className = 'agent-file-preview-title-wrap';
-        const kicker = document.createElement('span');
-        kicker.className = 'agent-file-preview-kicker';
-        kicker.textContent = `交付文件预览 · ${formatFileSize(file.size)}`;
-        const title = document.createElement('strong');
-        title.className = 'agent-file-preview-title';
-        title.textContent = name;
-        titleWrap.append(kicker, title);
-        const tools = document.createElement('div');
-        tools.className = 'agent-file-preview-tools';
-        const downloadBtn = document.createElement('button');
-        downloadBtn.type = 'button';
-        downloadBtn.className = 'agent-file-preview-btn';
-        downloadBtn.textContent = '下载';
-        downloadBtn.title = `下载 ${name}`;
-        downloadBtn.addEventListener('click', () => downloadEngineeringFile(jobId, name));
+        const body = document.createElement('div');
+        body.className = 'agent-file-preview-body';
+        dialog.appendChild(body);
         const closeBtn = document.createElement('button');
         closeBtn.type = 'button';
-        closeBtn.className = 'agent-file-preview-btn';
+        closeBtn.className = 'agent-file-preview-close';
         closeBtn.textContent = '关闭';
         closeBtn.setAttribute('aria-label', '关闭预览');
         closeBtn.addEventListener('click', closeFilePreview);
-        tools.append(downloadBtn, closeBtn);
-        head.append(titleWrap, tools);
-        const body = document.createElement('div');
-        body.className = 'agent-file-preview-body';
-        dialog.append(head, body);
-        overlay.append(backdrop, dialog);
+        overlay.append(dialog, closeBtn);
 
         const state = {
             element: overlay,
@@ -744,7 +719,6 @@
                 }
             }
         };
-        backdrop.addEventListener('click', closeFilePreview);
         document.addEventListener('keydown', state.onKeyDown, true);
         document.body.appendChild(overlay);
         document.body.classList.add('agent-file-preview-open');
