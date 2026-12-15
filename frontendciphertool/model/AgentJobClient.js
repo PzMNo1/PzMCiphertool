@@ -157,13 +157,69 @@
         return `${(value / 1024 / 1024).toFixed(2)} MB`;
     }
 
+    let engineeringToastTimer = 0;
+
+    function showEngineeringToast(message) {
+        if (!message) return;
+        let toast = document.querySelector('.agent-engineering-toast');
+        if (!toast) {
+            toast = document.createElement('div');
+            toast.className = 'agent-engineering-toast';
+            toast.setAttribute('role', 'status');
+            toast.setAttribute('aria-live', 'polite');
+            document.body.appendChild(toast);
+        }
+        toast.textContent = message;
+        toast.classList.add('show');
+        window.clearTimeout(engineeringToastTimer);
+        engineeringToastTimer = window.setTimeout(() => {
+            toast.classList.remove('show');
+        }, 4200);
+    }
+
+    async function describeEngineeringFileResponseError(response) {
+        const status = Number(response?.status) || 0;
+        let detail = '';
+        try {
+            const raw = await response.text();
+            if (raw) {
+                try {
+                    const payload = JSON.parse(raw);
+                    detail = String(payload?.message || payload?.error || payload?.msg || '').trim();
+                } catch (error) {
+                    detail = raw.trim().slice(0, 160);
+                }
+            }
+        } catch (error) {
+            // ignore
+        }
+        if (status === 401 || status === 403) {
+            return { title: '登录状态已失效', message: '请刷新页面重新登录后再试，或先下载后查看。' };
+        }
+        if (status === 404 || /任务不存在|无权访问|文件不存在|已被清理|已过期/.test(detail)) {
+            return { title: '历史文件已不可用', message: '该历史任务的文件已超过服务器保留期限并被清理，无法预览或下载；如需该文件请重新生成任务。' };
+        }
+        if (status === 400 && /任务\s*ID\s*不能为空/.test(detail)) {
+            return { title: '历史文件已不可用', message: '这条历史消息缺少可用的任务记录，无法预览或下载；请重新生成任务。' };
+        }
+        if (status >= 500) {
+            return { title: '预览加载失败', message: '服务器暂时无法读取该文件，请稍后重试；历史任务的文件也可能已被清理。' };
+        }
+        const suffix = detail ? `：${detail}` : '';
+        return { title: '预览加载失败', message: `文件加载失败（HTTP ${status}）${suffix}，请稍后重试或下载查看。` };
+    }
+
     async function downloadEngineeringFile(jobId, name) {
-        if (!jobId || !name) return;
+        if (!jobId || !name) return false;
         try {
             const response = await fetch(apiUrl(`/api/agent-jobs/${encodeURIComponent(jobId)}/files/${encodeURIComponent(name)}`), {
                 headers: { Accept: 'application/octet-stream', ...authHeaders() }
             });
-            if (!response.ok) throw new Error('下载失败');
+            if (!response.ok) {
+                const info = await describeEngineeringFileResponseError(response);
+                showEngineeringToast(`${info.title}：${info.message}`);
+                return false;
+            }
             const blob = await response.blob();
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
@@ -173,8 +229,11 @@
             link.click();
             link.remove();
             window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+            return true;
         } catch (error) {
             console.warn('[AgentJobClient] 文件下载失败', error);
+            showEngineeringToast('下载失败，请检查网络后重试。');
+            return false;
         }
     }
 
@@ -605,10 +664,10 @@
                 signal: state.controller.signal
             });
             if (!response.ok) {
-                const message = (response.status === 401 || response.status === 403)
-                    ? '登录状态可能已失效，请刷新页面后重试，或下载后查看。'
-                    : `文件加载失败（HTTP ${response.status}），请稍后重试或下载查看。`;
-                throw new Error(message);
+                const info = await describeEngineeringFileResponseError(response);
+                if (activeFilePreview !== state) return;
+                showPreviewNotice(state, info.title, info.message);
+                return;
             }
             const blob = await response.blob();
             if (activeFilePreview !== state) return;
@@ -617,7 +676,10 @@
         } catch (error) {
             if (activeFilePreview !== state || error?.name === 'AbortError') return;
             console.warn('[AgentJobClient] 文件预览失败', error);
-            showPreviewNotice(state, '预览加载失败', error?.message || '请稍后重试或下载查看。');
+            const message = error?.message === 'Failed to fetch'
+                ? '网络异常，无法加载文件，请检查网络后重试。'
+                : (error?.message || '请稍后重试或下载查看。');
+            showPreviewNotice(state, '预览加载失败', message);
         }
     }
 
