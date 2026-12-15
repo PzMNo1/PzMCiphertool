@@ -630,6 +630,7 @@ function initWorkflowCoze() {
     let selectedConn = null;
     let isPanning = false;
     let panStart = { x: 0, y: 0 };
+    let activeTouchId = null;
     let connectionsFrame = null;
     let gridFrame = null;
 
@@ -943,8 +944,17 @@ function initWorkflowCoze() {
         `;
 
         // Node drag
+        const isNodeControlTarget = target => Boolean(
+            target.closest('.wf-port') ||
+            target.closest('.wf-resize-handle') ||
+            target.closest('textarea') ||
+            target.closest('input') ||
+            target.closest('select') ||
+            target.closest('.wf-node-delete') ||
+            target.closest('.wf-node-result .result')
+        );
         el.addEventListener('mousedown', e => {
-            if (e.target.closest('.wf-port') || e.target.closest('.wf-resize-handle') || e.target.closest('textarea') || e.target.closest('input') || e.target.closest('select') || e.target.closest('.wf-node-delete') || e.target.closest('.wf-node-result .result')) return;
+            if (isNodeControlTarget(e.target)) return;
             e.stopPropagation();
             draggingNode = n.id;
             const cp = screenToCanvas(e.clientX, e.clientY);
@@ -952,6 +962,18 @@ function initWorkflowCoze() {
             el.classList.add('dragging');
             selectNode(n.id);
         });
+        el.addEventListener('touchstart', e => {
+            if (e.touches.length !== 1 || activeTouchId !== null || isNodeControlTarget(e.target)) return;
+            const touch = e.touches[0];
+            e.stopPropagation();
+            e.preventDefault();
+            activeTouchId = touch.identifier;
+            draggingNode = n.id;
+            const cp = screenToCanvas(touch.clientX, touch.clientY);
+            dragOffset = { x: cp.x - n.x, y: cp.y - n.y };
+            el.classList.add('dragging');
+            selectNode(n.id);
+        }, { passive: false });
 
         el.addEventListener('focusin', e => {
             if (e.target.closest('.wf-node-delete')) return;
@@ -986,6 +1008,22 @@ function initWorkflowCoze() {
                     canvas.classList.add('connecting');
                 }
             });
+            port.addEventListener('touchstart', e => {
+                if (e.touches.length !== 1 || activeTouchId !== null) return;
+                const touch = e.touches[0];
+                e.stopPropagation();
+                e.preventDefault();
+                activeTouchId = touch.identifier;
+                const dir = port.dataset.dir;
+                if (dir === 'out') {
+                    connecting = { nodeId: n.id, port: port.dataset.port || 'result' };
+                    canvas.classList.add('connecting');
+                } else if (dir === 'in') {
+                    // Allow dragging from input port too — reverse
+                    connecting = { nodeId: n.id, reverse: true };
+                    canvas.classList.add('connecting');
+                }
+            }, { passive: false });
             port.addEventListener('mouseup', e => {
                 e.stopPropagation();
                 if (!connecting) return;
@@ -1002,20 +1040,31 @@ function initWorkflowCoze() {
         });
 
         el.querySelectorAll('.wf-resize-handle').forEach(handle => {
-            handle.addEventListener('mousedown', e => {
-                e.preventDefault();
-                e.stopPropagation();
+            const startResize = (clientX, clientY) => {
                 resizingNode = n.id;
                 resizeStart = {
                     dir: handle.dataset.dir,
-                    x: e.clientX,
-                    y: e.clientY,
+                    x: clientX,
+                    y: clientY,
                     w: el.offsetWidth,
                     h: el.offsetHeight
                 };
                 selectNode(n.id);
                 el.classList.add('resizing');
+            };
+            handle.addEventListener('mousedown', e => {
+                e.preventDefault();
+                e.stopPropagation();
+                startResize(e.clientX, e.clientY);
             });
+            handle.addEventListener('touchstart', e => {
+                if (e.touches.length !== 1 || activeTouchId !== null) return;
+                const touch = e.touches[0];
+                e.preventDefault();
+                e.stopPropagation();
+                activeTouchId = touch.identifier;
+                startResize(touch.clientX, touch.clientY);
+            }, { passive: false });
         });
 
         // Input changes
@@ -1149,29 +1198,18 @@ function initWorkflowCoze() {
     }
 
     // === 画布事件 ===
-    canvas.addEventListener('mousedown', e => {
-        if (e.target === canvas || e.target.classList.contains('wf-grid')) {
-            isPanning = true;
-            panStart = { x: e.clientX - pan.x, y: e.clientY - pan.y };
-            deselectAll();
-            selectedNode = null;
-            selectedConn = null;
-            renderConnections();
-        }
-    });
-
-    canvas.addEventListener('mousemove', e => {
+    function updateCanvasInteraction(clientX, clientY) {
         if (isPanning) {
-            pan.x = e.clientX - panStart.x;
-            pan.y = e.clientY - panStart.y;
+            pan.x = clientX - panStart.x;
+            pan.y = clientY - panStart.y;
             applyTransform();
         }
         if (resizingNode && resizeStart) {
             const n = nodes[resizingNode];
             const el = document.getElementById('node-' + resizingNode);
             if (n && el) {
-                const dx = (e.clientX - resizeStart.x) / zoom;
-                const dy = (e.clientY - resizeStart.y) / zoom;
+                const dx = (clientX - resizeStart.x) / zoom;
+                const dy = (clientY - resizeStart.y) / zoom;
                 if (resizeStart.dir.includes('e')) {
                     n.w = Math.max(190, Math.min(520, resizeStart.w + dx));
                     el.style.width = n.w + 'px';
@@ -1189,7 +1227,7 @@ function initWorkflowCoze() {
             }
         }
         if (draggingNode) {
-            const cp = screenToCanvas(e.clientX, e.clientY);
+            const cp = screenToCanvas(clientX, clientY);
             const n = nodes[draggingNode];
             n.x = cp.x - dragOffset.x;
             n.y = cp.y - dragOffset.y;
@@ -1199,7 +1237,7 @@ function initWorkflowCoze() {
             requestRenderConnections();
         }
         if (connecting) {
-            const mp = screenToCanvas(e.clientX, e.clientY);
+            const mp = screenToCanvas(clientX, clientY);
             const portDir = connecting.reverse ? 'in' : 'out';
             const pp = getPortPos(connecting.nodeId, portDir, connecting.port || 'result');
             const x1 = connecting.reverse ? mp.x : pp.x;
@@ -1209,9 +1247,9 @@ function initWorkflowCoze() {
             const dx = Math.abs(x2 - x1) * 0.4;
             tempLine.setAttribute('d', `M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}`);
         }
-    });
+    }
 
-    canvas.addEventListener('mouseup', e => {
+    function finishCanvasInteraction() {
         if (draggingNode) {
             const el = document.getElementById('node-' + draggingNode);
             if (el) el.classList.remove('dragging');
@@ -1229,7 +1267,93 @@ function initWorkflowCoze() {
             canvas.classList.remove('connecting');
             tempLine.setAttribute('d', '');
         }
+    }
+
+    function findPortAtPoint(clientX, clientY) {
+        const under = document.elementFromPoint(clientX, clientY);
+        const direct = under && under.closest ? under.closest('.wf-port') : null;
+        if (direct) return direct;
+        let best = null;
+        let bestDist = 30 * 30;
+        document.querySelectorAll('.wf-port').forEach(port => {
+            const rect = port.getBoundingClientRect();
+            if (!rect.width && !rect.height) return;
+            const dx = clientX - (rect.left + rect.width / 2);
+            const dy = clientY - (rect.top + rect.height / 2);
+            const dist = dx * dx + dy * dy;
+            if (dist < bestDist) {
+                bestDist = dist;
+                best = port;
+            }
+        });
+        return best;
+    }
+
+    function completeTouchConnection(targetPort) {
+        if (!connecting || !targetPort) return;
+        const dir = targetPort.dataset.dir;
+        const targetNodeId = Number(targetPort.dataset.node);
+        if (connecting.reverse && dir === 'out') {
+            addConnection(targetNodeId, connecting.nodeId, targetPort.dataset.port || 'result');
+        } else if (!connecting.reverse && dir === 'in') {
+            addConnection(connecting.nodeId, targetNodeId, connecting.port || 'result');
+        }
+    }
+
+    canvas.addEventListener('mousedown', e => {
+        if (e.target === canvas || e.target.classList.contains('wf-grid')) {
+            isPanning = true;
+            panStart = { x: e.clientX - pan.x, y: e.clientY - pan.y };
+            deselectAll();
+            selectedNode = null;
+            selectedConn = null;
+            renderConnections();
+        }
     });
+
+    canvas.addEventListener('mousemove', e => {
+        updateCanvasInteraction(e.clientX, e.clientY);
+    });
+
+    canvas.addEventListener('mouseup', () => {
+        finishCanvasInteraction();
+    });
+
+    canvas.addEventListener('touchstart', e => {
+        if (e.touches.length !== 1 || activeTouchId !== null) return;
+        if (e.target === canvas || e.target.classList.contains('wf-grid')) {
+            const touch = e.touches[0];
+            e.preventDefault();
+            activeTouchId = touch.identifier;
+            isPanning = true;
+            panStart = { x: touch.clientX - pan.x, y: touch.clientY - pan.y };
+            deselectAll();
+            selectedNode = null;
+            selectedConn = null;
+            renderConnections();
+        }
+    }, { passive: false });
+
+    canvas.addEventListener('touchmove', e => {
+        if (activeTouchId === null) return;
+        const touch = Array.from(e.touches).find(t => t.identifier === activeTouchId);
+        if (!touch) return;
+        e.preventDefault();
+        updateCanvasInteraction(touch.clientX, touch.clientY);
+    }, { passive: false });
+
+    const endTouchInteraction = e => {
+        if (activeTouchId === null) return;
+        const touch = Array.from(e.changedTouches).find(t => t.identifier === activeTouchId);
+        if (!touch) return;
+        if (e.type === 'touchend' && connecting) {
+            completeTouchConnection(findPortAtPoint(touch.clientX, touch.clientY));
+        }
+        activeTouchId = null;
+        finishCanvasInteraction();
+    };
+    canvas.addEventListener('touchend', endTouchInteraction);
+    canvas.addEventListener('touchcancel', endTouchInteraction);
 
     canvas.addEventListener('wheel', e => {
         e.preventDefault();

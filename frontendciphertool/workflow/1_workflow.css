@@ -916,7 +916,12 @@
         z-index: 40;
     }
 
-    .wf-toolbar.open {
+    .wf-toolbar:hover {
+        transform: translateX(-104%);
+    }
+
+    .wf-toolbar.open,
+    .wf-toolbar.open:hover {
         transform: translateX(0);
     }
 
