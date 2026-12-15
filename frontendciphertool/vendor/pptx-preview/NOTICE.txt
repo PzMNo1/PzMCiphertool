@@ -1,0 +1,6 @@
+pptx-preview 1.0.7
+Source: https://www.npmjs.com/package/pptx-preview
+License: ISC (per package.json). The npm package is free to use, including commercial use;
+the upstream README states its source code is not open source and the distributed package
+may not be modified and re-published as a separate open-source project.
+This directory contains the unmodified browser bundle from the published npm package.
