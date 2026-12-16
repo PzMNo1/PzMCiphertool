@@ -2638,3 +2638,479 @@
     font-size: clamp(.62rem, 2.6vw, .72rem) !important;
   }
 }
+
+/* =====================================================================
+   API 中转站手机端适配补强
+   解决：顶部标题被品牌胶囊遮挡、指标卡片单列过高、底部导航被出界/悬浮球遮挡、
+   账单等页面横向溢出、表格/弹窗在小屏上超出可视宽度
+   ===================================================================== */
+@media (max-width: 980px) {
+    #apizhongzhuanzhan-content {
+    padding-top: 4rem;
+    padding-bottom: 7.75rem;
+  }
+
+  #apizhongzhuanzhan-container .apizz-shell,
+  #apizhongzhuanzhan-container .apizz-console-layout,
+  #apizhongzhuanzhan-container .apizz-console-main,
+  #apizhongzhuanzhan-container .apizz-page,
+  #apizhongzhuanzhan-container .apizz-grid,
+  #apizhongzhuanzhan-container .apizz-dashboard-analytics,
+  #apizhongzhuanzhan-container .apizz-dashboard-command,
+    #apizhongzhuanzhan-container .apizz-billing-page {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+    #apizhongzhuanzhan-container .apizz-console-layout {
+    gap: .75rem;
+  }
+}
+
+@media (max-width: 768px) {
+    #apizhongzhuanzhan-content {
+    padding-left: .5rem;
+    padding-right: .5rem;
+  }
+
+    #apizhongzhuanzhan-container .apizz-header {
+    gap: .55rem;
+    margin-bottom: .8rem;
+  }
+
+    #apizhongzhuanzhan-container .apizz-header .neon-title {
+    width: auto !important;
+    max-width: 100%;
+    margin: 0 auto;
+    font-size: clamp(1.35rem, 6vw, 1.75rem) !important;
+    line-height: 1.25;
+    letter-spacing: 1px !important;
+    white-space: normal;
+  }
+
+    #apizhongzhuanzhan-container .apizz-header-actions {
+    gap: .4rem;
+    justify-content: center;
+  }
+
+    #apizhongzhuanzhan-container .apizz-pill {
+    min-height: 32px;
+    padding: .32rem .65rem;
+    font-size: .74rem;
+  }
+
+    #apizhongzhuanzhan-container .apizz-card {
+    padding: .9rem;
+    border-radius: 12px;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+    #apizhongzhuanzhan-container .apizz-card:hover {
+    transform: none;
+  }
+
+    #apizhongzhuanzhan-container .apizz-panel {
+    min-height: 0;
+    padding: .9rem;
+  }
+
+    #apizhongzhuanzhan-container .apizz-panel-title {
+    flex-wrap: wrap;
+    gap: .4rem;
+    margin-bottom: .7rem;
+    font-size: .95rem;
+  }
+
+    #apizhongzhuanzhan-container .apizz-panel-title small {
+    font-size: .7rem;
+  }
+
+  #apizhongzhuanzhan-container .apizz-metric-grid,
+  #apizhongzhuanzhan-container .apizz-metric-grid-compact,
+  #apizhongzhuanzhan-container .apizz-dashboard-metrics,
+  #apizhongzhuanzhan-container .apizz-ops-metrics,
+    #apizhongzhuanzhan-container .apizz-billing-metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: .55rem !important;
+    margin-bottom: .8rem;
+  }
+
+    #apizhongzhuanzhan-container .apizz-metric {
+    grid-template-columns: 32px minmax(0, 1fr) !important;
+    gap: .5rem;
+    min-height: 72px;
+    padding: .65rem !important;
+    border-radius: 12px;
+  }
+
+    #apizhongzhuanzhan-container .apizz-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    font-size: .68rem;
+  }
+
+    #apizhongzhuanzhan-container .apizz-label {
+    margin-bottom: .15rem;
+    font-size: .7rem;
+  }
+
+    #apizhongzhuanzhan-container .apizz-value {
+    font-size: 1.02rem;
+    overflow-wrap: anywhere;
+  }
+
+    #apizhongzhuanzhan-container .apizz-meta {
+    font-size: .66rem;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+    #apizhongzhuanzhan-container .apizz-dashboard-command {
+    margin-bottom: .7rem;
+  }
+
+    #apizhongzhuanzhan-container .apizz-dashboard-action-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: .5rem !important;
+    width: 100%;
+  }
+
+  #apizhongzhuanzhan-container .apizz-action,
+    #apizhongzhuanzhan-container .apizz-action.apizz-work-action {
+    grid-template-columns: 30px minmax(0, 1fr) !important;
+    gap: .45rem;
+    min-height: 54px;
+    padding: .5rem !important;
+    border-radius: 10px;
+  }
+
+  #apizhongzhuanzhan-container .apizz-action .apizz-icon,
+    #apizhongzhuanzhan-container .apizz-work-action .apizz-icon {
+    width: 28px;
+    height: 28px;
+    font-size: .64rem;
+  }
+
+    #apizhongzhuanzhan-container .apizz-action-title {
+    font-size: .82rem;
+    line-height: 1.25;
+  }
+
+    #apizhongzhuanzhan-container .apizz-action-desc {
+    font-size: .66rem;
+    line-height: 1.3;
+  }
+
+    #apizhongzhuanzhan-container .apizz-command-bar {
+    min-height: 0 !important;
+    padding: .65rem !important;
+  }
+
+  #apizhongzhuanzhan-container .apizz-command-actions,
+    #apizhongzhuanzhan-container .apizz-ops-actions {
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: .45rem !important;
+  }
+
+  #apizhongzhuanzhan-container .apizz-keys-actions,
+    #apizhongzhuanzhan-container .apizz-admin-actions {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+    #apizhongzhuanzhan-container .apizz-filter-row {
+    width: 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: .4rem;
+  }
+
+    #apizhongzhuanzhan-container .apizz-select {
+    flex: 1 1 120px;
+    min-width: 0 !important;
+    width: 100%;
+  }
+
+    #apizhongzhuanzhan-container .apizz-dashboard-filter-bar {
+    min-height: 0;
+    margin-bottom: .8rem;
+    padding: .65rem .75rem;
+    gap: .55rem;
+  }
+
+    #apizhongzhuanzhan-container .apizz-dashboard-filter-bar .apizz-select {
+    min-width: 0;
+    width: 100%;
+  }
+
+    #apizhongzhuanzhan-container .apizz-dashboard-refresh {
+    width: 100%;
+  }
+
+    #apizhongzhuanzhan-container .apizz-dashboard-chart svg {
+    width: 100%;
+    height: auto;
+    max-height: 190px;
+  }
+
+  #apizhongzhuanzhan-container .apizz-donut-wrap,
+    #apizhongzhuanzhan-container .apizz-dashboard-donut-wrap {
+    grid-template-columns: minmax(0, 1fr) !important;
+    justify-items: center;
+  }
+
+    #apizhongzhuanzhan-container .apizz-donut {
+    width: 150px;
+  }
+
+  /* 表格在卡片内部横向滚动，不撑开整页 */
+  #apizhongzhuanzhan-container .apizz-table-wrap,
+  #apizhongzhuanzhan-container .apizz-orders-table-wrap,
+  #apizhongzhuanzhan-container .apizz-key-table-wrap,
+    #apizhongzhuanzhan-container .apizz-ops-table-wrap {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: .35rem !important;
+  }
+
+  #apizhongzhuanzhan-container .apizz-table th,
+    #apizhongzhuanzhan-container .apizz-table td {
+    padding: .45rem .4rem;
+    font-size: .74rem;
+  }
+
+    #apizhongzhuanzhan-container .apizz-table th {
+    font-size: .68rem;
+  }
+
+    #apizhongzhuanzhan-container .apizz-key-table-wrap .apizz-table {
+    min-width: 760px;
+  }
+
+    #apizhongzhuanzhan-container .apizz-orders-table-wrap .apizz-table {
+    min-width: 620px;
+  }
+
+    #apizhongzhuanzhan-container .apizz-ops-table-wrap .apizz-table {
+    min-width: 760px;
+  }
+
+    #apizhongzhuanzhan-container .apizz-ops-table-wrap .apizz-key-actions {
+    min-width: 0;
+  }
+
+    #apizhongzhuanzhan-container .apizz-key-name-button {
+    max-width: 120px;
+  }
+
+  #apizhongzhuanzhan-container .apizz-billing-share-grid,
+  #apizhongzhuanzhan-container .apizz-billing-bottom-grid,
+  #apizhongzhuanzhan-container .apizz-billing-rule-grid,
+    #apizhongzhuanzhan-container .apizz-billing-apply-box {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  #apizhongzhuanzhan-container .apizz-billing-share-grid > *,
+  #apizhongzhuanzhan-container .apizz-billing-bottom-grid > *,
+  #apizhongzhuanzhan-container .apizz-billing-table-panel,
+    #apizhongzhuanzhan-container .apizz-billing-invite-panel {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+    #apizhongzhuanzhan-container .apizz-billing-share-grid {
+    gap: .6rem;
+    margin: .7rem 0;
+  }
+
+    #apizhongzhuanzhan-container .apizz-invite-share-box {
+    min-height: 0 !important;
+    padding: .8rem !important;
+  }
+
+  #apizhongzhuanzhan-container .apizz-invite-link,
+    #apizhongzhuanzhan-container .apizz-access-copy-row code {
+    word-break: break-all;
+    overflow-wrap: anywhere;
+  }
+
+    #apizhongzhuanzhan-container .apizz-billing-apply-box {
+    margin-top: .8rem;
+    padding: .7rem;
+  }
+
+    #apizhongzhuanzhan-container .apizz-usage-switcher {
+    padding: .7rem;
+  }
+
+  #apizhongzhuanzhan-container .apizz-recharge-grid,
+    #apizhongzhuanzhan-container .apizz-plan-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: .7rem;
+  }
+
+  #apizhongzhuanzhan-container .apizz-plan-card,
+  #apizhongzhuanzhan-container .apizz-recharge-main,
+  #apizhongzhuanzhan-container .apizz-recharge-side,
+    #apizhongzhuanzhan-container .apizz-orders-panel {
+    padding: .9rem !important;
+  }
+
+    #apizhongzhuanzhan-container .apizz-billing-summary {
+    padding: .75rem;
+  }
+
+    #apizhongzhuanzhan-container .apizz-orders-head {
+    gap: .5rem;
+    margin-bottom: .55rem;
+  }
+
+    #apizhongzhuanzhan-container .apizz-orders-tools {
+    width: 100%;
+  }
+
+    #apizhongzhuanzhan-container .apizz-orders-tools .apizz-ghost-btn {
+    flex: 1;
+  }
+
+    #apizhongzhuanzhan-container .apizz-access-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+    #apizhongzhuanzhan-container .apizz-access-copy-row {
+    flex-wrap: wrap;
+    gap: .4rem;
+  }
+
+    #apizhongzhuanzhan-container .apizz-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+    #apizhongzhuanzhan-container .apizz-check-row {
+    align-items: flex-start;
+  }
+
+  #apizhongzhuanzhan-container .apizz-modal,
+  #apizhongzhuanzhan-container .apizz-modal-wide,
+  #apizhongzhuanzhan-container .apizz-modal-xwide,
+  #apizhongzhuanzhan-container .apizz-key-edit-modal,
+    #apizhongzhuanzhan-container .apizz-redeem-modal {
+    width: calc(100vw - 20px) !important;
+    max-height: calc(100vh - 20px) !important;
+    padding: .9rem !important;
+    border-radius: 12px;
+  }
+
+    #apizhongzhuanzhan-container .apizz-modal-actions {
+    flex-wrap: wrap;
+    gap: .5rem;
+  }
+
+    #apizhongzhuanzhan-container .apizz-modal-actions > button {
+    flex: 1 1 120px;
+  }
+
+    #apizhongzhuanzhan-container .apizz-redeem-head {
+    flex-wrap: wrap;
+  }
+
+    #apizhongzhuanzhan-container .apizz-toast {
+    left: 12px;
+    right: 12px;
+    bottom: 108px;
+    max-width: none;
+    text-align: center;
+  }
+
+  #apizhongzhuanzhan-container .apizz-form-input,
+  #apizhongzhuanzhan-container .apizz-select,
+  #apizhongzhuanzhan-container .apizz-admin-query,
+  #apizhongzhuanzhan-container .apizz-form-input input,
+  #apizhongzhuanzhan-container input#apizz-recharge-custom,
+  #apizhongzhuanzhan-container input#apizz-admin-query,
+    #apizhongzhuanzhan-container input#apizz-invite-apply-code {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 560px) {
+  /* 底部导航为 Agent 悬浮球让出右侧空间，6 个入口全部可见且不溢出 */
+    #apizhongzhuanzhan-container .apizz-console-nav {
+    left: 4px !important;
+    right: 92px;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 14px) !important;
+    width: auto !important;
+    max-width: none;
+    transform: none !important;
+    justify-content: center;
+    gap: 3px;
+    min-height: 68px;
+    padding: .2rem .25rem;
+    overflow: visible;
+  }
+
+    #apizhongzhuanzhan-container .apizz-console-nav a {
+    flex: 1 1 0;
+    width: auto !important;
+    max-width: 52px;
+    height: clamp(44px, 12.5vw, 52px) !important;
+    padding: .16rem .08rem !important;
+    font-size: clamp(.5rem, 2.15vw, .64rem) !important;
+    line-height: 1.08;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-all;
+  }
+
+  #apizhongzhuanzhan-container .apizz-console-nav a:nth-child(1) { --apizz-dial-y: 6px; --apizz-dial-r: -12deg; }
+  #apizhongzhuanzhan-container .apizz-console-nav a:nth-child(2) { --apizz-dial-y: 2px; --apizz-dial-r: -6deg; }
+  #apizhongzhuanzhan-container .apizz-console-nav a:nth-child(3) { --apizz-dial-y: -1px; --apizz-dial-r: -2deg; }
+  #apizhongzhuanzhan-container .apizz-console-nav a:nth-child(4) { --apizz-dial-y: -1px; --apizz-dial-r: 2deg; }
+  #apizhongzhuanzhan-container .apizz-console-nav a:nth-child(5) { --apizz-dial-y: 2px; --apizz-dial-r: 6deg; }
+  #apizhongzhuanzhan-container .apizz-console-nav a:nth-child(6) { --apizz-dial-y: 6px; --apizz-dial-r: 12deg; }
+
+    #apizhongzhuanzhan-container .apizz-console-nav a::before {
+    inset: 5px;
+  }
+
+    #apizhongzhuanzhan-container .apizz-console-nav a::after {
+    bottom: 4px;
+    width: 4px;
+    height: 4px;
+  }
+
+    #apizhongzhuanzhan-container .apizz-subtab-nav {
+    gap: .3rem;
+  }
+
+    #apizhongzhuanzhan-container .apizz-subtab {
+    min-height: 40px;
+    padding: .35rem .2rem;
+    font-size: .7rem;
+  }
+
+  #apizhongzhuanzhan-container .apizz-invite-share-box .apizz-ghost-btn,
+  #apizhongzhuanzhan-container .apizz-billing-action-row .apizz-ghost-btn,
+    #apizhongzhuanzhan-container .apizz-billing-apply-row .apizz-ghost-btn {
+    width: 100%;
+  }
+
+    #apizhongzhuanzhan-container .apizz-billing-apply-row {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  #apizhongzhuanzhan-container .apizz-orders-tools,
+    #apizhongzhuanzhan-container .apizz-billing-action-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+    #apizhongzhuanzhan-container .apizz-modal-actions > button {
+    flex: 1 1 100%;
+  }
+}
