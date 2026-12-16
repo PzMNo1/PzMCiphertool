@@ -652,6 +652,7 @@ document.addEventListener('DOMContentLoaded', () => {
             './model/agent/AgentPluginPanel.js',
             './model/agent/AgentReportPdf.js',
             './model/AgentRuntime.js',
+            './model/RechargeModal.js',
             './model/main.js',
         ],
     };
@@ -698,7 +699,7 @@ document.addEventListener('DOMContentLoaded', () => {
         },
     };
 
-    const loadVersion = window.CIPHERTOOL_ASSET_VERSION || '20261216-23';
+    const loadVersion = window.CIPHERTOOL_ASSET_VERSION || '20261216-24';
     function loadBatch(list) {
         return Promise.all(list.map(src => new Promise(resolve => {
             const s = document.createElement('script');
