@@ -843,24 +843,35 @@
         top: 12px;
         left: 50%;
         transform: translateX(-50%);
-        z-index: 32;
+        z-index: 46;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         min-width: 92px;
         height: 38px;
         padding: 0 0.85rem;
-        border: 1px solid rgba(99, 235, 255, 0.42);
+        border: 2px solid #2ecc71;
         border-radius: 8px;
-        background: rgba(4, 16, 28, 0.82);
-        color: #d9fbff;
+        background: rgba(4, 20, 12, 0.32);
+        color: #eafff2;
         font-family: 'Orbitron', 'Segoe UI', sans-serif;
         font-size: 0.76rem;
         font-weight: 700;
         letter-spacing: 1px;
-        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32), inset 0 0 16px rgba(99, 235, 255, 0.08);
-        backdrop-filter: blur(8px);
+        text-shadow: 0 0 8px rgba(46, 204, 113, 0.55);
+        box-shadow: 0 0 10px rgba(46, 204, 113, 0.45), inset 0 0 10px rgba(46, 204, 113, 0.18);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
         cursor: pointer;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease, background 0.2s ease;
+    }
+
+    .wf-toolbar-toggle:hover,
+    .wf-toolbar-toggle:active {
+        border-color: #7dffb2;
+        color: #ffffff;
+        background: rgba(46, 204, 113, 0.14);
+        box-shadow: 0 0 16px rgba(46, 204, 113, 0.65), inset 0 0 14px rgba(46, 204, 113, 0.25);
     }
 
     .wf-toolbar-toggle::before {
@@ -869,8 +880,8 @@
         height: 7px;
         margin-right: 0.45rem;
         border-radius: 50%;
-        background: var(--wf-cyan);
-        box-shadow: 0 0 8px rgba(99, 235, 255, 0.8);
+        background: #7dffb2;
+        box-shadow: 0 0 8px rgba(46, 204, 113, 0.85);
     }
 
     .wf-toolbar-backdrop {
@@ -899,7 +910,7 @@
         min-width: 0;
         height: 100%;
         min-height: 0;
-        padding: 16px 0 0;
+        padding: 64px 0 0;
         border-right: 1px solid rgba(99, 235, 255, 0.24);
         border-bottom: none;
         background:
