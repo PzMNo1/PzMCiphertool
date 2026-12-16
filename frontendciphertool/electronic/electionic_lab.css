@@ -344,27 +344,29 @@ iframe#circuit-frame {
     }
 
     #electroniclab-content .electronic-module-header {
-        flex-direction: column;
+        flex-direction: row;
         align-items: center;
-        justify-content: flex-start;
+        justify-content: center;
         height: auto;
         min-height: 0;
-        margin: 0 0 0.45rem;
-        padding: calc(env(safe-area-inset-top, 0px) + 60px) 10px 0;
+        margin: 0 0 0.35rem;
+        padding: calc(env(safe-area-inset-top, 0px) + 12px) 10px 0 calc(env(safe-area-inset-left, 0px) + 96px);
         overflow: visible;
     }
 
     #electroniclab-content .electronic-module-header .neon-title {
         display: block;
-        width: 100%;
+        width: auto;
         max-width: 100%;
         margin: 0;
-        font-size: clamp(1.05rem, 4.8vw, 1.5rem);
-        line-height: 1.25;
-        letter-spacing: 2px;
+        font-size: clamp(0.62rem, 3vw, 0.9rem);
+        line-height: 48px;
+        letter-spacing: 0.5px;
         text-align: center;
         align-self: center;
-        white-space: normal;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
     #electroniclab-content .electronic-submodule-nav {
