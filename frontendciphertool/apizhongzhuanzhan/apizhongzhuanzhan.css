@@ -3158,3 +3158,257 @@
     line-height: 1.25;
   }
 }
+
+/* 手机端全面紧凑化：API 中转站各子模块面板、表格、表单与弹窗 */
+@media (max-width: 768px) {
+  #apizhongzhuanzhan-container .apizz-console-layout { gap: .55rem; }
+  #apizhongzhuanzhan-content { padding-left: .45rem; padding-right: .45rem; padding-bottom: 5.5rem; }
+
+  #apizhongzhuanzhan-container .apizz-header { gap: .45rem; margin-bottom: .55rem; }
+  #apizhongzhuanzhan-container .apizz-header .neon-title { margin-bottom: .12rem; font-size: clamp(1.2rem, 5.4vw, 1.55rem) !important; }
+  #apizhongzhuanzhan-container .apizz-header-actions { gap: .35rem; }
+  #apizhongzhuanzhan-container .apizz-pill { min-height: 28px; padding: .24rem .58rem; gap: .3rem; font-size: .68rem; }
+
+  #apizhongzhuanzhan-container .apizz-card { padding: .68rem; border-radius: 10px; }
+  #apizhongzhuanzhan-container .apizz-panel { min-height: 0; padding: .72rem; }
+  #apizhongzhuanzhan-container .apizz-panel-title { margin-bottom: .5rem; font-size: .86rem; }
+  #apizhongzhuanzhan-container .apizz-panel-title small { font-size: .64rem; }
+  #apizhongzhuanzhan-container .apizz-command-bar { min-height: 0 !important; padding: .5rem !important; }
+
+  #apizhongzhuanzhan-container .apizz-action,
+  #apizhongzhuanzhan-container .apizz-action.apizz-work-action {
+    grid-template-columns: 26px minmax(0, 1fr) !important;
+    gap: .4rem;
+    min-height: 44px;
+    padding: .4rem .5rem !important;
+    border-radius: 8px;
+  }
+  #apizhongzhuanzhan-container .apizz-action .apizz-icon,
+  #apizhongzhuanzhan-container .apizz-work-action .apizz-icon { width: 24px; height: 24px; font-size: .56rem; }
+  #apizhongzhuanzhan-container .apizz-action-title { font-size: .76rem; }
+  #apizhongzhuanzhan-container .apizz-action-desc { font-size: .6rem; }
+  #apizhongzhuanzhan-container .apizz-dashboard-action-row { gap: .4rem !important; }
+  #apizhongzhuanzhan-container .apizz-command-actions,
+  #apizhongzhuanzhan-container .apizz-ops-actions { gap: .4rem !important; }
+
+  #apizhongzhuanzhan-container .apizz-dashboard-filter-bar {
+    min-height: 0;
+    margin-bottom: .65rem;
+    padding: .5rem .6rem;
+    gap: .4rem;
+    border-radius: 10px;
+  }
+  #apizhongzhuanzhan-container .apizz-dashboard-filter-bar .apizz-select { min-height: 36px; padding: .3rem .55rem; font-size: .78rem; }
+  #apizhongzhuanzhan-container .apizz-dashboard-filter-bar .apizz-muted { font-size: .68rem; }
+  #apizhongzhuanzhan-container .apizz-dashboard-refresh { min-height: 36px; font-size: .72rem; }
+
+  #apizhongzhuanzhan-container .apizz-form-input,
+  #apizhongzhuanzhan-container .apizz-select,
+  #apizhongzhuanzhan-container .apizz-admin-query,
+  #apizhongzhuanzhan-container .apizz-key-name-input,
+  #apizhongzhuanzhan-container input#apizz-recharge-custom,
+  #apizhongzhuanzhan-container input#apizz-admin-query,
+  #apizhongzhuanzhan-container input#apizz-invite-apply-code {
+    min-height: 36px;
+    padding: .4rem .55rem;
+    border-radius: 7px;
+    font-size: .82rem !important;
+  }
+  #apizhongzhuanzhan-container textarea.apizz-form-input { min-height: 60px; }
+  #apizhongzhuanzhan-container .apizz-form-label { margin-bottom: .15rem; font-size: .68rem; }
+  #apizhongzhuanzhan-container .apizz-form-group { gap: .15rem; }
+  #apizhongzhuanzhan-container .apizz-form-grid { gap: .45rem; }
+  #apizhongzhuanzhan-container .apizz-filter-row { gap: .35rem; }
+
+  #apizhongzhuanzhan-container .apizz-ghost-btn,
+  #apizhongzhuanzhan-container .apizz-primary-btn,
+  #apizhongzhuanzhan-container .apizz-key-action,
+  #apizhongzhuanzhan-container .apizz-payment-link {
+    top: 0 !important;
+    min-height: 34px;
+    padding: .34rem .58rem;
+    border-width: 1px;
+    font-size: .72rem;
+  }
+
+  /* API Keys：接入信息与命令卡片紧凑 */
+  #apizhongzhuanzhan-container .apizz-keys-command { padding: .45rem .5rem !important; }
+  #apizhongzhuanzhan-container .apizz-keys-actions { width: 100%; grid-template-columns: minmax(0, 1fr) !important; }
+  #apizhongzhuanzhan-container .apizz-keys-panel { padding: .6rem !important; }
+  #apizhongzhuanzhan-container .apizz-access-panel { margin-top: .35rem !important; padding: .62rem !important; }
+  #apizhongzhuanzhan-container .apizz-access-grid { gap: .4rem !important; }
+  #apizhongzhuanzhan-container .apizz-access-field { padding: .45rem .55rem; border-radius: 8px; }
+  #apizhongzhuanzhan-container .apizz-access-field .apizz-form-label { margin-bottom: .15rem; font-size: .64rem; }
+  #apizhongzhuanzhan-container .apizz-access-copy-row { gap: .4rem; }
+  #apizhongzhuanzhan-container .apizz-access-copy-row code { font-size: .72rem; }
+  #apizhongzhuanzhan-container .apizz-access-field .apizz-muted { font-size: .7rem; line-height: 1.45; }
+  #apizhongzhuanzhan-container .apizz-access-field .apizz-key-action { min-height: 30px; padding: .2rem .5rem; font-size: .68rem; }
+
+  /* 充值 / 套餐 / 订单 */
+  #apizhongzhuanzhan-container .apizz-subscribe-page { min-height: 0 !important; }
+  #apizhongzhuanzhan-container .apizz-usage-switcher { margin-bottom: .6rem; padding: .5rem .6rem; gap: .4rem; }
+  #apizhongzhuanzhan-container .apizz-subtab-nav { gap: .25rem; padding: .25rem .35rem; }
+  #apizhongzhuanzhan-container .apizz-subtab { min-height: 36px; padding: .3rem .2rem; font-size: .68rem; }
+  #apizhongzhuanzhan-container .apizz-recharge-grid { gap: .55rem; }
+  #apizhongzhuanzhan-container .apizz-recharge-main,
+  #apizhongzhuanzhan-container .apizz-recharge-side,
+  #apizhongzhuanzhan-container .apizz-orders-panel { padding: .7rem !important; }
+  #apizhongzhuanzhan-container .apizz-billing-summary {
+    flex-wrap: wrap;
+    gap: .3rem .75rem;
+    margin-bottom: .55rem;
+    padding: .5rem .6rem;
+    border-radius: 8px;
+  }
+  #apizhongzhuanzhan-container .apizz-billing-summary .apizz-label { margin-bottom: 0; font-size: .64rem; }
+  #apizhongzhuanzhan-container .apizz-billing-balance { font-size: 1.18rem; }
+  #apizhongzhuanzhan-container .apizz-billing-summary .apizz-muted { font-size: .68rem; }
+  #apizhongzhuanzhan-container .apizz-amount-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: .4rem;
+    margin: .45rem 0 .65rem;
+  }
+  #apizhongzhuanzhan-container .apizz-choice {
+    gap: .12rem;
+    min-height: 48px;
+    padding: .45rem .55rem;
+    border-radius: 8px;
+    text-align: left;
+  }
+  #apizhongzhuanzhan-container .apizz-choice-value { font-size: .98rem; }
+  #apizhongzhuanzhan-container .apizz-choice-meta { font-size: .64rem; }
+  #apizhongzhuanzhan-container .apizz-recharge-form { gap: .45rem; }
+  #apizhongzhuanzhan-container .apizz-payment-methods { gap: .35rem; margin-bottom: .55rem; }
+  #apizhongzhuanzhan-container .apizz-pay-method { min-height: 36px; gap: .5rem; padding: .32rem .55rem; font-size: .72rem; }
+  #apizhongzhuanzhan-container .apizz-pay-method span { font-weight: 700; }
+  #apizhongzhuanzhan-container .apizz-usage-actions { gap: .4rem; }
+  #apizhongzhuanzhan-container .apizz-start-pay-btn,
+  #apizhongzhuanzhan-container .apizz-usage-refresh { min-height: 36px !important; font-size: .74rem; }
+  #apizhongzhuanzhan-container .apizz-plan-pay-note { margin-bottom: .55rem; padding: .32rem .5rem; gap: .45rem; font-size: .7rem; }
+  #apizhongzhuanzhan-container .apizz-plan-grid { gap: .5rem; }
+  #apizhongzhuanzhan-container .apizz-plan-card { min-height: 0 !important; gap: .32rem; padding: .65rem !important; }
+  #apizhongzhuanzhan-container .apizz-plan-badge { padding: .14rem .42rem; font-size: .62rem; }
+  #apizhongzhuanzhan-container .apizz-plan-price { font-size: 1.32rem; }
+  #apizhongzhuanzhan-container .apizz-plan-price small { margin-left: .18rem; font-size: .66rem; }
+  #apizhongzhuanzhan-container .apizz-plan-credit,
+  #apizhongzhuanzhan-container .apizz-plan-quota { font-size: .74rem; }
+  #apizhongzhuanzhan-container .apizz-plan-btn { min-height: 36px; margin-top: .1rem; padding: .4rem .6rem; font-size: .74rem; }
+  #apizhongzhuanzhan-container .apizz-orders-head { gap: .4rem; margin-bottom: .45rem; }
+  #apizhongzhuanzhan-container .apizz-orders-tools { gap: .4rem; }
+
+  /* 邀请返利 */
+  #apizhongzhuanzhan-container .apizz-billing-page { gap: .6rem; }
+  #apizhongzhuanzhan-container .apizz-invite-share-box { min-height: 0 !important; padding: .6rem !important; gap: .35rem; }
+  #apizhongzhuanzhan-container .apizz-invite-code { font-size: .86rem; }
+  #apizhongzhuanzhan-container .apizz-invite-link { font-size: .72rem; line-height: 1.45; }
+  #apizhongzhuanzhan-container .apizz-billing-share-grid { gap: .5rem; margin: .6rem 0; }
+  #apizhongzhuanzhan-container .apizz-billing-rule-grid { gap: .45rem; }
+  #apizhongzhuanzhan-container .apizz-billing-rule-grid .apizz-status-tile { min-height: 0; padding: .55rem .6rem; }
+  #apizhongzhuanzhan-container .apizz-billing-apply-box { margin-top: .65rem; padding: .55rem; gap: .45rem; }
+  #apizhongzhuanzhan-container .apizz-billing-apply-row { gap: .4rem; }
+  #apizhongzhuanzhan-container .apizz-invite-share-box .apizz-muted { font-size: .68rem; line-height: 1.45; }
+
+  /* 管理后台 / 运营配置 */
+  #apizhongzhuanzhan-container .apizz-ops-metrics,
+  #apizhongzhuanzhan-container .apizz-status-summary { gap: .4rem !important; }
+  #apizhongzhuanzhan-container .apizz-status-tile { min-height: 0; padding: .5rem .6rem; }
+  #apizhongzhuanzhan-container .apizz-filter-row .apizz-ghost-btn { min-height: 36px; }
+  #apizhongzhuanzhan-container .apizz-admin-query { width: 100%; }
+  #apizhongzhuanzhan-container .apizz-ops-command { gap: .45rem; }
+
+  /* 表格卡片化（JS 添加 data-label 与 .apizz-cell-value） */
+  #apizhongzhuanzhan-container .apizz-table-cards-wrap {
+    overflow: visible !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  #apizhongzhuanzhan-container .apizz-table.apizz-table-cards {
+    display: block;
+    width: 100%;
+    min-width: 0 !important;
+    border-collapse: separate;
+    background: transparent;
+  }
+  #apizhongzhuanzhan-container .apizz-table-cards thead { display: none; }
+  #apizhongzhuanzhan-container .apizz-table-cards tbody { display: grid; gap: .45rem; }
+  #apizhongzhuanzhan-container .apizz-table-cards tr {
+    display: block;
+    padding: .45rem .55rem;
+    border: 1px solid rgba(64, 224, 255, .14);
+    border-radius: 9px;
+    background: rgba(0, 20, 40, .32);
+  }
+  #apizhongzhuanzhan-container .apizz-table-cards td {
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: .5rem;
+    width: 100%;
+    padding: .16rem 0 !important;
+    border: 0 !important;
+    font-size: .71rem !important;
+    line-height: 1.45;
+    text-align: left !important;
+    white-space: normal !important;
+  }
+  #apizhongzhuanzhan-container .apizz-table-cards td::before {
+    content: attr(data-label);
+    flex: 0 0 64px;
+    color: rgba(203, 213, 225, .58);
+    font-size: .63rem;
+    font-weight: 700;
+    line-height: 1.55;
+  }
+  #apizhongzhuanzhan-container .apizz-table-cards td[colspan] {
+    display: block;
+    padding: .35rem 0 !important;
+    text-align: center !important;
+  }
+  #apizhongzhuanzhan-container .apizz-table-cards td[colspan]::before { display: none; }
+  #apizhongzhuanzhan-container .apizz-table-cards td .apizz-cell-value {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  #apizhongzhuanzhan-container .apizz-table-cards td .apizz-cell-value .apizz-muted {
+    margin-top: .08rem;
+    font-size: .64rem;
+  }
+  #apizhongzhuanzhan-container .apizz-table-cards .apizz-key-actions {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: .3rem;
+    min-width: 0 !important;
+  }
+  #apizhongzhuanzhan-container .apizz-table-cards .apizz-key-action {
+    min-height: 30px;
+    padding: .22rem .48rem;
+    font-size: .66rem;
+  }
+  #apizhongzhuanzhan-container .apizz-table-cards .apizz-key-name-button {
+    max-width: 100%;
+    padding: .18rem .3rem;
+    font-size: .73rem;
+  }
+  #apizhongzhuanzhan-container .apizz-table-cards .apizz-key-status,
+  #apizhongzhuanzhan-container .apizz-table-cards .apizz-status-pill {
+    padding: .16rem .42rem;
+    font-size: .64rem;
+  }
+
+  /* 弹窗与其它面板 */
+  #apizhongzhuanzhan-container .apizz-modal-title { margin-bottom: .5rem; font-size: .88rem; }
+  #apizhongzhuanzhan-container .apizz-modal-actions { gap: .4rem; }
+  #apizhongzhuanzhan-container .apizz-modal-actions > button { min-height: 36px; }
+  #apizhongzhuanzhan-container .apizz-check { gap: .4rem; font-size: .7rem; line-height: 1.45; }
+  #apizhongzhuanzhan-container .apizz-redeem-table-wrap,
+  #apizhongzhuanzhan-container .apizz-orders-table-wrap { padding: 0 !important; }
+  #apizhongzhuanzhan-container .apizz-empty-state { min-height: 0; padding: .65rem; font-size: .72rem; }
+  #apizhongzhuanzhan-container .apizz-key-secret { gap: .5rem; margin-bottom: .6rem; padding: .6rem; }
+  #apizhongzhuanzhan-container .apizz-created-key { min-height: 34px; padding: .4rem .5rem; font-size: .72rem; }
+  #apizhongzhuanzhan-container .apizz-toast { padding: .5rem .65rem; font-size: .72rem; }
+}

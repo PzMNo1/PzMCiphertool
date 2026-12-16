@@ -71,6 +71,7 @@
             root.dataset.ready = 'true';
             bindAuthEvents(root);
         }
+        observeTables(root);
 
         if (!isApiRouterVisible(root)) return;
         loadDashboard(root);
@@ -409,6 +410,51 @@
         if (page && typeof page.bind === 'function') {
             page.bind(pageContext(root));
         }
+        decorateTables(root);
+    }
+
+    /* ================= 移动端表格卡片化 ================= */
+    function decorateTable(table) {
+        if (!table || table.dataset.apizzCards === 'true') return;
+        const headers = Array.from(table.querySelectorAll('thead th')).map(th => th.textContent.trim());
+        if (!headers.length) return;
+        table.dataset.apizzCards = 'true';
+        table.classList.add('apizz-table-cards');
+        const wrap = table.closest('.apizz-table-wrap');
+        if (wrap) wrap.classList.add('apizz-table-cards-wrap');
+        table.querySelectorAll('tbody tr').forEach(tr => {
+            Array.from(tr.children).forEach((td, index) => {
+                if (td.tagName !== 'TD' || td.hasAttribute('colspan')) return;
+                const label = headers[index] || '';
+                if (!label) return;
+                td.setAttribute('data-label', label);
+                if (td.querySelector(':scope > .apizz-cell-value')) return;
+                const value = document.createElement('div');
+                value.className = 'apizz-cell-value';
+                while (td.firstChild) value.appendChild(td.firstChild);
+                td.appendChild(value);
+            });
+        });
+    }
+
+    function decorateTables(root = document) {
+        if (!root || !root.querySelectorAll) return;
+        root.querySelectorAll('.apizz-table').forEach(decorateTable);
+        if (root.matches && root.matches('.apizz-table')) decorateTable(root);
+    }
+
+    function observeTables(root) {
+        if (!root || root.dataset.apizzTableObserver === 'true' || typeof MutationObserver === 'undefined') return;
+        root.dataset.apizzTableObserver = 'true';
+        let frame = 0;
+        const observer = new MutationObserver(() => {
+            if (frame) return;
+            frame = requestAnimationFrame(() => {
+                frame = 0;
+                decorateTables(root);
+            });
+        });
+        observer.observe(root, { childList: true, subtree: true });
     }
 
     async function handleAction(root, action) {
