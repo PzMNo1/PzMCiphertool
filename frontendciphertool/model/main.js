@@ -2826,10 +2826,13 @@
 
     async function refreshAgentForCurrentAccount() {
         if (!checkLogin()) {
-            window.chatUI.clearMessages();
             selectedChatIds.clear();
-            const historyList = document.getElementById('chat-history-list');
-            if (historyList) historyList.innerHTML = '';
+            // 未登录时保留真实访客本地历史：展示历史列表并停留在欢迎面板。
+            window.historyManager?.clearCurrentChatId?.();
+            window.chatUI.clearMessages();
+            window.chatUI.syncWelcomeMode?.();
+            updateHistoryUI();
+            refreshSendButtonState();
             updateAgentUsageBadge();
             return;
         }
