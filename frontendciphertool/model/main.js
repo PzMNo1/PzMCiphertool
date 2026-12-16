@@ -2824,13 +2824,54 @@
         return agentHistorySyncPromise;
     }
 
+    const GUEST_TEMPLATE_CHATS = [
+        {
+            id: 'chat_1793572316416',
+            title: '最近半年电竞酒店的闭店与并购动态',
+            timestamp: Date.parse('2026/11/02 22:11:34'),
+            messages: [
+                { role: 'user', content: '最近半年电竞酒店的闭店与并购动态，以及监管口径的变化，以及未来三年电竞酒店行业的蓝图' },
+                { role: 'assistant', content: '中国电竞酒店业在 2025—2026 年同时出现供给扩张与单店退出加速：门店总量继续增长，单店经营指标和资产退出价格下行。示例会话涵盖行业规模口径、关店率与并购、价格和入住率、监管口径变化，以及未来三年判断。' }
+            ]
+        },
+        {
+            id: 'chat_1794001883355',
+            title: '今年诺贝尔化学奖的获奖工作',
+            timestamp: Date.parse('2026/11/07 06:05:23'),
+            messages: [
+                { role: 'user', content: '今年诺贝尔化学奖的获奖工作，以及产业界能怎么用' },
+                { role: 'assistant', content: '示例会话梳理今年诺贝尔化学奖的获奖工作、关键科学问题，以及产业界可能的使用场景和落地限制。' }
+            ]
+        },
+        {
+            id: 'chat_1793628927407',
+            title: '画一张基于 STM32 的时空穿梭机',
+            timestamp: Date.parse('2026/11/02 22:18:32'),
+            messages: [
+                { role: 'user', content: '画一张基于STM32的时空穿梭机并附带爆炸图' },
+                { role: 'assistant', content: '示例会话展示基于 STM32 的时空穿梭机概念图与爆炸图拆解，包括主控、供电、显示与结构模块的示意。' }
+            ]
+        }
+    ];
+
+    // 未登录时补齐三条示例会话，同时保留本地已经存在的真实访客历史。
+    function seedGuestHistoryTemplates() {
+        if (checkLogin() || !window.historyManager) return;
+        const history = window.historyManager.getChatHistory();
+        const missing = GUEST_TEMPLATE_CHATS.filter(item => !history[item.id]);
+        if (!missing.length) return;
+        window.historyManager.importChats(missing);
+        updateHistoryUI();
+    }
+
     async function refreshAgentForCurrentAccount() {
         if (!checkLogin()) {
             selectedChatIds.clear();
-            // 未登录时保留真实访客本地历史：展示历史列表并停留在欢迎面板。
+            // 未登录时展示访客本地历史并补齐示例会话，停留在欢迎面板。
             window.historyManager?.clearCurrentChatId?.();
             window.chatUI.clearMessages();
             window.chatUI.syncWelcomeMode?.();
+            seedGuestHistoryTemplates();
             updateHistoryUI();
             refreshSendButtonState();
             updateAgentUsageBadge();
