@@ -18,8 +18,21 @@ if (sidebar && sidebarPinBtn) {
         gestureStartedOutsidePin = false;
         if (ignoreClick) return;
         const pinned = sidebar.classList.toggle('sidebar-pinned');
+        if (pinned) sidebar.classList.remove('sidebar-suppressed');
         sidebarPinBtn.setAttribute('aria-pressed', String(pinned));
     });
+
+    // 触屏上点击侧边栏以外区域时收起侧边栏，避免 :hover 粘滞或 preventDefault 导致无法收起。
+    document.addEventListener('pointerdown', function (event) {
+        if (sidebar.contains(event.target)) {
+            sidebar.classList.remove('sidebar-suppressed');
+            return;
+        }
+        const pointerType = event.pointerType || '';
+        if (pointerType && pointerType !== 'mouse' && !sidebar.classList.contains('sidebar-pinned')) {
+            sidebar.classList.add('sidebar-suppressed');
+        }
+    }, true);
 }
 
 
