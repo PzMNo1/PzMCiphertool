@@ -3041,12 +3041,12 @@
 @media (max-width: 560px) {
   /* 底部导航为 Agent 悬浮球让出右侧空间，6 个入口全部可见且不溢出 */
     #apizhongzhuanzhan-container .apizz-console-nav {
-    left: 4px !important;
-    right: 92px;
+    left: 50% !important;
+    right: auto;
     bottom: calc(env(safe-area-inset-bottom, 0px) + 14px) !important;
-    width: auto !important;
-    max-width: none;
-    transform: none !important;
+    width: min(calc(100vw - 12px), 390px) !important;
+    max-width: calc(100vw - 12px);
+    transform: translateX(-50%) !important;
     justify-content: center;
     gap: 3px;
     min-height: 68px;
@@ -3112,5 +3112,49 @@
 
     #apizhongzhuanzhan-container .apizz-modal-actions > button {
     flex: 1 1 100%;
+  }
+}
+
+
+/* 指标卡片进一步缩小，避免手机端显示过大 */
+@media (max-width: 768px) {
+  #apizhongzhuanzhan-container .apizz-metric-grid,
+  #apizhongzhuanzhan-container .apizz-metric-grid-compact,
+  #apizhongzhuanzhan-container .apizz-dashboard-metrics,
+  #apizhongzhuanzhan-container .apizz-ops-metrics,
+  #apizhongzhuanzhan-container .apizz-billing-metric-grid {
+    gap: .4rem !important;
+    margin-bottom: .6rem;
+  }
+
+  #apizhongzhuanzhan-container .apizz-metric {
+    grid-template-columns: 22px minmax(0, 1fr) !important;
+    gap: .4rem;
+    min-height: 0;
+    padding: .42rem .5rem !important;
+    border-radius: 10px;
+  }
+
+  #apizhongzhuanzhan-container .apizz-metric .apizz-icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 5px;
+    font-size: .54rem;
+  }
+
+  #apizhongzhuanzhan-container .apizz-metric .apizz-label {
+    margin-bottom: .04rem;
+    font-size: .62rem;
+    line-height: 1.25;
+  }
+
+  #apizhongzhuanzhan-container .apizz-metric .apizz-value {
+    font-size: .82rem;
+    line-height: 1.15;
+  }
+
+  #apizhongzhuanzhan-container .apizz-metric .apizz-meta {
+    font-size: .56rem;
+    line-height: 1.25;
   }
 }
