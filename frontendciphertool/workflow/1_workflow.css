@@ -851,17 +851,16 @@
         height: 38px;
         padding: 0 0.85rem;
         border: 2px solid #2ecc71;
-        border-radius: 8px;
-        background: rgba(4, 20, 12, 0.32);
-        color: #eafff2;
+        border-radius: 6px;
+        background: transparent;
+        color: #ecf0f1;
         font-family: 'Orbitron', 'Segoe UI', sans-serif;
-        font-size: 0.76rem;
-        font-weight: 700;
+        font-size: 0.64rem;
+        font-weight: 600;
         letter-spacing: 1px;
-        text-shadow: 0 0 8px rgba(46, 204, 113, 0.55);
-        box-shadow: 0 0 10px rgba(46, 204, 113, 0.45), inset 0 0 10px rgba(46, 204, 113, 0.18);
-        -webkit-backdrop-filter: blur(10px);
-        backdrop-filter: blur(10px);
+        text-shadow: none;
+        box-shadow: 0 0 8px rgba(46, 204, 113, 0.5), inset 0 0 4px rgba(46, 204, 113, 0.5);
+        padding: 0 10px;
         cursor: pointer;
         transition: border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease, background 0.2s ease;
     }
@@ -870,18 +869,12 @@
     .wf-toolbar-toggle:active {
         border-color: #7dffb2;
         color: #ffffff;
-        background: rgba(46, 204, 113, 0.14);
-        box-shadow: 0 0 16px rgba(46, 204, 113, 0.65), inset 0 0 14px rgba(46, 204, 113, 0.25);
+        background: rgba(46, 204, 113, 0.1);
+        box-shadow: 0 0 14px rgba(46, 204, 113, 0.65), inset 0 0 8px rgba(46, 204, 113, 0.35);
     }
 
     .wf-toolbar-toggle::before {
-        content: '';
-        width: 7px;
-        height: 7px;
-        margin-right: 0.45rem;
-        border-radius: 50%;
-        background: #7dffb2;
-        box-shadow: 0 0 8px rgba(46, 204, 113, 0.85);
+        display: none;
     }
 
     .wf-toolbar-backdrop {
