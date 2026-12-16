@@ -337,23 +337,34 @@ iframe#circuit-frame {
 /* ---- 手机/窄屏：收起大标题，子模块按钮悬浮在 iframe 右下角 ---- */
 @media (max-width: 900px) {
     #electroniclab-content {
-        padding-top: 72px;
+        padding-top: 0;
         padding-left: 0;
         padding-right: 0;
         padding-bottom: 0;
     }
 
     #electroniclab-content .electronic-module-header {
-        flex-direction: row;
-        height: 0;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        height: auto;
         min-height: 0;
-        margin: 0;
-        padding: 0;
+        margin: 0 0 0.45rem;
+        padding: calc(env(safe-area-inset-top, 0px) + 60px) 10px 0;
         overflow: visible;
     }
 
     #electroniclab-content .electronic-module-header .neon-title {
-        display: none;
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        margin: 0;
+        font-size: clamp(1.05rem, 4.8vw, 1.5rem);
+        line-height: 1.25;
+        letter-spacing: 2px;
+        text-align: center;
+        align-self: center;
+        white-space: normal;
     }
 
     #electroniclab-content .electronic-submodule-nav {
