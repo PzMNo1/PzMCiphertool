@@ -294,71 +294,73 @@
     var maxLength = paths.reduce(function (max, path) { return Math.max(max, path.length); }, 0);
     if (maxLength > 5) return null;
 
-    var TOP_RAIL = 80;
+    var TOP_Y = 64;
+    var SOURCE_X = 64;
+    var HOT_RAIL_X = 160;
+    var BRANCH_START_X = 224;
     var COL_GAP = 144;
-    var COMP_H = 64;
-    var STEP = 112;
-    var bottomRailY = TOP_RAIL + maxLength * STEP + 80;
-    var sourceX = 64;
+    var BRANCH_COMP_W = 64;
+    var ROW_STEP = 112;
+    var FIRST_ROW_Y = 176;
+    var BOTTOM_LOOP_GAP = 96;
+    var SOURCE_H = 64;
+    var lastRowY = FIRST_ROW_Y + (paths.length - 1) * ROW_STEP;
+    var bottomLoopY = lastRowY + BOTTOM_LOOP_GAP;
+    var groundRailX = BRANCH_START_X + (maxLength - 1) * COL_GAP + BRANCH_COMP_W + 48;
     var body = [];
     var meta = [];
-    var topTaps = [sourceX];
-    var bottomTaps = [sourceX];
+    var hotRailTaps = [TOP_Y];
+    var groundRailTaps = [bottomLoopY];
 
-    var sourceTopY = TOP_RAIL + 48;
-    var sourceBottomY = sourceTopY + COMP_H;
-    body.push(TYPES[source.type].tag + ' ' + sourceX + ' ' + sourceTopY + ' ' + sourceX + ' ' + sourceBottomY + ' ' + componentParams(source, warnings));
+    var sourceBottomY = TOP_Y + SOURCE_H;
+    body.push(TYPES[source.type].tag + ' ' + SOURCE_X + ' ' + TOP_Y + ' ' + SOURCE_X + ' ' + sourceBottomY + ' ' + componentParams(source, warnings));
     meta.push({ name: source.name, type: source.type, from: source.from, to: source.to, value: source.value, index: body.length - 1 });
-    body.push('w ' + sourceX + ' ' + TOP_RAIL + ' ' + sourceX + ' ' + sourceTopY + ' 0');
-    body.push('w ' + sourceX + ' ' + sourceBottomY + ' ' + sourceX + ' ' + bottomRailY + ' 0');
+    body.push('w ' + SOURCE_X + ' ' + TOP_Y + ' ' + HOT_RAIL_X + ' ' + TOP_Y + ' 0');
+    body.push('w ' + SOURCE_X + ' ' + sourceBottomY + ' ' + SOURCE_X + ' ' + bottomLoopY + ' 0');
+    body.push('w ' + SOURCE_X + ' ' + bottomLoopY + ' ' + groundRailX + ' ' + bottomLoopY + ' 0');
 
-    paths.forEach(function (path, index) {
-      var x = 160 + index * COL_GAP;
-      var y = TOP_RAIL + 48;
-      topTaps.push(x);
-      bottomTaps.push(x);
-      var prevY = TOP_RAIL;
-      path.forEach(function (step) {
+    paths.forEach(function (path, rowIndex) {
+      var y = FIRST_ROW_Y + rowIndex * ROW_STEP;
+      hotRailTaps.push(y);
+      groundRailTaps.push(y);
+      var prevRightX = HOT_RAIL_X;
+      path.forEach(function (step, colIndex) {
         var comp = step.comp;
         var def = TYPES[comp.type];
-        var topY = y;
-        var bottomY = y + COMP_H;
+        var x = BRANCH_START_X + colIndex * COL_GAP;
+        var rightX = x + BRANCH_COMP_W;
+        var params = componentParams(comp, warnings);
         var line;
         if (def.polar) {
-          if (step.topNet === comp.from) {
-            line = def.tag + ' ' + x + ' ' + bottomY + ' ' + x + ' ' + topY + ' ' + componentParams(comp, warnings);
-          } else {
-            line = def.tag + ' ' + x + ' ' + topY + ' ' + x + ' ' + bottomY + ' ' + componentParams(comp, warnings);
-          }
+          line = step.topNet === comp.to
+            ? def.tag + ' ' + x + ' ' + y + ' ' + rightX + ' ' + y + ' ' + params
+            : def.tag + ' ' + rightX + ' ' + y + ' ' + x + ' ' + y + ' ' + params;
         } else {
-          line = def.tag + ' ' + x + ' ' + topY + ' ' + x + ' ' + bottomY + ' ' + componentParams(comp, warnings);
+          line = def.tag + ' ' + x + ' ' + y + ' ' + rightX + ' ' + y + ' ' + params;
         }
         body.push(line);
         meta.push({ name: comp.name, type: comp.type, from: comp.from, to: comp.to, value: comp.value, index: body.length - 1 });
-        body.push('w ' + x + ' ' + prevY + ' ' + x + ' ' + topY + ' 0');
-        prevY = bottomY;
-        y = bottomY + 48;
+        body.push('w ' + prevRightX + ' ' + y + ' ' + x + ' ' + y + ' 0');
+        prevRightX = rightX;
       });
-      body.push('w ' + x + ' ' + prevY + ' ' + x + ' ' + bottomRailY + ' 0');
+      body.push('w ' + prevRightX + ' ' + y + ' ' + groundRailX + ' ' + y + ' 0');
     });
 
-    var groundX = 160 + paths.length * COL_GAP;
-    bottomTaps.push(groundX);
-    function railSegments(taps, y) {
+    function railSegmentsVertical(x, taps) {
       var values = uniqueSorted(taps);
-      var points = [values[0] - 32].concat(values).concat([values[values.length - 1] + 32]);
-      for (var i = 0; i < points.length - 1; i++) {
-        body.push('w ' + points[i] + ' ' + y + ' ' + points[i + 1] + ' ' + y + ' 0');
+      for (var i = 0; i < values.length - 1; i++) {
+        if (values[i] === values[i + 1]) continue;
+        body.push('w ' + x + ' ' + values[i] + ' ' + x + ' ' + values[i + 1] + ' 0');
       }
     }
-    railSegments(topTaps, TOP_RAIL);
-    railSegments(bottomTaps, bottomRailY);
-    body.push('g ' + groundX + ' ' + bottomRailY + ' ' + groundX + ' ' + (bottomRailY + 32) + ' 0');
+    railSegmentsVertical(HOT_RAIL_X, hotRailTaps);
+    railSegmentsVertical(groundRailX, groundRailTaps);
+    body.push('g ' + groundRailX + ' ' + bottomLoopY + ' ' + groundRailX + ' ' + (bottomLoopY + 32) + ' 0');
 
     return {
       body: body,
       meta: meta,
-      bounds: { maxX: groundX + 48, maxY: bottomRailY + 48, busCount: null }
+      bounds: { maxX: groundRailX + 48, maxY: bottomLoopY + 64, busCount: null, orientation: 'vertical-rails' }
     };
   }
 
