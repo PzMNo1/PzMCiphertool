@@ -153,6 +153,12 @@
     };
   }
 
+  function finiteNumber(value) {
+    if (value === undefined || value === null || value === '') return null;
+    var num = Number(value);
+    return Number.isFinite(num) ? num : null;
+  }
+
   function normalizeComponent(raw, index) {
     if (!raw || typeof raw !== 'object') throw new Error('第 ' + (index + 1) + ' 个元件格式无效');
     var type = normalizeType(pick(raw, ['type', 'kind', 'element', 'elm']));
@@ -209,9 +215,20 @@
       throw new Error(name + ' 的数值必须大于 0');
     }
     var closed = switchState !== null ? switchState : (raw.closed !== false && raw.state !== 'open');
+    var layoutX = finiteNumber(pick(raw, ['x', 'cx', 'centerX', 'px']));
+    var layoutY = finiteNumber(pick(raw, ['y', 'cy', 'centerY', 'py']));
+    if (layoutX === null || layoutY === null) { layoutX = null; layoutY = null; }
+    var orientationRaw = pick(raw, ['orientation', 'orient', 'direction', 'rotate', 'rotation']);
+    var orientation = null;
+    if (orientationRaw !== undefined && orientationRaw !== null && orientationRaw !== '') {
+      var ot = String(orientationRaw).trim().toLowerCase();
+      if (/^(v|vertical|vert|90|270|竖|竖向|垂直)$/.test(ot)) orientation = 'vertical';
+      else if (/^(h|horizontal|horiz|0|180|横|横向|水平)$/.test(ot)) orientation = 'horizontal';
+    }
     return {
       type: type, name: name, from: from, to: to, value: value,
-      frequency: frequency, closed: closed, networkCount: 2
+      frequency: frequency, closed: closed, networkCount: 2,
+      x: layoutX, y: layoutY, orientation: orientation
     };
   }
 
@@ -440,6 +457,13 @@
         bounds: Object.assign({ busCount: nets.length }, branched.bounds),
         raw: options.raw === true
       };
+    }
+
+    var hasExplicitLayout = activeComponents.some(function (c) {
+      return Number.isFinite(c.x) && Number.isFinite(c.y);
+    });
+    if (hasExplicitLayout) {
+      return buildExplicitLayout(activeComponents, groundNet, warnings, normalized, nets, options);
     }
 
     // 通用电路：按网络 BFS 分层布局，自动混用横向/竖向元件并正交连线
@@ -738,6 +762,187 @@
       components: meta,
       warnings: warnings,
       bounds: { maxX: Math.max(boundsMaxX, groundX) + 64, maxY: Math.max(boundsMaxY, groundY) + 96, busCount: nets.length, orientation: 'layered' },
+      raw: options.raw === true
+    };
+  }
+
+  function snap16(value) {
+    return Math.round(Number(value) / 16) * 16;
+  }
+
+  function buildExplicitLayout(components, groundNet, warnings, normalized, nets, options) {
+    var source = components.filter(function (c) { return TYPES[c.type].source; })[0] || null;
+    var explicitPoints = components.filter(function (c) { return c.x !== null && c.y !== null; });
+    var minX = explicitPoints.length ? Math.min.apply(null, explicitPoints.map(function (c) { return c.x; })) : 64;
+    var minY = explicitPoints.length ? Math.min.apply(null, explicitPoints.map(function (c) { return c.y; })) : 96;
+    var maxX = explicitPoints.length ? Math.max.apply(null, explicitPoints.map(function (c) { return c.x; })) : 64;
+    var maxY = explicitPoints.length ? Math.max.apply(null, explicitPoints.map(function (c) { return c.y; })) : 96;
+    var placed = [];
+    var fallbackIndex = 0;
+    components.forEach(function (comp) {
+      var hasCoords = comp.x !== null && comp.y !== null;
+      var orientation = comp.orientation || (TYPES[comp.type].source ? 'vertical' : 'horizontal');
+      var cx, cy;
+      if (hasCoords) {
+        cx = snap16(comp.x);
+        cy = snap16(comp.y);
+      } else if (comp === source && explicitPoints.length) {
+        cx = snap16(minX - 96);
+        cy = snap16(minY + 16);
+      } else {
+        cx = snap16(maxX + 96 + fallbackIndex * 112);
+        cy = snap16(minY + (fallbackIndex % 4) * 96);
+        fallbackIndex += 1;
+      }
+      cx = Math.max(32, cx);
+      cy = Math.max(32, cy);
+      var half = 32;
+      var pFrom = orientation === 'vertical' ? { x: cx, y: cy - half } : { x: cx - half, y: cy };
+      var pTo = orientation === 'vertical' ? { x: cx, y: cy + half } : { x: cx + half, y: cy };
+      placed.push({
+        comp: comp,
+        orientation: orientation,
+        horizontal: orientation !== 'vertical',
+        postFrom: pFrom,
+        postTo: pTo,
+        bounds: {
+          x1: Math.min(pFrom.x, pTo.x), y1: Math.min(pFrom.y, pTo.y),
+          x2: Math.max(pFrom.x, pTo.x), y2: Math.max(pFrom.y, pTo.y)
+        }
+      });
+    });
+    // 检查元件重叠与端点重合，避免模型给出碰撞坐标时出现短路
+    for (var i = 0; i < placed.length; i++) {
+      for (var j = i + 1; j < placed.length; j++) {
+        var a = placed[i].bounds;
+        var b = placed[j].bounds;
+        if (a.x1 < b.x2 + 8 && a.x2 > b.x1 - 8 && a.y1 < b.y2 + 8 && a.y2 > b.y1 - 8) {
+          throw new Error('元件位置重叠：' + placed[i].comp.name + ' 与 ' + placed[j].comp.name + '，请调整 x/y 坐标或 orientation');
+        }
+        var aPosts = [placed[i].postFrom, placed[i].postTo];
+        var bPosts = [placed[j].postFrom, placed[j].postTo];
+        for (var ai = 0; ai < aPosts.length; ai++) {
+          for (var bi = 0; bi < bPosts.length; bi++) {
+            if (aPosts[ai].x === bPosts[bi].x && aPosts[ai].y === bPosts[bi].y) {
+              throw new Error('元件端点坐标重合：' + placed[i].comp.name + ' 与 ' + placed[j].comp.name + '，请调整 x/y 坐标');
+            }
+          }
+        }
+      }
+    }
+    var netTerminals = Object.create(null);
+    nets.forEach(function (net) { netTerminals[net] = []; });
+    placed.forEach(function (rec) {
+      netTerminals[rec.comp.from].push({ x: rec.postFrom.x, y: rec.postFrom.y });
+      netTerminals[rec.comp.to].push({ x: rec.postTo.x, y: rec.postTo.y });
+    });
+    var allPoints = [];
+    placed.forEach(function (rec) { allPoints.push(rec.postFrom, rec.postTo); });
+    var maxBoundsX = allPoints.reduce(function (m, pt) { return Math.max(m, pt.x); }, 0);
+    var maxBoundsY = allPoints.reduce(function (m, pt) { return Math.max(m, pt.y); }, 0);
+    var groundTerms = netTerminals[groundNet] || [];
+    var groundMedianX = groundTerms.length ? groundTerms.map(function (pt) { return pt.x; }).sort(function (a, b) { return a - b; })[Math.floor(groundTerms.length / 2)] : maxBoundsX;
+    var groundPoint = { x: snap16(groundMedianX), y: snap16(maxBoundsY + 80) };
+    netTerminals[groundNet].push(groundPoint);
+    var anchors = Object.create(null);
+    nets.forEach(function (net) {
+      if (net === groundNet) { anchors[net] = { x: groundPoint.x, y: groundPoint.y }; return; }
+      var list = netTerminals[net] || [];
+      if (!list.length) { anchors[net] = { x: 0, y: 0 }; return; }
+      var xs = list.map(function (pt) { return pt.x; }).sort(function (a, b) { return a - b; });
+      var ys = list.map(function (pt) { return pt.y; }).sort(function (a, b) { return a - b; });
+      anchors[net] = {
+        x: snap16(xs[Math.floor(xs.length / 2)]),
+        y: snap16(ys[Math.floor(ys.length / 2)])
+      };
+    });
+    var body = [];
+    var meta = [];
+    var boundaryMaxX = Math.max(maxBoundsX, groundPoint.x);
+    var boundaryMaxY = Math.max(maxBoundsY, groundPoint.y);
+    function pushWire(x1, y1, x2, y2) {
+      if (x1 === x2 && y1 === y2) return;
+      boundaryMaxX = Math.max(boundaryMaxX, x1, x2);
+      boundaryMaxY = Math.max(boundaryMaxY, y1, y2);
+      body.push('w ' + x1 + ' ' + y1 + ' ' + x2 + ' ' + y2 + ' 0');
+    }
+    function pushComponent(comp, x1, y1, x2, y2) {
+      var def = TYPES[comp.type];
+      var params = componentParams(comp, warnings);
+      var line = def.polar
+        ? def.tag + ' ' + x2 + ' ' + y2 + ' ' + x1 + ' ' + y1 + ' ' + params
+        : def.tag + ' ' + x1 + ' ' + y1 + ' ' + x2 + ' ' + y2 + ' ' + params;
+      boundaryMaxX = Math.max(boundaryMaxX, x1, x2);
+      boundaryMaxY = Math.max(boundaryMaxY, y1, y2);
+      body.push(line);
+      meta.push({ name: comp.name, type: comp.type, from: comp.from, to: comp.to, value: comp.value, x: x1, y: y1, index: body.length - 1 });
+    }
+    placed.forEach(function (rec) {
+      pushComponent(rec.comp, rec.postFrom.x, rec.postFrom.y, rec.postTo.x, rec.postTo.y);
+    });
+    function uniquePoints(points) {
+      var seen = Object.create(null);
+      var list = [];
+      points.forEach(function (pt) {
+        var k = pt.x + ',' + pt.y;
+        if (seen[k]) return;
+        seen[k] = true;
+        list.push(pt);
+      });
+      return list;
+    }
+    function routeNet(net) {
+      var terminals = uniquePoints(netTerminals[net] || []);
+      if (terminals.length < 2) return;
+      var xs = terminals.map(function (pt) { return pt.x; });
+      var ys = terminals.map(function (pt) { return pt.y; });
+      var minTx = Math.min.apply(null, xs);
+      var maxTx = Math.max.apply(null, xs);
+      var minTy = Math.min.apply(null, ys);
+      var maxTy = Math.max.apply(null, ys);
+      var trunk = anchors[net] || { x: snap16((minTx + maxTx) / 2), y: snap16((minTy + maxTy) / 2) };
+      var horizontalTrunk = (maxTx - minTx) >= (maxTy - minTy);
+      if (horizontalTrunk) {
+        var groupsByX = Object.create(null);
+        terminals.forEach(function (pt) {
+          if (!groupsByX[pt.x]) groupsByX[pt.x] = [];
+          groupsByX[pt.x].push(pt.y);
+        });
+        Object.keys(groupsByX).forEach(function (xKey) {
+          var x = Number(xKey);
+          var values = uniqueSorted(groupsByX[xKey].concat([trunk.y]));
+          for (var k = 0; k < values.length - 1; k++) pushWire(x, values[k], x, values[k + 1]);
+        });
+        var tapXs = uniqueSorted(xs.concat([trunk.x]));
+        for (var t = 0; t < tapXs.length - 1; t++) pushWire(tapXs[t], trunk.y, tapXs[t + 1], trunk.y);
+      } else {
+        var groupsByY = Object.create(null);
+        terminals.forEach(function (pt) {
+          if (!groupsByY[pt.y]) groupsByY[pt.y] = [];
+          groupsByY[pt.y].push(pt.x);
+        });
+        Object.keys(groupsByY).forEach(function (yKey) {
+          var y = Number(yKey);
+          var values = uniqueSorted(groupsByY[yKey].concat([trunk.x]));
+          for (var k2 = 0; k2 < values.length - 1; k2++) pushWire(values[k2], y, values[k2 + 1], y);
+        });
+        var tapYs = uniqueSorted(ys.concat([trunk.y]));
+        for (var t2 = 0; t2 < tapYs.length - 1; t2++) pushWire(trunk.x, tapYs[t2], trunk.x, tapYs[t2 + 1]);
+      }
+    }
+    nets.forEach(routeNet);
+    body.push('g ' + groundPoint.x + ' ' + groundPoint.y + ' ' + groundPoint.x + ' ' + (groundPoint.y + 32) + ' 0');
+    return {
+      ok: true,
+      title: normalized.title,
+      netlist: [HEADER].concat(body).join('\n') + '\n',
+      componentCount: components.length,
+      netCount: nets.length,
+      nets: nets,
+      groundNet: groundNet,
+      components: meta,
+      warnings: warnings,
+      bounds: { maxX: boundaryMaxX + 64, maxY: boundaryMaxY + 96, busCount: nets.length, orientation: 'explicit' },
       raw: options.raw === true
     };
   }

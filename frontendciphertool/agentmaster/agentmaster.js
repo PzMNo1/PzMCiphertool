@@ -108,7 +108,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 'Allowed ui_action actions are exactly: navigate_section, switch_submodule, switch_contact_submodule, open_logic_puzzle, open_space_puzzle, set_value, click, search, clear_search, highlight, scroll_to, focus, select_option, press_key, snapshot, batch, generate_world, edit_pcb_code, read_pcb_code, build_circuit, read_circuit, run_circuit, stop_circuit, write_industrial_code, read_industrial_code, run_industrial_code, industrial_status, industrial_reference.',
                 'Never invent action names. Use switch_submodule for cipher tabs, switch_contact_submodule for 联系我们 subpages, open_logic_puzzle for logic puzzles such as 数独/Sudoku, open_space_puzzle for space puzzles such as Skewb, set_value for filling inputs, and click for ordinary buttons.',
                 'Use generate_world when the user asks to create or generate a 3D world / scene / environment with the world model (世界模型, Marble, 世界生成, 生成场景, 文生世界). Put the scene description in the "prompt" argument. Set "confirm" to true to only fill the description and wait for the user to press 生成世界; omit it and the generation starts immediately.',
-                'Use build_circuit to build or replace the circuit in 电子实验室 → 电路模拟, and always execute the tool call (do not just print circuit code/netlist in chat). Preferred: pass a structured circuit spec in the circuit field like {"title":"5V LED 指示灯","components":[{"type":"dc_source","name":"V1","from":"VCC","to":"GND","value":"5V"},{"type":"resistor","name":"R1","from":"VCC","to":"N1","value":"1k"},{"type":"led","name":"D1","from":"N1","to":"GND"}]}. Supported types: dc_source, ac_source, square_source, triangle_source, sawtooth_source, resistor, capacitor, inductor, diode, led, switch, current_source, wire, ground. For switch use state:"closed" or state:"open"; values accept SI suffixes (1k, 4.7k, 100nF, 10mH, 5V, 2mA); for LED/diode use from=anode and to=cathode; for sources use from=positive and to=negative. The tool auto-places the structured spec into a readable schematic mixing horizontal and vertical components, adds a ground when missing, starts the simulation, and returns live readings. Advanced alternative: pass a complete raw CircuitJS netlist with format:"circuitjs" and netlist (or value) if you want explicit coordinate/orientation control. Inspect returned readings and fix reverse-biased or disconnected parts before answering.',
+                'Use build_circuit to build or replace the circuit in 电子实验室 → 电路模拟, and always execute the tool call (do not just print circuit code/netlist in chat). Preferred: pass a structured circuit spec in the circuit field like {"title":"5V LED 指示灯","components":[{"type":"dc_source","name":"V1","from":"VCC","to":"GND","value":"5V","x":64,"y":128,"orientation":"vertical"},{"type":"resistor","name":"R1","from":"VCC","to":"N1","value":"1k","x":192,"y":96,"orientation":"horizontal"},{"type":"led","name":"D1","from":"N1","to":"GND","x":288,"y":160,"orientation":"vertical"}]}. Components may include optional x, y (center pixel coordinates on the 16px grid) and orientation ("horizontal" or "vertical"); if omitted the tool auto-places them. Supported types: dc_source, ac_source, square_source, triangle_source, sawtooth_source, resistor, capacitor, inductor, diode, led, switch, current_source, wire, ground. For switch use state:"closed" or state:"open"; values accept SI suffixes (1k, 4.7k, 100nF, 10mH, 5V, 2mA); for LED/diode from=anode, to=cathode; for sources from=positive, to=negative. Plan a clean schematic layout: source vertical on the left, ground at bottom, aligned parallel branches, mix horizontal and vertical components according to branch direction, keep 32-64px clearance, route wires orthogonally with minimal crossings. The tool auto-routes wires, starts simulation and returns live readings plus a layout self-check (horizontal/vertical counts, overlaps, canvas aspect); if layout or electrical issues are reported, adjust coordinates/orientation and call build_circuit again. Advanced alternative: pass a complete raw CircuitJS netlist with format:"circuitjs" and netlist (or value).',
                 'Use read_circuit to inspect the circuit currently shown in 电路模拟, run_circuit to start it, and stop_circuit to pause it. When the user asks to design a circuit, produce the complete component list in one build_circuit call instead of narrating steps.',
                 'For switch components use state:"closed" or state:"open" (or closed:true/false); do not use value:"closed" for switches. If a tool reports an unsupported value, correct the component fields and call build_circuit again.',
                 'Use edit_pcb_code to write or replace the TSX code in 电子实验室 → 电路板布局 left panel. Put the complete main.tsx in "value" and keep run=true (default) so the engine re-renders. The action opens the section and expands the code sidebar automatically.',
@@ -206,7 +206,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     },
                     circuit: {
                         type: 'object',
-                        description: 'Structured circuit spec for build_circuit (auto-laid out by the tool into a readable mixed horizontal/vertical schematic). Shape: {"title":"...","components":[{"type":"dc_source","name":"V1","from":"VCC","to":"GND","value":"5V"},{"type":"resistor","name":"R1","from":"VCC","to":"N1","value":"1k"},{"type":"led","name":"D1","from":"N1","to":"GND"}]}. Types: dc_source, ac_source, square_source, triangle_source, sawtooth_source, resistor, capacitor, inductor, diode, led, switch, current_source, wire, ground. from/to are net names; LED/diode from=anode to=cathode; sources from=positive to=negative. For explicit coordinate/orientation control you may instead pass format=circuitjs with a complete CircuitJS netlist (netlist or value).',
+                        description: 'Structured circuit spec for build_circuit. Shape: {"title":"...","components":[{"type":"dc_source","name":"V1","from":"VCC","to":"GND","value":"5V","x":64,"y":128,"orientation":"vertical"},{"type":"resistor","name":"R1","from":"VCC","to":"N1","value":"1k","x":192,"y":96,"orientation":"horizontal"}]}. Optional per-component x,y are center pixel coordinates on the 16px grid and orientation is horizontal/vertical; omit them to let the tool auto-place components. Types: dc_source, ac_source, square_source, triangle_source, sawtooth_source, resistor, capacitor, inductor, diode, led, switch, current_source, wire, ground. from/to are net names; LED/diode from=anode to=cathode; sources from=positive to=negative. For full raw control you may instead pass format=circuitjs with a complete CircuitJS netlist (netlist or value).',
                         properties: {
                             title: { type: 'string', description: 'Short circuit title, max 80 characters.' },
                             components: {
@@ -2146,6 +2146,77 @@ document.addEventListener('DOMContentLoaded', () => {
         return spec;
     }
 
+    function summarizeCircuitLayout(result) {
+        const netlist = typeof result?.netlist === 'string' ? result.netlist : '';
+        const issues = [];
+        const tags = new Set(['v', 'r', 'c', 'l', 'd', '162', '159', 'i']);
+        let hCount = 0;
+        let vCount = 0;
+        let wireSegments = 0;
+        let wireLength = 0;
+        let minX = Infinity;
+        let minY = Infinity;
+        let maxX = -Infinity;
+        let maxY = -Infinity;
+        const boxes = [];
+        netlist.split('\n').forEach(line => {
+            const parts = String(line || '').trim().split(/\s+/);
+            const tag = parts[0];
+            if (!tag || tag === '$') return;
+            const x1 = Number(parts[1]);
+            const y1 = Number(parts[2]);
+            const x2 = Number(parts[3]);
+            const y2 = Number(parts[4]);
+            if ([x1, y1].every(Number.isFinite)) {
+                minX = Math.min(minX, x1); minY = Math.min(minY, y1);
+                maxX = Math.max(maxX, x1); maxY = Math.max(maxY, y1);
+            }
+            if ([x2, y2].every(Number.isFinite)) {
+                minX = Math.min(minX, x2); minY = Math.min(minY, y2);
+                maxX = Math.max(maxX, x2); maxY = Math.max(maxY, y2);
+            }
+            if (tag === 'w') {
+                wireSegments += 1;
+                wireLength += Math.abs(x2 - x1) + Math.abs(y2 - y1);
+                return;
+            }
+            if (!tags.has(tag)) return;
+            if (![x1, y1, x2, y2].every(Number.isFinite)) return;
+            if (y1 === y2 && x1 !== x2) hCount += 1;
+            else if (x1 === x2 && y1 !== y2) vCount += 1;
+            boxes.push({
+                x1: Math.min(x1, x2) - 8, y1: Math.min(y1, y2) - 8,
+                x2: Math.max(x1, x2) + 8, y2: Math.max(y1, y2) + 8
+            });
+        });
+        let overlapCount = 0;
+        for (let i = 0; i < boxes.length; i++) {
+            for (let j = i + 1; j < boxes.length; j++) {
+                const a = boxes[i];
+                const b = boxes[j];
+                if (a.x1 < b.x2 && a.x2 > b.x1 && a.y1 < b.y2 && a.y2 > b.y1) overlapCount += 1;
+            }
+        }
+        const width = Number.isFinite(maxX - minX) && maxX >= minX ? Math.round(maxX - minX) : 0;
+        const height = Number.isFinite(maxY - minY) && maxY >= minY ? Math.round(maxY - minY) : 0;
+        const componentCount = hCount + vCount;
+        if (componentCount >= 4 && overlapCount > 0) {
+            issues.push(`布局问题：检测到 ${overlapCount} 处元件位置重叠，请调整坐标或朝向`);
+        }
+        if (componentCount >= 4 && vCount === 0) {
+            issues.push('布局问题：所有元件都是横向排列，没有竖向元件，请按支路方向混合使用竖向和横向元件');
+        }
+        if (componentCount >= 6 && width > 0 && height > 0 && (width / height > 5 || height / width > 5)) {
+            issues.push(`布局警告：画布过于狭长（约 ${width}×${height}），建议重排元件让比例更均衡`);
+        }
+        return {
+            hCount, vCount, overlapCount, width, height,
+            wireSegments, wireLength: Math.round(wireLength),
+            summary: `横向元件 ${hCount} / 竖向元件 ${vCount}，画布约 ${width}×${height}，元件重叠 ${overlapCount} 处，导线 ${wireSegments} 段`,
+            issues
+        };
+    }
+
     function auditCircuitResult(result) {
         const issues = [];
         const warnings = (result?.warnings || []).map(item => String(item)).filter(Boolean);
@@ -2191,10 +2262,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const warnings = (result.warnings || []).filter(Boolean).join('；');
         const componentCount = Number.isFinite(result.componentCount) ? result.componentCount : (result.readings || []).length;
         const netCount = Number.isFinite(result.netCount) ? result.netCount : 0;
+        const layoutInfo = summarizeCircuitLayout(result);
         const summary = `已搭建「${result.title || 'Agentmaster 电路'}」：${componentCount} 个元件 / ${netCount} 个网络，仿真已运行。`;
-        const issues = auditCircuitResult(result);
-        const issueText = issues.length ? `电路校验问题：\n${issues.map(item => `- ${item}`).join('\n')}` : '';
-        return ok([summary, warnings ? `提示：${warnings}` : '', issueText, readings].filter(Boolean).join('\n'), args.reason, {
+        const issues = auditCircuitResult(result).concat(layoutInfo.issues);
+        const issueText = issues.length ? `电路/布局校验问题：\n${issues.map(item => `- ${item}`).join('\n')}` : '';
+        return ok([summary, `布局自检：${layoutInfo.summary}。`, warnings ? `提示：${warnings}` : '', issueText, readings].filter(Boolean).join('\n'), args.reason, {
             success: issues.length === 0,
             mustRepair: issues.length > 0
         });
@@ -2208,7 +2280,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!result || result.ok === false) throw new Error(result?.message || '电路读取失败');
         const netlist = String(result.netlist || '');
         const readings = formatCircuitReadings(result.readings);
-        const header = `当前电路「${result.title || '未命名'}」${result.running ? '，仿真运行中' : '，仿真已暂停'}（${netlist.split('\n').filter(Boolean).length} 行网表）：`;
+        const layoutInfo = summarizeCircuitLayout(result);
+        const header = `当前电路「${result.title || '未命名'}」${result.running ? '，仿真运行中' : '，仿真已暂停'}（${netlist.split('\n').filter(Boolean).length} 行网表）：\n布局自检：${layoutInfo.summary}。`;
         return ok(`${header}\n\`\`\`circuitjs\n${netlist.slice(0, 8000)}\n\`\`\`\n${readings}`, args.reason);
     }
 
