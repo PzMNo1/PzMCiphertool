@@ -95,6 +95,12 @@
 - 修复：extractInlineActions 新增代码块兜底解析：fenced ```circuitjs / ```netlist 或任何看起来像 `$ 1 ...` CircuitJS 网表的代码块，以及 `<circuitjs>/<circuit_netlist>/<netlist>` 块、包含 components 数组的 JSON 块，都会自动转成 ui_action build_circuit 并执行；提示词同步明确不要只打印代码。
 - 亲自 E2E 测试（Playwright 真实 v47 页面 + mock 模型流）：模型第一轮只返回 fenced ```circuitjs 网表（不调用工具），harness 自动提取并调用 build_circuit，页面 history 看到 LED 电路“仿真已运行”，第二轮给出最终说明；无 JS 错误。
 
+## 20261217 v48：circuit_preview ASCII 空间预览 + 去掉强制轮数引导
+
+- 用户问“agent/模型看不到电路长什么样吗”：确认此前模型只能读网表/读数/布局指标，看不到渲染画布；新增 ui_action `circuit_preview`，把当前 CircuitJS 网表渲染成 78×30 ASCII 空间图（导线、元件符号/位置、空白区域、画布尺寸、图例），同时返回布局自检；提示词明确画布图像不可见，布局问题时可调用 circuit_preview 查看空间结构再重排。
+- 去掉 v46 的 ACT NOW 强制注入和“最多 1-2 次查询”提示，改为模型按需查询、自主决定何时 build_circuit/预览/再迭代；MAX_TOOL_STEPS=10 仅作安全上限，不再强制轮数。
+- E2E 验证（真实 v48 页面 + mock 3 步流 build_circuit → circuit_preview → final）：history 出现 ASCII 电路预览、布局自检、元件位置，最终完成；无 JS 错误。
+
 ## Before / After
 
 同一 8 支路冰箱温控测试电路（15 个以上元件，单 12V 电源），同一 390×844 手机视口，由线上 electronicLabBuildCircuit 渲染：
