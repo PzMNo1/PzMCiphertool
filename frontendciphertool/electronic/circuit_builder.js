@@ -417,6 +417,124 @@
   }
 
 
+
+  function routeNetsWithTrunks(body, nets, netTerminals, groundNet, anchors) {
+    function key(x, y) { return x + ',' + y; }
+    var occupiedVertices = Object.create(null);
+    var occupiedSegments = [];
+    var netIds = Object.create(null);
+    nets.forEach(function (net, idx) { netIds[net] = idx; });
+    nets.forEach(function (net) {
+      (netTerminals[net] || []).forEach(function (pt) {
+        var k = key(pt.x, pt.y);
+        if (occupiedVertices[k] !== undefined && occupiedVertices[k] !== net) {
+          throw new Error('布线失败：不同网络的端点坐标重合于 (' + pt.x + ',' + pt.y + ')');
+        }
+        occupiedVertices[k] = net;
+      });
+    });
+    var wireLines = [];
+    var maxUsedX = 0;
+    var maxUsedY = 0;
+    var offsets = [0, 16, -16, 32, -32, 48, -48, 64, -64, 80, -80, 96, -96, 112, -112, 128, -128, 160, -160, 192, -192, 224, -224, 256, -256, 320, -320, 384, -384];
+    function overlap1D(a1, a2, b1, b2) {
+      return Math.max(Math.min(a1, a2), Math.min(b1, b2)) < Math.min(Math.max(a1, a2), Math.max(b1, b2));
+    }
+    function pointOnSegmentInterior(x, y, seg) {
+      if (seg.y1 === seg.y2 && y === seg.y1) return x > Math.min(seg.x1, seg.x2) && x < Math.max(seg.x1, seg.x2);
+      if (seg.x1 === seg.x2 && x === seg.x1) return y > Math.min(seg.y1, seg.y2) && y < Math.max(seg.y1, seg.y2);
+      return false;
+    }
+    for (var ni = 0; ni < nets.length; ni++) {
+      var net = nets[ni];
+      var rawTerms = netTerminals[net] || [];
+      var seen = Object.create(null);
+      var terminals = [];
+      rawTerms.forEach(function (pt) {
+        var k = key(pt.x, pt.y);
+        if (seen[k]) return;
+        seen[k] = true;
+        terminals.push({ x: pt.x, y: pt.y });
+      });
+      if (terminals.length < 2) continue;
+      var xs = terminals.map(function (pt) { return pt.x; });
+      var ys = terminals.map(function (pt) { return pt.y; });
+      var minTx = Math.min.apply(null, xs), maxTx = Math.max.apply(null, xs);
+      var minTy = Math.min.apply(null, ys), maxTy = Math.max.apply(null, ys);
+      var anchor = anchors && anchors[net];
+      var baseX = anchor ? anchor.x : Math.round((minTx + maxTx) / 32) * 16;
+      var baseY = anchor ? anchor.y : Math.round((minTy + maxTy) / 32) * 16;
+      var horizontalTrunk = (maxTx - minTx) >= (maxTy - minTy);
+      var foundSegs = null, foundTrunk = null, foundEnds = null;
+      for (var oi = 0; oi < offsets.length && !foundSegs; oi++) {
+        var off = offsets[oi];
+        var segs = [];
+        var ends = [];
+        function addSeg(x1, y1, x2, y2) {
+          if (x1 === x2 && y1 === y2) return;
+          segs.push({ x1: x1, y1: y1, x2: x2, y2: y2 });
+          ends.push({ x: x1, y: y1 }, { x: x2, y: y2 });
+        }
+        if (horizontalTrunk) {
+          var trunkY = baseY + off;
+          var groupsByX = Object.create(null);
+          terminals.forEach(function (pt) {
+            if (!groupsByX[pt.x]) groupsByX[pt.x] = [];
+            groupsByX[pt.x].push(pt.y);
+          });
+          Object.keys(groupsByX).forEach(function (xKey) {
+            var x = Number(xKey);
+            var values = uniqueSorted(groupsByX[xKey].concat([trunkY]));
+            for (var i = 0; i < values.length - 1; i++) addSeg(x, values[i], x, values[i + 1]);
+          });
+          var tapXs = uniqueSorted(xs);
+          for (var j = 0; j < tapXs.length - 1; j++) addSeg(tapXs[j], trunkY, tapXs[j + 1], trunkY);
+        } else {
+          var trunkX = baseX + off;
+          var groupsByY = Object.create(null);
+          terminals.forEach(function (pt) {
+            if (!groupsByY[pt.y]) groupsByY[pt.y] = [];
+            groupsByY[pt.y].push(pt.x);
+          });
+          Object.keys(groupsByY).forEach(function (yKey) {
+            var y = Number(yKey);
+            var values = uniqueSorted(groupsByY[yKey].concat([trunkX]));
+            for (var i = 0; i < values.length - 1; i++) addSeg(values[i], y, values[i + 1], y);
+          });
+          var tapYs = uniqueSorted(ys);
+          for (var j = 0; j < tapYs.length - 1; j++) addSeg(trunkX, tapYs[j], trunkX, tapYs[j + 1]);
+        }
+        var ok = true;
+        for (var ei = 0; ei < ends.length && ok; ei++) {
+          var ep = ends[ei];
+          var vOwner = occupiedVertices[key(ep.x, ep.y)];
+          if (vOwner !== undefined && vOwner !== net) { ok = false; break; }
+        }
+        // Collinear overlap without shared endpoints is electrically separate in CircuitJS;
+        // allow it as a last-resort aesthetic trade-off to keep trunks straight.
+
+        if (ok) {
+          foundSegs = segs;
+          foundTrunk = horizontalTrunk ? { y: trunkY } : { x: trunkX };
+          foundEnds = ends;
+          break;
+        }
+      }
+      if (!foundSegs) return null;
+      foundSegs.forEach(function (seg) {
+        wireLines.push('w ' + seg.x1 + ' ' + seg.y1 + ' ' + seg.x2 + ' ' + seg.y2 + ' 0');
+        occupiedSegments.push({ x1: seg.x1, y1: seg.y1, x2: seg.x2, y2: seg.y2, net: net });
+        maxUsedX = Math.max(maxUsedX, seg.x1, seg.x2);
+        maxUsedY = Math.max(maxUsedY, seg.y1, seg.y2);
+      });
+      foundEnds.forEach(function (ep) {
+        if (occupiedVertices[key(ep.x, ep.y)] === undefined) occupiedVertices[key(ep.x, ep.y)] = net;
+      });
+    }
+    wireLines.forEach(function (line) { body.push(line); });
+    return { maxX: maxUsedX, maxY: maxUsedY };
+  }
+
   function routeNetsWithGrid(body, nets, netTerminals, componentSegments, groundNet) {
     var GRID = 8;
     var allPoints = [];
@@ -961,7 +1079,10 @@
       return [{ x: rec.postFrom.x, y: rec.postFrom.y }, { x: rec.postTo.x, y: rec.postTo.y }];
     });
     if (source) genericSegments.push([{ x: 64, y: TOP_Y }, { x: 64, y: TOP_Y + 64 }]);
-    var genericGrid = routeNetsWithGrid(body, nets, netTerminals, genericSegments, groundNet);
+    var genericGrid = routeNetsWithTrunks(body, nets, netTerminals, groundNet, netPos);
+    if (!genericGrid) {
+      genericGrid = routeNetsWithGrid(body, nets, netTerminals, genericSegments, groundNet);
+    }
     body.push('g ' + groundX + ' ' + groundY + ' ' + groundX + ' ' + (groundY + 32) + ' 0');
 
     var boundsMaxX = 0;
@@ -1106,7 +1227,10 @@
     var explicitSegments = placed.map(function (rec) {
       return [{ x: rec.postFrom.x, y: rec.postFrom.y }, { x: rec.postTo.x, y: rec.postTo.y }];
     });
-    var explicitGrid = routeNetsWithGrid(body, nets, netTerminals, explicitSegments, groundNet);
+    var explicitGrid = routeNetsWithTrunks(body, nets, netTerminals, groundNet, anchors);
+    if (!explicitGrid) {
+      explicitGrid = routeNetsWithGrid(body, nets, netTerminals, explicitSegments, groundNet);
+    }
     boundaryMaxX = Math.max(boundaryMaxX, explicitGrid.maxX);
     boundaryMaxY = Math.max(boundaryMaxY, explicitGrid.maxY);
     body.push('g ' + groundPoint.x + ' ' + groundPoint.y + ' ' + groundPoint.x + ' ' + (groundPoint.y + 32) + ' 0');

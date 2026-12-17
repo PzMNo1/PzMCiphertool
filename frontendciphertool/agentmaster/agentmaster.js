@@ -109,7 +109,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 'Never invent action names. Use switch_submodule for cipher tabs, switch_contact_submodule for 联系我们 subpages, open_logic_puzzle for logic puzzles such as 数独/Sudoku, open_space_puzzle for space puzzles such as Skewb, set_value for filling inputs, and click for ordinary buttons.',
                 'Use generate_world when the user asks to create or generate a 3D world / scene / environment with the world model (世界模型, Marble, 世界生成, 生成场景, 文生世界). Put the scene description in the "prompt" argument. Set "confirm" to true to only fill the description and wait for the user to press 生成世界; omit it and the generation starts immediately.',
                 'Use build_circuit to build or replace the circuit in 电子实验室 → 电路模拟; call the tool to apply the circuit rather than only printing code. The tool accepts either a structured spec (auto-laid out by default, or supply optional x,y center pixel coordinates on the 16px grid and orientation horizontal/vertical for your own placement; wires are auto-routed) or a complete raw CircuitJS netlist with format:"circuitjs" and netlist (or value) when you want full control of schematic placement and wiring. Choose the option that gives the best circuit for the request. Supported structured types: dc_source, ac_source, square_source, triangle_source, sawtooth_source, resistor, capacitor, inductor, diode, led, switch, current_source, wire, ground. For switch use state:"closed" or state:"open"; values accept SI suffixes (1k, 4.7k, 100nF, 10mH, 5V, 2mA); for LED/diode from=anode, to=cathode; for sources from=positive, to=negative. The tool runs the simulation by default (pass run:false to keep it paused) and returns live readings plus layout self-check stats as feedback, not as hard requirements. Schematic style reference: source vertical on the left, ground at bottom, aligned parallel branches, mix horizontal/vertical components by branch direction, clear spacing, orthogonal wires with few crossings.',
-                'CircuitJS also has a rich component/chip set and a built-in template library. Use list_circuit_templates to browse/search circuit templates (555 timers, op-amps, logic families, counters, ADC/DAC, relays, transformers, motors, filters, etc.), read_circuit_template to read a template netlist, and circuit_components to inspect raw element tags and examples. Do not limit designs to the structured types: for chips or complex blocks, adapt templates or use raw CircuitJS elements with format:"circuitjs"; a template netlist can be imported directly or used as a syntax/layout reference.',
+                'CircuitJS has a rich component/chip set and a built-in template library. Use list_circuit_templates to browse/search templates (555 timers, op-amps, logic families, counters, ADC/DAC, relays, transformers, motors, filters, etc.), read_circuit_template to read a template netlist, and circuit_components to inspect raw element tags/examples. For nontrivial designs, actively consider real chips/IC blocks/templates instead of defaulting to only resistors, capacitors and LEDs; you may adapt a template or pass template:"555square.txt" directly to build_circuit (or use raw CircuitJS elements with format:"circuitjs"). A clean, readable schematic is part of every circuit deliverable: plan component placement and wiring deliberately (aligned rows/columns, vertical source on the left, ground at bottom, mixed horizontal/vertical components by branch direction, clear spacing, few crossing wires); for nontrivial circuits prefer raw netlist or structured x/y coordinates over relying on tangled auto-layout, then inspect readings/layout feedback and refine.',
 'Use read_circuit to inspect the circuit currently shown in 电路模拟, run_circuit to start it, and stop_circuit to pause it. When the user asks to design a circuit, produce the complete component list in one build_circuit call instead of narrating steps.',
                 'For switch components use state:"closed" or state:"open" (or closed:true/false); do not use value:"closed" for switches. If a tool reports an unsupported value, correct the component fields and call build_circuit again.',
                 'Use edit_pcb_code to write or replace the TSX code in 电子实验室 → 电路板布局 left panel. Put the complete main.tsx in "value" and keep run=true (default) so the engine re-renders. The action opens the section and expands the code sidebar automatically.',
@@ -232,7 +232,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     },
                     template: {
                         type: 'string',
-                        description: 'Template filename for read_circuit_template, e.g. 555square.txt (title or filename both accepted).'
+                        description: 'CircuitJS template filename or title for read_circuit_template or build_circuit (e.g. 555square.txt); build_circuit imports it as a raw CircuitJS netlist.'
                     },
                     query: {
                         type: 'string',
@@ -2265,9 +2265,16 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function buildCircuit(args = {}) {
-        const spec = parseCircuitSpec(args);
-        if (!spec) throw new Error('build_circuit requires a complete CircuitJS netlist in netlist (or value) with format circuitjs');
+        let spec;
         let format = args.format;
+        if (args.template) {
+            const tpl = await resolveCircuitTemplate(args.template);
+            spec = { netlist: tpl.text, title: args.title || tpl.title };
+            format = 'circuitjs';
+        } else {
+            spec = parseCircuitSpec(args);
+        }
+        if (!spec) throw new Error('build_circuit requires a complete CircuitJS netlist in netlist (or value) with format circuitjs');
         if (!format && typeof spec === 'string' && /^\s*\$/.test(spec)) {
             format = 'circuitjs';
         }
@@ -2353,10 +2360,10 @@ document.addEventListener('DOMContentLoaded', () => {
         return ok(`找到 ${matches.length} 个 CircuitJS 模板（显示 ${shown.length} 个）：\n${lines}${matches.length > shown.length ? `\n…还有 ${matches.length - shown.length} 个，可加更具体关键词或 category` : ''}\n用 read_circuit_template 传 template（例如 "${shown[0].file}"）读取完整网表；可直接用 build_circuit format:"circuitjs" 导入，或作为结构/语法/布局参考。`, args.reason);
     }
 
-    async function readCircuitTemplate(args = {}) {
+    async function resolveCircuitTemplate(nameOrTitle) {
         const library = await loadCircuitLibrary();
-        let name = String(args.template ?? args.file ?? args.name ?? args.value ?? args.target ?? '').trim();
-        if (!name) throw new Error('read_circuit_template 需要 template 参数（如 555square.txt 或模板标题）');
+        let name = String(nameOrTitle ?? '').trim();
+        if (!name) throw new Error('需要 template 参数（如 555square.txt 或模板标题）');
         if (!/\.txt$/i.test(name)) name += '.txt';
         if (!/^[A-Za-z0-9._-]+\.txt$/.test(name)) {
             const lower = name.toLowerCase();
@@ -2379,9 +2386,14 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         if (!response.ok) throw new Error('未找到模板 ' + name + '（HTTP ' + response.status + '），请先用 list_circuit_templates 搜索');
         const text = await response.text();
-        const lineCount = text.split(/\r?\n/).filter(line => line.trim()).length;
-        const body = text.length > 16000 ? text.slice(0, 16000) + '\n…（模板较长，已截断）' : text;
-        return ok(`CircuitJS 模板「${known ? known.title : name}」［${known ? known.category : '模板'}］（${name}，${lineCount} 行）：\n\`\`\`circuitjs\n${body}\n\`\`\`\n可原样用 build_circuit（format:"circuitjs"，netlist 或 value 传入）导入，保留其元件、参数和布线；也可以基于它改参数或增减元件。`, args.reason);
+        return { name, title: known ? known.title : name, category: known ? known.category : '模板', text };
+    }
+
+    async function readCircuitTemplate(args = {}) {
+        const tpl = await resolveCircuitTemplate(args.template ?? args.file ?? args.name ?? args.value ?? args.target ?? '');
+        const lineCount = tpl.text.split(/\r?\n/).filter(line => line.trim()).length;
+        const body = tpl.text.length > 16000 ? tpl.text.slice(0, 16000) + '\n…（模板较长，已截断）' : tpl.text;
+        return ok(`CircuitJS 模板「${tpl.title}」［${tpl.category}］（${tpl.name}，${lineCount} 行）：\n\`\`\`circuitjs\n${body}\n\`\`\`\n可原样用 build_circuit（format:"circuitjs"，netlist 或 value 传入；也可直接传 template:"${tpl.name}"）导入，保留其元件、参数和布线；也可以基于它改参数或增减元件。`, args.reason);
     }
 
     async function circuitComponents(args = {}) {

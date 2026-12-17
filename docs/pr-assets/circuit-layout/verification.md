@@ -44,6 +44,12 @@
 - Agentmaster 新增 ui_action：`list_circuit_templates`（按 query/category 搜索模板）、`read_circuit_template`（读取模板网表，可直接用 build_circuit format:"circuitjs" 导入或改绘）、`circuit_components`（查看原始元件标签、计数与示例）。系统提示同步说明可突破 14 种结构化元件类型，使用 CircuitJS 全部元件/芯片与模板库；不强制路径。
 - 公网确认 `circuit-library.json` 与模板文件可读取，agentmaster.js?v=... 包含新 actions，无语法错误。
 
+## 20261217 v40：默认整洁干线布局 + 模板直传 + 布局/元件使用要求
+
+- 自动布线从网格 BFS 升级为带冲突检测的干线/支路布线（优先长直线正交干线，冲突时尝试偏移通道，最后才回退网格兜底）；密集 34 元件控制板导线从 190 段短折线降到 102 段干线式布线，运行正常。
+- build_circuit 支持直接传 template（如 template:"555square.txt"），从 CircuitJS 模板库读取并导入；提示词明确把清晰可读布局与合理使用真实芯片/IC/模板作为每次电路交付的默认要求，不再把美观当成可选模式。
+- 保留结构化、显式坐标、原始网表/模板三条路径，不强制特定路径。
+
 ## Before / After
 
 同一 8 支路冰箱温控测试电路（15 个以上元件，单 12V 电源），同一 390×844 手机视口，由线上 electronicLabBuildCircuit 渲染：
