@@ -1067,13 +1067,28 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (AGENT_MODEL) payload.model = AGENT_MODEL;
                 if (tools.length) payload.tools = tools;
 
-                const res = await fetch(AGENT_API_URL, {
-                    method: 'POST',
-                    headers: buildUsageHeaders(),
-                    body: JSON.stringify(payload)
-                });
+                const requestController = new AbortController();
+                const requestTimer = setTimeout(() => requestController.abort(), 120000);
+                let res;
+                try {
+                    res = await fetch(AGENT_API_URL, {
+                        method: 'POST',
+                        headers: buildUsageHeaders(),
+                        body: JSON.stringify(payload),
+                        signal: requestController.signal
+                    });
+                } catch (fetchError) {
+                    clearTimeout(requestTimer);
+                    if (requestController.signal.aborted) {
+                        addMsg('ai', '**[Timeout]** 模型请求超时（120 秒），请稍后重试。');
+                        rememberAssistant('上一轮模型请求超时（120 秒）。');
+                        return;
+                    }
+                    throw fetchError;
+                }
 
                 if (!res.ok) {
+                    clearTimeout(requestTimer);
                     const errorText = await res.text().catch(() => '');
                     const detail = errorText ? `\n\n${errorText.slice(0, 500)}` : '';
                     addMsg('ai', `**[Error]** API request failed: ${res.status}${detail}`);
@@ -1081,7 +1096,13 @@ document.addEventListener('DOMContentLoaded', () => {
                     return;
                 }
 
-                const { reply, reasoning, toolCalls, inlineActions, msgEl } = await readStream(res, canUseTools);
+                let streamResult;
+                try {
+                    streamResult = await readStream(res, canUseTools);
+                } finally {
+                    clearTimeout(requestTimer);
+                }
+                const { reply, reasoning, toolCalls, inlineActions, msgEl } = streamResult;
                 const activeToolCalls = canUseTools ? toolCalls : [];
                 const activeInlineActions = canUseTools ? inlineActions : [];
                 const hasActions = activeToolCalls.length > 0 || activeInlineActions.length > 0;
@@ -1174,8 +1195,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 rememberAssistant(fallback);
             }
         } catch (err) {
-            addMsg('ai', `**[Network Error]** ${err.message}`);
-            rememberAssistant(`上一轮请求网络异常：${err.message}`);
+            const timeout = err?.name === 'AbortError' || /abort/i.test(String(err?.message || ''));
+            addMsg('ai', timeout ? '**[Timeout]** 模型请求超时或中断，请稍后重试。' : `**[Network Error]** ${err.message}`);
+            rememberAssistant(timeout ? '上一轮请求超时或被中断。' : `上一轮请求网络异常：${err.message}`);
         }
     }
 
@@ -1734,7 +1756,7 @@ document.addEventListener('DOMContentLoaded', () => {
             },
             { role: 'user', content: userText }
         ];
-        const loader = showLoading();
+        const loader = showLoading('正在整理知识回答…');
         try {
             const payload = { messages: followupMessages, stream: true };
             if (AGENT_MODEL) payload.model = AGENT_MODEL;
@@ -3730,8 +3752,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (hasExplicitOperationIntent(raw, normalized)) return false;
         if (/^(?:你好|您好|hi|hello|hey|谢谢|多谢|再见|晚安|早上好|晚上好)[!！。,.，\s]*$/i.test(raw)) return false;
         if (/^(?:写|帮我写|生成|画|翻译|润色|续写|总结一下这|把这段)/.test(raw)) return false;
-        if (isLikelyAnswerOnlyRequest(raw, normalized)) return true;
-        return /^[\u4e00-\u9fffA-Za-z0-9][\u4e00-\u9fffA-Za-z0-9 .·+\-]{1,40}$/.test(raw);
+        return isLikelyAnswerOnlyRequest(raw, normalized);
     }
 
     function isLikelyAnswerOnlyRequest(raw, normalized) {

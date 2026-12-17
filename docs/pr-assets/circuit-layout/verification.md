@@ -62,6 +62,12 @@
 - 系统提示明确“模型自己拥有原理图布局”：紧凑对齐、无大面积空白/长跨线；构建后先看布局自检指标，必要时 read_circuit 检查当前网表再重排，不强加硬编码压缩或单一布局。
 - 线上确认 modules.js?v=20261216-42 生效。
 
+## 20261217 v43：定位“修了又回到旧问题”的根因（旧版 agentmaster.js 缓存）
+
+- 根因：`index.html` 中 `agentmaster/agentmaster.js?v=20261208-04` 的缓存参数自 12 月 8 日以来从未更新；后续所有 Agentmaster 修复（v41 后续对话识别、v42 布局诊断）都只更新了文件内容和 modules.js 版本，浏览器/WebView 仍加载旧版 agentmaster.js，因此表现为“A bug → B bug → 又回到 A bug”。
+- 修复：`index.html` 增加单一 `window.CIPHERTOOL_ASSET_VERSION` 常量，modules.js 与 agentmaster.js 统一通过该版本号动态加载，资源版本升级不会再遗漏 agentmaster 缓存参数；公网实测页面加载 `modules.js?v=20261216-43` 与 `agentmaster.js?v=20261216-43`，无 JS 异常。
+- 同时从根上收紧第二轮卡死链路：世界知识检索不再把任意短中文句当作知识问答（只对明确知识/提问意图触发），操作上下文跟进继续走 Agent 工具流程；主模型请求加 120 秒超时（AbortController），超时清 loading 并报错。
+
 ## Before / After
 
 同一 8 支路冰箱温控测试电路（15 个以上元件，单 12V 电源），同一 390×844 手机视口，由线上 electronicLabBuildCircuit 渲染：
