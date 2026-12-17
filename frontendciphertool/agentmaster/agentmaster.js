@@ -109,7 +109,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 'Never invent action names. Use switch_submodule for cipher tabs, switch_contact_submodule for 联系我们 subpages, open_logic_puzzle for logic puzzles such as 数独/Sudoku, open_space_puzzle for space puzzles such as Skewb, set_value for filling inputs, and click for ordinary buttons.',
                 'Use generate_world when the user asks to create or generate a 3D world / scene / environment with the world model (世界模型, Marble, 世界生成, 生成场景, 文生世界). Put the scene description in the "prompt" argument. Set "confirm" to true to only fill the description and wait for the user to press 生成世界; omit it and the generation starts immediately.',
                 'Use build_circuit to build or replace the circuit in 电子实验室 → 电路模拟; call the tool to apply the circuit rather than only printing code. The tool accepts either a structured spec (auto-laid out by default, or supply optional x,y center pixel coordinates on the 16px grid and orientation horizontal/vertical for your own placement; wires are auto-routed) or a complete raw CircuitJS netlist with format:"circuitjs" and netlist (or value) when you want full control of schematic placement and wiring. Choose the option that gives the best circuit for the request. Supported structured types: dc_source, ac_source, square_source, triangle_source, sawtooth_source, resistor, capacitor, inductor, diode, led, switch, current_source, wire, ground. For switch use state:"closed" or state:"open"; values accept SI suffixes (1k, 4.7k, 100nF, 10mH, 5V, 2mA); for LED/diode from=anode, to=cathode; for sources from=positive, to=negative. The tool runs the simulation by default (pass run:false to keep it paused) and returns live readings plus layout self-check stats as feedback, not as hard requirements. Schematic style reference: source vertical on the left, ground at bottom, aligned parallel branches, mix horizontal/vertical components by branch direction, clear spacing, orthogonal wires with few crossings.',
-                'CircuitJS has a rich component/chip set and a built-in template library. Use list_circuit_templates to browse/search templates (555 timers, op-amps, logic families, counters, ADC/DAC, relays, transformers, motors, filters, etc.), read_circuit_template to read a template netlist, and circuit_components to inspect raw element tags/examples. For nontrivial designs, actively consider real chips/IC blocks/templates instead of defaulting to only resistors, capacitors and LEDs; you may adapt a template or pass template:"555square.txt" directly to build_circuit (or use raw CircuitJS elements with format:"circuitjs"). A clean, readable schematic is part of every circuit deliverable: plan component placement and wiring deliberately (aligned rows/columns, vertical source on the left, ground at bottom, mixed horizontal/vertical components by branch direction, clear spacing, few crossing wires); for nontrivial circuits prefer raw netlist or structured x/y coordinates over relying on tangled auto-layout, then inspect readings/layout feedback and refine.',
+                'CircuitJS has a rich component/chip set and a built-in template library. Use list_circuit_templates to browse/search templates (555 timers, op-amps, logic families, counters, ADC/DAC, relays, transformers, motors, filters, etc.), read_circuit_template to read a template netlist, and circuit_components to inspect raw element tags/examples. For nontrivial designs, actively consider real chips/IC blocks/templates instead of defaulting to only resistors, capacitors and LEDs; you may adapt a template or pass template:"555square.txt" directly to build_circuit (or use raw CircuitJS elements with format:"circuitjs"). You own the schematic layout and a clean, readable schedule is part of every deliverable: plan component placement and wiring deliberately (compact aligned rows/columns, vertical source on the left near the first stage, ground at bottom, mixed horizontal/vertical components by branch direction, clear spacing, few crossing wires, no large empty bands). For nontrivial circuits prefer raw netlist or structured x/y coordinates so you control placement and wiring. After build/read, inspect the layout self-check numbers (canvas, largest horizontal/vertical blank band, overlaps, wire crossings) and use read_circuit to inspect the current netlist before rebuilding if anything looks loose; adjust your layout and regenerate until it is compact and readable.',
 'Use read_circuit to inspect the circuit currently shown in 电路模拟, run_circuit to start it, and stop_circuit to pause it. When the user asks to design a circuit, produce the complete component list in one build_circuit call instead of narrating steps.',
                 'For switch components use state:"closed" or state:"open" (or closed:true/false); do not use value:"closed" for switches. If a tool reports an unsupported value, correct the component fields and call build_circuit again.',
                 'Use edit_pcb_code to write or replace the TSX code in 电子实验室 → 电路板布局 left panel. Put the complete main.tsx in "value" and keep run=true (default) so the engine re-renders. The action opens the section and expands the code sidebar automatically.',
@@ -2185,6 +2185,9 @@ document.addEventListener('DOMContentLoaded', () => {
         let maxX = -Infinity;
         let maxY = -Infinity;
         const boxes = [];
+        const compXs = [];
+        const compYs = [];
+        const wireSegs = [];
         netlist.split('\n').forEach(line => {
             const parts = String(line || '').trim().split(/\s+/);
             const tag = parts[0];
@@ -2204,12 +2207,15 @@ document.addEventListener('DOMContentLoaded', () => {
             if (tag === 'w') {
                 wireSegments += 1;
                 wireLength += Math.abs(x2 - x1) + Math.abs(y2 - y1);
+                if ([x1, y1, x2, y2].every(Number.isFinite)) wireSegs.push({ x1, y1, x2, y2 });
                 return;
             }
             if (!tags.has(tag)) return;
             if (![x1, y1, x2, y2].every(Number.isFinite)) return;
             if (y1 === y2 && x1 !== x2) hCount += 1;
             else if (x1 === x2 && y1 !== y2) vCount += 1;
+            compXs.push(x1, x2);
+            compYs.push(y1, y2);
             boxes.push({
                 x1: Math.min(x1, x2) - 8, y1: Math.min(y1, y2) - 8,
                 x2: Math.max(x1, x2) + 8, y2: Math.max(y1, y2) + 8
@@ -2226,19 +2232,50 @@ document.addEventListener('DOMContentLoaded', () => {
         const width = Number.isFinite(maxX - minX) && maxX >= minX ? Math.round(maxX - minX) : 0;
         const height = Number.isFinite(maxY - minY) && maxY >= minY ? Math.round(maxY - minY) : 0;
         const componentCount = hCount + vCount;
+        let maxXGap = 0, maxXGapFrom = null, maxXGapTo = null;
+        let maxYGap = 0, maxYGapFrom = null, maxYGapTo = null;
+        const sortedXs = Array.from(new Set(compXs)).sort((a, b) => a - b);
+        const sortedYs = Array.from(new Set(compYs)).sort((a, b) => a - b);
+        for (let i = 1; i < sortedXs.length; i++) {
+            const gap = sortedXs[i] - sortedXs[i - 1];
+            if (gap > maxXGap) { maxXGap = gap; maxXGapFrom = sortedXs[i - 1]; maxXGapTo = sortedXs[i]; }
+        }
+        for (let i = 1; i < sortedYs.length; i++) {
+            const gap = sortedYs[i] - sortedYs[i - 1];
+            if (gap > maxYGap) { maxYGap = gap; maxYGapFrom = sortedYs[i - 1]; maxYGapTo = sortedYs[i]; }
+        }
+        let wireCrossings = 0;
+        for (let i = 0; i < wireSegs.length; i++) {
+            const h = wireSegs[i];
+            if (h.y1 !== h.y2) continue;
+            for (let j = 0; j < wireSegs.length; j++) {
+                const v = wireSegs[j];
+                if (v.x1 !== v.x2) continue;
+                const hx1 = Math.min(h.x1, h.x2), hx2 = Math.max(h.x1, h.x2);
+                const vy1 = Math.min(v.y1, v.y2), vy2 = Math.max(v.y1, v.y2);
+                if (v.x1 > hx1 && v.x1 < hx2 && h.y1 > vy1 && h.y1 < vy2) wireCrossings += 1;
+            }
+        }
         if (componentCount >= 4 && overlapCount > 0) {
             issues.push(`布局问题：检测到 ${overlapCount} 处元件位置重叠，请调整坐标或朝向`);
         }
         if (componentCount >= 4 && vCount === 0) {
             issues.push('布局问题：所有元件都是横向排列，没有竖向元件，请按支路方向混合使用竖向和横向元件');
         }
+        if (componentCount >= 4 && maxXGap > 224) {
+            issues.push(`布局过于松散：元件之间最大横向空白带约 ${maxXGap}px（x=${maxXGapFrom}→${maxXGapTo}），请收紧列间距避免大面积空白`);
+        }
+        if (componentCount >= 4 && maxYGap > 224) {
+            issues.push(`布局过于松散：元件之间最大纵向空白带约 ${maxYGap}px（y=${maxYGapFrom}→${maxYGapTo}），请收紧行间距避免大面积空白`);
+        }
         if (componentCount >= 6 && width > 0 && height > 0 && (width / height > 5 || height / width > 5)) {
             issues.push(`布局警告：画布过于狭长（约 ${width}×${height}），建议重排元件让比例更均衡`);
         }
         return {
             hCount, vCount, overlapCount, width, height,
+            maxXGap, maxYGap, wireCrossings,
             wireSegments, wireLength: Math.round(wireLength),
-            summary: `横向元件 ${hCount} / 竖向元件 ${vCount}，画布约 ${width}×${height}，元件重叠 ${overlapCount} 处，导线 ${wireSegments} 段`,
+            summary: `横向元件 ${hCount} / 竖向元件 ${vCount}，画布约 ${width}×${height}，元件重叠 ${overlapCount} 处，导线 ${wireSegments} 段、交叉 ${wireCrossings} 处，最大横向空白带 ${maxXGap}px、纵向空白带 ${maxYGap}px`,
             issues
         };
     }
