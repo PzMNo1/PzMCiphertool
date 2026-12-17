@@ -154,6 +154,12 @@
 - v57：隐藏 `.agent-thinking` 思维链面板（CSS `display:none !important`）；加载文案改为“正在生成…/正在处理结果…/正在整理回答…”。
 - v58：工具结果改为默认折叠的 `<details>`（摘要一行，点击展开），不再把整段读数/网表/代码直接铺在聊天区；保留 textContent 可测试/可展开查看。E2E：build_circuit block led_array_3 后工具结果折叠（toolOpen=false），history 仍包含构建结果，最终完成；无 JS 错误。
 
+## 20261218 v59：推理档位控制（默认关闭思维链）
+
+- 查证 DeepSeek API 文档（https://api-docs.deepseek.com/api/create-chat-completion）：`thinking` 对象 + `reasoning_effort`（none/low/high/max）控制思维链；缺省时 thinking enabled 且默认 effort=high（不是 max）。此前 Agentmaster 未传这些字段，后端 ChatCompletionRequest DTO 也不接收，所以线上实际是默认 high。
+- 后端：ChatCompletionRequest 增加 `thinking` (Map) 与 `@JSONField(name="reasoning_effort") reasoningEffort`；离线 Maven 使用 /tmp/m2repo 构建成功，target/ciphertool-backend-1.0.0.jar 已更新（需重启 ciphertool.service 生效；当前 wxbot 无权限重启 systemd，待管理员/用户重启）。
+- 前端 Agentmaster：payload 默认发送 `thinking:{type:"disabled"}`、`reasoning_effort:"none"`（可用 localStorage/window `AGENTMASTER_REASONING_EFFORT` 设置 off/none/low/high/max），也已加入知识图谱回答请求；公网 mock 验证 v59 请求体确实携带这两个字段。
+
 ## Before / After
 
 同一 8 支路冰箱温控测试电路（15 个以上元件，单 12V 电源），同一 390×844 手机视口，由线上 electronicLabBuildCircuit 渲染：
