@@ -1110,6 +1110,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
 
                 setLoadingLabel('正在执行操作…');
+                lastOperationContextUntil = Date.now() + OPERATION_CONTEXT_MS;
                 const nativeResults = await executeToolCalls(activeToolCalls);
                 const inlineResults = await executeInlineActions(activeInlineActions);
                 const resultObjects = [...nativeResults, ...inlineResults].filter(Boolean);
@@ -1179,9 +1180,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function runKnowledgeGraphRag(userText, { requireEvidence = false } = {}) {
-        const loader = showLoading();
+        const loader = showLoading('正在检索知识库…');
         try {
-            const result = await executeKnowledgeGraphRetrieve({ query: userText, topK: 8 });
+            const result = await Promise.race([
+                executeKnowledgeGraphRetrieve({ query: userText, topK: 8 }),
+                new Promise((_, reject) => setTimeout(() => reject(new Error('知识库检索超时')), 12000))
+            ]);
             loader.remove();
             if (!result.localCount) return false;
             if (!requireEvidence && !result.seeds.length && result.coverage < 0.55) return false;
@@ -3634,11 +3638,36 @@ document.addEventListener('DOMContentLoaded', () => {
         return mobileAgentMedia.matches;
     }
 
+    let lastOperationContextUntil = 0;
+    const OPERATION_CONTEXT_MS = 15 * 60 * 1000;
+
+    function recentOperationContext() {
+        if (Date.now() < lastOperationContextUntil) return true;
+        const recent = messages
+            .filter(message => message.role !== 'system')
+            .slice(-6)
+            .map(message => String(message.content || ''))
+            .join('\n');
+        return /(电子实验室|电路模拟|电路板|原理图|元件|仿真|芯片|模板|PCB|建模实验室|世界模型|工作流|逻辑拼图|数独|魔方|已搭建|已生成|已写入|已修改|已运行|已暂停)/.test(recent);
+    }
+
+    function isContextualOperationFollowup(raw, normalized) {
+        if (!raw) return false;
+        if (!recentOperationContext()) return false;
+        if (raw.length > 120) return false;
+        const knowledgeQuestion = /(解释|是什么|什么意思|含义|定义|用途|原理|为什么|为何|区别|谁|哪|何时|多少|科普|what|why|how|explain)/.test(normalized)
+            && !/(改|加|换|用|优化|美化|复杂|简单|详细|丰富|完善|布局|排版|芯片|模板|再|继续|接着|重|搭|画|生成|运行|停止|调整|补|删|去掉)/.test(normalized);
+        if (knowledgeQuestion) return false;
+        const followupPattern = /(再|更|还|继续|接着|重|改|换|用|加|增加|多|少|删|去掉|补|优化|美化|复杂|简单|详细|丰富|完善|布局|排版|芯片|模板|元件|电路|仿真|运行|停止|搭|画|生成|设计|调整|好看|试试|可以|行|好)/;
+        return raw.length <= 30 || followupPattern.test(raw);
+    }
+
     function shouldAllowAgentTools(text) {
         const raw = String(text || '').trim();
         const normalized = normalizeText(raw);
         if (!normalized) return false;
 
+        if (isContextualOperationFollowup(raw, normalized)) return true;
         if (isLikelyAnswerOnlyRequest(raw, normalized)) return false;
         return hasExplicitOperationIntent(raw, normalized);
     }
@@ -3660,6 +3689,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const normalized = normalizeText(raw);
         if (!normalized || raw.length < 4) return false;
         if (isConversationFollowup(raw)) return false;
+        if (isContextualOperationFollowup(raw, normalized)) return false;
         if (hasExplicitOperationIntent(raw, normalized)) return false;
         if (/^(?:你好|您好|hi|hello|hey|谢谢|多谢|再见|晚安|早上好|晚上好)[!！。,.，\s]*$/i.test(raw)) return false;
         if (/^(?:写|帮我写|生成|画|翻译|润色|续写|总结一下这|把这段)/.test(raw)) return false;
@@ -3707,8 +3737,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function hasExplicitOperationIntent(raw, normalized) {
-        if (isPcbCodingIntent(raw, normalized)) return true;
-        if (isCircuitBuildIntent(raw, normalized)) return true;
+        if (isPcbCodingIntent(raw, normalized)) { lastOperationContextUntil = Date.now() + OPERATION_CONTEXT_MS; return true; }
+        if (isCircuitBuildIntent(raw, normalized)) { lastOperationContextUntil = Date.now() + OPERATION_CONTEXT_MS; return true; }
         if (isIndustrialModelingRequest(raw)) {
             industrialIntentContextUntil = Date.now() + INDUSTRIAL_INTENT_CONTEXT_MS;
             return true;

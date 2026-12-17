@@ -50,6 +50,12 @@
 - build_circuit 支持直接传 template（如 template:"555square.txt"），从 CircuitJS 模板库读取并导入；提示词明确把清晰可读布局与合理使用真实芯片/IC/模板作为每次电路交付的默认要求，不再把美观当成可选模式。
 - 保留结构化、显式坐标、原始网表/模板三条路径，不强制特定路径。
 
+## 20261217 v41：修复电路会话后续指令被误判为知识问答卡死
+
+- 现象：Agentmaster 电路会话里发送“再复杂一些”等短跟进句后卡在“正在运行…”。根因是短句被 `shouldRetrieveWorldKnowledge` 误判为知识问答，进入世界知识检索（默认 loader 文案“正在运行…”）且无超时。
+- 修复：新增 `recentOperationContext` / `isContextualOperationFollowup`，在最近有电子实验室/电路/PCB/建模等操作上下文时，短跟进/调整指令继续走 Agent 工具流程并跳过世界知识检索；知识库检索限制 12 秒超时并改用明确 loader 文案“正在检索知识库…”。
+- 线上确认 v41 生效，语法检查通过。
+
 ## Before / After
 
 同一 8 支路冰箱温控测试电路（15 个以上元件，单 12V 电源），同一 390×844 手机视口，由线上 electronicLabBuildCircuit 渲染：
