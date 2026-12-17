@@ -111,6 +111,13 @@
 
 - 用户反馈 120 秒太久；默认模型请求/流读取超时降为 30 秒（仍可用 window.AGENTMASTER_REQUEST_TIMEOUT_MS 覆盖用于测试/调试），超时即取消 reader、清 loading、显示 Timeout；公网确认 v50 agentmaster.js 加载且默认值为 30000。
 
+## 20261217 v51：不取消活跃生成，仅空闲超时；简化电路提示并参考同行 agent 案例
+
+- 用户指出“取消请求干嘛/我要 agent 搭好的电路”：改为空闲超时（idle watchdog）——模型只要持续流式输出（如 reasoning），30s 空闲计时会随每个 chunk 重置，不会取消活跃请求；仅连续 30s 无数据才 reader.cancel 并提示 Timeout。
+- 调研同行：AnalogCoder（arXiv 2405.14918，AAAI 2025）用训练-free Python 电路代码 + 模拟反馈 + 可复用子电路工具库；AnalogAgent（arXiv 2603.23910）用多智能体 + 自进化记忆沉淀执行反馈；共性是用结构化电路/代码 + 仿真反馈闭环，而不是模型在长上下文里反复浏览模板/长时间抽象规划。
+- 提示词调整：普通电路请求直接用结构化 build_circuit 尽快搭完整可运行电路，再按读数/布局反馈迭代；仅特定芯片/模板需求才查模板库；不要过度工程设计工业级系统或长时间抽象规划；保留 circuit_preview/layout/Template 工具能力但不推着模型反复浏览。
+- 亲自 E2E（真实 v51 页面 + 受控流，测试 idle=1s）：持续 chunk 2.6s 的活跃流正常完成、未被取消；只发开头后卡住的流在 1.045s 超时，loading 清除并显示 Timeout；无 JS 错误。
+
 ## Before / After
 
 同一 8 支路冰箱温控测试电路（15 个以上元件，单 12V 电源），同一 390×844 手机视口，由线上 electronicLabBuildCircuit 渲染：
