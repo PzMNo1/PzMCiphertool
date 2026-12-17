@@ -108,7 +108,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 'Allowed ui_action actions are exactly: navigate_section, switch_submodule, switch_contact_submodule, open_logic_puzzle, open_space_puzzle, set_value, click, search, clear_search, highlight, scroll_to, focus, select_option, press_key, snapshot, batch, generate_world, edit_pcb_code, read_pcb_code, build_circuit, read_circuit, run_circuit, stop_circuit, write_industrial_code, read_industrial_code, run_industrial_code, industrial_status, industrial_reference.',
                 'Never invent action names. Use switch_submodule for cipher tabs, switch_contact_submodule for 联系我们 subpages, open_logic_puzzle for logic puzzles such as 数独/Sudoku, open_space_puzzle for space puzzles such as Skewb, set_value for filling inputs, and click for ordinary buttons.',
                 'Use generate_world when the user asks to create or generate a 3D world / scene / environment with the world model (世界模型, Marble, 世界生成, 生成场景, 文生世界). Put the scene description in the "prompt" argument. Set "confirm" to true to only fill the description and wait for the user to press 生成世界; omit it and the generation starts immediately.',
-                'Use build_circuit to build or replace the circuit in 电子实验室 → 电路模拟. Always author the schematic yourself: pass a complete valid CircuitJS netlist with explicit coordinates, orientation and wire routing in the netlist field (or value) and set format:"circuitjs". The tool imports that netlist as-is; do not use a structured components list / auto-layout for this tool. CircuitJS netlist format: first line starts with "$ 1 5.0E-6 10.0 50 5.0 50"; subsequent element lines like "r x1 y1 x2 y2 0 1000", "c x1 y1 x2 y2 0 1e-6 0", "v x1 y1 x2 y2 0 0 1000 5 0", "w x1 y1 x2 y2 0", "g x y x y+32 0"; coordinates are on a 16px grid. For a professional schematic: place the power source vertically on the left, ground at the bottom, use vertical components in vertical branches and horizontal components in horizontal runs (do not make every component horizontal), align parallel branches evenly, route wires orthogonally with clear spacing, and include component values. Call read_circuit first if you need to inspect the current netlist syntax; inspect returned readings and fix reverse-biased or disconnected parts before answering.',
+                'Use build_circuit to build or replace the circuit in 电子实验室 → 电路模拟, and always execute the tool call (do not just print circuit code/netlist in chat). Preferred: pass a structured circuit spec in the circuit field like {"title":"5V LED 指示灯","components":[{"type":"dc_source","name":"V1","from":"VCC","to":"GND","value":"5V"},{"type":"resistor","name":"R1","from":"VCC","to":"N1","value":"1k"},{"type":"led","name":"D1","from":"N1","to":"GND"}]}. Supported types: dc_source, ac_source, square_source, triangle_source, sawtooth_source, resistor, capacitor, inductor, diode, led, switch, current_source, wire, ground. For switch use state:"closed" or state:"open"; values accept SI suffixes (1k, 4.7k, 100nF, 10mH, 5V, 2mA); for LED/diode use from=anode and to=cathode; for sources use from=positive and to=negative. The tool auto-places the structured spec into a readable schematic mixing horizontal and vertical components, adds a ground when missing, starts the simulation, and returns live readings. Advanced alternative: pass a complete raw CircuitJS netlist with format:"circuitjs" and netlist (or value) if you want explicit coordinate/orientation control. Inspect returned readings and fix reverse-biased or disconnected parts before answering.',
                 'Use read_circuit to inspect the circuit currently shown in 电路模拟, run_circuit to start it, and stop_circuit to pause it. When the user asks to design a circuit, produce the complete component list in one build_circuit call instead of narrating steps.',
                 'For switch components use state:"closed" or state:"open" (or closed:true/false); do not use value:"closed" for switches. If a tool reports an unsupported value, correct the component fields and call build_circuit again.',
                 'Use edit_pcb_code to write or replace the TSX code in 电子实验室 → 电路板布局 left panel. Put the complete main.tsx in "value" and keep run=true (default) so the engine re-renders. The action opens the section and expands the code sidebar automatically.',
@@ -204,10 +204,23 @@ document.addEventListener('DOMContentLoaded', () => {
                         type: 'number',
                         description: 'Optional execution timeout for industrial modeling actions, default 120000 ms.'
                     },
+                    circuit: {
+                        type: 'object',
+                        description: 'Structured circuit spec for build_circuit (auto-laid out by the tool into a readable mixed horizontal/vertical schematic). Shape: {"title":"...","components":[{"type":"dc_source","name":"V1","from":"VCC","to":"GND","value":"5V"},{"type":"resistor","name":"R1","from":"VCC","to":"N1","value":"1k"},{"type":"led","name":"D1","from":"N1","to":"GND"}]}. Types: dc_source, ac_source, square_source, triangle_source, sawtooth_source, resistor, capacitor, inductor, diode, led, switch, current_source, wire, ground. from/to are net names; LED/diode from=anode to=cathode; sources from=positive to=negative. For explicit coordinate/orientation control you may instead pass format=circuitjs with a complete CircuitJS netlist (netlist or value).',
+                        properties: {
+                            title: { type: 'string', description: 'Short circuit title, max 80 characters.' },
+                            components: {
+                                type: 'array',
+                                description: 'Complete component list. Each item needs type plus from/to net names.',
+                                items: { type: 'object' }
+                            }
+                        },
+                        required: ['components']
+                    },
                     format: {
                         type: 'string',
-                        enum: ['circuitjs'],
-                        description: 'For build_circuit: circuitjs — complete raw CircuitJS netlist in netlist/value, imported as-is with your own coordinates, orientation, wires and layout.'
+                        enum: ['spec', 'circuitjs'],
+                        description: 'For build_circuit: spec (default structured circuit, auto-laid out into a mixed horizontal/vertical schematic) or circuitjs (complete raw CircuitJS netlist in netlist/value, imported as-is with your own coordinates, orientation, wires and layout).'
                     },
                     netlist: {
                         type: 'string',
@@ -2139,26 +2152,6 @@ document.addEventListener('DOMContentLoaded', () => {
         warnings.forEach(item => {
             if (/(反向偏置|未连接|悬空|短路|无法解析|不支持|缺少|没有电流)/.test(item)) issues.push(item);
         });
-        const netlist = typeof result?.netlist === 'string' ? result.netlist : '';
-        if (netlist) {
-            let hCount = 0;
-            let vCount = 0;
-            netlist.split('\n').forEach(line => {
-                const parts = String(line || '').trim().split(/\s+/);
-                const tag = parts[0];
-                if (!['v', 'r', 'c', 'l', 'd', '162', '159', 'i'].includes(tag)) return;
-                const x1 = Number(parts[1]);
-                const y1 = Number(parts[2]);
-                const x2 = Number(parts[3]);
-                const y2 = Number(parts[4]);
-                if (![x1, y1, x2, y2].every(Number.isFinite)) return;
-                if (y1 === y2 && x1 !== x2) hCount += 1;
-                else if (x1 === x2 && y1 !== y2) vCount += 1;
-            });
-            if (hCount > 0 && vCount === 0 && (hCount + vCount) >= 4) {
-                issues.push('布局问题：所有元件都是横向排列，没有竖向元件。请重新设计网表坐标与走向，按支路方向混合使用竖向和横向元件，并对齐元件与导线。');
-            }
-        }
         const readings = Array.isArray(result?.readings) ? result.readings : [];
         readings.forEach(item => {
             const name = String(item?.name || '');
@@ -2181,9 +2174,6 @@ document.addEventListener('DOMContentLoaded', () => {
     async function buildCircuit(args = {}) {
         const spec = parseCircuitSpec(args);
         if (!spec) throw new Error('build_circuit requires a complete CircuitJS netlist in netlist (or value) with format circuitjs');
-        if (spec && typeof spec === 'object' && Array.isArray(spec.components) && args.autoLayout !== true) {
-            throw new Error('build_circuit 现在只接受你自行排版的完整 CircuitJS 原始网表（format:"circuitjs"，放在 netlist 或 value）；请自行提供元件坐标、朝向和导线布局');
-        }
         let format = args.format;
         if (!format && typeof spec === 'string' && /^\s*\$/.test(spec)) {
             format = 'circuitjs';
