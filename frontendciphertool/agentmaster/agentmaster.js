@@ -108,7 +108,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 'Allowed ui_action actions are exactly: navigate_section, switch_submodule, switch_contact_submodule, open_logic_puzzle, open_space_puzzle, set_value, click, search, clear_search, highlight, scroll_to, focus, select_option, press_key, snapshot, batch, generate_world, edit_pcb_code, read_pcb_code, build_circuit, read_circuit, run_circuit, stop_circuit, write_industrial_code, read_industrial_code, run_industrial_code, industrial_status, industrial_reference.',
                 'Never invent action names. Use switch_submodule for cipher tabs, switch_contact_submodule for 联系我们 subpages, open_logic_puzzle for logic puzzles such as 数独/Sudoku, open_space_puzzle for space puzzles such as Skewb, set_value for filling inputs, and click for ordinary buttons.',
                 'Use generate_world when the user asks to create or generate a 3D world / scene / environment with the world model (世界模型, Marble, 世界生成, 生成场景, 文生世界). Put the scene description in the "prompt" argument. Set "confirm" to true to only fill the description and wait for the user to press 生成世界; omit it and the generation starts immediately.',
-                'Use build_circuit to build or replace the circuit in 电子实验室 → 电路模拟. Pass a circuit object like {"title":"5V LED 指示灯","components":[{"type":"dc_source","name":"V1","from":"VCC","to":"GND","value":"5V"},{"type":"resistor","name":"R1","from":"VCC","to":"N1","value":"1k"},{"type":"led","name":"D1","from":"N1","to":"GND"}]}. Supported types: dc_source, ac_source, square_source, triangle_source, sawtooth_source, resistor, capacitor, inductor, diode, led, switch, current_source, wire, ground. For switch use state:"closed" or state:"open"; do not put closed/open into value. Values accept SI suffixes (1k, 4.7k, 100nF, 10mH, 5V, 2mA). Net names are arbitrary; for LED/diode use from=anode and to=cathode; for sources use from=positive and to=negative. The tool auto-places components into a clean schematic (vertical power/ground rails with horizontal branches); list components in power-to-ground order, keep each branch path short (at most 5 series components) and parallel branches at most 12, group related branches together, and avoid duplicate or unused branches. It adds a ground when missing, starts the simulation, and returns live readings. Inspect the readings and fix reverse-biased or disconnected parts before answering.',
+                'Use build_circuit to build or replace the circuit in 电子实验室 → 电路模拟. It accepts either a structured circuit spec or a full CircuitJS netlist. Structured spec shape: {"title":"5V LED 指示灯","components":[{"type":"dc_source","name":"V1","from":"VCC","to":"GND","value":"5V"},{"type":"resistor","name":"R1","from":"VCC","to":"N1","value":"1k"},{"type":"led","name":"D1","from":"N1","to":"GND"}]}; supported types: dc_source, ac_source, square_source, triangle_source, sawtooth_source, resistor, capacitor, inductor, diode, led, switch, current_source, wire, ground. Values accept SI suffixes (1k, 4.7k, 100nF, 10mH, 5V, 2mA); for switches use state:"closed"/"open"; for LED/diode from=anode, to=cathode; for sources from=positive, to=negative. The structured spec is auto-placed by the tool. If you want full control of the schematic layout (component coordinates, orientation, wire routing, spacing), pass format:"circuitjs" and put a complete valid CircuitJS netlist in value (or netlist) — the tool imports it as-is without auto-layout; you may call read_circuit first to see the current netlist format and adapt it. The tool adds a ground when missing, starts the simulation, and returns live readings. Inspect the readings and fix reverse-biased or disconnected parts before answering.',
                 'Use read_circuit to inspect the circuit currently shown in 电路模拟, run_circuit to start it, and stop_circuit to pause it. When the user asks to design a circuit, produce the complete component list in one build_circuit call instead of narrating steps.',
                 'For switch components use state:"closed" or state:"open" (or closed:true/false); do not use value:"closed" for switches. If a tool reports an unsupported value, correct the component fields and call build_circuit again.',
                 'Use edit_pcb_code to write or replace the TSX code in 电子实验室 → 电路板布局 left panel. Put the complete main.tsx in "value" and keep run=true (default) so the engine re-renders. The action opens the section and expands the code sidebar automatically.',
@@ -206,7 +206,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     },
                     circuit: {
                         type: 'object',
-                        description: 'Circuit spec for build_circuit. Shape: {"title":"...","components":[{"type":"dc_source","name":"V1","from":"VCC","to":"GND","value":"5V"},{"type":"resistor","name":"R1","from":"VCC","to":"N1","value":"1k"},{"type":"led","name":"D1","from":"N1","to":"GND"}]}. Types: dc_source, ac_source, square_source, triangle_source, sawtooth_source, resistor, capacitor, inductor, diode, led, switch, current_source, wire, ground. from/to are net names; LED/diode from=anode to=cathode; sources from=positive to=negative.',
+                        description: 'Structured circuit spec for build_circuit. Shape: {"title":"...","components":[{"type":"dc_source","name":"V1","from":"VCC","to":"GND","value":"5V"},{"type":"resistor","name":"R1","from":"VCC","to":"N1","value":"1k"},{"type":"led","name":"D1","from":"N1","to":"GND"}]}. Types: dc_source, ac_source, square_source, triangle_source, sawtooth_source, resistor, capacitor, inductor, diode, led, switch, current_source, wire, ground. from/to are net names; LED/diode from=anode to=cathode; sources from=positive to=negative. For custom layout use format=circuitjs and pass a complete CircuitJS netlist (value or netlist) instead.',
                         properties: {
                             title: { type: 'string', description: 'Short circuit title, max 80 characters.' },
                             components: {
@@ -220,7 +220,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     format: {
                         type: 'string',
                         enum: ['spec', 'circuitjs'],
-                        description: 'For build_circuit: spec (default structured circuit) or circuitjs (raw CircuitJS netlist in value).'
+                        description: 'For build_circuit: spec (default structured circuit, auto-laid out) or circuitjs (complete raw CircuitJS netlist in value or netlist, imported as-is with your own coordinates, orientation, wires and layout).'
+                    },
+                    netlist: {
+                        type: 'string',
+                        description: 'Complete raw CircuitJS netlist when format=circuitjs (alternative to value).'
                     },
                     prompt: {
                         type: 'string',
@@ -2165,11 +2169,15 @@ document.addEventListener('DOMContentLoaded', () => {
     async function buildCircuit(args = {}) {
         const spec = parseCircuitSpec(args);
         if (!spec) throw new Error('build_circuit requires a circuit spec in circuit');
+        let format = args.format;
+        if (!format && typeof spec === 'string' && /^\s*\$/.test(spec)) {
+            format = 'circuitjs';
+        }
         await prepareCircuitLab(args.reason);
         const build = await waitForWindowFunction('electronicLabBuildCircuit', 15000);
         if (!build) throw new Error('电子实验室模块未就绪，无法搭建电路');
         const result = await build(spec, {
-            format: args.format,
+            format: format,
             run: args.run !== false,
             reason: args.reason || ''
         });

@@ -4,7 +4,7 @@
 - 本次线上资源版本：`modules.js?v=20261216-30`（加载更新后的 `electronic/circuit_builder.js` 与 `agentmaster/agentmaster.js`）。
 - 修改文件：
   - `electronic/circuit_builder.js`：重写 `branchLayout` 为“左右垂直电源/地轨 + 横向支路逐行排列 + 左侧电源 + 底部回流线 + 右下接地”的标准原理图布局；保持极性与导线端点规则不变，bounds 增加 orientation 标记。8 支路测试从 maxX=1360/maxY=544 改善为 maxX=672/maxY=1120（更适配手机竖屏）。
-  - `agentmaster/agentmaster.js`：build_circuit 系统提示补充：工具会自动布局为垂直电源/地轨 + 横向支路；要求按电源到地顺序列元件、每条支路 ≤5 个串联元件、并联支路 ≤12 条、相关支路相邻分组、避免重复/悬空支路。
+  - `agentmaster/agentmaster.js`：先补充过支路数量/顺序提示约束，随后按用户要求取消这些约束：build_circuit 现在同时支持结构化 spec 自动布局与 `format:"circuitjs"` 完整原始网表（模型自行决定坐标/朝向/导线/排版）；工具 schema 新增 `netlist` 字段并在 `circuit`/`format` 说明中明确两种用法；`buildCircuit` 对以 `$` 开头的原始 CircuitJS 网表自动识别为 circuitjs 格式。
   - `index.html`、`modules.js`：资源版本更新为 `20261216-30`。
   - 线上备份：`live-backup-20261217-circuit-layout/`。
 - 兼容性：仅改动结构化 spec 的自动布局算法与提示文案；非 branch 电路仍走原有总线布局；`format:"circuitjs"` 原始网表路径不变。
@@ -17,6 +17,10 @@
 - After：左右垂直电源/地轨，8 条横向支路从上到下排列，bounds 672×1120，手机端可读性明显提升。
 
 对比图：`before-after-circuit-layout.jpg`（左 Before / 右 After）。
+
+## 后续（20261216-31）
+
+用户要求去掉提示词/工具链约束：已移除“单支路 ≤5 / 并联 ≤12 / 垂直导轨布局”等提示约束；build_circuit 现在可直接接收完整 CircuitJS 原始网表（format:"circuitjs"，value 或 netlist），不再强制自动布局，模型可自行控制坐标、导线、朝向与间距。结构化 spec 仍保留改进后的自动布局。
 
 ## 自动化验证
 
