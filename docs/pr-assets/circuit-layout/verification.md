@@ -101,6 +101,12 @@
 - 去掉 v46 的 ACT NOW 强制注入和“最多 1-2 次查询”提示，改为模型按需查询、自主决定何时 build_circuit/预览/再迭代；MAX_TOOL_STEPS=10 仅作安全上限，不再强制轮数。
 - E2E 验证（真实 v48 页面 + mock 3 步流 build_circuit → circuit_preview → final）：history 出现 ASCII 电路预览、布局自检、元件位置，最终完成；无 JS 错误。
 
+## 20261217 v49：流式推理死循环看门狗
+
+- 现象：模型在复杂请求下长时间输出 reasoning，界面停在“正在推理…”，只依赖 fetch AbortController 在部分 WebView 流式 body 上不足以终止读取。
+- 修复：readStream 增加读取级超时 watchdog（Promise.race reader.read 与超时计时；超时 reader.cancel + 抛“模型响应超时”），与 runSend 的 AbortController 双重兜底；默认 120 秒，可用 window.AGENTMASTER_REQUEST_TIMEOUT_MS 测试覆盖；超时后清 loading、显示 [Timeout] 错误。
+- E2E 验证（真实 v49 页面 + 受控无限 reasoning 流，测试超时设 1.5s）：约 1.85s 时自动取消，history 出现 “[Timeout] 模型请求超时或中断，请稍后重试。”，.agent-loading 消失，无 JS 错误。
+
 ## Before / After
 
 同一 8 支路冰箱温控测试电路（15 个以上元件，单 12V 电源），同一 390×844 手机视口，由线上 electronicLabBuildCircuit 渲染：

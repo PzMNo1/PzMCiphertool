@@ -1065,8 +1065,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (AGENT_MODEL) payload.model = AGENT_MODEL;
                 if (tools.length) payload.tools = tools;
 
+                const requestTimeoutMs = getAgentRequestTimeoutMs();
                 const requestController = new AbortController();
-                const requestTimer = setTimeout(() => requestController.abort(), 120000);
+                const requestTimer = setTimeout(() => requestController.abort(), requestTimeoutMs);
                 let res;
                 try {
                     res = await fetch(AGENT_API_URL, {
@@ -1078,8 +1079,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 } catch (fetchError) {
                     clearTimeout(requestTimer);
                     if (requestController.signal.aborted) {
-                        addMsg('ai', '**[Timeout]** 模型请求超时（120 秒），请稍后重试。');
-                        rememberAssistant('上一轮模型请求超时（120 秒）。');
+                        addMsg('ai', `**[Timeout]** 模型请求超时（${Math.round(requestTimeoutMs / 1000)} 秒），请稍后重试。`);
+                        rememberAssistant(`上一轮模型请求超时（${Math.round(requestTimeoutMs / 1000)} 秒）。`);
                         return;
                     }
                     throw fetchError;
@@ -1196,7 +1197,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 rememberAssistant(fallback);
             }
         } catch (err) {
-            const timeout = err?.name === 'AbortError' || /abort/i.test(String(err?.message || ''));
+            const timeout = err?.name === 'AbortError' || /abort|超时|timeout/i.test(String(err?.message || ''));
             addMsg('ai', timeout ? '**[Timeout]** 模型请求超时或中断，请稍后重试。' : `**[Network Error]** ${err.message}`);
             rememberAssistant(timeout ? '上一轮请求超时或被中断。' : `上一轮请求网络异常：${err.message}`);
         }
@@ -1302,6 +1303,11 @@ document.addEventListener('DOMContentLoaded', () => {
         return [baseMessages[0], guard, ...baseMessages.slice(1)];
     }
 
+    function getAgentRequestTimeoutMs() {
+        const custom = Number(window.AGENTMASTER_REQUEST_TIMEOUT_MS);
+        return Number.isFinite(custom) && custom >= 1000 ? custom : 120000;
+    }
+
     async function readStream(res, allowInlineActions = true) {
         const reader = res.body.getReader();
         const decoder = new TextDecoder();
@@ -1343,8 +1349,30 @@ document.addEventListener('DOMContentLoaded', () => {
             if (done) thinkingEl.dataset.streaming = 'false';
         };
 
+        const readTimeoutMs = getAgentRequestTimeoutMs();
+        const readStartedAt = Date.now();
         while (true) {
-            const { done, value } = await reader.read();
+            const remaining = readTimeoutMs - (Date.now() - readStartedAt);
+            if (remaining <= 0) {
+                try { await reader.cancel(); } catch (error) { /* ignore */ }
+                throw new Error('模型响应超时');
+            }
+            let readTimer = null;
+            let chunk;
+            try {
+                chunk = await Promise.race([
+                    reader.read(),
+                    new Promise((_, reject) => {
+                        readTimer = setTimeout(() => reject(new Error('模型响应超时')), remaining);
+                    })
+                ]);
+            } catch (readError) {
+                try { await reader.cancel(); } catch (error) { /* ignore */ }
+                throw readError;
+            } finally {
+                if (readTimer) clearTimeout(readTimer);
+            }
+            const { done, value } = chunk;
             if (done) break;
             buf += decoder.decode(value, { stream: true });
             const lines = buf.split('\n');
