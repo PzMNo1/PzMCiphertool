@@ -143,6 +143,11 @@
 - 提示词重写为精简行动导向：普通请求直接 build_circuit；标准电路用 circuit_blocks + build_circuit block；成功后直接回答，不额外 read_circuit/circuit_preview/验证，除非用户问布局或结果有错；明确要求避免长内部 deliberation/长思维链与重复验证循环。
 - 调研开源/案例：AnalogCoder (laiyao1/AnalogCoder) / AnalogCoder-Pro (laiyao1/AnalogCoderPro) 结构化电路代码+仿真反馈+子电路库+多模态优化；EEschematic (eelab-dev/EEschematic) 多模态 LLM+Visual CoT 迭代原理图；SPICEPilot (ACADLab/SPICEPilot) PySpice 生成/校验/benchmark；SPICESurfing (fwilson12/SPICESurfing) 多 agent(生成/优化/知识沉淀)+ngspice+自进化记忆；aispice (danieltyukov/aispice) 以元件/网络读改电路、仿真、规格检查、渲染；microcap-mcp 提供 MCP 工具化电路搭建/仿真。共性：结构化电路表示+客观仿真/渲染反馈+可复用块库，不靠长 CoT 猜坐标。
 
+## 20261218 v56：快速模式提示 + 思考面板完成后自动收起
+
+- System prompt 顶部增加 fast/concise 指令：简单电路少规划、一次 build_circuit（或 circuit_blocks block）后直接回答，避免长链思考与重复验证。
+- 流式思考面板在回答完成后自动收起（默认折叠），减少大段思维链占据聊天区域。
+
 ## Before / After
 
 同一 8 支路冰箱温控测试电路（15 个以上元件，单 12V 电源），同一 390×844 手机视口，由线上 electronicLabBuildCircuit 渲染：

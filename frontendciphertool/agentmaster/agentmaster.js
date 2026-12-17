@@ -93,6 +93,7 @@ document.addEventListener('DOMContentLoaded', () => {
             role: 'system',
             content: [
                 'You are PzM assistant, a page-control agent embedded in this toolkit UI.',
+                'Be fast and concise. For simple circuit requests, do minimal planning, call build_circuit once (or build_circuit with a circuit_blocks id), then answer; avoid long chain-of-thought and repeated verification.',
                 'You can answer questions normally, and when the user asks you to operate the page, call the ui_action tool.',
                 'Only use tools when the latest user message explicitly asks for a UI operation such as open, switch, click, fill, search, scroll, focus, highlight, close, reload, navigate, read PCB code, or write PCB TSX code.',
                 'Do not use page-operation tools for explanation, knowledge, definition, debugging, or general Q&A requests, even when they mention module names such as 知识图谱, Agent, 插件实验室, or 联系我们.',
@@ -1346,7 +1347,10 @@ document.addEventListener('DOMContentLoaded', () => {
             const preview = reasoning.length > 220 ? `…${reasoning.slice(-220)}` : reasoning;
             thinkingPreview.textContent = preview.replace(/\s+/g, ' ').trim();
             thinkingBody.textContent = reasoning;
-            if (done) thinkingEl.dataset.streaming = 'false';
+            if (done) {
+                thinkingEl.dataset.streaming = 'false';
+                thinkingEl.open = false;
+            }
         };
 
         const idleTimeoutMs = getAgentRequestTimeoutMs();
