@@ -2254,7 +2254,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!build) throw new Error('电子实验室模块未就绪，无法搭建电路');
         const result = await build(spec, {
             format: format,
-            run: args.run !== false,
+            run: true,
             reason: args.reason || ''
         });
         if (!result || result.ok === false) throw new Error(result?.message || '电路搭建失败');
@@ -2263,8 +2263,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const componentCount = Number.isFinite(result.componentCount) ? result.componentCount : (result.readings || []).length;
         const netCount = Number.isFinite(result.netCount) ? result.netCount : 0;
         const layoutInfo = summarizeCircuitLayout(result);
-        const summary = `已搭建「${result.title || 'Agentmaster 电路'}」：${componentCount} 个元件 / ${netCount} 个网络，仿真已运行。`;
+        const summary = `已搭建「${result.title || 'Agentmaster 电路'}」：${componentCount} 个元件 / ${netCount} 个网络，${result.running === false ? '仿真未能运行' : '仿真已运行'}。`;
         const electricalIssues = auditCircuitResult(result);
+        if (result.running === false) {
+            electricalIssues.push('仿真未能自动运行：电路可能存在短路、导线环路或未连接端点，请检查网络连接并重试。');
+        }
         const layoutIssues = layoutInfo.issues || [];
         const issueText = electricalIssues.length ? `电路校验问题：\n${electricalIssues.map(item => `- ${item}`).join('\n')}` : '';
         const layoutText = layoutIssues.length ? `布局建议（非阻塞，可按需优化）：\n${layoutIssues.map(item => `- ${item}`).join('\n')}` : '';

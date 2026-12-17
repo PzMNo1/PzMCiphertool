@@ -416,6 +416,230 @@
     });
   }
 
+
+  function routeNetsWithGrid(body, nets, netTerminals, componentSegments, groundNet) {
+    var GRID = 8;
+    var allPoints = [];
+    nets.forEach(function (net) {
+      (netTerminals[net] || []).forEach(function (pt) { allPoints.push(pt); });
+    });
+    (componentSegments || []).forEach(function (seg) {
+      allPoints.push(seg[0], seg[1]);
+    });
+    if (!allPoints.length) return { maxX: 0, maxY: 0 };
+    var minTx = Math.min.apply(null, allPoints.map(function (pt) { return pt.x; }));
+    var maxTx = Math.max.apply(null, allPoints.map(function (pt) { return pt.x; }));
+    var minTy = Math.min.apply(null, allPoints.map(function (pt) { return pt.y; }));
+    var maxTy = Math.max.apply(null, allPoints.map(function (pt) { return pt.y; }));
+    var margin = 96;
+    var minX = Math.floor((minTx - margin) / GRID) * GRID;
+    var minY = Math.floor((minTy - margin) / GRID) * GRID;
+    var maxX = Math.ceil((maxTx + margin) / GRID) * GRID;
+    var maxY = Math.ceil((maxTy + margin) / GRID) * GRID;
+    var W = Math.round((maxX - minX) / GRID) + 1;
+    var H = Math.round((maxY - minY) / GRID) + 1;
+    var size = W * H;
+    function nodeIndex(pt) {
+      return Math.round((pt.y - minY) / GRID) * W + Math.round((pt.x - minX) / GRID);
+    }
+    function nodeXY(idx) {
+      return { x: minX + (idx % W) * GRID, y: minY + Math.floor(idx / W) * GRID };
+    }
+    function edgeKey(a, b) {
+      return a < b ? a + ':' + b : b + ':' + a;
+    }
+    function routeAttempt(blockBodies) {
+      var blockedVertex = new Int32Array(size);
+      blockedVertex.fill(-1);
+      var bodyBlocked = new Uint8Array(size);
+      var edgeOwner = new Map();
+      var netIds = Object.create(null);
+      nets.forEach(function (net, idx) { netIds[net] = idx; });
+      // claim terminals
+      nets.forEach(function (net) {
+        var ni = netIds[net];
+        (netTerminals[net] || []).forEach(function (pt) {
+          var idx = nodeIndex(pt);
+          if (blockedVertex[idx] >= 0 && blockedVertex[idx] !== ni) {
+            throw new Error('布线失败：不同网络的端点坐标重合于 (' + pt.x + ',' + pt.y + ')');
+          }
+          blockedVertex[idx] = ni;
+        });
+      });
+      // block component interiors
+      if (blockBodies && componentSegments) {
+        componentSegments.forEach(function (seg) {
+          var a = seg[0], b = seg[1];
+          var gx1 = Math.round((a.x - minX) / GRID);
+          var gy1 = Math.round((a.y - minY) / GRID);
+          var gx2 = Math.round((b.x - minX) / GRID);
+          var gy2 = Math.round((b.y - minY) / GRID);
+          var dx = Math.sign(gx2 - gx1);
+          var dy = Math.sign(gy2 - gy1);
+          var steps = Math.max(Math.abs(gx2 - gx1), Math.abs(gy2 - gy1));
+          for (var st = 1; st < steps; st++) {
+            var ix = gx1 + dx * st;
+            var iy = gy1 + dy * st;
+            if (ix < 0 || ix >= W || iy < 0 || iy >= H) continue;
+            bodyBlocked[iy * W + ix] = 1;
+          }
+        });
+      }
+      var wires = [];
+      var maxUsedX = maxTx;
+      var maxUsedY = maxTy;
+      var queue = new Int32Array(size);
+      var parent = new Int32Array(size);
+      var visited = new Uint8Array(size);
+      for (var netCursor = 0; netCursor < nets.length; netCursor++) {
+        var net = nets[netCursor];
+        var ni = netIds[net];
+        var terminals = [];
+        var seenTerm = Object.create(null);
+        (netTerminals[net] || []).forEach(function (pt) {
+          var idx = nodeIndex(pt);
+          if (seenTerm[idx]) return;
+          seenTerm[idx] = true;
+          terminals.push(idx);
+        });
+        if (terminals.length < 2) continue;
+        var tree = new Set([terminals[0]]);
+        var netEdges = new Set();
+        var adjacency = new Map();
+        function addEdge(a, b) {
+          var ek = edgeKey(a, b);
+          if (netEdges.has(ek)) return;
+          netEdges.add(ek);
+          if (!adjacency.has(a)) adjacency.set(a, new Set());
+          if (!adjacency.has(b)) adjacency.set(b, new Set());
+          adjacency.get(a).add(b);
+          adjacency.get(b).add(a);
+        }
+        for (var ti = 1; ti < terminals.length; ti++) {
+          var target = terminals[ti];
+          if (tree.has(target)) continue;
+          visited.fill(0);
+          parent.fill(-1);
+          var head = 0, tail = 0;
+          tree.forEach(function (idx) {
+            if (visited[idx]) return;
+            visited[idx] = 1;
+            parent[idx] = -2;
+            queue[tail++] = idx;
+          });
+          var found = false;
+          while (head < tail) {
+            var cur = queue[head++];
+            if (cur === target) { found = true; break; }
+            var cx = cur % W;
+            var cy = Math.floor(cur / W);
+            var nbs = [];
+            if (cx > 0) nbs.push(cur - 1);
+            if (cx < W - 1) nbs.push(cur + 1);
+            if (cy > 0) nbs.push(cur - W);
+            if (cy < H - 1) nbs.push(cur + W);
+            for (var nbi = 0; nbi < nbs.length; nbi++) {
+              var nb = nbs[nbi];
+              if (visited[nb]) continue;
+              if (bodyBlocked[nb]) continue;
+              var foreignVertex = blockedVertex[nb];
+              if (foreignVertex >= 0 && foreignVertex !== ni) continue;
+              var ek = edgeKey(cur, nb);
+              var usedBy = edgeOwner.get(ek);
+              if (usedBy !== undefined && usedBy !== ni) continue;
+              visited[nb] = 1;
+              parent[nb] = cur;
+              queue[tail++] = nb;
+            }
+          }
+          if (!found) {
+            var pt = nodeXY(target);
+            throw new Error('布线失败：网络 "' + net + '" 在 (' + pt.x + ',' + pt.y + ') 附近无法连通');
+          }
+          var pathNodes = [];
+          var walk = target;
+          while (walk !== -2 && walk !== -1) {
+            pathNodes.push(walk);
+            if (parent[walk] === -2) break;
+            walk = parent[walk];
+          }
+          pathNodes.reverse();
+          for (var pi = 0; pi < pathNodes.length; pi++) {
+            var node = pathNodes[pi];
+            tree.add(node);
+            if (pi > 0) addEdge(pathNodes[pi - 1], node);
+            var xy = nodeXY(node);
+            maxUsedX = Math.max(maxUsedX, xy.x);
+            maxUsedY = Math.max(maxUsedY, xy.y);
+          }
+        }
+        if (!adjacency.size) continue;
+        var important = new Set(terminals);
+        adjacency.forEach(function (nbrs, node) {
+          var deg = nbrs.size;
+          if (deg !== 2) { important.add(node); return; }
+          var arr = Array.from(nbrs);
+          var a = nodeXY(arr[0]);
+          var b = nodeXY(arr[1]);
+          var c = nodeXY(node);
+          var collinear = (a.x === c.x && b.x === c.x) || (a.y === c.y && b.y === c.y);
+          if (!collinear) important.add(node);
+        });
+        important.forEach(function (node) {
+          if (blockedVertex[node] === -1 || blockedVertex[node] === ni) blockedVertex[node] = ni;
+        });
+        netEdges.forEach(function (ek) {
+          var parts = ek.split(':');
+          var a = Number(parts[0]);
+          var b = Number(parts[1]);
+          edgeOwner.set(edgeKey(a, b), ni);
+        });
+        var visitedEdges = new Set();
+        important.forEach(function (start) {
+          var nbrs = adjacency.get(start);
+          if (!nbrs) return;
+          nbrs.forEach(function (next) {
+            var ek = edgeKey(start, next);
+            if (visitedEdges.has(ek)) return;
+            var prev = start;
+            var cur = next;
+            visitedEdges.add(ek);
+            while (!important.has(cur)) {
+              var cn = adjacency.get(cur);
+              if (!cn || cn.size !== 2) break;
+              var nextNode = null;
+              cn.forEach(function (n) { if (n !== prev) nextNode = n; });
+              if (nextNode === null) break;
+              var ek2 = edgeKey(cur, nextNode);
+              if (visitedEdges.has(ek2)) break;
+              visitedEdges.add(ek2);
+              prev = cur;
+              cur = nextNode;
+            }
+            var p1 = nodeXY(start);
+            var p2 = nodeXY(cur);
+            if (p1.x !== p2.x || p1.y !== p2.y) {
+              wires.push('w ' + p1.x + ' ' + p1.y + ' ' + p2.x + ' ' + p2.y + ' 0');
+            }
+          });
+        });
+      }
+      return { wires: wires, maxX: maxUsedX, maxY: maxUsedY };
+    }
+    var result;
+    try {
+      result = routeAttempt(true);
+    } catch (firstError) {
+      try {
+        result = routeAttempt(false);
+      } catch (secondError) {
+        throw secondError;
+      }
+    }
+    result.wires.forEach(function (line) { body.push(line); });
+    return { maxX: result.maxX, maxY: result.maxY };
+  }
+
   function build(spec, options) {
     options = options || {};
     var normalized = normalizeSpec(spec);
@@ -669,9 +893,7 @@
     }
     var netTerminals = Object.create(null);
     nets.forEach(function (net) { netTerminals[net] = []; });
-    nets.forEach(function (net) {
-      if (netPos[net]) netTerminals[net].push({ x: netPos[net].x, y: netPos[net].y });
-    });
+    if (netPos[groundNet]) netTerminals[groundNet].push({ x: netPos[groundNet].x, y: netPos[groundNet].y });
     records.forEach(function (rec) {
       netTerminals[rec.comp.from].push({ x: rec.postFrom.x, y: rec.postFrom.y });
       netTerminals[rec.comp.to].push({ x: rec.postTo.x, y: rec.postTo.y });
@@ -729,16 +951,17 @@
         }
       }
     }
-    function renderCircuitBody() {
-      if (source) {
-        pushComponent(source, 64, TOP_Y, 64, TOP_Y + 64);
-      }
-      records.forEach(function (rec) {
-        pushComponent(rec.comp, rec.postFrom.x, rec.postFrom.y, rec.postTo.x, rec.postTo.y);
-      });
-      nets.forEach(routeNet);
+    if (source) {
+      pushComponent(source, 64, TOP_Y, 64, TOP_Y + 64);
     }
-    renderCircuitBody();
+    records.forEach(function (rec) {
+      pushComponent(rec.comp, rec.postFrom.x, rec.postFrom.y, rec.postTo.x, rec.postTo.y);
+    });
+    var genericSegments = records.map(function (rec) {
+      return [{ x: rec.postFrom.x, y: rec.postFrom.y }, { x: rec.postTo.x, y: rec.postTo.y }];
+    });
+    if (source) genericSegments.push([{ x: 64, y: TOP_Y }, { x: 64, y: TOP_Y + 64 }]);
+    var genericGrid = routeNetsWithGrid(body, nets, netTerminals, genericSegments, groundNet);
     body.push('g ' + groundX + ' ' + groundY + ' ' + groundX + ' ' + (groundY + 32) + ' 0');
 
     var boundsMaxX = 0;
@@ -761,7 +984,7 @@
       groundNet: groundNet,
       components: meta,
       warnings: warnings,
-      bounds: { maxX: Math.max(boundsMaxX, groundX) + 64, maxY: Math.max(boundsMaxY, groundY) + 96, busCount: nets.length, orientation: 'layered' },
+      bounds: { maxX: Math.max(boundsMaxX, groundX, genericGrid.maxX) + 64, maxY: Math.max(boundsMaxY, groundY, genericGrid.maxY) + 96, busCount: nets.length, orientation: 'layered' },
       raw: options.raw === true
     };
   }
@@ -880,57 +1103,12 @@
     placed.forEach(function (rec) {
       pushComponent(rec.comp, rec.postFrom.x, rec.postFrom.y, rec.postTo.x, rec.postTo.y);
     });
-    function uniquePoints(points) {
-      var seen = Object.create(null);
-      var list = [];
-      points.forEach(function (pt) {
-        var k = pt.x + ',' + pt.y;
-        if (seen[k]) return;
-        seen[k] = true;
-        list.push(pt);
-      });
-      return list;
-    }
-    function routeNet(net) {
-      var terminals = uniquePoints(netTerminals[net] || []);
-      if (terminals.length < 2) return;
-      var xs = terminals.map(function (pt) { return pt.x; });
-      var ys = terminals.map(function (pt) { return pt.y; });
-      var minTx = Math.min.apply(null, xs);
-      var maxTx = Math.max.apply(null, xs);
-      var minTy = Math.min.apply(null, ys);
-      var maxTy = Math.max.apply(null, ys);
-      var trunk = anchors[net] || { x: snap16((minTx + maxTx) / 2), y: snap16((minTy + maxTy) / 2) };
-      var horizontalTrunk = (maxTx - minTx) >= (maxTy - minTy);
-      if (horizontalTrunk) {
-        var groupsByX = Object.create(null);
-        terminals.forEach(function (pt) {
-          if (!groupsByX[pt.x]) groupsByX[pt.x] = [];
-          groupsByX[pt.x].push(pt.y);
-        });
-        Object.keys(groupsByX).forEach(function (xKey) {
-          var x = Number(xKey);
-          var values = uniqueSorted(groupsByX[xKey].concat([trunk.y]));
-          for (var k = 0; k < values.length - 1; k++) pushWire(x, values[k], x, values[k + 1]);
-        });
-        var tapXs = uniqueSorted(xs.concat([trunk.x]));
-        for (var t = 0; t < tapXs.length - 1; t++) pushWire(tapXs[t], trunk.y, tapXs[t + 1], trunk.y);
-      } else {
-        var groupsByY = Object.create(null);
-        terminals.forEach(function (pt) {
-          if (!groupsByY[pt.y]) groupsByY[pt.y] = [];
-          groupsByY[pt.y].push(pt.x);
-        });
-        Object.keys(groupsByY).forEach(function (yKey) {
-          var y = Number(yKey);
-          var values = uniqueSorted(groupsByY[yKey].concat([trunk.x]));
-          for (var k2 = 0; k2 < values.length - 1; k2++) pushWire(values[k2], y, values[k2 + 1], y);
-        });
-        var tapYs = uniqueSorted(ys.concat([trunk.y]));
-        for (var t2 = 0; t2 < tapYs.length - 1; t2++) pushWire(trunk.x, tapYs[t2], trunk.x, tapYs[t2 + 1]);
-      }
-    }
-    nets.forEach(routeNet);
+    var explicitSegments = placed.map(function (rec) {
+      return [{ x: rec.postFrom.x, y: rec.postFrom.y }, { x: rec.postTo.x, y: rec.postTo.y }];
+    });
+    var explicitGrid = routeNetsWithGrid(body, nets, netTerminals, explicitSegments, groundNet);
+    boundaryMaxX = Math.max(boundaryMaxX, explicitGrid.maxX);
+    boundaryMaxY = Math.max(boundaryMaxY, explicitGrid.maxY);
     body.push('g ' + groundPoint.x + ' ' + groundPoint.y + ' ' + groundPoint.x + ' ' + (groundPoint.y + 32) + ' 0');
     return {
       ok: true,

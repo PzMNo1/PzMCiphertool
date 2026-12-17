@@ -471,9 +471,12 @@ function electronicLabImportCircuitText(text, options) {
             var timeout = options.settleMs || 9000;
             function finish() {
                 electronicLabFitImportedCircuit(options.bounds);
+                var running = false;
+                try { running = api.isRunning(); } catch (e) { running = false; }
                 resolve({
                     ok: true,
                     netlist: netlist,
+                    running: running,
                     readings: electronicLabCircuitReadings(api, options.meta)
                 });
             }
@@ -537,7 +540,8 @@ window.electronicLabBuildCircuit = function (spec, options) {
             componentCount: built.componentCount,
             netCount: built.netCount,
             warnings: built.warnings,
-            components: built.components
+            components: built.components,
+            running: result.running
         };
     });
 };
