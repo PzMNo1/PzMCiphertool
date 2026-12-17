@@ -138,6 +138,11 @@
 - 新增 frontendciphertool/agentmaster/tests/e2e-agentmaster.mjs（真实公网页面 + Playwright + 受控 SSE 模型流）。测试覆盖：版本化资源加载；标准块 loop（circuit_blocks → build_circuit block → circuit_preview → final）；第二轮跟进（再复杂一点）继续走工具并搭建新块；fenced JSON 自动执行 build_circuit；raw 空白压缩（maxX 900→356）与 LED green/坐标重叠自动修复；idle watchdog（活跃流 2s 内不受 800ms 空闲阈值影响、卡死流超时）；555 模板压缩后仍 running。
 - 运行结果：7/7 PASS，退出码 0（2026-12-18 05:12 HKT）。
 
+## 20261218 v55：精简电路提示词，降低长思维链和重复验证
+
+- 提示词重写为精简行动导向：普通请求直接 build_circuit；标准电路用 circuit_blocks + build_circuit block；成功后直接回答，不额外 read_circuit/circuit_preview/验证，除非用户问布局或结果有错；明确要求避免长内部 deliberation/长思维链与重复验证循环。
+- 调研开源/案例：AnalogCoder (laiyao1/AnalogCoder) / AnalogCoder-Pro (laiyao1/AnalogCoderPro) 结构化电路代码+仿真反馈+子电路库+多模态优化；EEschematic (eelab-dev/EEschematic) 多模态 LLM+Visual CoT 迭代原理图；SPICEPilot (ACADLab/SPICEPilot) PySpice 生成/校验/benchmark；SPICESurfing (fwilson12/SPICESurfing) 多 agent(生成/优化/知识沉淀)+ngspice+自进化记忆；aispice (danieltyukov/aispice) 以元件/网络读改电路、仿真、规格检查、渲染；microcap-mcp 提供 MCP 工具化电路搭建/仿真。共性：结构化电路表示+客观仿真/渲染反馈+可复用块库，不靠长 CoT 猜坐标。
+
 ## Before / After
 
 同一 8 支路冰箱温控测试电路（15 个以上元件，单 12V 电源），同一 390×844 手机视口，由线上 electronicLabBuildCircuit 渲染：
