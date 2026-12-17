@@ -20,7 +20,7 @@
 
 ## 后续（20261216-31）
 
-用户要求去掉提示词/工具链约束：已移除“单支路 ≤5 / 并联 ≤12 / 垂直导轨布局”等提示约束；build_circuit 现在可直接接收完整 CircuitJS 原始网表（format:"circuitjs"，value 或 netlist），不再强制自动布局，模型可自行控制坐标、导线、朝向与间距。20261216-32 进一步把原始网表设为首选路径：系统提示与工具 schema 明确要求电路设计/布局请求由模型自行编写带坐标的 CircuitJS 原始网表，结构化 spec 仅作为自动布局后备；format:"circuitjs" 时优先读取 netlist/value 字段。
+用户要求去掉提示词/工具链约束：已移除“单支路 ≤5 / 并联 ≤12 / 垂直导轨布局”等提示约束；build_circuit 现在可直接接收完整 CircuitJS 原始网表（format:"circuitjs"，value 或 netlist），不再强制自动布局，模型可自行控制坐标、导线、朝向与间距。20261216-32 把原始网表设为首选路径；20261216-33 进一步强制自绘布局：从 Agentmaster 的 build_circuit 工具 schema 中移除结构化 circuit 字段，format 仅允许 circuitjs，buildCircuit 拒绝结构化 components（除非显式 autoLayout）；系统提示要求模型自己编写完整 CircuitJS 网表，并按支路方向混用竖向/横向元件、不要全部横向排列；auditCircuitResult 对复杂网表全横向布局返回布局问题。
 
 ## 自动化验证
 
