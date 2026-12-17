@@ -133,6 +133,11 @@
 - Agentmaster 新增 ui_action `circuit_blocks`（query 过滤，返回 id/名称/类型/文件/描述）；build_circuit 支持 `block:"<id>"` 直接搭建标准块（结构化 recipe 走自动布局，模板走 raw 导入）。
 - 验证：6 个结构化 recipe 均通过 circuit_builder.build；公网 E2E mock 3 步流（circuit_blocks 555 → build_circuit block 555_astable → final）：返回 3 次模型请求，列出 555_astable，页面成功搭建 555 模板并仿真运行，无 JS 错误（v54）。
 
+## 20261218 v54+：golden E2E 回归测试套件（7/7 通过）
+
+- 新增 frontendciphertool/agentmaster/tests/e2e-agentmaster.mjs（真实公网页面 + Playwright + 受控 SSE 模型流）。测试覆盖：版本化资源加载；标准块 loop（circuit_blocks → build_circuit block → circuit_preview → final）；第二轮跟进（再复杂一点）继续走工具并搭建新块；fenced JSON 自动执行 build_circuit；raw 空白压缩（maxX 900→356）与 LED green/坐标重叠自动修复；idle watchdog（活跃流 2s 内不受 800ms 空闲阈值影响、卡死流超时）；555 模板压缩后仍 running。
+- 运行结果：7/7 PASS，退出码 0（2026-12-18 05:12 HKT）。
+
 ## Before / After
 
 同一 8 支路冰箱温控测试电路（15 个以上元件，单 12V 电源），同一 390×844 手机视口，由线上 electronicLabBuildCircuit 渲染：
