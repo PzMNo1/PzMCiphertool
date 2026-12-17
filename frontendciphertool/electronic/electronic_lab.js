@@ -501,10 +501,22 @@ window.electronicLabBuildCircuit = function (spec, options) {
         var raw = typeof spec === 'string' ? spec : String((spec && (spec.netlist || spec.code || spec.value)) || '');
         var rawTitle = spec && typeof spec === 'object' ? (spec.title || '') : '';
         electronicLabCircuitTitle = rawTitle || 'Agentmaster 电路';
+        var rawBounds = options.bounds || null;
+        try {
+            var rawBuilder = window.PzmaCircuitBuilder;
+            if (rawBuilder && typeof rawBuilder.compactNetlist === 'function') {
+                var compactedRaw = rawBuilder.compactNetlist(raw);
+                if (compactedRaw && compactedRaw.changed) {
+                    raw = compactedRaw.netlist;
+                    rawBounds = compactedRaw.bounds;
+                }
+            }
+        } catch (compactError) { /* 压缩失败时使用原网表 */ }
         return electronicLabImportCircuitText(raw, {
             run: options.run !== false,
             timeoutMs: options.timeoutMs,
-            settleMs: options.settleMs
+            settleMs: options.settleMs,
+            bounds: rawBounds || undefined
         }).then(function (result) {
             if (result.ok) {
                 result.title = electronicLabCircuitTitle;
@@ -524,6 +536,17 @@ window.electronicLabBuildCircuit = function (spec, options) {
         return Promise.resolve({ ok: false, message: e && e.message ? e.message : String(e) });
     }
     electronicLabCircuitTitle = built.title;
+    try {
+        if (typeof builder.compactNetlist === 'function') {
+            var compactedBuilt = builder.compactNetlist(built.netlist);
+            if (compactedBuilt && compactedBuilt.changed) {
+                built.netlist = compactedBuilt.netlist;
+                if (compactedBuilt.bounds) {
+                    built.bounds = Object.assign({}, built.bounds || {}, compactedBuilt.bounds);
+                }
+            }
+        }
+    } catch (compactError) { /* 压缩失败时使用原网表 */ }
     return electronicLabImportCircuitText(built.netlist, {
         run: options.run !== false,
         timeoutMs: options.timeoutMs,

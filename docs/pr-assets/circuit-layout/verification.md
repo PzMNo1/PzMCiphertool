@@ -122,6 +122,11 @@
 
 - 提示词补充：build_circuit 已返回读数与布局自检，成功搭建后直接答复；除非异常/用户要求检查，不额外调用 read_circuit/circuit_preview/模板查询；独立动作尽量同轮批量。轮数由模型自然决定，MAX_TOOL_STEPS=10 仅为安全上限。
 
+## 20261217 v53：空白间距自动压缩（原始网表/模板/结构化通用）
+
+- 新增 circuit_builder.compactNetlist：把所有坐标按统一的 piecewise 映射重排，压缩超过 192px 且不属于元件本体的空白带（导线跨度同时缩短），保留元件自身跨度与所有连接关系；o/h/38/&/? 等非坐标行跳过。electronic_lab 对 raw/template/structured 网表导入前自动应用，bounds 同步更新。
+- 公网实测 v53：超大空白原始网表从 maxX=900 压到 356，running=true/3 读数/LED 存在；555square 模板压缩后 running=true/6 读数；结构化 LED 电路 running=true/3 读数；无 JS 错误。
+
 ## Before / After
 
 同一 8 支路冰箱温控测试电路（15 个以上元件，单 12V 电源），同一 390×844 手机视口，由线上 electronicLabBuildCircuit 渲染：

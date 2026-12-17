@@ -1309,8 +1309,74 @@
     };
   }
 
+
+  function compactNetlist(text, options) {
+    options = options || {};
+    var maxGap = Number.isFinite(Number(options.maxGap)) && Number(options.maxGap) >= 32 ? Number(options.maxGap) : 192;
+    var sourceText = String(text == null ? '' : text);
+    var newline = sourceText.indexOf('\r\n') >= 0 ? '\r\n' : '\n';
+    var lines = sourceText.replace(/\r\n?/g, '\n').split('\n');
+    var skipTags = { '$': 1, 'o': 1, 'h': 1, '38': 1, '&': 1, '?': 1 };
+    var records = [];
+    var xs = Object.create(null), ys = Object.create(null);
+    var intervalsX = [], intervalsY = [];
+    lines.forEach(function (line, idx) {
+      var trimmed = line.trim();
+      if (!trimmed) return;
+      var parts = trimmed.split(/\s+/);
+      var tag = parts[0];
+      if (skipTags[tag] || parts.length < 5) return;
+      var x1 = Number(parts[1]), y1 = Number(parts[2]), x2 = Number(parts[3]), y2 = Number(parts[4]);
+      if (![x1, y1, x2, y2].every(function (n) { return Number.isFinite(n); })) return;
+      records.push({ idx: idx, parts: parts, x1: x1, y1: y1, x2: x2, y2: y2, tag: tag });
+      xs[x1] = 1; xs[x2] = 1; ys[y1] = 1; ys[y2] = 1;
+      if (tag !== 'w' && tag !== 'g') {
+        intervalsX.push([Math.min(x1, x2), Math.max(x1, x2)]);
+        intervalsY.push([Math.min(y1, y2), Math.max(y1, y2)]);
+      }
+    });
+    if (!records.length) return { netlist: sourceText, changed: false, bounds: null };
+    function buildMap(values, intervals) {
+      var sorted = Object.keys(values).map(Number).sort(function (a, b) { return a - b; });
+      var map = Object.create(null);
+      if (!sorted.length) return map;
+      map[sorted[0]] = sorted[0];
+      for (var i = 1; i < sorted.length; i++) {
+        var a = sorted[i - 1];
+        var b = sorted[i];
+        var protectedGap = intervals.some(function (iv) { return iv[0] <= a && iv[1] >= b; });
+        var gap = b - a;
+        var newGap = protectedGap ? gap : Math.min(gap, maxGap);
+        map[b] = map[a] + newGap;
+      }
+      return map;
+    }
+    var mapX = buildMap(xs, intervalsX);
+    var mapY = buildMap(ys, intervalsY);
+    var changed = false;
+    var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    records.forEach(function (rec) {
+      var nx1 = mapX[rec.x1], ny1 = mapY[rec.y1], nx2 = mapX[rec.x2], ny2 = mapY[rec.y2];
+      if (nx1 !== rec.x1 || ny1 !== rec.y1 || nx2 !== rec.x2 || ny2 !== rec.y2) changed = true;
+      rec.parts[1] = String(nx1);
+      rec.parts[2] = String(ny1);
+      rec.parts[3] = String(nx2);
+      rec.parts[4] = String(ny2);
+      minX = Math.min(minX, nx1, nx2); maxX = Math.max(maxX, nx1, nx2);
+      minY = Math.min(minY, ny1, ny2); maxY = Math.max(maxY, ny1, ny2);
+    });
+    if (!changed) return { netlist: sourceText, changed: false, bounds: null };
+    records.forEach(function (rec) { lines[rec.idx] = rec.parts.join(' '); });
+    return {
+      netlist: lines.join(newline),
+      changed: true,
+      bounds: { minX: minX, minY: minY, maxX: maxX, maxY: maxY }
+    };
+  }
+
   return {
     build: build,
+    compactNetlist: compactNetlist,
     parseValue: parseValue,
     normalizeType: normalizeType,
     types: Object.keys(TYPES),

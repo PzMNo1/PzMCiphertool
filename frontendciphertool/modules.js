@@ -699,7 +699,7 @@ document.addEventListener('DOMContentLoaded', () => {
         },
     };
 
-    const loadVersion = window.CIPHERTOOL_ASSET_VERSION || '20261216-52';
+    const loadVersion = window.CIPHERTOOL_ASSET_VERSION || '20261216-53';
     function loadBatch(list) {
         return Promise.all(list.map(src => new Promise(resolve => {
             const s = document.createElement('script');
