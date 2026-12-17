@@ -38,6 +38,12 @@
 - 系统提示与工具 schema 去掉“Preferred/强制使用某一路径”的写法：结构化自动布局、结构化显式坐标布局、原始 CircuitJS 自绘网表并列可选；由 Agent 根据需求选择，想要完整控制布线时使用原始网表。
 - 工具继续提供电学读数、运行状态与布局自检反馈；布局建议仍为非阻塞，仅电学/运行错误作为校验反馈。
 
+## 20261217 v39：接入 CircuitJS 元件/芯片/模板库
+
+- 生成 `electronic/war/circuitjs1/circuit-library.json`：从 CircuitJS 内置模板库解析 343 个模板、52 个分类、92 个原始网表元件标签与示例（含 555、运放、逻辑门/计数器、ADC/DAC、继电器、变压器、电机、滤波器等）。
+- Agentmaster 新增 ui_action：`list_circuit_templates`（按 query/category 搜索模板）、`read_circuit_template`（读取模板网表，可直接用 build_circuit format:"circuitjs" 导入或改绘）、`circuit_components`（查看原始元件标签、计数与示例）。系统提示同步说明可突破 14 种结构化元件类型，使用 CircuitJS 全部元件/芯片与模板库；不强制路径。
+- 公网确认 `circuit-library.json` 与模板文件可读取，agentmaster.js?v=... 包含新 actions，无语法错误。
+
 ## Before / After
 
 同一 8 支路冰箱温控测试电路（15 个以上元件，单 12V 电源），同一 390×844 手机视口，由线上 electronicLabBuildCircuit 渲染：

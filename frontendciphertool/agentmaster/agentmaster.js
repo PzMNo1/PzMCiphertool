@@ -105,11 +105,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 'When outputting a ui_action block, its inner content must be strict JSON on one logical object. For very long industrial code, do not put it inside ui_action JSON; use the raw industrial_code block instead.',
                 'Prefer one or more precise tool calls over long instructions when the user asks you to manipulate the page.',
                 'For multi-step page operations, use ui_action action=batch with a steps array instead of narrating each step.',
-                'Allowed ui_action actions are exactly: navigate_section, switch_submodule, switch_contact_submodule, open_logic_puzzle, open_space_puzzle, set_value, click, search, clear_search, highlight, scroll_to, focus, select_option, press_key, snapshot, batch, generate_world, edit_pcb_code, read_pcb_code, build_circuit, read_circuit, run_circuit, stop_circuit, write_industrial_code, read_industrial_code, run_industrial_code, industrial_status, industrial_reference.',
+                'Allowed ui_action actions are exactly: navigate_section, switch_submodule, switch_contact_submodule, open_logic_puzzle, open_space_puzzle, set_value, click, search, clear_search, highlight, scroll_to, focus, select_option, press_key, snapshot, batch, generate_world, edit_pcb_code, read_pcb_code, build_circuit, read_circuit, run_circuit, stop_circuit, list_circuit_templates, read_circuit_template, circuit_components, write_industrial_code, read_industrial_code, run_industrial_code, industrial_status, industrial_reference.',
                 'Never invent action names. Use switch_submodule for cipher tabs, switch_contact_submodule for 联系我们 subpages, open_logic_puzzle for logic puzzles such as 数独/Sudoku, open_space_puzzle for space puzzles such as Skewb, set_value for filling inputs, and click for ordinary buttons.',
                 'Use generate_world when the user asks to create or generate a 3D world / scene / environment with the world model (世界模型, Marble, 世界生成, 生成场景, 文生世界). Put the scene description in the "prompt" argument. Set "confirm" to true to only fill the description and wait for the user to press 生成世界; omit it and the generation starts immediately.',
                 'Use build_circuit to build or replace the circuit in 电子实验室 → 电路模拟; call the tool to apply the circuit rather than only printing code. The tool accepts either a structured spec (auto-laid out by default, or supply optional x,y center pixel coordinates on the 16px grid and orientation horizontal/vertical for your own placement; wires are auto-routed) or a complete raw CircuitJS netlist with format:"circuitjs" and netlist (or value) when you want full control of schematic placement and wiring. Choose the option that gives the best circuit for the request. Supported structured types: dc_source, ac_source, square_source, triangle_source, sawtooth_source, resistor, capacitor, inductor, diode, led, switch, current_source, wire, ground. For switch use state:"closed" or state:"open"; values accept SI suffixes (1k, 4.7k, 100nF, 10mH, 5V, 2mA); for LED/diode from=anode, to=cathode; for sources from=positive, to=negative. The tool runs the simulation by default (pass run:false to keep it paused) and returns live readings plus layout self-check stats as feedback, not as hard requirements. Schematic style reference: source vertical on the left, ground at bottom, aligned parallel branches, mix horizontal/vertical components by branch direction, clear spacing, orthogonal wires with few crossings.',
-                'Use read_circuit to inspect the circuit currently shown in 电路模拟, run_circuit to start it, and stop_circuit to pause it. When the user asks to design a circuit, produce the complete component list in one build_circuit call instead of narrating steps.',
+                'CircuitJS also has a rich component/chip set and a built-in template library. Use list_circuit_templates to browse/search circuit templates (555 timers, op-amps, logic families, counters, ADC/DAC, relays, transformers, motors, filters, etc.), read_circuit_template to read a template netlist, and circuit_components to inspect raw element tags and examples. Do not limit designs to the structured types: for chips or complex blocks, adapt templates or use raw CircuitJS elements with format:"circuitjs"; a template netlist can be imported directly or used as a syntax/layout reference.',
+'Use read_circuit to inspect the circuit currently shown in 电路模拟, run_circuit to start it, and stop_circuit to pause it. When the user asks to design a circuit, produce the complete component list in one build_circuit call instead of narrating steps.',
                 'For switch components use state:"closed" or state:"open" (or closed:true/false); do not use value:"closed" for switches. If a tool reports an unsupported value, correct the component fields and call build_circuit again.',
                 'Use edit_pcb_code to write or replace the TSX code in 电子实验室 → 电路板布局 left panel. Put the complete main.tsx in "value" and keep run=true (default) so the engine re-renders. The action opens the section and expands the code sidebar automatically.',
                 'Use read_pcb_code before reviewing or modifying the board currently shown in the left panel; edit_pcb_code replaces the whole file, so preserve the user changes you still need.',
@@ -180,6 +181,9 @@ document.addEventListener('DOMContentLoaded', () => {
                             'read_circuit',
                             'run_circuit',
                             'stop_circuit',
+                            'list_circuit_templates',
+                            'read_circuit_template',
+                            'circuit_components',
                             'write_industrial_code',
                             'read_industrial_code',
                             'run_industrial_code',
@@ -225,6 +229,18 @@ document.addEventListener('DOMContentLoaded', () => {
                     netlist: {
                         type: 'string',
                         description: 'Complete raw CircuitJS netlist when format=circuitjs (alternative to value).'
+                    },
+                    template: {
+                        type: 'string',
+                        description: 'Template filename for read_circuit_template, e.g. 555square.txt (title or filename both accepted).'
+                    },
+                    query: {
+                        type: 'string',
+                        description: 'Search keyword for list_circuit_templates or circuit_components, e.g. 555, opamp, counter, adc, relay, transformer, motor, resistor.'
+                    },
+                    category: {
+                        type: 'string',
+                        description: 'Optional category filter for list_circuit_templates.'
                     },
                     prompt: {
                         type: 'string',
@@ -1791,6 +1807,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 return runCircuit(args);
             case 'stop_circuit':
                 return stopCircuit(args);
+            case 'list_circuit_templates':
+                return listCircuitTemplates(args);
+            case 'read_circuit_template':
+                return readCircuitTemplate(args);
+            case 'circuit_components':
+                return circuitComponents(args);
             case 'write_industrial_code':
                 return writeIndustrialCode(args);
             case 'read_industrial_code':
@@ -2290,6 +2312,95 @@ document.addEventListener('DOMContentLoaded', () => {
         return ok(`${header}\n\`\`\`circuitjs\n${netlist.slice(0, 8000)}\n\`\`\`\n${readings}`, args.reason);
     }
 
+    let circuitLibraryPromise = null;
+
+    function loadCircuitLibrary() {
+        if (!circuitLibraryPromise) {
+            circuitLibraryPromise = fetch('./electronic/war/circuitjs1/circuit-library.json', { cache: 'no-store' }).then(response => {
+                if (!response.ok) throw new Error('CircuitJS 模板目录加载失败（HTTP ' + response.status + '）');
+                return response.json();
+            }).catch(error => {
+                circuitLibraryPromise = null;
+                throw error;
+            });
+        }
+        return circuitLibraryPromise;
+    }
+
+    async function listCircuitTemplates(args = {}) {
+        const library = await loadCircuitLibrary();
+        const query = String(args.query ?? args.value ?? args.keyword ?? args.search ?? args.target ?? '').trim().toLowerCase();
+        const category = String(args.category ?? '').trim().toLowerCase();
+        let matches = library.templates || [];
+        if (category) matches = matches.filter(item => String(item.category || '').toLowerCase().includes(category));
+        if (query) {
+            matches = matches.filter(item => [item.title, item.file, item.category]
+                .some(value => String(value || '').toLowerCase().includes(query)));
+        }
+        if (!query && !category) {
+            const categories = (library.categories || []).map(cat => {
+                const examples = (cat.templates || []).slice(0, 3).join(', ');
+                return `- ${cat.name}（${cat.count} 个，例：${examples}）`;
+            }).join('\n');
+            return ok(`CircuitJS 内置模板库共 ${library.templateCount} 个电路模板、${library.categoryCount} 个分类：\n${categories}\n\n用 list_circuit_templates 传 query（如 555、opamp、counter、adc、relay、transformer、motor、filter）搜索模板；用 read_circuit_template 传 template 读取完整网表；模板可被 build_circuit format:"circuitjs" 直接导入或改绘。`, args.reason);
+        }
+        if (!matches.length) {
+            return ok(`没有找到匹配「${query || category}」的 CircuitJS 模板。可不带参数查看全部分类，或换关键词搜索。`, args.reason);
+        }
+        const limit = Math.max(1, Math.min(80, Number(args.limit) || 40));
+        const shown = matches.slice(0, limit);
+        const lines = shown.map(item => `- ${item.title} [${item.category}] → ${item.file}`).join('\n');
+        return ok(`找到 ${matches.length} 个 CircuitJS 模板（显示 ${shown.length} 个）：\n${lines}${matches.length > shown.length ? `\n…还有 ${matches.length - shown.length} 个，可加更具体关键词或 category` : ''}\n用 read_circuit_template 传 template（例如 "${shown[0].file}"）读取完整网表；可直接用 build_circuit format:"circuitjs" 导入，或作为结构/语法/布局参考。`, args.reason);
+    }
+
+    async function readCircuitTemplate(args = {}) {
+        const library = await loadCircuitLibrary();
+        let name = String(args.template ?? args.file ?? args.name ?? args.value ?? args.target ?? '').trim();
+        if (!name) throw new Error('read_circuit_template 需要 template 参数（如 555square.txt 或模板标题）');
+        if (!/\.txt$/i.test(name)) name += '.txt';
+        if (!/^[A-Za-z0-9._-]+\.txt$/.test(name)) {
+            const lower = name.toLowerCase();
+            const matches = (library.templates || []).filter(item =>
+                item.file.toLowerCase() === lower || String(item.title || '').toLowerCase().includes(lower.replace(/\.txt$/i, ''))
+            );
+            if (matches.length === 1) name = matches[0].file;
+            else if (matches.length > 1) {
+                throw new Error('找到多个匹配模板，请用列表中的文件名：' + matches.slice(0, 8).map(item => item.file).join(', '));
+            } else {
+                throw new Error('未找到模板 "' + name + '"，请先用 list_circuit_templates 搜索');
+            }
+        }
+        const known = (library.templates || []).find(item => item.file === name);
+        let response;
+        try {
+            response = await fetch('./electronic/war/circuitjs1/circuits/' + encodeURIComponent(name), { cache: 'no-store' });
+        } catch (error) {
+            throw new Error('读取模板失败：' + (error?.message || error));
+        }
+        if (!response.ok) throw new Error('未找到模板 ' + name + '（HTTP ' + response.status + '），请先用 list_circuit_templates 搜索');
+        const text = await response.text();
+        const lineCount = text.split(/\r?\n/).filter(line => line.trim()).length;
+        const body = text.length > 16000 ? text.slice(0, 16000) + '\n…（模板较长，已截断）' : text;
+        return ok(`CircuitJS 模板「${known ? known.title : name}」［${known ? known.category : '模板'}］（${name}，${lineCount} 行）：\n\`\`\`circuitjs\n${body}\n\`\`\`\n可原样用 build_circuit（format:"circuitjs"，netlist 或 value 传入）导入，保留其元件、参数和布线；也可以基于它改参数或增减元件。`, args.reason);
+    }
+
+    async function circuitComponents(args = {}) {
+        const library = await loadCircuitLibrary();
+        const query = String(args.query ?? args.value ?? args.target ?? '').trim().toLowerCase();
+        let elements = library.elements || [];
+        if (query) {
+            elements = elements.filter(item => item.tag.toLowerCase() === query
+                || item.tag.toLowerCase().includes(query)
+                || String(item.label || '').toLowerCase().includes(query)
+                || String(item.example?.line || '').toLowerCase().includes(query));
+        } else {
+            elements = elements.slice(0, 70);
+        }
+        const shown = elements.slice(0, 80);
+        const lines = shown.map(item => `- ${item.tag}${item.label ? `（${item.label}）` : ''} ×${item.count}：例 ${item.example.line}（${item.example.file}）`).join('\n');
+        return ok(`结构化 build_circuit 支持类型：${(library.structuredTypes || []).join(', ')}。\nCircuitJS 原始网表元件标签（从 ${library.templateCount} 个内置模板统计，共 ${(library.elements || []).length} 个标签）${query ? `，匹配「${query}」` : ''}：\n${lines || '（无匹配标签）'}\n原始网表可使用 CircuitJS 的全部元件/芯片/子电路标签；查看具体芯片接法请用 list_circuit_templates 搜索并 read_circuit_template，然后用 build_circuit format:"circuitjs" 导入。`, args.reason);
+    }
+
     async function runCircuit(args = {}) {
         await prepareCircuitLab(args.reason);
         const run = await waitForWindowFunction('electronicLabRunCircuit', 15000);
@@ -2313,6 +2424,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // 世界生成 / PCB 编码没有元素目标，别让 prompt 或代码被当成 CSS 选择器去 normalize
         if (action === 'generate_world' || action === 'edit_pcb_code' || action === 'read_pcb_code'
             || action === 'build_circuit' || action === 'read_circuit' || action === 'run_circuit' || action === 'stop_circuit'
+            || action === 'list_circuit_templates' || action === 'read_circuit_template' || action === 'circuit_components'
             || action === 'write_industrial_code' || action === 'read_industrial_code' || action === 'run_industrial_code'
             || action === 'industrial_status' || action === 'industrial_reference') return '';
         const direct = args.target ?? args.selector ?? args.element ?? args.id ?? args.name;
@@ -2407,6 +2519,20 @@ document.addEventListener('DOMContentLoaded', () => {
             resume_circuit: 'run_circuit',
             stop_circuit: 'stop_circuit',
             pause_circuit: 'stop_circuit',
+            list_circuit_templates: 'list_circuit_templates',
+            search_circuit_templates: 'list_circuit_templates',
+            circuit_templates: 'list_circuit_templates',
+            find_circuit_templates: 'list_circuit_templates',
+            list_templates: 'list_circuit_templates',
+            read_circuit_template: 'read_circuit_template',
+            get_circuit_template: 'read_circuit_template',
+            circuit_template: 'read_circuit_template',
+            show_circuit_template: 'read_circuit_template',
+            circuit_components: 'circuit_components',
+            list_circuit_components: 'circuit_components',
+            circuit_component_help: 'circuit_components',
+            circuit_component_reference: 'circuit_components',
+            circuit_elements: 'circuit_components',
             write_industrial_code: 'write_industrial_code',
             write_cascade_code: 'write_industrial_code',
             set_cascade_code: 'write_industrial_code',
