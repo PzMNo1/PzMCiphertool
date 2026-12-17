@@ -68,6 +68,14 @@
 - 修复：`index.html` 增加单一 `window.CIPHERTOOL_ASSET_VERSION` 常量，modules.js 与 agentmaster.js 统一通过该版本号动态加载，资源版本升级不会再遗漏 agentmaster 缓存参数；公网实测页面加载 `modules.js?v=20261216-43` 与 `agentmaster.js?v=20261216-43`，无 JS 异常。
 - 同时从根上收紧第二轮卡死链路：世界知识检索不再把任意短中文句当作知识问答（只对明确知识/提问意图触发），操作上下文跟进继续走 Agent 工具流程；主模型请求加 120 秒超时（AbortController），超时清 loading 并报错。
 
+## 20261217 v44：参考 Harness/Agent loop 修复“两轮失败就摆烂”
+
+- 根因：Agentmaster 工具循环只有 MAX_TOOL_STEPS=2；模型遇到两个可修复问题（LED color “green” 被当成非法数值；显式坐标重叠 R1/D1 被硬报错）后就用完步数，被强制进入最终总结并输出“未能成功搭好电路”，画布停留在旧的 LRC 电路。
+- 修复：
+  - 采纳 DSH/pi 式 agent loop：工具在所有步骤可用（不再用正则拦截工具/强制知识检索），模型自主决定调用；工具步数 2→10，修复轮继续实际调用工具直到成功，不再两轮就总结失败；每个模型请求 120 秒 AbortController 超时并清理 loading；统一资源版本避免旧代码缓存。
+  - 工具层自动修复可修复输入：LED 支持 color（red/green/blue/yellow/white/orange/purple/pink/cyan/default，忽略非数值 value）；结构化坐标碰撞自动将冲突元件挪到附近空闲网格并写入 warnings，不再直接报错。
+- 公网验证 v44：页面加载 modules.js?v=20261216-44 与 agentmaster.js?v=20261216-44；LED value:"green" + R1/D1 坐标重叠的电路成功构建并运行（3 元件、3 读数、running=true、无 JS 错误，warnings 显示已自动调整 R1）。
+
 ## Before / After
 
 同一 8 支路冰箱温控测试电路（15 个以上元件，单 12V 电源），同一 390×844 手机视口，由线上 electronicLabBuildCircuit 渲染：

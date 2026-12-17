@@ -108,8 +108,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 'Allowed ui_action actions are exactly: navigate_section, switch_submodule, switch_contact_submodule, open_logic_puzzle, open_space_puzzle, set_value, click, search, clear_search, highlight, scroll_to, focus, select_option, press_key, snapshot, batch, generate_world, edit_pcb_code, read_pcb_code, build_circuit, read_circuit, run_circuit, stop_circuit, list_circuit_templates, read_circuit_template, circuit_components, write_industrial_code, read_industrial_code, run_industrial_code, industrial_status, industrial_reference.',
                 'Never invent action names. Use switch_submodule for cipher tabs, switch_contact_submodule for 联系我们 subpages, open_logic_puzzle for logic puzzles such as 数独/Sudoku, open_space_puzzle for space puzzles such as Skewb, set_value for filling inputs, and click for ordinary buttons.',
                 'Use generate_world when the user asks to create or generate a 3D world / scene / environment with the world model (世界模型, Marble, 世界生成, 生成场景, 文生世界). Put the scene description in the "prompt" argument. Set "confirm" to true to only fill the description and wait for the user to press 生成世界; omit it and the generation starts immediately.',
-                'Use build_circuit to build or replace the circuit in 电子实验室 → 电路模拟; call the tool to apply the circuit rather than only printing code. The tool accepts either a structured spec (auto-laid out by default, or supply optional x,y center pixel coordinates on the 16px grid and orientation horizontal/vertical for your own placement; wires are auto-routed) or a complete raw CircuitJS netlist with format:"circuitjs" and netlist (or value) when you want full control of schematic placement and wiring. Choose the option that gives the best circuit for the request. Supported structured types: dc_source, ac_source, square_source, triangle_source, sawtooth_source, resistor, capacitor, inductor, diode, led, switch, current_source, wire, ground. For switch use state:"closed" or state:"open"; values accept SI suffixes (1k, 4.7k, 100nF, 10mH, 5V, 2mA); for LED/diode from=anode, to=cathode; for sources from=positive, to=negative. The tool runs the simulation by default (pass run:false to keep it paused) and returns live readings plus layout self-check stats as feedback, not as hard requirements. Schematic style reference: source vertical on the left, ground at bottom, aligned parallel branches, mix horizontal/vertical components by branch direction, clear spacing, orthogonal wires with few crossings.',
+                'Use build_circuit to build or replace the circuit in 电子实验室 → 电路模拟; call the tool to apply the circuit rather than only printing code. The tool accepts either a structured spec (auto-laid out by default, or supply optional x,y center pixel coordinates on the 16px grid and orientation horizontal/vertical for your own placement; wires are auto-routed) or a complete raw CircuitJS netlist with format:"circuitjs" and netlist (or value) when you want full control of schematic placement and wiring. Choose the option that gives the best circuit for the request. Supported structured types: dc_source, ac_source, square_source, triangle_source, sawtooth_source, resistor, capacitor, inductor, diode, led, switch, current_source, wire, ground. For switch use state:"closed" or state:"open"; values accept SI suffixes (1k, 4.7k, 100nF, 10mH, 5V, 2mA); for LED/diode from=anode, to=cathode; LED accepts optional color red/green/blue/yellow/white/orange/purple/pink/cyan/default (value ignored); for sources from=positive, to=negative. The tool runs the simulation by default (pass run:false to keep it paused) and returns live readings plus layout self-check stats as feedback, not as hard requirements. Schematic style reference: source vertical on the left, ground at bottom, aligned parallel branches, mix horizontal/vertical components by branch direction, clear spacing, orthogonal wires with few crossings.',
                 'CircuitJS has a rich component/chip set and a built-in template library. Use list_circuit_templates to browse/search templates (555 timers, op-amps, logic families, counters, ADC/DAC, relays, transformers, motors, filters, etc.), read_circuit_template to read a template netlist, and circuit_components to inspect raw element tags/examples. For nontrivial designs, actively consider real chips/IC blocks/templates instead of defaulting to only resistors, capacitors and LEDs; you may adapt a template or pass template:"555square.txt" directly to build_circuit (or use raw CircuitJS elements with format:"circuitjs"). You own the schematic layout and a clean, readable schedule is part of every deliverable: plan component placement and wiring deliberately (compact aligned rows/columns, vertical source on the left near the first stage, ground at bottom, mixed horizontal/vertical components by branch direction, clear spacing, few crossing wires, no large empty bands). For nontrivial circuits prefer raw netlist or structured x/y coordinates so you control placement and wiring. After build/read, inspect the layout self-check numbers (canvas, largest horizontal/vertical blank band, overlaps, wire crossings) and use read_circuit to inspect the current netlist before rebuilding if anything looks loose; adjust your layout and regenerate until it is compact and readable.',
+                'Keep working through tool calls until the circuit actually builds, runs and matches the request. If a tool returns a validation error, correct the specification and call the tool again; do not narrate failure or stop early while tools remain available.',
 'Use read_circuit to inspect the circuit currently shown in 电路模拟, run_circuit to start it, and stop_circuit to pause it. When the user asks to design a circuit, produce the complete component list in one build_circuit call instead of narrating steps.',
                 'For switch components use state:"closed" or state:"open" (or closed:true/false); do not use value:"closed" for switches. If a tool reports an unsupported value, correct the component fields and call build_circuit again.',
                 'Use edit_pcb_code to write or replace the TSX code in 电子实验室 → 电路板布局 left panel. Put the complete main.tsx in "value" and keep run=true (default) so the engine re-renders. The action opens the section and expands the code sidebar automatically.',
@@ -1003,13 +1004,8 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        if (shouldRetrieveWorldKnowledge(text)) {
-            const handled = await runKnowledgeGraphRag(text, { requireEvidence: false });
-            if (handled) return;
-        }
-
-        const allowAgentTools = AGENT_USE_NATIVE_TOOLS ? true : shouldAllowAgentTools(text);
-        const MAX_TOOL_STEPS = 2;
+        const allowAgentTools = true;
+        const MAX_TOOL_STEPS = 10;
         const maxHarnessSteps = allowAgentTools ? MAX_TOOL_STEPS + 1 : 1;
         const workingMessages = buildRequestMessages(buildConversationMessages(), allowAgentTools);
         let finalReply = '';
@@ -1050,9 +1046,9 @@ document.addEventListener('DOMContentLoaded', () => {
                         role: 'user',
                         content: [
                             '[AGENT HARNESS — FINAL STEP]',
-                            'Stop calling tools now. Use the tool results already available above to answer the user in Chinese.',
-                            'If the task is complete, state the result briefly. If it is not complete, state the exact remaining error or limitation and what was produced so far.',
-                            'Do not repeat the full code or raw tool output.'
+                            'Tools are no longer available in this step. Summarize in Chinese only if the task is actually complete.',
+                            'If validation still reports errors, state the exact remaining issue and what was produced so far; never claim success.',
+                            'Do not repeat full code or raw tool output.'
                         ].join('\n')
                     });
                 }
@@ -1117,7 +1113,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         });
                         workingMessages.push({
                             role: 'user',
-                            content: '[AGENT HARNESS — REPAIR REQUIRED] 上一轮工具结果未通过校验，不能直接结束。请立即调用合适的工具修复问题；不要只给解释或最终答复。'
+                            content: '[AGENT HARNESS — REPAIR REQUIRED] 上一轮工具结果未通过校验。继续调用工具修正并实际完成电路，不要只给解释、失败总结或最终答复；除非全部步骤耗尽。'
                         });
                         continue;
                     }

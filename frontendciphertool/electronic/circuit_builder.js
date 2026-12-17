@@ -208,7 +208,21 @@
       voltageRaw = stripped || def.default;
     }
     var value = type === 'switch' ? 0 : parseValue(voltageRaw, def.default);
-    if (type !== 'switch' && valueRaw !== undefined && parseValue(voltageRaw, null) === null) {
+    var ledColor = null;
+    if (type === 'led') {
+      var colorRaw = pick(raw, ['color', 'colour', 'ledColor', 'led_color']);
+      if (colorRaw === undefined && typeof valueRaw === 'string' && parseValue(valueRaw, null) === null) colorRaw = valueRaw;
+      var colorText = String(colorRaw == null ? '' : colorRaw).trim().toLowerCase().replace(/\s+/g, '');
+      var colorMap = {
+        red: 'red', '红': 'red', '红色': 'red', green: 'green', '绿': 'green', '绿色': 'green',
+        blue: 'blue', '蓝': 'blue', '蓝色': 'blue', yellow: 'yellow', '黄': 'yellow', '黄色': 'yellow',
+        white: 'white', '白': 'white', '白色': 'white', orange: 'orange', '橙': 'orange', '橙色': 'orange',
+        purple: 'purple', '紫': 'purple', '紫色': 'purple', pink: 'pink', '粉': 'pink', '粉色': 'pink',
+        cyan: 'cyan', '青': 'cyan', '青色': 'cyan', default: 'default', '默认': 'default'
+      };
+      ledColor = colorMap[colorText] || 'default';
+    }
+    if (type !== 'switch' && type !== 'led' && type !== 'diode' && type !== 'wire' && valueRaw !== undefined && parseValue(voltageRaw, null) === null) {
       throw new Error(name + ' 的数值 "' + valueRaw + '" 无法解析（可用 1k / 4.7k / 100nF / 5V / 5V 1kHz）');
     }
     if (['resistor', 'capacitor', 'inductor'].indexOf(type) >= 0 && value <= 0) {
@@ -228,6 +242,7 @@
     return {
       type: type, name: name, from: from, to: to, value: value,
       frequency: frequency, closed: closed, networkCount: 2,
+      color: ledColor,
       x: layoutX, y: layoutY, orientation: orientation
     };
   }
@@ -260,7 +275,7 @@
     if (comp.type === 'capacitor') return '0 ' + numberText(comp.value, def.default) + ' 0';
     if (comp.type === 'inductor') return '0 ' + numberText(comp.value, def.default) + ' 0';
     if (comp.type === 'diode') return '0';
-    if (comp.type === 'led') return '2 default 1 1 0 0';
+    if (comp.type === 'led') return '2 ' + (comp.color || 'default') + ' 1 1 0 0';
     if (comp.type === 'switch') {
       if (!comp.closed) warnings.push(comp.name + ' 当前为断开状态');
       return (comp.closed ? '1' : '0') + ' 20 10000000000 2.5';
@@ -1155,24 +1170,69 @@
         }
       });
     });
-    // 检查元件重叠与端点重合，避免模型给出碰撞坐标时出现短路
-    for (var i = 0; i < placed.length; i++) {
-      for (var j = i + 1; j < placed.length; j++) {
-        var a = placed[i].bounds;
-        var b = placed[j].bounds;
-        if (a.x1 < b.x2 + 8 && a.x2 > b.x1 - 8 && a.y1 < b.y2 + 8 && a.y2 > b.y1 - 8) {
-          throw new Error('元件位置重叠：' + placed[i].comp.name + ' 与 ' + placed[j].comp.name + '，请调整 x/y 坐标或 orientation');
-        }
-        var aPosts = [placed[i].postFrom, placed[i].postTo];
-        var bPosts = [placed[j].postFrom, placed[j].postTo];
-        for (var ai = 0; ai < aPosts.length; ai++) {
-          for (var bi = 0; bi < bPosts.length; bi++) {
-            if (aPosts[ai].x === bPosts[bi].x && aPosts[ai].y === bPosts[bi].y) {
-              throw new Error('元件端点坐标重合：' + placed[i].comp.name + ' 与 ' + placed[j].comp.name + '，请调整 x/y 坐标');
-            }
-          }
+    // 自动化解模型坐标碰撞：保持朝向与网络连接，将重叠元件沿空闲网格挪开
+    function explicitConflicts(rec, other) {
+      var a = rec.bounds;
+      var b = other.bounds;
+      if (a.x1 < b.x2 + 8 && a.x2 > b.x1 - 8 && a.y1 < b.y2 + 8 && a.y2 > b.y1 - 8) return true;
+      var ap = [rec.postFrom, rec.postTo];
+      var bp = [other.postFrom, other.postTo];
+      for (var ai = 0; ai < ap.length; ai++) {
+        for (var bi = 0; bi < bp.length; bi++) {
+          if (ap[ai].x === bp[bi].x && ap[ai].y === bp[bi].y) return true;
         }
       }
+      return false;
+    }
+    function placeExplicitAt(rec, cx, cy) {
+      var half = 32;
+      var pFrom = rec.orientation === 'vertical' ? { x: cx, y: cy - half } : { x: cx - half, y: cy };
+      var pTo = rec.orientation === 'vertical' ? { x: cx, y: cy + half } : { x: cx + half, y: cy };
+      rec.postFrom = pFrom;
+      rec.postTo = pTo;
+      rec.bounds = {
+        x1: Math.min(pFrom.x, pTo.x), y1: Math.min(pFrom.y, pTo.y),
+        x2: Math.max(pFrom.x, pTo.x), y2: Math.max(pFrom.y, pTo.y)
+      };
+    }
+    for (var ci = 0; ci < placed.length; ci++) {
+      var rec = placed[ci];
+      var conflict = false;
+      for (var k = 0; k < placed.length; k++) {
+        if (k === ci) continue;
+        if (explicitConflicts(rec, placed[k])) { conflict = true; break; }
+      }
+      if (!conflict) continue;
+      var centerX = (rec.bounds.x1 + rec.bounds.x2) / 2;
+      var centerY = (rec.bounds.y1 + rec.bounds.y2) / 2;
+      var moved = false;
+      for (var radius = 1; radius <= 24 && !moved; radius++) {
+        var steps = radius * 48;
+        var candidates = [
+          { x: centerX + steps, y: centerY }, { x: centerX - steps, y: centerY },
+          { x: centerX, y: centerY + steps }, { x: centerX, y: centerY - steps },
+          { x: centerX + steps, y: centerY + steps }, { x: centerX + steps, y: centerY - steps },
+          { x: centerX - steps, y: centerY + steps }, { x: centerX - steps, y: centerY - steps }
+        ];
+        for (var cand = 0; cand < candidates.length; cand++) {
+          var ncx = Math.max(32, snap16(candidates[cand].x));
+          var ncy = Math.max(32, snap16(candidates[cand].y));
+          var oldBounds = rec.bounds, oldFrom = rec.postFrom, oldTo = rec.postTo;
+          placeExplicitAt(rec, ncx, ncy);
+          var clash = false;
+          for (var q = 0; q < placed.length; q++) {
+            if (q === ci) continue;
+            if (explicitConflicts(rec, placed[q])) { clash = true; break; }
+          }
+          if (!clash) {
+            warnings.push('已自动调整重叠元件位置：' + rec.comp.name);
+            moved = true;
+            break;
+          }
+          rec.bounds = oldBounds; rec.postFrom = oldFrom; rec.postTo = oldTo;
+        }
+      }
+      if (!moved) throw new Error('元件位置重叠且无法自动调整：' + rec.comp.name + '，请调整 x/y 坐标');
     }
     var netTerminals = Object.create(null);
     nets.forEach(function (net) { netTerminals[net] = []; });
