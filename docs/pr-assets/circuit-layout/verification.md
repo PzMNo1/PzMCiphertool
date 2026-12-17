@@ -127,6 +127,12 @@
 - 新增 circuit_builder.compactNetlist：把所有坐标按统一的 piecewise 映射重排，压缩超过 192px 且不属于元件本体的空白带（导线跨度同时缩短），保留元件自身跨度与所有连接关系；o/h/38/&/? 等非坐标行跳过。electronic_lab 对 raw/template/structured 网表导入前自动应用，bounds 同步更新。
 - 公网实测 v53：超大空白原始网表从 maxX=900 压到 356，running=true/3 读数/LED 存在；555square 模板压缩后 running=true/6 读数；结构化 LED 电路 running=true/3 读数；无 JS 错误。
 
+## 20261217 v54：精选标准电路块库 circuit_blocks + build_circuit block
+
+- circuit-library.json 新增 13 个标准电路块：结构化 recipe（LED 指示、三路 LED 阵列、RC 低通/高通、电阻分压、惠斯通电桥）+ CircuitJS 官方模板（555 无稳态/单稳态、运放基础、全波整流、Buck、继电器、NPN）。
+- Agentmaster 新增 ui_action `circuit_blocks`（query 过滤，返回 id/名称/类型/文件/描述）；build_circuit 支持 `block:"<id>"` 直接搭建标准块（结构化 recipe 走自动布局，模板走 raw 导入）。
+- 验证：6 个结构化 recipe 均通过 circuit_builder.build；公网 E2E mock 3 步流（circuit_blocks 555 → build_circuit block 555_astable → final）：返回 3 次模型请求，列出 555_astable，页面成功搭建 555 模板并仿真运行，无 JS 错误（v54）。
+
 ## Before / After
 
 同一 8 支路冰箱温控测试电路（15 个以上元件，单 12V 电源），同一 390×844 手机视口，由线上 electronicLabBuildCircuit 渲染：

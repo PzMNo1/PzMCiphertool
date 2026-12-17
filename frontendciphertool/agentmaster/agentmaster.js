@@ -105,11 +105,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 'When outputting a ui_action block, its inner content must be strict JSON on one logical object. For very long industrial code, do not put it inside ui_action JSON; use the raw industrial_code block instead.',
                 'Prefer one or more precise tool calls over long instructions when the user asks you to manipulate the page.',
                 'For multi-step page operations, use ui_action action=batch with a steps array instead of narrating each step.',
-                'Allowed ui_action actions are exactly: navigate_section, switch_submodule, switch_contact_submodule, open_logic_puzzle, open_space_puzzle, set_value, click, search, clear_search, highlight, scroll_to, focus, select_option, press_key, snapshot, batch, generate_world, edit_pcb_code, read_pcb_code, build_circuit, read_circuit, run_circuit, stop_circuit, circuit_preview, list_circuit_templates, read_circuit_template, circuit_components, write_industrial_code, read_industrial_code, run_industrial_code, industrial_status, industrial_reference.',
+                'Allowed ui_action actions are exactly: navigate_section, switch_submodule, switch_contact_submodule, open_logic_puzzle, open_space_puzzle, set_value, click, search, clear_search, highlight, scroll_to, focus, select_option, press_key, snapshot, batch, generate_world, edit_pcb_code, read_pcb_code, build_circuit, read_circuit, run_circuit, stop_circuit, circuit_preview, circuit_blocks, list_circuit_templates, read_circuit_template, circuit_components, write_industrial_code, read_industrial_code, run_industrial_code, industrial_status, industrial_reference.',
                 'Never invent action names. Use switch_submodule for cipher tabs, switch_contact_submodule for 联系我们 subpages, open_logic_puzzle for logic puzzles such as 数独/Sudoku, open_space_puzzle for space puzzles such as Skewb, set_value for filling inputs, and click for ordinary buttons.',
                 'Use generate_world when the user asks to create or generate a 3D world / scene / environment with the world model (世界模型, Marble, 世界生成, 生成场景, 文生世界). Put the scene description in the "prompt" argument. Set "confirm" to true to only fill the description and wait for the user to press 生成世界; omit it and the generation starts immediately.',
                 'Use build_circuit to build or replace the circuit in 电子实验室 → 电路模拟; call the tool to apply the circuit rather than only printing code. The tool accepts either a structured spec (auto-laid out by default, or supply optional x,y center pixel coordinates on the 16px grid and orientation horizontal/vertical for your own placement; wires are auto-routed) or a complete raw CircuitJS netlist with format:"circuitjs" and netlist (or value) when you want full control of schematic placement and wiring. Choose the option that gives the best circuit for the request. Supported structured types: dc_source, ac_source, square_source, triangle_source, sawtooth_source, resistor, capacitor, inductor, diode, led, switch, current_source, wire, ground. For switch use state:"closed" or state:"open"; values accept SI suffixes (1k, 4.7k, 100nF, 10mH, 5V, 2mA); for LED/diode from=anode, to=cathode; LED accepts optional color red/green/blue/yellow/white/orange/purple/pink/cyan/default (value ignored); for sources from=positive, to=negative. The tool runs the simulation by default (pass run:false to keep it paused) and returns live readings plus layout self-check stats as feedback, not as hard requirements. Schematic style reference: source vertical on the left, ground at bottom, aligned parallel branches, mix horizontal/vertical components by branch direction, clear spacing, orthogonal wires with few crossings.',
-                'CircuitJS has a rich component/chip set and built-in templates. For ordinary circuit requests, call build_circuit promptly with a complete structured spec (auto-layout, simulation and readings are handled by the tool); refine after seeing real results. Use list_circuit_templates / read_circuit_template / circuit_components only when the request needs a specific chip/template or you genuinely need its syntax; pass template:"555square.txt" directly to build_circuit instead of reading it first. Use real chips/IC blocks when they clearly fit, but a clear educational/simplified working circuit with available components is fine—do not over-engineer full industrial systems or spend many turns on abstract planning; build a complete working circuit first and improve it with tool feedback. The rendered canvas is not visible to you: call circuit_preview for an ASCII spatial map when needed. Keep layout compact/readable and inspect layout self-check values; structured x/y coordinates or raw netlist are optional when you want layout control.',
+                'CircuitJS has a rich component/chip set and built-in templates. For ordinary circuit requests, call build_circuit promptly with a complete structured spec (auto-layout, simulation and readings are handled by the tool); refine after seeing real results. For common standard circuits (LED indicator/array, RC filters, voltage divider, Wheatstone bridge, 555 astable/monostable, op-amp, full-wave rectifier, buck converter, relay driver, NPN circuit), call circuit_blocks to get a curated block and build it with build_circuit {block:"<id>"} in one call. Use list_circuit_templates / read_circuit_template / circuit_components only when the request needs a specific chip/template or you genuinely need its syntax; pass template:"555square.txt" directly to build_circuit instead of reading it first. Use real chips/IC blocks when they clearly fit, but a clear educational/simplified working circuit with available components is fine—do not over-engineer full industrial systems or spend many turns on abstract planning; build a complete working circuit first and improve it with tool feedback. The rendered canvas is not visible to you: call circuit_preview for an ASCII spatial map when needed. Keep layout compact/readable and inspect layout self-check values; structured x/y coordinates or raw netlist are optional when you want layout control.',
                 'Keep working through tool calls until the circuit actually builds, runs and matches the request. If a tool returns a validation error, correct the specification and call the tool again; do not narrate failure or stop early while tools remain available. Prefer as few tool rounds as possible: build_circuit already returns live readings and layout self-check, so after a successful build reply directly unless something is wrong or the user asks for inspection; do not call read_circuit/circuit_preview/template lookups unnecessarily, and batch independent actions in one assistant turn when supported.',
 'Use read_circuit to inspect the circuit currently shown in 电路模拟, run_circuit to start it, and stop_circuit to pause it. When the user asks to design a circuit, produce the complete component list in one build_circuit call instead of narrating steps.',
                 'For switch components use state:"closed" or state:"open" (or closed:true/false); do not use value:"closed" for switches. If a tool reports an unsupported value, correct the component fields and call build_circuit again.',
@@ -183,6 +183,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             'run_circuit',
                             'stop_circuit',
                             'circuit_preview',
+                            'circuit_blocks',
                             'list_circuit_templates',
                             'read_circuit_template',
                             'circuit_components',
@@ -235,6 +236,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     template: {
                         type: 'string',
                         description: 'CircuitJS template filename or title for read_circuit_template or build_circuit (e.g. 555square.txt); build_circuit imports it as a raw CircuitJS netlist.'
+                    },
+                    block: {
+                        type: 'string',
+                        description: 'Curated standard circuit block id/name for build_circuit (from circuit_blocks), e.g. led_indicator, led_array_3, rc_low_pass, 555_astable, opamp_basics.'
                     },
                     query: {
                         type: 'string',
@@ -1902,6 +1907,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 return stopCircuit(args);
             case 'circuit_preview':
                 return circuitPreview(args);
+            case 'circuit_blocks':
+                return circuitBlocks(args);
             case 'list_circuit_templates':
                 return listCircuitTemplates(args);
             case 'read_circuit_template':
@@ -2399,7 +2406,17 @@ document.addEventListener('DOMContentLoaded', () => {
     async function buildCircuit(args = {}) {
         let spec;
         let format = args.format;
-        if (args.template) {
+        if (args.block) {
+            const block = await resolveCircuitBlock(args.block);
+            if (block.kind === 'spec' && block.spec) {
+                spec = Object.assign({ title: args.title || block.name }, block.spec);
+                format = 'spec';
+            } else {
+                const tpl = await resolveCircuitTemplate(block.file || block.id);
+                spec = { netlist: tpl.text, title: args.title || block.name || tpl.title };
+                format = 'circuitjs';
+            }
+        } else if (args.template) {
             const tpl = await resolveCircuitTemplate(args.template);
             spec = { netlist: tpl.text, title: args.title || tpl.title };
             format = 'circuitjs';
@@ -2537,6 +2554,36 @@ document.addEventListener('DOMContentLoaded', () => {
         return ok(`当前电路「${result.title || '未命名'}」${result.running ? '，仿真运行中' : '，仿真已暂停'}。\n布局自检：${layoutInfo.summary}。\n${preview}\n若布局松散/布线混乱，可据此调整坐标或原始网表后重新 build_circuit。`, args.reason);
     }
 
+    async function resolveCircuitBlock(idOrName) {
+        const library = await loadCircuitLibrary();
+        const blocks = library.blocks || [];
+        const key = String(idOrName ?? '').trim().toLowerCase();
+        if (!key) throw new Error('build_circuit block 需要电路块 id（先用 circuit_blocks 查看）');
+        let found = blocks.find(block => String(block.id || '').toLowerCase() === key || String(block.name || '').toLowerCase() === key);
+        if (!found) {
+            found = blocks.find(block => String(block.id || '').toLowerCase().includes(key)
+                || String(block.name || '').toLowerCase().includes(key)
+                || (block.keywords || []).some(word => String(word || '').toLowerCase() === key));
+        }
+        if (!found) {
+            throw new Error('未找到标准电路块 "' + idOrName + '"，可用 id：' + blocks.map(block => block.id).join(', '));
+        }
+        return found;
+    }
+
+    async function circuitBlocks(args = {}) {
+        const library = await loadCircuitLibrary();
+        const blocks = library.blocks || [];
+        const query = String(args.query ?? args.value ?? args.target ?? '').trim().toLowerCase();
+        const tokens = query ? query.split(/[\s,，、/;；|]+/).filter(Boolean) : [];
+        const matches = tokens.length ? blocks.filter(block => {
+            const haystack = [block.id, block.name, block.description, ...(block.keywords || [])].join(' ').toLowerCase();
+            return tokens.some(token => haystack.includes(token));
+        }) : blocks;
+        const lines = matches.map(block => `- ${block.id} — ${block.name}${block.kind === 'template' ? '（CircuitJS 模板 ' + block.file + '）' : '（结构化）'}：${block.description || ''}`).join('\n');
+        return ok(`精选标准电路块${query ? `（匹配 ${tokens.join(' / ')}）` : ''}，共 ${matches.length} 个：\n${lines || '（无匹配）'}\n用 build_circuit 传 block:"<id>" 可直接搭建（如 block:"led_indicator" 或 block:"555_astable"）；也可用 list_circuit_templates/read_circuit_template 查看模板后再修改。`, args.reason);
+    }
+
     let circuitLibraryPromise = null;
 
     function loadCircuitLibrary() {
@@ -2670,7 +2717,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // 世界生成 / PCB 编码没有元素目标，别让 prompt 或代码被当成 CSS 选择器去 normalize
         if (action === 'generate_world' || action === 'edit_pcb_code' || action === 'read_pcb_code'
             || action === 'build_circuit' || action === 'read_circuit' || action === 'run_circuit' || action === 'stop_circuit' || action === 'circuit_preview'
-            || action === 'list_circuit_templates' || action === 'read_circuit_template' || action === 'circuit_components'
+            || action === 'circuit_blocks' || action === 'list_circuit_templates' || action === 'read_circuit_template' || action === 'circuit_components'
             || action === 'write_industrial_code' || action === 'read_industrial_code' || action === 'run_industrial_code'
             || action === 'industrial_status' || action === 'industrial_reference') return '';
         const direct = args.target ?? args.selector ?? args.element ?? args.id ?? args.name;
@@ -2767,6 +2814,10 @@ document.addEventListener('DOMContentLoaded', () => {
             pause_circuit: 'stop_circuit',
             circuit_preview: 'circuit_preview',
             preview_circuit: 'circuit_preview',
+            circuit_blocks: 'circuit_blocks',
+            list_circuit_blocks: 'circuit_blocks',
+            standard_circuit_blocks: 'circuit_blocks',
+            circuit_modules: 'circuit_blocks',
             circuit_map: 'circuit_preview',
             circuit_layout_preview: 'circuit_preview',
             layout_preview: 'circuit_preview',
