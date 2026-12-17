@@ -1154,12 +1154,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     const label = firstLine.length > 240 ? firstLine.slice(0, 240) + '…' : firstLine;
                     setAiMessageBody(msgEl, fmt(label) + '<p>详细结果见上方工具消息。</p>');
                 }
-                if (!mustRepair) {
-                    finalReply = String(reply || '').trim() || firstLines.join('；') || `已完成：${actionText}`;
-                    rememberAssistant(finalReply);
-                    break;
-                }
-
                 workingMessages.push({
                     role: 'assistant',
                     content: reply || `[AGENT HARNESS] 已调用工具：${actionText}\n${argumentText}`
@@ -1176,7 +1170,8 @@ document.addEventListener('DOMContentLoaded', () => {
                             ? '校验器判定本轮结果仍不合格。必须继续调用工具修正；不要给用户最终完成答复。'
                             : '请检查结果是否真正完成了用户目标。',
                         '如果 success=false、errors 非空、issues 非空、数值或参数不支持、建模层级或尺寸明显不对，必须继续调用工具修正；不要声称成功。',
-                        '如果结果成功且满足目标，直接用中文给用户一个简短最终答复，不要重复完整代码。'
+                        '如果结果成功且满足目标，直接用中文给用户一个简短最终答复，不要重复完整代码。',
+                        '如果刚完成的是模板/元件查询或只搭建了中间步骤，且还没有完成用户要求，下一步必须继续调用工具完成设计，不要停在这里。'
                     ].join('\n')
                 });
 
@@ -2400,8 +2395,15 @@ document.addEventListener('DOMContentLoaded', () => {
         let matches = library.templates || [];
         if (category) matches = matches.filter(item => String(item.category || '').toLowerCase().includes(category));
         if (query) {
-            matches = matches.filter(item => [item.title, item.file, item.category]
-                .some(value => String(value || '').toLowerCase().includes(query)));
+            const tokens = query.split(/[\s,，、/;；|]+/).filter(Boolean);
+            const scored = [];
+            matches.forEach((item, order) => {
+                const haystack = [item.title, item.file, item.category].join(' ').toLowerCase();
+                const score = tokens.filter(token => haystack.includes(token)).length;
+                if (score > 0) scored.push({ item, score, order });
+            });
+            scored.sort((a, b) => (b.score - a.score) || (a.order - b.order));
+            matches = scored.map(entry => entry.item);
         }
         if (!query && !category) {
             const categories = (library.categories || []).map(cat => {
@@ -2458,18 +2460,27 @@ document.addEventListener('DOMContentLoaded', () => {
     async function circuitComponents(args = {}) {
         const library = await loadCircuitLibrary();
         const query = String(args.query ?? args.value ?? args.target ?? '').trim().toLowerCase();
+        const tokens = query ? query.split(/[\s,，、/;；|]+/).filter(Boolean) : [];
         let elements = library.elements || [];
-        if (query) {
-            elements = elements.filter(item => item.tag.toLowerCase() === query
-                || item.tag.toLowerCase().includes(query)
-                || String(item.label || '').toLowerCase().includes(query)
-                || String(item.example?.line || '').toLowerCase().includes(query));
+        if (tokens.length) {
+            elements = elements.filter(item => {
+                const haystack = [item.tag, item.label || '', item.example?.line || ''].join(' ').toLowerCase();
+                return tokens.some(token => haystack.includes(token));
+            });
         } else {
             elements = elements.slice(0, 70);
         }
         const shown = elements.slice(0, 80);
         const lines = shown.map(item => `- ${item.tag}${item.label ? `（${item.label}）` : ''} ×${item.count}：例 ${item.example.line}（${item.example.file}）`).join('\n');
-        return ok(`结构化 build_circuit 支持类型：${(library.structuredTypes || []).join(', ')}。\nCircuitJS 原始网表元件标签（从 ${library.templateCount} 个内置模板统计，共 ${(library.elements || []).length} 个标签）${query ? `，匹配「${query}」` : ''}：\n${lines || '（无匹配标签）'}\n原始网表可使用 CircuitJS 的全部元件/芯片/子电路标签；查看具体芯片接法请用 list_circuit_templates 搜索并 read_circuit_template，然后用 build_circuit format:"circuitjs" 导入。`, args.reason);
+        let templateMatches = [];
+        if (tokens.length) {
+            templateMatches = (library.templates || []).filter(item => {
+                const haystack = [item.title, item.file, item.category].join(' ').toLowerCase();
+                return tokens.some(token => haystack.includes(token));
+            }).slice(0, 12);
+        }
+        const templateLines = templateMatches.map(item => `- ${item.title} [${item.category}] → ${item.file}`).join('\n');
+        return ok(`结构化 build_circuit 支持类型：${(library.structuredTypes || []).join(', ')}。\nCircuitJS 原始网表元件标签（从 ${library.templateCount} 个内置模板统计，共 ${(library.elements || []).length} 个标签）${query ? `，按关键词 ${tokens.join(' / ')} 匹配` : ''}：\n${lines || '（无匹配标签）'}${templateLines ? `\n\n相关 CircuitJS 模板（可直接 read_circuit_template 查看或 build_circuit template 导入）：\n${templateLines}` : ''}\n原始网表可使用 CircuitJS 的全部元件/芯片/子电路标签；查看具体芯片接法请用 list_circuit_templates 搜索并 read_circuit_template，然后用 build_circuit format:"circuitjs" 或 template 导入。`, args.reason);
     }
 
     async function runCircuit(args = {}) {

@@ -76,6 +76,13 @@
   - 工具层自动修复可修复输入：LED 支持 color（red/green/blue/yellow/white/orange/purple/pink/cyan/default，忽略非数值 value）；结构化坐标碰撞自动将冲突元件挪到附近空闲网格并写入 warnings，不再直接报错。
 - 公网验证 v44：页面加载 modules.js?v=20261216-44 与 agentmaster.js?v=20261216-44；LED value:"green" + R1/D1 坐标重叠的电路成功构建并运行（3 元件、3 读数、running=true、无 JS 错误，warnings 显示已自动调整 R1）。
 
+## 20261217 v45：真正的 agent loop（工具结果后继续下一轮）
+
+- 根因：循环在任意一次工具调用成功（mustRepair=false）后就 `break` 并结束本轮，导致模型调用只读工具（circuit_components/list_circuit_templates）后直接停住，出现“第一轮就停了”；这不符合 DSH/pi 的回合语义。
+- 修复：工具结果后一律回填上下文并进入下一步模型请求，直到模型不再调用工具或达到 10 个工具步；只有校验失败时才持续修复，不再两轮/一次工具就结束。
+- 工具库查询改为按关键词分词匹配并同时返回相关模板（如 relay switch thermistor 会返回 relator/switch 标签与模板；opamp comparator 返回 opamp 模板），避免模型查不到东西后停住。
+- 公网 E2E mock 测试（Playwright 拦截 /api/chat/completions）：第一轮调用 circuit_components、第二轮调用 build_circuit、第三轮返回最终答复；实际发生 3 次模型请求，电路成功搭建运行（3 元件/3 读数，LED green + 坐标重叠自动处理），无 JS 错误。
+
 ## Before / After
 
 同一 8 支路冰箱温控测试电路（15 个以上元件，单 12V 电源），同一 390×844 手机视口，由线上 electronicLabBuildCircuit 渲染：
