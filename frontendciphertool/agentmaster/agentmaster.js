@@ -652,9 +652,18 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function addToolMsg(text) {
-        const d = document.createElement('div');
-        d.className = 'agent-msg agent-msg-tool';
-        d.textContent = text;
+        const raw = String(text == null ? '' : text);
+        const d = document.createElement('details');
+        d.className = 'agent-msg agent-msg-tool agent-tool-details';
+        const summary = document.createElement('summary');
+        summary.className = 'agent-tool-summary';
+        const firstLine = raw.split('\n').find(line => line.trim()) || '工具结果';
+        summary.textContent = '工具结果：' + (firstLine.length > 96 ? firstLine.slice(0, 96) + '…' : firstLine);
+        const body = document.createElement('div');
+        body.className = 'agent-tool-body';
+        body.textContent = raw;
+        d.appendChild(summary);
+        d.appendChild(body);
         history.appendChild(d);
         if (activeLoadingEl && history.contains(activeLoadingEl)) {
             history.appendChild(activeLoadingEl);
@@ -1019,7 +1028,7 @@ document.addEventListener('DOMContentLoaded', () => {
         let repairPending = false;
 
         currentUsageTurnId = `agentmaster-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-        setLoader(showLoading('正在思考…'));
+        setLoader(showLoading('正在生成…'));
         let discoveryStreak = 0;
 
         const clipHarnessResult = (value, maxChars = 8000) => {
@@ -1061,7 +1070,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     });
                 }
 
-                setLoadingLabel(step === 0 ? '正在思考…' : (canUseTools ? '正在检查执行结果…' : '正在整理最终回答…'));
+                setLoadingLabel(step === 0 ? '正在生成…' : (canUseTools ? '正在处理结果…' : '正在整理回答…'));
                 const tools = [];
                 if (AGENT_USE_NATIVE_TOOLS && canUseTools) tools.push(uiActionTool, browserActionTool);
                 const payload = {
@@ -1393,7 +1402,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (delta.reasoning_content) {
                         reasoning += delta.reasoning_content;
                         updateThinking(false);
-                        if (!reply) setLoadingLabel('正在推理…');
+                        if (!reply) setLoadingLabel('正在生成…');
                     }
 
                     if (delta.content) {
@@ -2437,7 +2446,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const result = await build(spec, {
             format: format,
             run: args.run !== false,
-            reason: args.reason || ''
+            reason: args.reason || '',
+            progressive: args.progressive !== false && format !== 'circuitjs'
         });
         if (!result || result.ok === false) throw new Error(result?.message || '电路搭建失败');
         const readings = formatCircuitReadings(result.readings);

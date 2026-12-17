@@ -78,10 +78,10 @@ async function send(page, text) {
   await page.locator('#agent-textarea').press('Enter');
 }
 async function waitForHistory(page, text, timeout = 30000) {
-  await page.waitForFunction(expected => (document.querySelector('#agent-chat-history')?.innerText || '').includes(expected), text, { timeout }).catch(() => {});
+  await page.waitForFunction(expected => (document.querySelector('#agent-chat-history')?.textContent || '').includes(expected), text, { timeout }).catch(() => {});
 }
 async function historyText(page) {
-  return page.evaluate(() => document.querySelector('#agent-chat-history')?.innerText || '');
+  return page.evaluate(() => document.querySelector('#agent-chat-history')?.textContent || '');
 }
 async function openCircuitLab(page) {
   await page.evaluate(() => document.querySelector('.menu-item[data-target="electroniclab"]')?.click());

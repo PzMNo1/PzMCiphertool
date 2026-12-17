@@ -148,6 +148,12 @@
 - System prompt 顶部增加 fast/concise 指令：简单电路少规划、一次 build_circuit（或 circuit_blocks block）后直接回答，避免长链思考与重复验证。
 - 流式思考面板在回答完成后自动收起（默认折叠），减少大段思维链占据聊天区域。
 
+## 20261218 v57/v58：逐元件流式搭建 + 隐藏思维链 + 折叠工具输出
+
+- v57：structured build_circuit 支持 progressive 选项（Agentmaster 默认开启）：先按组件顺序把部分电路逐帧导入 CircuitJS（每帧 110ms 可调），最后再导入完整电路并启动仿真，形成“元器件一个一个搭起来”的视觉效果。E2E 实测 led_array_3 动画期间 CircuitJS 元素数 6→10→13→13，最终 7 元件/running=true/7 读数，无 JS 错误。
+- v57：隐藏 `.agent-thinking` 思维链面板（CSS `display:none !important`）；加载文案改为“正在生成…/正在处理结果…/正在整理回答…”。
+- v58：工具结果改为默认折叠的 `<details>`（摘要一行，点击展开），不再把整段读数/网表/代码直接铺在聊天区；保留 textContent 可测试/可展开查看。E2E：build_circuit block led_array_3 后工具结果折叠（toolOpen=false），history 仍包含构建结果，最终完成；无 JS 错误。
+
 ## Before / After
 
 同一 8 支路冰箱温控测试电路（15 个以上元件，单 12V 电源），同一 390×844 手机视口，由线上 electronicLabBuildCircuit 渲染：

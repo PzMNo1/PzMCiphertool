@@ -494,6 +494,32 @@ function electronicLabImportCircuitText(text, options) {
     });
 }
 
+function electronicLabAnimateStructuredSpec(spec, options) {
+    var builder = window.PzmaCircuitBuilder;
+    if (!builder || !spec || !Array.isArray(spec.components)) return Promise.resolve();
+    var components = spec.components.slice();
+    if (components.length < 2) return Promise.resolve();
+    var stepDelay = Math.max(30, Math.min(300, Number(options.stepDelayMs) || 110));
+    var maxSteps = Math.min(components.length, Number(options.maxAnimatedComponents) || 36);
+    return electronicLabWaitCircuitApi(options.timeoutMs).then(function (api) {
+        if (!api) return;
+        return new Promise(function (resolve) {
+            var idx = 0;
+            function next() {
+                if (idx >= maxSteps) { resolve(); return; }
+                idx += 1;
+                try {
+                    var partialSpec = Object.assign({}, spec, { components: components.slice(0, idx) });
+                    var partial = builder.build(partialSpec, {});
+                    api.importCircuit(partial.netlist, false);
+                } catch (e) { /* 部分电路可能暂时不完整，跳过该帧 */ }
+                setTimeout(next, stepDelay);
+            }
+            next();
+        });
+    });
+}
+
 window.electronicLabBuildCircuit = function (spec, options) {
     options = options || {};
     electronicLabOpenCircuitSim();
@@ -547,12 +573,18 @@ window.electronicLabBuildCircuit = function (spec, options) {
             }
         }
     } catch (compactError) { /* 压缩失败时使用原网表 */ }
-    return electronicLabImportCircuitText(built.netlist, {
-        run: options.run !== false,
-        timeoutMs: options.timeoutMs,
-        settleMs: options.settleMs,
-        meta: built.components,
-        bounds: built.bounds
+    var structuredSpec = spec && typeof spec === 'object' && Array.isArray(spec.components) ? spec : null;
+    var animatePromise = options.progressive === true && structuredSpec
+        ? electronicLabAnimateStructuredSpec(structuredSpec, options)
+        : Promise.resolve();
+    return animatePromise.then(function () {
+        return electronicLabImportCircuitText(built.netlist, {
+            run: options.run !== false,
+            timeoutMs: options.timeoutMs,
+            settleMs: options.settleMs,
+            meta: built.components,
+            bounds: built.bounds
+        });
     }).then(function (result) {
         if (!result.ok) return result;
         return {

@@ -303,6 +303,7 @@
 }
 
 .agent-thinking {
+    display: none !important;
     margin: 0 0 10px;
     color: #8b9bb4;
     font-size: .82rem;
@@ -908,4 +909,31 @@
         animation: none !important;
         transition: none !important;
     }
+}
+
+
+.agent-tool-details {
+    padding: 7px 10px;
+    border: 1px solid rgba(139, 255, 185, .14);
+    border-radius: 8px;
+    background: rgba(15, 23, 42, .45);
+    color: #9fb2c8;
+    font-size: .8rem;
+}
+.agent-tool-details > summary.agent-tool-summary {
+    cursor: pointer;
+    list-style: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #9fe8c1;
+}
+.agent-tool-details > summary.agent-tool-summary::-webkit-details-marker { display: none; }
+.agent-tool-body {
+    margin-top: 6px;
+    max-height: 220px;
+    overflow: auto;
+    white-space: pre-wrap;
+    color: #9fb2c8;
+    line-height: 1.45;
 }
