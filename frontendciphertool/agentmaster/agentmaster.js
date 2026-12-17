@@ -1305,7 +1305,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function getAgentRequestTimeoutMs() {
         const custom = Number(window.AGENTMASTER_REQUEST_TIMEOUT_MS);
-        return Number.isFinite(custom) && custom >= 1000 ? custom : 120000;
+        return Number.isFinite(custom) && custom >= 1000 ? custom : 30000;
     }
 
     async function readStream(res, allowInlineActions = true) {

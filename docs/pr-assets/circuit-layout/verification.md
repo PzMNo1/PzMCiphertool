@@ -107,6 +107,10 @@
 - 修复：readStream 增加读取级超时 watchdog（Promise.race reader.read 与超时计时；超时 reader.cancel + 抛“模型响应超时”），与 runSend 的 AbortController 双重兜底；默认 120 秒，可用 window.AGENTMASTER_REQUEST_TIMEOUT_MS 测试覆盖；超时后清 loading、显示 [Timeout] 错误。
 - E2E 验证（真实 v49 页面 + 受控无限 reasoning 流，测试超时设 1.5s）：约 1.85s 时自动取消，history 出现 “[Timeout] 模型请求超时或中断，请稍后重试。”，.agent-loading 消失，无 JS 错误。
 
+## 20261217 v50：默认请求超时 120s → 30s
+
+- 用户反馈 120 秒太久；默认模型请求/流读取超时降为 30 秒（仍可用 window.AGENTMASTER_REQUEST_TIMEOUT_MS 覆盖用于测试/调试），超时即取消 reader、清 loading、显示 Timeout；公网确认 v50 agentmaster.js 加载且默认值为 30000。
+
 ## Before / After
 
 同一 8 支路冰箱温控测试电路（15 个以上元件，单 12V 电源），同一 390×844 手机视口，由线上 electronicLabBuildCircuit 渲染：
