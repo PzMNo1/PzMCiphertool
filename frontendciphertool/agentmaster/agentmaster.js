@@ -121,7 +121,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 'edit_pcb_code automatically fixes common TSX syntax and small placement overflows, then waits for the PCB engine and reports any remaining render errors. If errors remain, state them clearly in your reply and give the concrete fix instead of claiming success.',
                 'If native tool calls are not available for PCB coding, emit the full TSX inside a raw <pcb_code>...</pcb_code> block (no JSON escaping and no Markdown fences inside the block). Prefer the native edit_pcb_code tool when it is available.',
                 'If native tool calls are not available for industrial modeling, emit the full Cascade Studio JavaScript inside a raw <industrial_code>...</industrial_code> block (no JSON escaping and no Markdown fences inside the block). Prefer the native write_industrial_code tool when it is available.',
-                'If native tool calls are not available for circuit building, emit the circuit spec JSON inside a raw <circuit_spec>...</circuit_spec> block (valid JSON only, no Markdown fences inside the block). Prefer the native build_circuit tool when it is available.',
+                'If native tool calls are not available for circuit building, emit the circuit spec JSON inside a raw <circuit_spec>...</circuit_spec> block, or a complete raw CircuitJS netlist inside <circuitjs>...</circuitjs>, or use a fenced ```circuitjs code block. Prefer the native build_circuit tool when it is available; never stop at printing code without executing it.',
                 'Use write_industrial_code to replace the complete Cascade Studio modeling script in 建模实验室 → 工业建模 and execute it immediately. Put the full runnable JavaScript source in "value"; never send a diff or a partial snippet. Inspect result.errors, logs and historySteps, then fix and retry until the model is correct.',
                 'Use read_industrial_code before modifying an existing model, run_industrial_code to re-evaluate the current code, industrial_status to inspect engine readiness and errors, and industrial_reference to obtain exact Cascade Studio API signatures and examples.',
                 'For complex geometry or unfamiliar Cascade Studio functions, call industrial_reference first, then write code that uses only documented primitives and operations.',
@@ -1582,6 +1582,27 @@ document.addEventListener('DOMContentLoaded', () => {
         return start >= 0 ? cleaned.slice(0, start) : cleaned;
     }
 
+    function looksLikeCircuitNetlist(raw) {
+        const text = String(raw || '').trim();
+        if (!text) return false;
+        const lines = text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+        if (lines.length < 2) return false;
+        if (!/^\$\s+\d/.test(lines[0])) return false;
+        const elementRe = /^(?:w|r|c|l|v|g|d|z|t|T|a|L|M|O|R|I|s|x|f|m|j|n|[0-9]{2,3})\s+/;
+        let elements = 0;
+        for (let i = 1; i < lines.length; i++) {
+            if (elementRe.test(lines[i])) elements += 1;
+        }
+        return elements >= 2;
+    }
+
+    function cleanCodeFences(raw) {
+        return String(raw || '')
+            .replace(/^\s*```[a-zA-Z0-9_-]*\s*\n?/, '')
+            .replace(/\n?```\s*$/, '')
+            .trim();
+    }
+
     function extractInlineActions(text) {
         const actions = [];
         const rawText = String(text || '');
@@ -1635,6 +1656,34 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             actions.push({ name, arguments: parsed });
             return '';
+        }).trim();
+
+        // 模型有时不调用 build_circuit，而是把完整 CircuitJS 网表/结构 JSON 打印成代码块；
+        // 这里把这类代码块提取为真实工具动作，确保电路面板真的被更新。
+        cleaned = cleaned.replace(/<(circuitjs|circuit_netlist|netlist)>([\s\S]*?)(?:<\/\1>|$)/gi, (match, tag, raw) => {
+            const netlist = cleanCodeFences(raw);
+            if (!looksLikeCircuitNetlist(netlist)) return match;
+            actions.push({ name: 'ui_action', arguments: { action: 'build_circuit', format: 'circuitjs', netlist } });
+            return '';
+        }).trim();
+        cleaned = cleaned.replace(/```([a-zA-Z0-9_-]*)[ \t]*\n([\s\S]*?)```/g, (match, lang, raw) => {
+            const code = String(raw || '').trim();
+            const langLower = String(lang || '').toLowerCase();
+            if (['circuitjs', 'circuit', 'falstad', 'netlist'].includes(langLower) || looksLikeCircuitNetlist(code)) {
+                if (!looksLikeCircuitNetlist(code)) return match;
+                actions.push({ name: 'ui_action', arguments: { action: 'build_circuit', format: 'circuitjs', netlist: code } });
+                return '';
+            }
+            if (['json', 'spec', 'circuit_spec', ''].includes(langLower)) {
+                try {
+                    const parsed = JSON.parse(code);
+                    if (parsed && typeof parsed === 'object' && Array.isArray(parsed.components)) {
+                        actions.push({ name: 'ui_action', arguments: { action: 'build_circuit', circuit: parsed } });
+                        return '';
+                    }
+                } catch (error) { /* 不是电路 JSON，保留原代码块 */ }
+            }
+            return match;
         }).trim();
 
         const fencedIndustrial = actions.some(action => action.name === 'ui_action'

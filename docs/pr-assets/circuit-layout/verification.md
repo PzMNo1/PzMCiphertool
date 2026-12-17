@@ -89,6 +89,12 @@
 - 修复：continuous discovery 计数（list_circuit_templates/read_circuit_template/circuit_components/read_circuit 等只读查询）连续 2 步后由 harness 注入“ACT NOW：停止只查资料，立即 build_circuit 真正搭建再迭代”；模板内容展示截断为前 4000 字符（直接 template 导入完整模板）；提示词要求最多 1-2 次查询后立刻搭建。
 - 亲自 E2E 测试（Playwright 真实页面 + mock /api/chat/completions 5 步流：circuit_components → list_circuit_templates → read_circuit_template → build_circuit → final）：第 3 次请求前已注入 ACT NOW（steeringCount=3），第 4 步调用 build_circuit，最终页面出现“已搭建「v46 steering test」3 元件/3 网络、仿真已运行”，无 JS 错误；验证了不只是继续 loop，还能收敛到实际搭建。
 
+## 20261217 v47：模型只打印大段代码时自动提取并执行
+
+- 现象：模型有时不调用 build_circuit，而是在回复里输出整段 CircuitJS 代码（Markdown 代码块/`<circuitjs>` 等），导致“电路面板动都不动”。
+- 修复：extractInlineActions 新增代码块兜底解析：fenced ```circuitjs / ```netlist 或任何看起来像 `$ 1 ...` CircuitJS 网表的代码块，以及 `<circuitjs>/<circuit_netlist>/<netlist>` 块、包含 components 数组的 JSON 块，都会自动转成 ui_action build_circuit 并执行；提示词同步明确不要只打印代码。
+- 亲自 E2E 测试（Playwright 真实 v47 页面 + mock 模型流）：模型第一轮只返回 fenced ```circuitjs 网表（不调用工具），harness 自动提取并调用 build_circuit，页面 history 看到 LED 电路“仿真已运行”，第二轮给出最终说明；无 JS 错误。
+
 ## Before / After
 
 同一 8 支路冰箱温控测试电路（15 个以上元件，单 12V 电源），同一 390×844 手机视口，由线上 electronicLabBuildCircuit 渲染：
