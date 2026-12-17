@@ -2458,6 +2458,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!format && typeof spec === 'string' && /^\s*\$/.test(spec)) {
             format = 'circuitjs';
         }
+        let buildSignature = '';
+        try { buildSignature = JSON.stringify({ format: format || '', spec: typeof spec === 'string' ? spec : spec, block: args.block || '', template: args.template || '' }); } catch (error) { buildSignature = ''; }
+        const cachedBuild = window.__agentmasterLastCircuitBuild;
+        if (buildSignature && cachedBuild && cachedBuild.signature === buildSignature && cachedBuild.result && Date.now() - cachedBuild.at < 60000) {
+            return Object.assign({}, cachedBuild.result, { message: '当前电路已是最新搭建结果，已跳过重复搭建，无需再重建。\n' + cachedBuild.result.message });
+        }
         await prepareCircuitLab(args.reason);
         const build = await waitForWindowFunction('electronicLabBuildCircuit', 15000);
         if (!build) throw new Error('电子实验室模块未就绪，无法搭建电路');
@@ -2481,10 +2487,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const layoutIssues = layoutInfo.issues || [];
         const issueText = electricalIssues.length ? `电路校验问题：\n${electricalIssues.map(item => `- ${item}`).join('\n')}` : '';
         const layoutText = layoutIssues.length ? `布局建议（非阻塞，可按需优化）：\n${layoutIssues.map(item => `- ${item}`).join('\n')}` : '';
-        return ok([summary, `布局自检：${layoutInfo.summary}。`, layoutText, warnings ? `提示：${warnings}` : '', issueText, readings].filter(Boolean).join('\n'), args.reason, {
+        const buildResult = ok([summary, `布局自检：${layoutInfo.summary}。`, layoutText, warnings ? `提示：${warnings}` : '', issueText, readings].filter(Boolean).join('\n'), args.reason, {
             success: electricalIssues.length === 0,
             mustRepair: electricalIssues.length > 0
         });
+        if (buildSignature) {
+            window.__agentmasterLastCircuitBuild = { signature: buildSignature, at: Date.now(), result: buildResult };
+        }
+        return buildResult;
     }
 
     async function readCircuit(args = {}) {

@@ -160,6 +160,12 @@
 - 后端：ChatCompletionRequest 增加 `thinking` (Map) 与 `@JSONField(name="reasoning_effort") reasoningEffort`；离线 Maven 使用 /tmp/m2repo 构建成功，target/ciphertool-backend-1.0.0.jar 已更新（需重启 ciphertool.service 生效；当前 wxbot 无权限重启 systemd，待管理员/用户重启）。
 - 前端 Agentmaster：payload 默认发送 `thinking:{type:"disabled"}`、`reasoning_effort:"none"`（可用 localStorage/window `AGENTMASTER_REASONING_EFFORT` 设置 off/none/low/high/max），也已加入知识图谱回答请求；公网 mock 验证 v59 请求体确实携带这两个字段。
 
+## 20261218 v60/v61：修复重复搭建观感 + 重复 build 去重
+
+- v60：恢复 `.agent-thinking { display: none !important; }`（v57 的隐藏规则在提交时丢失），并同步 agentmaster.css?v=20261216-60，公网确认 CSS 隐藏生效。
+- v61：渐进动画改为使用**最终网表的元件行**按最终坐标逐帧导入（不再用部分 spec 重新 auto-layout，避免每帧位置跳动像“重新搭建五次”），每帧 80ms；最后导入完整网表启动仿真。实测 led_array_3 帧间 CircuitJS 元素数 2→3→5→6 递增，最终 running=true/7 读数。
+- v61：Agentmaster build_circuit 增加 60 秒内相同 build 签名缓存；重复调用同一 build 直接返回“当前电路已是最新搭建结果，已跳过重复搭建”，不再重复清空/重绘。
+
 ## Before / After
 
 同一 8 支路冰箱温控测试电路（15 个以上元件，单 12V 电源），同一 390×844 手机视口，由线上 electronicLabBuildCircuit 渲染：
