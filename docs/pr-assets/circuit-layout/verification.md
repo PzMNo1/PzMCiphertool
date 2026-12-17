@@ -118,6 +118,10 @@
 - 提示词调整：普通电路请求直接用结构化 build_circuit 尽快搭完整可运行电路，再按读数/布局反馈迭代；仅特定芯片/模板需求才查模板库；不要过度工程设计工业级系统或长时间抽象规划；保留 circuit_preview/layout/Template 工具能力但不推着模型反复浏览。
 - 亲自 E2E（真实 v51 页面 + 受控流，测试 idle=1s）：持续 chunk 2.6s 的活跃流正常完成、未被取消；只发开头后卡住的流在 1.045s 超时，loading 清除并显示 Timeout；无 JS 错误。
 
+## 20261217 v52：减少不必要工具轮次提示
+
+- 提示词补充：build_circuit 已返回读数与布局自检，成功搭建后直接答复；除非异常/用户要求检查，不额外调用 read_circuit/circuit_preview/模板查询；独立动作尽量同轮批量。轮数由模型自然决定，MAX_TOOL_STEPS=10 仅为安全上限。
+
 ## Before / After
 
 同一 8 支路冰箱温控测试电路（15 个以上元件，单 12V 电源），同一 390×844 手机视口，由线上 electronicLabBuildCircuit 渲染：
