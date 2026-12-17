@@ -109,7 +109,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 'Never invent action names. Use switch_submodule for cipher tabs, switch_contact_submodule for 联系我们 subpages, open_logic_puzzle for logic puzzles such as 数独/Sudoku, open_space_puzzle for space puzzles such as Skewb, set_value for filling inputs, and click for ordinary buttons.',
                 'Use generate_world when the user asks to create or generate a 3D world / scene / environment with the world model (世界模型, Marble, 世界生成, 生成场景, 文生世界). Put the scene description in the "prompt" argument. Set "confirm" to true to only fill the description and wait for the user to press 生成世界; omit it and the generation starts immediately.',
                 'Use build_circuit to build or replace the circuit in 电子实验室 → 电路模拟; call the tool to apply the circuit rather than only printing code. The tool accepts either a structured spec (auto-laid out by default, or supply optional x,y center pixel coordinates on the 16px grid and orientation horizontal/vertical for your own placement; wires are auto-routed) or a complete raw CircuitJS netlist with format:"circuitjs" and netlist (or value) when you want full control of schematic placement and wiring. Choose the option that gives the best circuit for the request. Supported structured types: dc_source, ac_source, square_source, triangle_source, sawtooth_source, resistor, capacitor, inductor, diode, led, switch, current_source, wire, ground. For switch use state:"closed" or state:"open"; values accept SI suffixes (1k, 4.7k, 100nF, 10mH, 5V, 2mA); for LED/diode from=anode, to=cathode; LED accepts optional color red/green/blue/yellow/white/orange/purple/pink/cyan/default (value ignored); for sources from=positive, to=negative. The tool runs the simulation by default (pass run:false to keep it paused) and returns live readings plus layout self-check stats as feedback, not as hard requirements. Schematic style reference: source vertical on the left, ground at bottom, aligned parallel branches, mix horizontal/vertical components by branch direction, clear spacing, orthogonal wires with few crossings.',
-                'CircuitJS has a rich component/chip set and a built-in template library. Use list_circuit_templates to browse/search templates (555 timers, op-amps, logic families, counters, ADC/DAC, relays, transformers, motors, filters, etc.), read_circuit_template to read a template netlist, and circuit_components to inspect raw element tags/examples. For nontrivial designs, actively consider real chips/IC blocks/templates instead of defaulting to only resistors, capacitors and LEDs; you may adapt a template or pass template:"555square.txt" directly to build_circuit (or use raw CircuitJS elements with format:"circuitjs"). You own the schematic layout and a clean, readable schedule is part of every deliverable: plan component placement and wiring deliberately (compact aligned rows/columns, vertical source on the left near the first stage, ground at bottom, mixed horizontal/vertical components by branch direction, clear spacing, few crossing wires, no large empty bands). For nontrivial circuits prefer raw netlist or structured x/y coordinates so you control placement and wiring. After build/read, inspect the layout self-check numbers (canvas, largest horizontal/vertical blank band, overlaps, wire crossings) and use read_circuit to inspect the current netlist before rebuilding if anything looks loose; adjust your layout and regenerate until it is compact and readable.',
+                'CircuitJS has a rich component/chip set and a built-in template library. Use list_circuit_templates to browse/search templates (555 timers, op-amps, logic families, counters, ADC/DAC, relays, transformers, motors, filters, etc.), read_circuit_template to read a template netlist, and circuit_components to inspect raw element tags/examples. For nontrivial designs, actively consider real chips/IC blocks/templates instead of defaulting to only resistors, capacitors and LEDs; you may adapt a template or pass template:"555square.txt" directly to build_circuit (or use raw CircuitJS elements with format:"circuitjs"). Do not spend multiple steps browsing: use at most 1-2 library lookups when you need a specific chip/template, then immediately call build_circuit with the most complete design you can produce; if you plan to start from a template, pass template:"555square.txt" directly to build_circuit instead of reading it first, and refine after seeing readings. You own the schematic layout and a clean, readable schedule is part of every deliverable: plan component placement and wiring deliberately (compact aligned rows/columns, vertical source on the left near the first stage, ground at bottom, mixed horizontal/vertical components by branch direction, clear spacing, few crossing wires, no large empty bands). For nontrivial circuits prefer raw netlist or structured x/y coordinates so you control placement and wiring. After build/read, inspect the layout self-check numbers (canvas, largest horizontal/vertical blank band, overlaps, wire crossings) and use read_circuit to inspect the current netlist before rebuilding if anything looks loose; adjust your layout and regenerate until it is compact and readable.',
                 'Keep working through tool calls until the circuit actually builds, runs and matches the request. If a tool returns a validation error, correct the specification and call the tool again; do not narrate failure or stop early while tools remain available.',
 'Use read_circuit to inspect the circuit currently shown in 电路模拟, run_circuit to start it, and stop_circuit to pause it. When the user asks to design a circuit, produce the complete component list in one build_circuit call instead of narrating steps.',
                 'For switch components use state:"closed" or state:"open" (or closed:true/false); do not use value:"closed" for switches. If a tool reports an unsupported value, correct the component fields and call build_circuit again.',
@@ -1013,6 +1013,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         currentUsageTurnId = `agentmaster-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
         setLoader(showLoading('正在思考…'));
+        let discoveryStreak = 0;
 
         const clipHarnessResult = (value, maxChars = 8000) => {
             const text = String(value || '');
@@ -1154,6 +1155,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     const label = firstLine.length > 240 ? firstLine.slice(0, 240) + '…' : firstLine;
                     setAiMessageBody(msgEl, fmt(label) + '<p>详细结果见上方工具消息。</p>');
                 }
+                const executedActionNames = [
+                    ...activeToolCalls.map(call => { try { return normalizeUiActionName(JSON.parse(call.arguments || '{}').action || ''); } catch { return ''; } }),
+                    ...activeInlineActions.map(action => normalizeUiActionName(action.arguments?.action || action.name || ''))
+                ].filter(Boolean);
+                const discoveryActions = new Set(['list_circuit_templates', 'read_circuit_template', 'circuit_components', 'read_circuit', 'read_pcb_code', 'read_industrial_code', 'industrial_status', 'industrial_reference']);
+                const onlyDiscovery = executedActionNames.length > 0 && executedActionNames.every(name => discoveryActions.has(name));
+                discoveryStreak = onlyDiscovery ? discoveryStreak + 1 : 0;
+
                 workingMessages.push({
                     role: 'assistant',
                     content: reply || `[AGENT HARNESS] 已调用工具：${actionText}\n${argumentText}`
@@ -1175,6 +1184,13 @@ document.addEventListener('DOMContentLoaded', () => {
                     ].join('\n')
                 });
 
+                if (discoveryStreak >= 2) {
+                    workingMessages.push({
+                        role: 'user',
+                        content: '[AGENT HARNESS — ACT NOW] 你已经完成了资料/模板查询。停止继续只查资料，立即调用 build_circuit（或对应的执行工具）把当前最完整方案真正搭建/写入页面，再根据工具结果迭代修正；用户需要看到实际电路，而不是不断浏览模板。'
+                    });
+                    discoveryStreak = 0;
+                }
                 if (step === MAX_TOOL_STEPS - 1) {
                     setLoadingLabel('正在整理最终回答…');
                 }
@@ -2453,7 +2469,7 @@ document.addEventListener('DOMContentLoaded', () => {
     async function readCircuitTemplate(args = {}) {
         const tpl = await resolveCircuitTemplate(args.template ?? args.file ?? args.name ?? args.value ?? args.target ?? '');
         const lineCount = tpl.text.split(/\r?\n/).filter(line => line.trim()).length;
-        const body = tpl.text.length > 16000 ? tpl.text.slice(0, 16000) + '\n…（模板较长，已截断）' : tpl.text;
+        const body = tpl.text.length > 4000 ? tpl.text.slice(0, 4000) + '\n…（模板较长，仅展示前 4000 字符；可直接传 template:"' + tpl.name + '" 给 build_circuit 导入完整模板）' : tpl.text;
         return ok(`CircuitJS 模板「${tpl.title}」［${tpl.category}］（${tpl.name}，${lineCount} 行）：\n\`\`\`circuitjs\n${body}\n\`\`\`\n可原样用 build_circuit（format:"circuitjs"，netlist 或 value 传入；也可直接传 template:"${tpl.name}"）导入，保留其元件、参数和布线；也可以基于它改参数或增减元件。`, args.reason);
     }
 

@@ -83,6 +83,12 @@
 - 工具库查询改为按关键词分词匹配并同时返回相关模板（如 relay switch thermistor 会返回 relator/switch 标签与模板；opamp comparator 返回 opamp 模板），避免模型查不到东西后停住。
 - 公网 E2E mock 测试（Playwright 拦截 /api/chat/completions）：第一轮调用 circuit_components、第二轮调用 build_circuit、第三轮返回最终答复；实际发生 3 次模型请求，电路成功搭建运行（3 元件/3 读数，LED green + 坐标重叠自动处理），无 JS 错误。
 
+## 20261217 v46：防止模型只查模板不搭建（ACT NOW 引导）
+
+- 现象：v45 loop 已能连续多轮，但模型连续查元件库/模板/读模板后仍在推理，用户看不到实际搭建。
+- 修复：continuous discovery 计数（list_circuit_templates/read_circuit_template/circuit_components/read_circuit 等只读查询）连续 2 步后由 harness 注入“ACT NOW：停止只查资料，立即 build_circuit 真正搭建再迭代”；模板内容展示截断为前 4000 字符（直接 template 导入完整模板）；提示词要求最多 1-2 次查询后立刻搭建。
+- 亲自 E2E 测试（Playwright 真实页面 + mock /api/chat/completions 5 步流：circuit_components → list_circuit_templates → read_circuit_template → build_circuit → final）：第 3 次请求前已注入 ACT NOW（steeringCount=3），第 4 步调用 build_circuit，最终页面出现“已搭建「v46 steering test」3 元件/3 网络、仿真已运行”，无 JS 错误；验证了不只是继续 loop，还能收敛到实际搭建。
+
 ## Before / After
 
 同一 8 支路冰箱温控测试电路（15 个以上元件，单 12V 电源），同一 390×844 手机视口，由线上 electronicLabBuildCircuit 渲染：
