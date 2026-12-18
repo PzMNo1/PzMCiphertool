@@ -106,11 +106,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 'When outputting a ui_action block, its inner content must be strict JSON on one logical object. For very long industrial code, do not put it inside ui_action JSON; use the raw industrial_code block instead.',
                 'Prefer one or more precise tool calls over long instructions when the user asks you to manipulate the page.',
                 'For multi-step page operations, use ui_action action=batch with a steps array instead of narrating each step.',
-                'Allowed ui_action actions are exactly: navigate_section, switch_submodule, switch_contact_submodule, open_logic_puzzle, open_space_puzzle, set_value, click, search, clear_search, highlight, scroll_to, focus, select_option, press_key, snapshot, batch, generate_world, edit_pcb_code, read_pcb_code, build_circuit, read_circuit, run_circuit, stop_circuit, circuit_preview, circuit_blocks, list_circuit_templates, read_circuit_template, circuit_components, write_industrial_code, read_industrial_code, run_industrial_code, industrial_status, industrial_reference.',
+                'Allowed ui_action actions are exactly: navigate_section, switch_submodule, switch_contact_submodule, open_logic_puzzle, open_space_puzzle, set_value, click, search, clear_search, highlight, scroll_to, focus, select_option, press_key, snapshot, batch, generate_world, edit_pcb_code, read_pcb_code, build_circuit, adjust_circuit_layout, read_circuit, run_circuit, stop_circuit, circuit_preview, circuit_blocks, list_circuit_templates, read_circuit_template, circuit_components, write_industrial_code, read_industrial_code, run_industrial_code, industrial_status, industrial_reference.',
                 'Never invent action names. Use switch_submodule for cipher tabs, switch_contact_submodule for 联系我们 subpages, open_logic_puzzle for logic puzzles such as 数独/Sudoku, open_space_puzzle for space puzzles such as Skewb, set_value for filling inputs, and click for ordinary buttons.',
                 'Use generate_world when the user asks to create or generate a 3D world / scene / environment with the world model (世界模型, Marble, 世界生成, 生成场景, 文生世界). Put the scene description in the "prompt" argument. Set "confirm" to true to only fill the description and wait for the user to press 生成世界; omit it and the generation starts immediately.',
                 'Use build_circuit to build or replace the circuit in 电子实验室 → 电路模拟; call the tool to apply the circuit rather than only printing code. The tool accepts either a structured spec (auto-laid out by default, or supply optional x,y center pixel coordinates on the 16px grid and orientation horizontal/vertical for your own placement; wires are auto-routed) or a complete raw CircuitJS netlist with format:"circuitjs" and netlist (or value) when you want full control of schematic placement and wiring. Choose the option that gives the best circuit for the request. Supported structured types: dc_source, ac_source, square_source, triangle_source, sawtooth_source, resistor, capacitor, inductor, diode, led, switch, current_source, wire, ground. For switch use state:"closed" or state:"open"; values accept SI suffixes (1k, 4.7k, 100nF, 10mH, 5V, 2mA); for LED/diode from=anode, to=cathode; LED accepts optional color red/green/blue/yellow/white/orange/purple/pink/cyan/default (value ignored); for sources from=positive, to=negative. The tool runs the simulation by default (pass run:false to keep it paused) and returns live readings plus layout self-check stats as feedback, not as hard requirements. Schematic style reference: source vertical on the left, ground at bottom, aligned parallel branches, mix horizontal/vertical components by branch direction, clear spacing, orthogonal wires with few crossings.',
-                'CircuitJS tools are available when needed, but be concise and action-focused. For ordinary circuit requests call build_circuit promptly with a complete structured spec (auto-layout, simulation and readings are returned by the tool); for common standard circuits call circuit_blocks and build_circuit with block:"<id>". Only search templates/chips or use raw netlist when the request specifically needs them. build_circuit already returns readings and layout self-check—after a successful build answer the user directly; do not add extra read_circuit / circuit_preview / template lookups or repeated verification unless the user asks about layout/readings or the result has an error. Avoid long internal deliberation, long chain-of-thought narration and repeated validation loops. The rendered canvas image is not visible to you; circuit_preview can provide an ASCII layout map if the user asks about layout.',
+                'CircuitJS tools are available when needed, but be concise and action-focused. For ordinary circuit requests call build_circuit promptly with a complete structured spec; common standard circuits use circuit_blocks + build_circuit block:"<id>". build_circuit automatically normalizes/compacts the netlist (left/top margin fixed at 64px, blank gaps compressed) and validates electrical/layout issues, so call it ONCE per user request, then answer directly. Never call build_circuit a second time in the same request to adjust/redo layout—if a layout tweak is truly needed, call adjust_circuit_layout once, which streams existing components into the compact layout without rebuilding. Only search templates/chips or use raw netlist when the request specifically needs them; do not add extra read_circuit/circuit_preview checks unless user asks or an error is returned. Avoid long internal deliberation and repeated validation loops.',
                 'If a tool returns a validation error, correct the spec and retry; do not narrate failure while tools remain available. After the circuit is built and running, stop and answer concisely.',
 'Use read_circuit to inspect the circuit currently shown in 电路模拟, run_circuit to start it, and stop_circuit to pause it. When the user asks to design a circuit, produce the complete component list in one build_circuit call instead of narrating steps.',
                 'For switch components use state:"closed" or state:"open" (or closed:true/false); do not use value:"closed" for switches. If a tool reports an unsupported value, correct the component fields and call build_circuit again.',
@@ -180,6 +180,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             'edit_pcb_code',
                             'read_pcb_code',
                             'build_circuit',
+                            'adjust_circuit_layout',
                             'read_circuit',
                             'run_circuit',
                             'stop_circuit',
@@ -228,7 +229,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     format: {
                         type: 'string',
                         enum: ['spec', 'circuitjs'],
-                        description: 'For build_circuit: spec (default structured circuit, auto-laid out into a mixed horizontal/vertical schematic) or circuitjs (complete raw CircuitJS netlist in netlist/value, imported as-is with your own coordinates, orientation, wires and layout).'
+                        description: 'For build_circuit: spec (default structured circuit, auto-laid out into a mixed horizontal/vertical schematic) or circuitjs (complete raw CircuitJS netlist in netlist/value, imported as-is with your own coordinates, orientation, wires and layout; top/left blank margins and oversized gaps are normalized automatically). For adjust_circuit_layout: optional run boolean.'
                     },
                     netlist: {
                         type: 'string',
@@ -999,6 +1000,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         addMsg('user', text);
         messages.push({ role: 'user', content: text });
+        window.__agentmasterTurnBuildState = { success: false };
         if (isIndustrialModelingRequest(text)) {
             industrialIntentContextUntil = Date.now() + INDUSTRIAL_INTENT_CONTEXT_MS;
         }
@@ -1929,6 +1931,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 return readPcbCode(args);
             case 'build_circuit':
                 return buildCircuit(args);
+            case 'adjust_circuit_layout':
+                return adjustCircuitLayout(args);
             case 'read_circuit':
                 return readCircuit(args);
             case 'run_circuit':
@@ -2459,6 +2463,25 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         let buildSignature = '';
         try { buildSignature = JSON.stringify({ format: format || '', spec: typeof spec === 'string' ? spec : spec, block: args.block || '', template: args.template || '' }); } catch (error) { buildSignature = ''; }
+        const turnBuildState = window.__agentmasterTurnBuildState || (window.__agentmasterTurnBuildState = { success: false });
+        if (turnBuildState.success) {
+            try {
+                await prepareCircuitLab(args.reason);
+                const adjust = await waitForWindowFunction('electronicLabAdjustCircuitLayout', 15000);
+                if (adjust) {
+                    const adjusted = await adjust({ run: args.run !== false, timeoutMs: 20000 });
+                    if (adjusted && adjusted.ok !== false) {
+                        const warnings = (adjusted.warnings || []).filter(Boolean).join('；');
+                        const readings = formatCircuitReadings(adjusted.readings);
+                        const text = adjusted.changed === false
+                            ? '本轮已成功搭建电路，第二次请求已转为布局检查：当前布局已紧凑，无需重复搭建。'
+                            : '本轮已成功搭建电路，第二次请求已转为流式布局移动调整（未重复搭建）。';
+                        return ok([text, warnings, readings].filter(Boolean).join('\n'), args.reason, { skippedBuild: true, adjustedLayout: adjusted.changed !== false });
+                    }
+                }
+            } catch (error) { /* 回退为直接拒绝重复搭建 */ }
+            return ok('本轮电路已成功搭建完成，按工程规则不会重复 build_circuit。请直接回答用户。', args.reason, { skipped: true });
+        }
         const cachedBuild = window.__agentmasterLastCircuitBuild;
         if (buildSignature && cachedBuild && cachedBuild.signature === buildSignature && cachedBuild.result && Date.now() - cachedBuild.at < 60000) {
             return Object.assign({}, cachedBuild.result, { message: '当前电路已是最新搭建结果，已跳过重复搭建，无需再重建。\n' + cachedBuild.result.message });
@@ -2493,7 +2516,24 @@ document.addEventListener('DOMContentLoaded', () => {
         if (buildSignature) {
             window.__agentmasterLastCircuitBuild = { signature: buildSignature, at: Date.now(), result: buildResult };
         }
+        if (electricalIssues.length === 0) {
+            turnBuildState.success = true;
+        }
         return buildResult;
+    }
+
+    async function adjustCircuitLayout(args = {}) {
+        await prepareCircuitLab(args.reason);
+        const adjust = await waitForWindowFunction('electronicLabAdjustCircuitLayout', 15000);
+        if (!adjust) throw new Error('电子实验室模块未就绪，无法调整电路布局');
+        const result = await adjust({ run: args.run !== false, timeoutMs: 20000 });
+        if (!result || result.ok === false) throw new Error(result?.message || '电路布局调整失败');
+        const readings = formatCircuitReadings(result.readings);
+        const warnings = (result.warnings || []).filter(Boolean).join('；');
+        const summary = result.changed === false
+            ? '电路布局已经紧凑，无需移动调整。'
+            : '已流式移动调整电路布局：压缩空白并对齐边距（未重建电路）。';
+        return ok([summary, warnings, readings].filter(Boolean).join('\n'), args.reason);
     }
 
     async function readCircuit(args = {}) {
@@ -2592,7 +2632,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const netlist = String(result.netlist || '');
         const layoutInfo = summarizeCircuitLayout(result);
         const preview = buildCircuitAsciiPreview(netlist);
-        return ok(`当前电路「${result.title || '未命名'}」${result.running ? '，仿真运行中' : '，仿真已暂停'}。\n布局自检：${layoutInfo.summary}。\n${preview}\n若布局松散/布线混乱，可据此调整坐标或原始网表后重新 build_circuit。`, args.reason);
+        return ok(`当前电路「${result.title || '未命名'}」${result.running ? '，仿真运行中' : '，仿真已暂停'}。\n布局自检：${layoutInfo.summary}。\n${preview}\n若布局松散/布线混乱，调用 adjust_circuit_layout 一次即可流式移动收紧布局，不要重复 build_circuit。`, args.reason);
     }
 
     async function resolveCircuitBlock(idOrName) {
@@ -2757,7 +2797,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!args || typeof args !== 'object') return '';
         // 世界生成 / PCB 编码没有元素目标，别让 prompt 或代码被当成 CSS 选择器去 normalize
         if (action === 'generate_world' || action === 'edit_pcb_code' || action === 'read_pcb_code'
-            || action === 'build_circuit' || action === 'read_circuit' || action === 'run_circuit' || action === 'stop_circuit' || action === 'circuit_preview'
+            || action === 'build_circuit' || action === 'adjust_circuit_layout' || action === 'read_circuit' || action === 'run_circuit' || action === 'stop_circuit' || action === 'circuit_preview'
             || action === 'circuit_blocks' || action === 'list_circuit_templates' || action === 'read_circuit_template' || action === 'circuit_components'
             || action === 'write_industrial_code' || action === 'read_industrial_code' || action === 'run_industrial_code'
             || action === 'industrial_status' || action === 'industrial_reference') return '';
@@ -2833,6 +2873,11 @@ document.addEventListener('DOMContentLoaded', () => {
             read_pcb_tsx: 'read_pcb_code',
             get_pcb_tsx: 'read_pcb_code',
             build_circuit: 'build_circuit',
+            adjust_circuit_layout: 'adjust_circuit_layout',
+            layout_circuit: 'adjust_circuit_layout',
+            adjust_layout: 'adjust_circuit_layout',
+            compact_layout: 'adjust_circuit_layout',
+            auto_layout_circuit: 'adjust_circuit_layout',
             create_circuit: 'build_circuit',
             make_circuit: 'build_circuit',
             generate_circuit: 'build_circuit',

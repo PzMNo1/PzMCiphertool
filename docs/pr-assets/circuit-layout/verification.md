@@ -177,6 +177,18 @@
 - getAgentReasoningPayload 默认改为 `thinking:{type:"enabled"}, reasoning_effort:"max"`（可被 localStorage/window `AGENTMASTER_REASONING_EFFORT` 覆盖）。公网 mock 验证 v63 请求体确实携带 max。
 - 注意：当前 ciphertool.service 仍运行 Dec 14 的旧进程（未重启，旧 DTO 不接收该字段），需要管理员执行 `sudo systemctl restart ciphertool` 后 max 才会真正生效；jar 已于 05:42 重建包含 thinking/reasoning_effort 字段。
 
+## 20261218 v64：布局归一化 + 单次构建工程约束 + 流式移动调整
+
+- 布局空白根因与修复：原始网表和显式坐标网表只压缩 >192px 空白带、不把 minX/minY 归零，因此顶部/左侧留大块空白。compactNetlist 现在统一把整张网表锚定到 (64,64)，默认最大空白带收紧到 112px（所有 build/raw/template 路径生效）；branchLayout 首行 y 由 176 降到 144。实测原 raw 网表（坐标 64..900 / y 96..1132）压缩后 bounds minX=64,minY=64,maxX=276,maxY=272。
+- 单次构建工程约束：Agentmaster 每个用户请求成功 build_circuit（电气校验通过）后设置 turnBuildLock，同一请求内再次 build_circuit 直接返回“本轮已成功搭建完成，不会重复 build_circuit”，不再清空重画；只有首次构建校验失败时才允许修正重试。
+- 流式移动调整：新增 ui_action `adjust_circuit_layout`；`electronicLabAdjustCircuitLayout` 读取当前网表→compactNetlist(112/margin64)→逐帧插值坐标（6帧×70ms）流式移动到新位置→最终导入并运行，不重建电路。若第二次调用 build_circuit 且元件拓扑相同仅坐标变化，也自动走该移动动画。
+- 提示词：明确 build_circuit 只调用一次，成功后直接回答；布局微调使用 adjust_circuit_layout 一次。PR 描述同步。
+
+## 20261218 v65：第二次 build 自动转为流式布局移动（不重建）
+
+- 同一用户请求首次 build_circuit 电气校验通过后，若模型再次调用 build_circuit：不再执行搭建，而是自动转调 electronicLabAdjustCircuitLayout，流式移动/收紧现有电路（compact 后坐标已紧凑时返回“已紧凑，无需重复搭建”）；消息明确“第二次请求已转为流式布局移动调整（未重复搭建）”。
+- E2E mock：build_circuit block led_array_3 两次 → 第 2 次 converted=true，调用数 3（build→convert→final），无 JS 错误；首次实际搭建只执行一次（tool summary 中“已搭建「三路”仅一条记录）。
+
 ## Before / After
 
 同一 8 支路冰箱温控测试电路（15 个以上元件，单 12V 电源），同一 390×844 手机视口，由线上 electronicLabBuildCircuit 渲染：

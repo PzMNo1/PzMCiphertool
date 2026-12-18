@@ -333,7 +333,7 @@
     var COL_GAP = 144;
     var BRANCH_COMP_W = 64;
     var ROW_STEP = 112;
-    var FIRST_ROW_Y = 176;
+    var FIRST_ROW_Y = 144;
     var BOTTOM_LOOP_GAP = 96;
     var SOURCE_H = 64;
     var lastRowY = FIRST_ROW_Y + (paths.length - 1) * ROW_STEP;
@@ -1312,7 +1312,7 @@
 
   function compactNetlist(text, options) {
     options = options || {};
-    var maxGap = Number.isFinite(Number(options.maxGap)) && Number(options.maxGap) >= 32 ? Number(options.maxGap) : 192;
+    var maxGap = Number.isFinite(Number(options.maxGap)) && Number(options.maxGap) >= 32 ? Number(options.maxGap) : 112;
     var sourceText = String(text == null ? '' : text);
     var newline = sourceText.indexOf('\r\n') >= 0 ? '\r\n' : '\n';
     var lines = sourceText.replace(/\r\n?/g, '\n').split('\n');
@@ -1358,19 +1358,32 @@
     records.forEach(function (rec) {
       var nx1 = mapX[rec.x1], ny1 = mapY[rec.y1], nx2 = mapX[rec.x2], ny2 = mapY[rec.y2];
       if (nx1 !== rec.x1 || ny1 !== rec.y1 || nx2 !== rec.x2 || ny2 !== rec.y2) changed = true;
-      rec.parts[1] = String(nx1);
-      rec.parts[2] = String(ny1);
-      rec.parts[3] = String(nx2);
-      rec.parts[4] = String(ny2);
+      rec.nx1 = nx1; rec.ny1 = ny1; rec.nx2 = nx2; rec.ny2 = ny2;
       minX = Math.min(minX, nx1, nx2); maxX = Math.max(maxX, nx1, nx2);
       minY = Math.min(minY, ny1, ny2); maxY = Math.max(maxY, ny1, ny2);
+    });
+    // 统一锚定到左上角固定边距，避免原始网表留出大片顶部/左侧空白
+    var margin = 64;
+    var shiftX = margin - minX;
+    var shiftY = margin - minY;
+    if (shiftX !== 0 || shiftY !== 0) changed = true;
+    records.forEach(function (rec) {
+      rec.parts[1] = String(rec.nx1 + shiftX);
+      rec.parts[2] = String(rec.ny1 + shiftY);
+      rec.parts[3] = String(rec.nx2 + shiftX);
+      rec.parts[4] = String(rec.ny2 + shiftY);
     });
     if (!changed) return { netlist: sourceText, changed: false, bounds: null };
     records.forEach(function (rec) { lines[rec.idx] = rec.parts.join(' '); });
     return {
       netlist: lines.join(newline),
       changed: true,
-      bounds: { minX: minX, minY: minY, maxX: maxX, maxY: maxY }
+      bounds: {
+        minX: 64,
+        minY: 64,
+        maxX: maxX + shiftX,
+        maxY: maxY + shiftY
+      }
     };
   }
 

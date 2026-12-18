@@ -494,6 +494,58 @@ function electronicLabImportCircuitText(text, options) {
     });
 }
 
+function electronicLabInterpolateNetlists(fromText, toText, t) {
+    if (fromText === toText) return fromText;
+    var aLines = String(fromText == null ? '' : fromText).replace(/\r\n?/g, '\n').split('\n');
+    var bLines = String(toText == null ? '' : toText).replace(/\r\n?/g, '\n').split('\n');
+    if (aLines.length !== bLines.length) return null;
+    var out = [];
+    for (var i = 0; i < aLines.length; i++) {
+        var a = aLines[i].trim();
+        var b = bLines[i].trim();
+        if (a === b) { out.push(a); continue; }
+        if (!a || !b) return null;
+        var ap = a.split(/\s+/);
+        var bp = b.split(/\s+/);
+        if (ap.length !== bp.length || ap[0] !== bp[0] || ap.length < 5) return null;
+        for (var j = 5; j < ap.length; j++) {
+            if (ap[j] !== bp[j]) return null;
+        }
+        var ok = true;
+        for (var k = 1; k <= 4; k++) {
+            var av = Number(ap[k]);
+            var bv = Number(bp[k]);
+            if (!isFinite(av) || !isFinite(bv)) { ok = false; break; }
+            ap[k] = String(Math.round(av + (bv - av) * t));
+        }
+        if (!ok) return null;
+        out.push(ap.join(' '));
+    }
+    return out.join('\n');
+}
+
+function electronicLabAnimateNetlistTransition(fromText, toText, options) {
+    options = options || {};
+    return electronicLabWaitCircuitApi(options.timeoutMs).then(function (api) {
+        if (!api) return;
+        var frames = Math.max(2, Math.min(8, Number(options.transitionFrames) || 6));
+        var delay = Math.max(30, Math.min(200, Number(options.transitionStepMs) || 70));
+        return new Promise(function (resolve) {
+            var step = 1;
+            function next() {
+                if (step > frames) { resolve(); return; }
+                var partial = electronicLabInterpolateNetlists(fromText, toText, step / frames);
+                if (partial) {
+                    try { api.importCircuit(partial, false); } catch (e) { /* 中间帧失败时跳过 */ }
+                }
+                step += 1;
+                setTimeout(next, delay);
+            }
+            next();
+        });
+    });
+}
+
 function electronicLabAnimateStructuredSpec(finalNetlist, options) {
     var source = String(finalNetlist == null ? '' : finalNetlist).replace(/\r\n?/g, '\n');
     var allLines = source.split('\n').map(function (line) { return line.trim(); }).filter(Boolean);
@@ -539,7 +591,7 @@ window.electronicLabBuildCircuit = function (spec, options) {
         try {
             var rawBuilder = window.PzmaCircuitBuilder;
             if (rawBuilder && typeof rawBuilder.compactNetlist === 'function') {
-                var compactedRaw = rawBuilder.compactNetlist(raw);
+                var compactedRaw = rawBuilder.compactNetlist(raw, { maxGap: 112 });
                 if (compactedRaw && compactedRaw.changed) {
                     raw = compactedRaw.netlist;
                     rawBounds = compactedRaw.bounds;
@@ -557,6 +609,7 @@ window.electronicLabBuildCircuit = function (spec, options) {
                 result.componentCount = (result.readings || []).length;
                 result.netCount = 0;
                 result.warnings = ['使用 CircuitJS 原生网表，未做结构化布局'];
+                try { window.__electronicLabLastBuiltNetlist = raw; } catch (e) { /* ignore */ }
             }
             return result;
         });
@@ -572,7 +625,7 @@ window.electronicLabBuildCircuit = function (spec, options) {
     electronicLabCircuitTitle = built.title;
     try {
         if (typeof builder.compactNetlist === 'function') {
-            var compactedBuilt = builder.compactNetlist(built.netlist);
+            var compactedBuilt = builder.compactNetlist(built.netlist, { maxGap: 112 });
             if (compactedBuilt && compactedBuilt.changed) {
                 built.netlist = compactedBuilt.netlist;
                 if (compactedBuilt.bounds) {
@@ -581,9 +634,19 @@ window.electronicLabBuildCircuit = function (spec, options) {
             }
         }
     } catch (compactError) { /* 压缩失败时使用原网表 */ }
-    var animatePromise = options.progressive === true && Array.isArray((spec || {}).components)
-        ? electronicLabAnimateStructuredSpec(built.netlist, options)
-        : Promise.resolve();
+    var previousNetlist = '';
+    try { previousNetlist = String(window.__electronicLabLastBuiltNetlist || ''); } catch (e) { previousNetlist = ''; }
+    var layoutTransition = previousNetlist && previousNetlist !== built.netlist
+        ? electronicLabInterpolateNetlists(previousNetlist, built.netlist, 0.5)
+        : null;
+    var animatePromise;
+    if (options.progressive === true && layoutTransition) {
+        animatePromise = electronicLabAnimateNetlistTransition(previousNetlist, built.netlist, options);
+    } else if (options.progressive === true && Array.isArray((spec || {}).components)) {
+        animatePromise = electronicLabAnimateStructuredSpec(built.netlist, options);
+    } else {
+        animatePromise = Promise.resolve();
+    }
     return animatePromise.then(function () {
         return electronicLabImportCircuitText(built.netlist, {
             run: options.run !== false,
@@ -594,6 +657,7 @@ window.electronicLabBuildCircuit = function (spec, options) {
         });
     }).then(function (result) {
         if (!result.ok) return result;
+        try { window.__electronicLabLastBuiltNetlist = built.netlist; } catch (e) { /* ignore */ }
         return {
             ok: true,
             title: built.title,
@@ -605,6 +669,51 @@ window.electronicLabBuildCircuit = function (spec, options) {
             components: built.components,
             running: result.running
         };
+    });
+};
+
+window.electronicLabAdjustCircuitLayout = function (options) {
+    options = options || {};
+    electronicLabOpenCircuitSim();
+    return electronicLabWaitCircuitApi(options.timeoutMs).then(function (api) {
+        if (!api) return { ok: false, message: '电路模拟器尚未就绪，请稍后重试' };
+        var current = '';
+        try { current = api.exportCircuit(); } catch (e) {
+            return { ok: false, message: '读取当前电路失败：' + (e && e.message ? e.message : e) };
+        }
+        var builder = window.PzmaCircuitBuilder;
+        if (!builder || typeof builder.compactNetlist !== 'function') {
+            return { ok: false, message: '电路布局工具尚未加载' };
+        }
+        var compacted = builder.compactNetlist(current, { maxGap: 112 });
+        if (!compacted || !compacted.changed) {
+            var running = false;
+            try { running = api.isRunning(); } catch (e) { running = false; }
+            return {
+                ok: true,
+                changed: false,
+                netlist: current,
+                running: running,
+                readings: electronicLabCircuitReadings(api, options.meta),
+                warnings: ['当前布局已紧凑，无需移动调整']
+            };
+        }
+        return electronicLabAnimateNetlistTransition(current, compacted.netlist, options).then(function () {
+            return electronicLabImportCircuitText(compacted.netlist, {
+                run: options.run !== false,
+                timeoutMs: options.timeoutMs,
+                settleMs: options.settleMs,
+                bounds: compacted.bounds,
+                meta: options.meta || null
+            });
+        }).then(function (result) {
+            if (result.ok) {
+                result.changed = true;
+                result.warnings = ['已流式移动调整布局：压缩空白并对齐左上 64px 边距'];
+                try { window.__electronicLabLastBuiltNetlist = compacted.netlist; } catch (e) { /* ignore */ }
+            }
+            return result;
+        });
     });
 };
 
