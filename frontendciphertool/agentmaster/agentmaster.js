@@ -44,6 +44,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let industrialIntentContextUntil = 0;
     const INDUSTRIAL_INTENT_CONTEXT_MS = 30 * 60 * 1000;
     let activeLoadingEl = null;
+    let activeProgressStart = 0;
     let isDocked = false;
     let wasChatActiveBeforeDock = false;
     let didDragOrb = false;
@@ -717,7 +718,13 @@ document.addEventListener('DOMContentLoaded', () => {
     function setLoadingLabel(label) {
         if (!activeLoadingEl || !label) return;
         const text = activeLoadingEl.querySelector('span');
-        if (text) text.textContent = label;
+        if (!text) return;
+        let nextText = label;
+        if (label === '正在生成…' && activeProgressStart > 0) {
+            const seconds = Math.max(0, Math.floor((Date.now() - activeProgressStart) / 1000));
+            nextText = seconds > 0 ? `正在生成… ${seconds}s` : '正在生成…';
+        }
+        if (text.textContent !== nextText) text.textContent = nextText;
     }
 
     function setupSubmitVoiceButton() {
@@ -1030,15 +1037,15 @@ document.addEventListener('DOMContentLoaded', () => {
         let repairPending = false;
 
         currentUsageTurnId = `agentmaster-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+        activeProgressStart = Date.now();
         setLoader(showLoading('正在生成…'));
-        const loadingStartedAt = Date.now();
+        setLoadingLabel('正在生成…');
         const progressTimer = setInterval(() => {
             if (!activeLoadingEl) return;
             const labelEl = activeLoadingEl.querySelector('span');
             if (!labelEl) return;
             if (!/^正在生成/.test(labelEl.textContent || '')) return;
-            const seconds = Math.max(1, Math.round((Date.now() - loadingStartedAt) / 1000));
-            labelEl.textContent = `正在生成… ${seconds}s`;
+            setLoadingLabel('正在生成…');
         }, 1000);
         let discoveryStreak = 0;
 
@@ -1226,6 +1233,7 @@ document.addEventListener('DOMContentLoaded', () => {
             rememberAssistant(timeout ? '上一轮请求超时或被中断。' : `上一轮请求网络异常：${err.message}`);
         } finally {
             clearInterval(progressTimer);
+            activeProgressStart = 0;
         }
     }
 

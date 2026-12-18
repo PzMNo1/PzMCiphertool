@@ -202,6 +202,11 @@
 - 前端 v67：取消默认 30s→180s 这类自动超时递增（默认不再自动 abort，交给后端/上游超时与用户刷新；保留 AGENTMASTER_REQUEST_TIMEOUT_MS/IDLE 覆盖用于测试）；加载文案增加“正在生成… Ns”秒数进度，避免看起来动都不动。golden E2E idle 测试使用自定义 800ms 覆盖，逻辑保持。
 - PR 描述同步 v67。
 
+## 20261218 v68：修复“正在生成… Ns”闪烁
+
+- 原因：流式 reasoning/content 每来一个 chunk 都会调用 setLoadingLabel('正在生成…')，把带秒数的文案覆盖回无秒数，下一 tick 又写回秒数，视觉上一闪一闪。
+- 修复：setLoadingLabel 统一按 activeProgressStart 计算秒数（仅文案变化时才写 DOM），所有流式 chunk 触发的“正在生成…”都会保持“正在生成… Ns”；进度计时器同样复用该格式化。流式 mock 实测标签依次显示 正在生成…→…1s→…2s，同一秒内不再闪回无秒数，无 JS 错误。
+
 ## Before / After
 
 同一 8 支路冰箱温控测试电路（15 个以上元件，单 12V 电源），同一 390×844 手机视口，由线上 electronicLabBuildCircuit 渲染：
