@@ -1310,6 +1310,162 @@
   }
 
 
+
+  // 将只包含受支持两端元件的原始 CircuitJS 网表转换为结构化 spec，
+  // 交由标准自动布局引擎排版，避免模型手写坐标产生细长/空白/不均衡布局。
+  function rawToSpec(text, options) {
+    options = options || {};
+    var source = String(text == null ? '' : text).replace(/\r\n?/g, '\n');
+    var lines = source.split('\n').map(function (line) { return line.trim(); }).filter(Boolean);
+    if (lines.length < 2) return null;
+    var metaTags = { '$': 1, 'o': 1, 'h': 1, 'O': 1, 'x': 1, 'b': 1, '38': 1, '&': 1, '?': 1, '!': 1 };
+    var supportedTags = { r: 1, c: 1, l: 1, i: 1, d: 1, '162': 1, v: 1 };
+    var wires = [], grounds = [], elems = [];
+    try {
+      lines.forEach(function (line) {
+        var parts = line.split(/\s+/);
+        var tag = parts[0];
+        if (metaTags[tag]) return;
+        if (tag === 'w') {
+          if (parts.length < 5) return;
+          var wx1 = Number(parts[1]), wy1 = Number(parts[2]), wx2 = Number(parts[3]), wy2 = Number(parts[4]);
+          if (![wx1, wy1, wx2, wy2].every(function (n) { return Number.isFinite(n); })) throw new Error('bad wire');
+          wires.push({ x1: wx1, y1: wy1, x2: wx2, y2: wy2 });
+          return;
+        }
+        if (tag === 'g') {
+          var gx = Number(parts[1]), gy = Number(parts[2]);
+          if (![gx, gy].every(function (n) { return Number.isFinite(n); })) throw new Error('bad ground');
+          grounds.push({ x: gx, y: gy });
+          return;
+        }
+        if (!supportedTags[tag]) throw new Error('unsupported tag ' + tag);
+        if (parts.length < 5) throw new Error('bad element');
+        var x1 = Number(parts[1]), y1 = Number(parts[2]), x2 = Number(parts[3]), y2 = Number(parts[4]);
+        if (![x1, y1, x2, y2].every(function (n) { return Number.isFinite(n); })) throw new Error('bad coords');
+        elems.push({ tag: tag, x1: x1, y1: y1, x2: x2, y2: y2, parts: parts });
+      });
+    } catch (e) { return null; }
+    if (elems.length < 2) return null;
+
+    var parent = Object.create(null);
+    function pkey(x, y) { return Math.round(Number(x) * 1000) / 1000 + ',' + (Math.round(Number(y) * 1000) / 1000); }
+    function addPoint(k) { if (!(k in parent)) parent[k] = k; }
+    function find(k) {
+      if (!(k in parent)) parent[k] = k;
+      var p = parent[k];
+      while (p !== parent[p]) { parent[p] = parent[parent[p]]; p = parent[p]; }
+      return p;
+    }
+    function union(a, b) {
+      var ra = find(a), rb = find(b);
+      if (ra !== rb) parent[rb] = ra;
+    }
+    wires.forEach(function (w) {
+      var a = pkey(w.x1, w.y1), b = pkey(w.x2, w.y2);
+      addPoint(a); addPoint(b); union(a, b);
+    });
+    elems.forEach(function (e) { addPoint(pkey(e.x1, e.y1)); addPoint(pkey(e.x2, e.y2)); });
+    grounds.forEach(function (g) { addPoint(pkey(g.x, g.y)); });
+    if (grounds.length > 1) {
+      var g0 = pkey(grounds[0].x, grounds[0].y);
+      for (var gi = 1; gi < grounds.length; gi++) union(g0, pkey(grounds[gi].x, grounds[gi].y));
+    }
+    function onWireSegment(px, py, w) {
+      var minX = Math.min(w.x1, w.x2), maxX = Math.max(w.x1, w.x2);
+      var minY = Math.min(w.y1, w.y2), maxY = Math.max(w.y1, w.y2);
+      if (px < minX - 0.01 || px > maxX + 0.01 || py < minY - 0.01 || py > maxY + 0.01) return false;
+      var dx = w.x2 - w.x1, dy = w.y2 - w.y1;
+      var cross = (px - w.x1) * dy - (py - w.y1) * dx;
+      var len = Math.sqrt(dx * dx + dy * dy);
+      return Math.abs(cross) <= 0.01 * Math.max(1, len);
+    }
+    var pointKeys = Object.keys(parent);
+    wires.forEach(function (w) {
+      var a = pkey(w.x1, w.y1), b = pkey(w.x2, w.y2);
+      pointKeys.forEach(function (k) {
+        var xy = k.split(',');
+        if (onWireSegment(Number(xy[0]), Number(xy[1]), w)) union(k, a);
+      });
+    });
+    var groundRoot = null;
+    if (grounds.length) groundRoot = find(pkey(grounds[0].x, grounds[0].y));
+    var sourceElem = elems.filter(function (e) { return e.tag === 'v'; })[0] || null;
+    if (groundRoot === null) {
+      if (sourceElem) groundRoot = find(pkey(sourceElem.x2, sourceElem.y2));
+      else {
+        var counts = Object.create(null);
+        elems.forEach(function (e) {
+          [pkey(e.x1, e.y1), pkey(e.x2, e.y2)].forEach(function (k) {
+            var r = find(k); counts[r] = (counts[r] || 0) + 1;
+          });
+        });
+        var bestRoot = null, bestCount = -1;
+        Object.keys(counts).forEach(function (r) { if (counts[r] > bestCount) { bestRoot = r; bestCount = counts[r]; } });
+        groundRoot = bestRoot || find(pkey(elems[0].x1, elems[0].y1));
+      }
+    }
+    var labels = Object.create(null);
+    labels[groundRoot] = 'GND';
+    var nextNet = 1;
+    function netOf(x, y) {
+      var root = find(pkey(x, y));
+      if (!labels[root]) labels[root] = 'N' + (nextNet++);
+      return labels[root];
+    }
+    var counters = Object.create(null);
+    function uniqueName(prefix) {
+      counters[prefix] = (counters[prefix] || 0) + 1;
+      return prefix + counters[prefix];
+    }
+    var comps = [];
+    try {
+      elems.forEach(function (e) {
+        var n1 = netOf(e.x1, e.y1);
+        var n2 = netOf(e.x2, e.y2);
+        if (n1 === n2) throw new Error('shorted element');
+        var c = null;
+        if (e.tag === 'r') {
+          var rv = Number(e.parts[6]);
+          if (!Number.isFinite(rv) || rv <= 0) throw new Error('bad R');
+          c = { type: 'resistor', name: uniqueName('R'), from: n1, to: n2, value: rv };
+        } else if (e.tag === 'c') {
+          var cv = Number(e.parts[6]);
+          if (!Number.isFinite(cv) || cv <= 0) throw new Error('bad C');
+          c = { type: 'capacitor', name: uniqueName('C'), from: n1, to: n2, value: cv };
+        } else if (e.tag === 'l') {
+          var lv = Number(e.parts[6]);
+          if (!Number.isFinite(lv) || lv <= 0) throw new Error('bad L');
+          c = { type: 'inductor', name: uniqueName('L'), from: n1, to: n2, value: lv };
+        } else if (e.tag === 'i') {
+          var iv = Number(e.parts[6]);
+          if (!Number.isFinite(iv)) throw new Error('bad I');
+          c = { type: 'current_source', name: uniqueName('I'), from: n1, to: n2, value: iv };
+        } else if (e.tag === 'd') {
+          c = { type: 'diode', name: uniqueName('D'), from: n2, to: n1, value: 0 };
+        } else if (e.tag === '162') {
+          var rawColor = String(e.parts[6] || '').trim().toLowerCase().replace(/\s+/g, '');
+          var color = rawColor.replace(/-?led$/, '');
+          if (!color || color === 'default') color = 'default';
+          c = { type: 'led', name: uniqueName('LED'), from: n2, to: n1, value: 0, color: color };
+        } else if (e.tag === 'v') {
+          var wave = Number(e.parts[6]);
+          var freq = Number(e.parts[7]);
+          var amp = Number(e.parts[8]);
+          if (!Number.isFinite(wave) || !Number.isFinite(freq) || !Number.isFinite(amp)) throw new Error('bad source');
+          var srcType = ['dc_source', 'ac_source', 'square_source', 'triangle_source', 'sawtooth_source'][Math.max(0, Math.min(4, Math.round(wave)))];
+          if (Math.round(wave) < 0 || Math.round(wave) > 4) throw new Error('bad wave');
+          c = { type: srcType, name: uniqueName('V'), from: n1, to: n2, value: amp, frequency: freq };
+        }
+        if (!c) throw new Error('unmapped');
+        comps.push(c);
+      });
+    } catch (e) { return null; }
+    if (!comps.length) return null;
+    comps.unshift({ type: 'ground', name: 'GND', from: 'GND' });
+    return { title: options.title || '自动重排电路', components: comps };
+  }
+
   function compactNetlist(text, options) {
     options = options || {};
     var maxGap = Number.isFinite(Number(options.maxGap)) && Number(options.maxGap) >= 32 ? Number(options.maxGap) : 96;
@@ -1426,6 +1582,7 @@
 
   return {
     build: build,
+    rawToSpec: rawToSpec,
     compactNetlist: compactNetlist,
     parseValue: parseValue,
     normalizeType: normalizeType,

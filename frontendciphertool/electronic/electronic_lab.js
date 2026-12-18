@@ -583,36 +583,49 @@ function electronicLabAnimateStructuredSpec(finalNetlist, options) {
 window.electronicLabBuildCircuit = function (spec, options) {
     options = options || {};
     electronicLabOpenCircuitSim();
+    var convertedFromRaw = false;
     if (options.format === 'circuitjs') {
         var raw = typeof spec === 'string' ? spec : String((spec && (spec.netlist || spec.code || spec.value)) || '');
         var rawTitle = spec && typeof spec === 'object' ? (spec.title || '') : '';
         electronicLabCircuitTitle = rawTitle || 'Agentmaster 电路';
-        var rawBounds = options.bounds || null;
+        var rawBuilder = window.PzmaCircuitBuilder;
+        var convertedSpec = null;
         try {
-            var rawBuilder = window.PzmaCircuitBuilder;
-            if (rawBuilder && typeof rawBuilder.compactNetlist === 'function') {
-                var compactedRaw = rawBuilder.compactNetlist(raw, { maxGap: 96, uniformGap: 96 });
-                if (compactedRaw && compactedRaw.changed) {
-                    raw = compactedRaw.netlist;
-                    rawBounds = compactedRaw.bounds;
+            if (rawBuilder && typeof rawBuilder.rawToSpec === 'function') {
+                convertedSpec = rawBuilder.rawToSpec(raw, { title: electronicLabCircuitTitle });
+            }
+        } catch (convertError) { convertedSpec = null; }
+        if (convertedSpec && convertedSpec.components && convertedSpec.components.length >= 2) {
+            spec = convertedSpec;
+            options = Object.assign({}, options, { convertedFromRaw: true });
+            convertedFromRaw = true;
+        } else {
+            var rawBounds = options.bounds || null;
+            try {
+                if (rawBuilder && typeof rawBuilder.compactNetlist === 'function') {
+                    var compactedRaw = rawBuilder.compactNetlist(raw, { maxGap: 96, uniformGap: 96 });
+                    if (compactedRaw && compactedRaw.changed) {
+                        raw = compactedRaw.netlist;
+                        rawBounds = compactedRaw.bounds;
+                    }
                 }
-            }
-        } catch (compactError) { /* 压缩失败时使用原网表 */ }
-        return electronicLabImportCircuitText(raw, {
-            run: options.run !== false,
-            timeoutMs: options.timeoutMs,
-            settleMs: options.settleMs,
-            bounds: rawBounds || undefined
-        }).then(function (result) {
-            if (result.ok) {
-                result.title = electronicLabCircuitTitle;
-                result.componentCount = (result.readings || []).length;
-                result.netCount = 0;
-                result.warnings = ['使用 CircuitJS 原生网表，未做结构化布局'];
-                try { window.__electronicLabLastBuiltNetlist = raw; } catch (e) { /* ignore */ }
-            }
-            return result;
-        });
+            } catch (compactError) { /* 压缩失败时使用原网表 */ }
+            return electronicLabImportCircuitText(raw, {
+                run: options.run !== false,
+                timeoutMs: options.timeoutMs,
+                settleMs: options.settleMs,
+                bounds: rawBounds || undefined
+            }).then(function (result) {
+                if (result.ok) {
+                    result.title = electronicLabCircuitTitle;
+                    result.componentCount = (result.readings || []).length;
+                    result.netCount = 0;
+                    result.warnings = ['使用 CircuitJS 原生网表，未做结构化布局'];
+                    try { window.__electronicLabLastBuiltNetlist = raw; } catch (e) { /* ignore */ }
+                }
+                return result;
+            });
+        }
     }
     var builder = window.PzmaCircuitBuilder;
     if (!builder) return Promise.resolve({ ok: false, message: '电路生成器未加载，请刷新页面后重试' });
@@ -621,6 +634,10 @@ window.electronicLabBuildCircuit = function (spec, options) {
         built = builder.build(spec, {});
     } catch (e) {
         return Promise.resolve({ ok: false, message: e && e.message ? e.message : String(e) });
+    }
+    if (convertedFromRaw) {
+        built.warnings = built.warnings || [];
+        built.warnings.push('原始网表已自动转换为标准结构化布局');
     }
     electronicLabCircuitTitle = built.title;
     try {
@@ -685,32 +702,56 @@ window.electronicLabAdjustCircuitLayout = function (options) {
         if (!builder || typeof builder.compactNetlist !== 'function') {
             return { ok: false, message: '电路布局工具尚未加载' };
         }
-        var compacted = builder.compactNetlist(current, { maxGap: 64, uniformGap: 64 });
-        if (!compacted || !compacted.changed) {
-            var running = false;
-            try { running = api.isRunning(); } catch (e) { running = false; }
-            return {
-                ok: true,
-                changed: false,
-                netlist: current,
-                running: running,
-                readings: electronicLabCircuitReadings(api, options.meta),
-                warnings: ['当前布局已紧凑，无需移动调整']
-            };
+        var converted = null;
+        try {
+            if (typeof builder.rawToSpec === 'function') {
+                converted = builder.rawToSpec(current, { title: electronicLabCircuitTitle || '' });
+            }
+        } catch (convertError) { converted = null; }
+        var targetNetlist = current;
+        var targetBounds = null;
+        var usedStandardLayout = false;
+        if (converted && converted.components && converted.components.length >= 2) {
+            try {
+                var rebuilt = builder.build(converted, {});
+                var rebuiltCompact = builder.compactNetlist(rebuilt.netlist, { maxGap: 64, uniformGap: 64 });
+                targetNetlist = rebuiltCompact && rebuiltCompact.changed ? rebuiltCompact.netlist : rebuilt.netlist;
+                targetBounds = rebuiltCompact && rebuiltCompact.changed ? rebuiltCompact.bounds : rebuilt.bounds;
+                usedStandardLayout = targetNetlist !== current;
+            } catch (rebuildError) { usedStandardLayout = false; }
         }
-        return electronicLabAnimateNetlistTransition(current, compacted.netlist, options).then(function () {
-            return electronicLabImportCircuitText(compacted.netlist, {
+        if (!usedStandardLayout) {
+            var compacted = builder.compactNetlist(current, { maxGap: 64, uniformGap: 64 });
+            if (!compacted || !compacted.changed) {
+                var running = false;
+                try { running = api.isRunning(); } catch (e) { running = false; }
+                return {
+                    ok: true,
+                    changed: false,
+                    netlist: current,
+                    running: running,
+                    readings: electronicLabCircuitReadings(api, options.meta),
+                    warnings: ['当前布局已按标准间距排布，无需移动调整']
+                };
+            }
+            targetNetlist = compacted.netlist;
+            targetBounds = compacted.bounds;
+        }
+        return electronicLabAnimateNetlistTransition(current, targetNetlist, options).then(function () {
+            return electronicLabImportCircuitText(targetNetlist, {
                 run: options.run !== false,
                 timeoutMs: options.timeoutMs,
                 settleMs: options.settleMs,
-                bounds: compacted.bounds,
+                bounds: targetBounds,
                 meta: options.meta || null
             });
         }).then(function (result) {
             if (result.ok) {
                 result.changed = true;
-                result.warnings = ['已流式移动调整布局：压缩空白并对齐左上 64px 边距'];
-                try { window.__electronicLabLastBuiltNetlist = compacted.netlist; } catch (e) { /* ignore */ }
+                result.warnings = [usedStandardLayout
+                    ? '已按标准布局重排（信号从左到右、电源/地分离、元件均匀间距）'
+                    : '已流式移动调整布局：压缩空白并统一元件间距'];
+                try { window.__electronicLabLastBuiltNetlist = targetNetlist; } catch (e) { /* ignore */ }
             }
             return result;
         });

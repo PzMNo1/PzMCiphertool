@@ -214,6 +214,12 @@
   - adjust_circuit_layout 固定使用 uniformGap=64 重排，必定改变现有布局（除非已是 64 均匀间距），并走坐标插值 6 帧×70ms 流式移动动画；Agentmaster 工具动作会真实移动，不再由旧阈值误判“已紧凑”。
 - 实测：结构化 LED 阵列 build 后调用 adjust：changed=true、finalChanged=true、观察到 4 个中间移动帧、running=true、无 JS 错误；555square 模板 uniform96 后仍 running 且 6 readings。PR 描述同步。
 
+## 20261218 v70：根源修复——原始网表自动转为标准结构化布局
+
+- 根因复盘：此前 Agentmaster 经常让模型直接输出 CircuitJS 原始网表（含手写坐标与长距离导线），后续的 compact/uniform 只是在原拓扑上压缩坐标，无法把“两根竖向长轨+稀疏元件”的拓扑改为标准原理图；模型本身无视觉，仅靠文本/ASCII，无法可靠判定美观。这是布局反复丑的根源。
+- 根治方向：布局不再交给模型手写坐标。新增 circuit_builder.rawToSpec：解析 CircuitJS 网表（受支持两端元件 r/c/l/i/d/162/v，支持任意 wire/ground 连通与网络提取、保留阻容值/源波形频率幅度/LED颜色/极性），转为 structured spec，然后由标准布局引擎（信号从左到右、电源/地分离、元件列统一间距、正交布线）自动排版。electronicLabBuildCircuit 的 circuitjs/raw 分支优先尝试转换；转换成功则走标准结构化布局并加 warning“原始网表已自动转换为标准结构化布局”，失败（含多脚芯片/晶体管等）才回退原网表压缩。adjust_circuit_layout 也会先尝试把当前 raw 网表转为标准布局重排。
+- 实测：原始手写坐标 RC+LED 网表转换后生成标准结构化网表（15 行、元件列整齐、running=true、5 components），555square（含 165 芯片，不受支持）正常回退原模板并 running/6 readings；无 JS 错误。PR 描述同步。
+
 ## Before / After
 
 同一 8 支路冰箱温控测试电路（15 个以上元件，单 12V 电源），同一 390×844 手机视口，由线上 electronicLabBuildCircuit 渲染：
