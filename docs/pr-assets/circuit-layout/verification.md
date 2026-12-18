@@ -207,6 +207,13 @@
 - 原因：流式 reasoning/content 每来一个 chunk 都会调用 setLoadingLabel('正在生成…')，把带秒数的文案覆盖回无秒数，下一 tick 又写回秒数，视觉上一闪一闪。
 - 修复：setLoadingLabel 统一按 activeProgressStart 计算秒数（仅文案变化时才写 DOM），所有流式 chunk 触发的“正在生成…”都会保持“正在生成… Ns”；进度计时器同样复用该格式化。流式 mock 实测标签依次显示 正在生成…→…1s→…2s，同一秒内不再闪回无秒数，无 JS 错误。
 
+## 20261218 v69：按元件列均匀重排 + 调整动作真正流式移动
+
+- 用户截图问题：模型调用 adjust_circuit_layout 却收到“电路布局已经紧凑”，因为旧 compactNetlist 以所有坐标（含导线中间拐点）计间距，导线拐点密集时无法压缩，且 adjust 阈值 112 > build 96。现已重写：
+  - compactNetlist 改为以“元件坐标”为骨架收紧间距（导线中间坐标按比例映射），不再被导线拐点阻塞空白压缩；全新布局默认 uniformGap=96（元件列/行统一 96px 间距），顶部/左侧锚定 64px。
+  - adjust_circuit_layout 固定使用 uniformGap=64 重排，必定改变现有布局（除非已是 64 均匀间距），并走坐标插值 6 帧×70ms 流式移动动画；Agentmaster 工具动作会真实移动，不再由旧阈值误判“已紧凑”。
+- 实测：结构化 LED 阵列 build 后调用 adjust：changed=true、finalChanged=true、观察到 4 个中间移动帧、running=true、无 JS 错误；555square 模板 uniform96 后仍 running 且 6 readings。PR 描述同步。
+
 ## Before / After
 
 同一 8 支路冰箱温控测试电路（15 个以上元件，单 12V 电源），同一 390×844 手机视口，由线上 electronicLabBuildCircuit 渲染：

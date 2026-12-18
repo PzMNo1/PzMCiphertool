@@ -591,7 +591,7 @@ window.electronicLabBuildCircuit = function (spec, options) {
         try {
             var rawBuilder = window.PzmaCircuitBuilder;
             if (rawBuilder && typeof rawBuilder.compactNetlist === 'function') {
-                var compactedRaw = rawBuilder.compactNetlist(raw, { maxGap: 112 });
+                var compactedRaw = rawBuilder.compactNetlist(raw, { maxGap: 96, uniformGap: 96 });
                 if (compactedRaw && compactedRaw.changed) {
                     raw = compactedRaw.netlist;
                     rawBounds = compactedRaw.bounds;
@@ -625,7 +625,7 @@ window.electronicLabBuildCircuit = function (spec, options) {
     electronicLabCircuitTitle = built.title;
     try {
         if (typeof builder.compactNetlist === 'function') {
-            var compactedBuilt = builder.compactNetlist(built.netlist, { maxGap: 112 });
+            var compactedBuilt = builder.compactNetlist(built.netlist, { maxGap: 96, uniformGap: 96 });
             if (compactedBuilt && compactedBuilt.changed) {
                 built.netlist = compactedBuilt.netlist;
                 if (compactedBuilt.bounds) {
@@ -685,7 +685,7 @@ window.electronicLabAdjustCircuitLayout = function (options) {
         if (!builder || typeof builder.compactNetlist !== 'function') {
             return { ok: false, message: '电路布局工具尚未加载' };
         }
-        var compacted = builder.compactNetlist(current, { maxGap: 112 });
+        var compacted = builder.compactNetlist(current, { maxGap: 64, uniformGap: 64 });
         if (!compacted || !compacted.changed) {
             var running = false;
             try { running = api.isRunning(); } catch (e) { running = false; }

@@ -1312,13 +1312,15 @@
 
   function compactNetlist(text, options) {
     options = options || {};
-    var maxGap = Number.isFinite(Number(options.maxGap)) && Number(options.maxGap) >= 32 ? Number(options.maxGap) : 112;
+    var maxGap = Number.isFinite(Number(options.maxGap)) && Number(options.maxGap) >= 32 ? Number(options.maxGap) : 96;
+    var uniformGap = Number.isFinite(Number(options.uniformGap)) && Number(options.uniformGap) >= 32 ? Number(options.uniformGap) : 0;
     var sourceText = String(text == null ? '' : text);
     var newline = sourceText.indexOf('\r\n') >= 0 ? '\r\n' : '\n';
     var lines = sourceText.replace(/\r\n?/g, '\n').split('\n');
     var skipTags = { '$': 1, 'o': 1, 'h': 1, '38': 1, '&': 1, '?': 1 };
     var records = [];
     var xs = Object.create(null), ys = Object.create(null);
+    var componentXs = Object.create(null), componentYs = Object.create(null);
     var intervalsX = [], intervalsY = [];
     lines.forEach(function (line, idx) {
       var trimmed = line.trim();
@@ -1331,28 +1333,63 @@
       records.push({ idx: idx, parts: parts, x1: x1, y1: y1, x2: x2, y2: y2, tag: tag });
       xs[x1] = 1; xs[x2] = 1; ys[y1] = 1; ys[y2] = 1;
       if (tag !== 'w' && tag !== 'g') {
+        componentXs[x1] = 1; componentXs[x2] = 1;
+        componentYs[y1] = 1; componentYs[y2] = 1;
         intervalsX.push([Math.min(x1, x2), Math.max(x1, x2)]);
         intervalsY.push([Math.min(y1, y2), Math.max(y1, y2)]);
       }
     });
     if (!records.length) return { netlist: sourceText, changed: false, bounds: null };
-    function buildMap(values, intervals) {
+    function buildMap(values, intervals, componentValues) {
       var sorted = Object.keys(values).map(Number).sort(function (a, b) { return a - b; });
       var map = Object.create(null);
       if (!sorted.length) return map;
-      map[sorted[0]] = sorted[0];
-      for (var i = 1; i < sorted.length; i++) {
-        var a = sorted[i - 1];
-        var b = sorted[i];
-        var protectedGap = intervals.some(function (iv) { return iv[0] <= a && iv[1] >= b; });
-        var gap = b - a;
-        var newGap = protectedGap ? gap : Math.min(gap, maxGap);
-        map[b] = map[a] + newGap;
+      var comps = Object.keys(componentValues || {}).map(Number).sort(function (a, b) { return a - b; });
+      if (comps.length < 2) {
+        map[sorted[0]] = sorted[0];
+        for (var i = 1; i < sorted.length; i++) {
+          var a = sorted[i - 1];
+          var b = sorted[i];
+          var protectedGap = intervals.some(function (iv) { return iv[0] <= a && iv[1] >= b; });
+          var gap = b - a;
+          map[b] = map[a] + (protectedGap ? gap : (uniformGap > 0 ? uniformGap : Math.min(gap, maxGap)));
+        }
+        return map;
       }
+      // 以“元件坐标”为骨架做间距收紧；导线中间拐点只按比例映射，不能阻止空白压缩。
+      map[comps[0]] = comps[0];
+      for (var ci = 1; ci < comps.length; ci++) {
+        var ca = comps[ci - 1];
+        var cb = comps[ci];
+        var spanProtected = intervals.some(function (iv) { return iv[0] <= ca && iv[1] >= cb; });
+        var rawGap = cb - ca;
+        var nextGap = spanProtected ? rawGap : (uniformGap > 0 ? uniformGap : Math.min(rawGap, maxGap));
+        map[cb] = map[ca] + nextGap;
+      }
+      var firstComp = comps[0];
+      var lastComp = comps[comps.length - 1];
+      sorted.forEach(function (v) {
+        if (Object.prototype.hasOwnProperty.call(map, v)) return;
+        if (v < firstComp) {
+          map[v] = map[firstComp] - Math.min(firstComp - v, maxGap);
+          return;
+        }
+        if (v > lastComp) {
+          map[v] = map[lastComp] + Math.min(v - lastComp, maxGap);
+          return;
+        }
+        var lo = firstComp;
+        var hi = lastComp;
+        for (var k = 1; k < comps.length; k++) {
+          if (comps[k] >= v) { lo = comps[k - 1]; hi = comps[k]; break; }
+        }
+        var t = hi === lo ? 0 : (v - lo) / (hi - lo);
+        map[v] = Math.round(map[lo] + (map[hi] - map[lo]) * t);
+      });
       return map;
     }
-    var mapX = buildMap(xs, intervalsX);
-    var mapY = buildMap(ys, intervalsY);
+    var mapX = buildMap(xs, intervalsX, componentXs);
+    var mapY = buildMap(ys, intervalsY, componentYs);
     var changed = false;
     var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
     records.forEach(function (rec) {
