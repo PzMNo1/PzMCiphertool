@@ -44,6 +44,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let industrialIntentContextUntil = 0;
     const INDUSTRIAL_INTENT_CONTEXT_MS = 30 * 60 * 1000;
     let activeLoadingEl = null;
+    let activeProgressStart = 0;
     let isDocked = false;
     let wasChatActiveBeforeDock = false;
     let didDragOrb = false;
@@ -93,6 +94,7 @@ document.addEventListener('DOMContentLoaded', () => {
             role: 'system',
             content: [
                 'You are PzM assistant, a page-control agent embedded in this toolkit UI.',
+                'Be fast and concise. For simple circuit requests, do minimal planning, call build_circuit once (or build_circuit with a circuit_blocks id), then answer; avoid long chain-of-thought and repeated verification.',
                 'You can answer questions normally, and when the user asks you to operate the page, call the ui_action tool.',
                 'Only use tools when the latest user message explicitly asks for a UI operation such as open, switch, click, fill, search, scroll, focus, highlight, close, reload, navigate, read PCB code, or write PCB TSX code.',
                 'Do not use page-operation tools for explanation, knowledge, definition, debugging, or general Q&A requests, even when they mention module names such as 知识图谱, Agent, 插件实验室, or 联系我们.',
@@ -105,11 +107,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 'When outputting a ui_action block, its inner content must be strict JSON on one logical object. For very long industrial code, do not put it inside ui_action JSON; use the raw industrial_code block instead.',
                 'Prefer one or more precise tool calls over long instructions when the user asks you to manipulate the page.',
                 'For multi-step page operations, use ui_action action=batch with a steps array instead of narrating each step.',
-                'Allowed ui_action actions are exactly: navigate_section, switch_submodule, switch_contact_submodule, open_logic_puzzle, open_space_puzzle, set_value, click, search, clear_search, highlight, scroll_to, focus, select_option, press_key, snapshot, batch, generate_world, edit_pcb_code, read_pcb_code, build_circuit, read_circuit, run_circuit, stop_circuit, write_industrial_code, read_industrial_code, run_industrial_code, industrial_status, industrial_reference.',
+                'Allowed ui_action actions are exactly: navigate_section, switch_submodule, switch_contact_submodule, open_logic_puzzle, open_space_puzzle, set_value, click, search, clear_search, highlight, scroll_to, focus, select_option, press_key, snapshot, batch, generate_world, edit_pcb_code, read_pcb_code, build_circuit, adjust_circuit_layout, read_circuit, run_circuit, stop_circuit, circuit_preview, circuit_blocks, list_circuit_templates, read_circuit_template, circuit_components, write_industrial_code, read_industrial_code, run_industrial_code, industrial_status, industrial_reference.',
                 'Never invent action names. Use switch_submodule for cipher tabs, switch_contact_submodule for 联系我们 subpages, open_logic_puzzle for logic puzzles such as 数独/Sudoku, open_space_puzzle for space puzzles such as Skewb, set_value for filling inputs, and click for ordinary buttons.',
                 'Use generate_world when the user asks to create or generate a 3D world / scene / environment with the world model (世界模型, Marble, 世界生成, 生成场景, 文生世界). Put the scene description in the "prompt" argument. Set "confirm" to true to only fill the description and wait for the user to press 生成世界; omit it and the generation starts immediately.',
-                'Use build_circuit to build or replace the circuit in 电子实验室 → 电路模拟. Pass a circuit object like {"title":"5V LED 指示灯","components":[{"type":"dc_source","name":"V1","from":"VCC","to":"GND","value":"5V"},{"type":"resistor","name":"R1","from":"VCC","to":"N1","value":"1k"},{"type":"led","name":"D1","from":"N1","to":"GND"}]}. Supported types: dc_source, ac_source, square_source, triangle_source, sawtooth_source, resistor, capacitor, inductor, diode, led, switch, current_source, wire, ground. For switch use state:"closed" or state:"open"; do not put closed/open into value. Values accept SI suffixes (1k, 4.7k, 100nF, 10mH, 5V, 2mA). Net names are arbitrary; for LED/diode use from=anode and to=cathode; for sources use from=positive and to=negative. The tool auto-places, routes, adds a ground when missing, starts the simulation, and returns live readings. Inspect the readings and fix reverse-biased or disconnected parts before answering.',
-                'Use read_circuit to inspect the circuit currently shown in 电路模拟, run_circuit to start it, and stop_circuit to pause it. When the user asks to design a circuit, produce the complete component list in one build_circuit call instead of narrating steps.',
+                'Use build_circuit to build or replace the circuit in 电子实验室 → 电路模拟; call the tool to apply the circuit rather than only printing code. The tool accepts either a structured spec (auto-laid out by default, or supply optional x,y center pixel coordinates on the 16px grid and orientation horizontal/vertical for your own placement; wires are auto-routed) or a complete raw CircuitJS netlist with format:"circuitjs" and netlist (or value) when you want full control of schematic placement and wiring. Choose the option that gives the best circuit for the request. Supported structured types: dc_source, ac_source, square_source, triangle_source, sawtooth_source, resistor, capacitor, inductor, diode, led, switch, current_source, wire, ground. For switch use state:"closed" or state:"open"; values accept SI suffixes (1k, 4.7k, 100nF, 10mH, 5V, 2mA); for LED/diode from=anode, to=cathode; LED accepts optional color red/green/blue/yellow/white/orange/purple/pink/cyan/default (value ignored); for sources from=positive, to=negative. The tool runs the simulation by default (pass run:false to keep it paused) and returns live readings plus layout self-check stats as feedback, not as hard requirements. Schematic style reference: source vertical on the left, ground at bottom, aligned parallel branches, mix horizontal/vertical components by branch direction, clear spacing, orthogonal wires with few crossings.',
+                'CircuitJS tools are available when needed, but be concise and action-focused. Layout is generated by the deterministic layout engine: never hand-write raw CircuitJS coordinates or long wires for standard parts; use build_circuit with a complete structured spec (common circuits use circuit_blocks + build_circuit block:"<id>"). build_circuit runs once per user request, auto-converts supported raw netlists to the standard structured layout (64px margins, uniform 96px component spacing, orthogonal wiring) and validates electrical/layout issues. After build_circuit/adjust_circuit_layout the harness attaches a rendered screenshot of the circuit canvas—inspect it visually for large empty bands, crowding, misalignment, wire crossings or imbalance. If the screenshot clearly still needs layout adjustment, call adjust_circuit_layout at most ONCE; never call build_circuit again for layout. Otherwise answer the user directly. Do not add extra read_circuit/circuit_preview checks unless asked or an error is returned. Avoid long internal deliberation and repeated validation loops.',
+                'If a tool returns a validation error, correct the spec and retry; do not narrate failure while tools remain available. After the circuit is built and running, stop and answer concisely.',
+'Use read_circuit to inspect the circuit currently shown in 电路模拟, run_circuit to start it, and stop_circuit to pause it. When the user asks to design a circuit, produce the complete component list in one build_circuit call instead of narrating steps.',
                 'For switch components use state:"closed" or state:"open" (or closed:true/false); do not use value:"closed" for switches. If a tool reports an unsupported value, correct the component fields and call build_circuit again.',
                 'Use edit_pcb_code to write or replace the TSX code in 电子实验室 → 电路板布局 left panel. Put the complete main.tsx in "value" and keep run=true (default) so the engine re-renders. The action opens the section and expands the code sidebar automatically.',
                 'Use read_pcb_code before reviewing or modifying the board currently shown in the left panel; edit_pcb_code replaces the whole file, so preserve the user changes you still need.',
@@ -119,7 +123,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 'edit_pcb_code automatically fixes common TSX syntax and small placement overflows, then waits for the PCB engine and reports any remaining render errors. If errors remain, state them clearly in your reply and give the concrete fix instead of claiming success.',
                 'If native tool calls are not available for PCB coding, emit the full TSX inside a raw <pcb_code>...</pcb_code> block (no JSON escaping and no Markdown fences inside the block). Prefer the native edit_pcb_code tool when it is available.',
                 'If native tool calls are not available for industrial modeling, emit the full Cascade Studio JavaScript inside a raw <industrial_code>...</industrial_code> block (no JSON escaping and no Markdown fences inside the block). Prefer the native write_industrial_code tool when it is available.',
-                'If native tool calls are not available for circuit building, emit the circuit spec JSON inside a raw <circuit_spec>...</circuit_spec> block (valid JSON only, no Markdown fences inside the block). Prefer the native build_circuit tool when it is available.',
+                'If native tool calls are not available for circuit building, emit the circuit spec JSON inside a raw <circuit_spec>...</circuit_spec> block, or a complete raw CircuitJS netlist inside <circuitjs>...</circuitjs>, or use a fenced ```circuitjs code block. Prefer the native build_circuit tool when it is available; never stop at printing code without executing it.',
                 'Use write_industrial_code to replace the complete Cascade Studio modeling script in 建模实验室 → 工业建模 and execute it immediately. Put the full runnable JavaScript source in "value"; never send a diff or a partial snippet. Inspect result.errors, logs and historySteps, then fix and retry until the model is correct.',
                 'Use read_industrial_code before modifying an existing model, run_industrial_code to re-evaluate the current code, industrial_status to inspect engine readiness and errors, and industrial_reference to obtain exact Cascade Studio API signatures and examples.',
                 'For complex geometry or unfamiliar Cascade Studio functions, call industrial_reference first, then write code that uses only documented primitives and operations.',
@@ -177,9 +181,15 @@ document.addEventListener('DOMContentLoaded', () => {
                             'edit_pcb_code',
                             'read_pcb_code',
                             'build_circuit',
+                            'adjust_circuit_layout',
                             'read_circuit',
                             'run_circuit',
                             'stop_circuit',
+                            'circuit_preview',
+                            'circuit_blocks',
+                            'list_circuit_templates',
+                            'read_circuit_template',
+                            'circuit_components',
                             'write_industrial_code',
                             'read_industrial_code',
                             'run_industrial_code',
@@ -206,7 +216,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     },
                     circuit: {
                         type: 'object',
-                        description: 'Circuit spec for build_circuit. Shape: {"title":"...","components":[{"type":"dc_source","name":"V1","from":"VCC","to":"GND","value":"5V"},{"type":"resistor","name":"R1","from":"VCC","to":"N1","value":"1k"},{"type":"led","name":"D1","from":"N1","to":"GND"}]}. Types: dc_source, ac_source, square_source, triangle_source, sawtooth_source, resistor, capacitor, inductor, diode, led, switch, current_source, wire, ground. from/to are net names; LED/diode from=anode to=cathode; sources from=positive to=negative.',
+                        description: 'Structured circuit spec for build_circuit. Shape: {"title":"...","components":[{"type":"dc_source","name":"V1","from":"VCC","to":"GND","value":"5V","x":64,"y":128,"orientation":"vertical"},{"type":"resistor","name":"R1","from":"VCC","to":"N1","value":"1k","x":192,"y":96,"orientation":"horizontal"}]}. Optional per-component x,y are center pixel coordinates on the 16px grid and orientation is horizontal/vertical; omit them for auto placement. Structured specs are auto-wired; for full control of wires use format=circuitjs with a complete CircuitJS netlist. Types: dc_source, ac_source, square_source, triangle_source, sawtooth_source, resistor, capacitor, inductor, diode, led, switch, current_source, wire, ground. from/to are net names; LED/diode from=anode to=cathode; sources from=positive to=negative.',
                         properties: {
                             title: { type: 'string', description: 'Short circuit title, max 80 characters.' },
                             components: {
@@ -220,7 +230,27 @@ document.addEventListener('DOMContentLoaded', () => {
                     format: {
                         type: 'string',
                         enum: ['spec', 'circuitjs'],
-                        description: 'For build_circuit: spec (default structured circuit) or circuitjs (raw CircuitJS netlist in value).'
+                        description: 'For build_circuit: spec (default structured circuit, auto-laid out into a mixed horizontal/vertical schematic) or circuitjs (complete raw CircuitJS netlist in netlist/value, imported as-is with your own coordinates, orientation, wires and layout; top/left blank margins and oversized gaps are normalized automatically). For adjust_circuit_layout: optional run boolean.'
+                    },
+                    netlist: {
+                        type: 'string',
+                        description: 'Complete raw CircuitJS netlist when format=circuitjs (alternative to value).'
+                    },
+                    template: {
+                        type: 'string',
+                        description: 'CircuitJS template filename or title for read_circuit_template or build_circuit (e.g. 555square.txt); build_circuit imports it as a raw CircuitJS netlist.'
+                    },
+                    block: {
+                        type: 'string',
+                        description: 'Curated standard circuit block id/name for build_circuit (from circuit_blocks), e.g. led_indicator, led_array_3, rc_low_pass, 555_astable, opamp_basics.'
+                    },
+                    query: {
+                        type: 'string',
+                        description: 'Search keyword for list_circuit_templates or circuit_components, e.g. 555, opamp, counter, adc, relay, transformer, motor, resistor.'
+                    },
+                    category: {
+                        type: 'string',
+                        description: 'Optional category filter for list_circuit_templates.'
                     },
                     prompt: {
                         type: 'string',
@@ -624,9 +654,18 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function addToolMsg(text) {
-        const d = document.createElement('div');
-        d.className = 'agent-msg agent-msg-tool';
-        d.textContent = text;
+        const raw = String(text == null ? '' : text);
+        const d = document.createElement('details');
+        d.className = 'agent-msg agent-msg-tool agent-tool-details';
+        const summary = document.createElement('summary');
+        summary.className = 'agent-tool-summary';
+        const firstLine = raw.split('\n').find(line => line.trim()) || '工具结果';
+        summary.textContent = '工具结果：' + (firstLine.length > 96 ? firstLine.slice(0, 96) + '…' : firstLine);
+        const body = document.createElement('div');
+        body.className = 'agent-tool-body';
+        body.textContent = raw;
+        d.appendChild(summary);
+        d.appendChild(body);
         history.appendChild(d);
         if (activeLoadingEl && history.contains(activeLoadingEl)) {
             history.appendChild(activeLoadingEl);
@@ -679,7 +718,13 @@ document.addEventListener('DOMContentLoaded', () => {
     function setLoadingLabel(label) {
         if (!activeLoadingEl || !label) return;
         const text = activeLoadingEl.querySelector('span');
-        if (text) text.textContent = label;
+        if (!text) return;
+        let nextText = label;
+        if (label === '正在生成…' && activeProgressStart > 0) {
+            const seconds = Math.max(0, Math.floor((Date.now() - activeProgressStart) / 1000));
+            nextText = seconds > 0 ? `正在生成… ${seconds}s` : '正在生成…';
+        }
+        if (text.textContent !== nextText) text.textContent = nextText;
     }
 
     function setupSubmitVoiceButton() {
@@ -962,6 +1007,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         addMsg('user', text);
         messages.push({ role: 'user', content: text });
+        window.__agentmasterTurnBuildState = { success: false };
+        window.__agentmasterTurnAdjustState = { count: 0 };
         if (isIndustrialModelingRequest(text)) {
             industrialIntentContextUntil = Date.now() + INDUSTRIAL_INTENT_CONTEXT_MS;
         }
@@ -983,20 +1030,38 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        if (shouldRetrieveWorldKnowledge(text)) {
-            const handled = await runKnowledgeGraphRag(text, { requireEvidence: false });
-            if (handled) return;
-        }
-
-        const allowAgentTools = AGENT_USE_NATIVE_TOOLS ? true : shouldAllowAgentTools(text);
-        const MAX_TOOL_STEPS = 2;
+        const allowAgentTools = true;
+        const MAX_TOOL_STEPS = 10;
         const maxHarnessSteps = allowAgentTools ? MAX_TOOL_STEPS + 1 : 1;
         const workingMessages = buildRequestMessages(buildConversationMessages(), allowAgentTools);
+        if (allowAgentTools && isCircuitRelatedRequest(text)) {
+            const initialCircuitShot = await captureCircuitScreenshot();
+            if (initialCircuitShot) {
+                for (let i = workingMessages.length - 1; i >= 0; i -= 1) {
+                    if (workingMessages[i] && workingMessages[i].role === 'user') {
+                        workingMessages[i] = Object.assign({}, workingMessages[i], {
+                            content: withCircuitScreenshotContent(workingMessages[i].content, initialCircuitShot)
+                        });
+                        break;
+                    }
+                }
+            }
+        }
         let finalReply = '';
         let repairPending = false;
 
         currentUsageTurnId = `agentmaster-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-        setLoader(showLoading('正在思考…'));
+        activeProgressStart = Date.now();
+        setLoader(showLoading('正在生成…'));
+        setLoadingLabel('正在生成…');
+        const progressTimer = setInterval(() => {
+            if (!activeLoadingEl) return;
+            const labelEl = activeLoadingEl.querySelector('span');
+            if (!labelEl) return;
+            if (!/^正在生成/.test(labelEl.textContent || '')) return;
+            setLoadingLabel('正在生成…');
+        }, 1000);
+        let discoveryStreak = 0;
 
         const clipHarnessResult = (value, maxChars = 8000) => {
             const text = String(value || '');
@@ -1030,29 +1095,48 @@ document.addEventListener('DOMContentLoaded', () => {
                         role: 'user',
                         content: [
                             '[AGENT HARNESS — FINAL STEP]',
-                            'Stop calling tools now. Use the tool results already available above to answer the user in Chinese.',
-                            'If the task is complete, state the result briefly. If it is not complete, state the exact remaining error or limitation and what was produced so far.',
-                            'Do not repeat the full code or raw tool output.'
+                            'Tools are no longer available in this step. Summarize in Chinese only if the task is actually complete.',
+                            'If validation still reports errors, state the exact remaining issue and what was produced so far; never claim success.',
+                            'Do not repeat full code or raw tool output.'
                         ].join('\n')
                     });
                 }
 
-                setLoadingLabel(step === 0 ? '正在思考…' : (canUseTools ? '正在检查执行结果…' : '正在整理最终回答…'));
+                setLoadingLabel(step === 0 ? '正在生成…' : (canUseTools ? '正在处理结果…' : '正在整理回答…'));
                 const tools = [];
                 if (AGENT_USE_NATIVE_TOOLS && canUseTools) tools.push(uiActionTool, browserActionTool);
                 const payload = {
                     messages: requestMessages,
                     stream: true
                 };
+                Object.assign(payload, getAgentReasoningPayload());
                 if (AGENT_MODEL) payload.model = AGENT_MODEL;
                 if (tools.length) payload.tools = tools;
 
-                const res = await fetch(AGENT_API_URL, {
-                    method: 'POST',
-                    headers: buildUsageHeaders(),
-                    body: JSON.stringify(payload)
-                });
+                const requestTimeoutMs = getAgentRequestTimeoutMs();
+                const requestController = new AbortController();
+                const requestTimer = requestTimeoutMs > 0
+                    ? setTimeout(() => requestController.abort(), requestTimeoutMs)
+                    : null;
+                let res;
+                try {
+                    res = await fetch(AGENT_API_URL, {
+                        method: 'POST',
+                        headers: buildUsageHeaders(),
+                        body: JSON.stringify(payload),
+                        signal: requestController.signal
+                    });
+                } catch (fetchError) {
+                    if (requestTimer) clearTimeout(requestTimer);
+                    if (requestController.signal.aborted) {
+                        addMsg('ai', `**[Timeout]** 模型请求超时（${Math.round(requestTimeoutMs / 1000)} 秒），请稍后重试。`);
+                        rememberAssistant(`上一轮模型请求超时（${Math.round(requestTimeoutMs / 1000)} 秒）。`);
+                        return;
+                    }
+                    throw fetchError;
+                }
 
+                if (requestTimer) clearTimeout(requestTimer);
                 if (!res.ok) {
                     const errorText = await res.text().catch(() => '');
                     const detail = errorText ? `\n\n${errorText.slice(0, 500)}` : '';
@@ -1061,7 +1145,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     return;
                 }
 
-                const { reply, reasoning, toolCalls, inlineActions, msgEl } = await readStream(res, canUseTools);
+                const streamResult = await readStream(res, canUseTools);
+                const { reply, reasoning, toolCalls, inlineActions, msgEl } = streamResult;
                 const activeToolCalls = canUseTools ? toolCalls : [];
                 const activeInlineActions = canUseTools ? inlineActions : [];
                 const hasActions = activeToolCalls.length > 0 || activeInlineActions.length > 0;
@@ -1076,7 +1161,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         });
                         workingMessages.push({
                             role: 'user',
-                            content: '[AGENT HARNESS — REPAIR REQUIRED] 上一轮工具结果未通过校验，不能直接结束。请立即调用合适的工具修复问题；不要只给解释或最终答复。'
+                            content: '[AGENT HARNESS — REPAIR REQUIRED] 上一轮工具结果未通过校验。继续调用工具修正并实际完成电路，不要只给解释、失败总结或最终答复；除非全部步骤耗尽。'
                         });
                         continue;
                     }
@@ -1090,6 +1175,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
 
                 setLoadingLabel('正在执行操作…');
+                lastOperationContextUntil = Date.now() + OPERATION_CONTEXT_MS;
                 const nativeResults = await executeToolCalls(activeToolCalls);
                 const inlineResults = await executeInlineActions(activeInlineActions);
                 const resultObjects = [...nativeResults, ...inlineResults].filter(Boolean);
@@ -1116,30 +1202,37 @@ document.addEventListener('DOMContentLoaded', () => {
                     const label = firstLine.length > 240 ? firstLine.slice(0, 240) + '…' : firstLine;
                     setAiMessageBody(msgEl, fmt(label) + '<p>详细结果见上方工具消息。</p>');
                 }
-                if (!mustRepair) {
-                    finalReply = String(reply || '').trim() || firstLines.join('；') || `已完成：${actionText}`;
-                    rememberAssistant(finalReply);
-                    break;
-                }
+                const executedActionNames = [
+                    ...activeToolCalls.map(call => { try { return normalizeUiActionName(JSON.parse(call.arguments || '{}').action || ''); } catch { return ''; } }),
+                    ...activeInlineActions.map(action => normalizeUiActionName(action.arguments?.action || action.name || ''))
+                ].filter(Boolean);
+                const discoveryActions = new Set(['list_circuit_templates', 'read_circuit_template', 'circuit_components', 'read_circuit', 'read_pcb_code', 'read_industrial_code', 'industrial_status', 'industrial_reference']);
+                const onlyDiscovery = executedActionNames.length > 0 && executedActionNames.every(name => discoveryActions.has(name));
+                discoveryStreak = onlyDiscovery ? discoveryStreak + 1 : 0;
 
+                const circuitActionExecuted = executedActionNames.some(name => name === 'build_circuit' || name === 'adjust_circuit_layout');
+                const circuitShot = circuitActionExecuted ? await captureCircuitScreenshot() : '';
                 workingMessages.push({
                     role: 'assistant',
                     content: reply || `[AGENT HARNESS] 已调用工具：${actionText}\n${argumentText}`
                 });
+                const harnessText = [
+                    mustRepair ? '[AGENT HARNESS — REPAIR REQUIRED]' : '[AGENT HARNESS — TOOL RESULTS]',
+                    `已执行：${actionText}`,
+                    '工具结果：',
+                    clipHarnessResult(executed.join('\n\n---\n\n') || '没有返回工具结果。'),
+                    '',
+                    mustRepair
+                        ? '校验器判定本轮结果仍不合格。必须继续调用工具修正；不要给用户最终完成答复。'
+                        : '请检查结果是否真正完成了用户目标。',
+                    circuitShot ? '当前电路画布的渲染截图已附在本条消息中。请直接观察截图里的布局：是否还有明显的大块留白、元件拥挤、对齐不齐或走线凌乱；如有且尚未调整，可调用 adjust_circuit_layout 一次；否则直接简短回答用户。' : '',
+                    '如果 success=false、errors 非空、issues 非空、数值或参数不支持、建模层级或尺寸明显不对，必须继续调用工具修正；不要声称成功。',
+                    '如果结果成功且满足目标，直接用中文给用户一个简短最终答复，不要重复完整代码。',
+                    '如果刚完成的是模板/元件查询或只搭建了中间步骤，且还没有完成用户要求，下一步必须继续调用工具完成设计，不要停在这里。'
+                ].filter(Boolean).join('\n');
                 workingMessages.push({
                     role: 'user',
-                    content: [
-                        mustRepair ? '[AGENT HARNESS — REPAIR REQUIRED]' : '[AGENT HARNESS — TOOL RESULTS]',
-                        `已执行：${actionText}`,
-                        '工具结果：',
-                        clipHarnessResult(executed.join('\n\n---\n\n') || '没有返回工具结果。'),
-                        '',
-                        mustRepair
-                            ? '校验器判定本轮结果仍不合格。必须继续调用工具修正；不要给用户最终完成答复。'
-                            : '请检查结果是否真正完成了用户目标。',
-                        '如果 success=false、errors 非空、issues 非空、数值或参数不支持、建模层级或尺寸明显不对，必须继续调用工具修正；不要声称成功。',
-                        '如果结果成功且满足目标，直接用中文给用户一个简短最终答复，不要重复完整代码。'
-                    ].join('\n')
+                    content: withCircuitScreenshotContent(harnessText, circuitShot)
                 });
 
                 if (step === MAX_TOOL_STEPS - 1) {
@@ -1153,15 +1246,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 rememberAssistant(fallback);
             }
         } catch (err) {
-            addMsg('ai', `**[Network Error]** ${err.message}`);
-            rememberAssistant(`上一轮请求网络异常：${err.message}`);
+            const timeout = err?.name === 'AbortError' || /abort|超时|timeout/i.test(String(err?.message || ''));
+            addMsg('ai', timeout ? '**[Timeout]** 模型请求超时或中断，请稍后重试。' : `**[Network Error]** ${err.message}`);
+            rememberAssistant(timeout ? '上一轮请求超时或被中断。' : `上一轮请求网络异常：${err.message}`);
+        } finally {
+            clearInterval(progressTimer);
+            activeProgressStart = 0;
         }
     }
 
     async function runKnowledgeGraphRag(userText, { requireEvidence = false } = {}) {
-        const loader = showLoading();
+        const loader = showLoading('正在检索知识库…');
         try {
-            const result = await executeKnowledgeGraphRetrieve({ query: userText, topK: 8 });
+            const result = await Promise.race([
+                executeKnowledgeGraphRetrieve({ query: userText, topK: 8 }),
+                new Promise((_, reject) => setTimeout(() => reject(new Error('知识库检索超时')), 12000))
+            ]);
             loader.remove();
             if (!result.localCount) return false;
             if (!requireEvidence && !result.seeds.length && result.coverage < 0.55) return false;
@@ -1229,6 +1329,30 @@ document.addEventListener('DOMContentLoaded', () => {
         return /^(?:继续|接着|接着写|继续写|继续往下|往下|下一步|好|好的|可以|行|开始|就这样|go\s*on|continue|next)\s*[!！。,.，；;~～]*$/i.test(raw);
     }
 
+    function isCircuitRelatedRequest(text) {
+        return /电路|电路模拟|布局|排版|元件|重排|调整|继续|复杂|简单|仿真|搭建|搭|画|LED|电阻|电容|电感|二极管|三极管|运放|555|芯片|电源|滤波|振荡|放大|整流|电路图|波形/i.test(String(text || ''));
+    }
+
+    function withCircuitScreenshotContent(content, dataUrl) {
+        if (!dataUrl || !/^data:image\//.test(dataUrl)) return content;
+        var imagePart = { type: 'image_url', image_url: { url: dataUrl, detail: 'low' } };
+        if (Array.isArray(content)) {
+            return content.concat([imagePart]);
+        }
+        return [{ type: 'text', text: String(content == null ? '' : content) }, imagePart];
+    }
+
+    async function captureCircuitScreenshot() {
+        try {
+            var capture = window.electronicLabCaptureCircuitImage;
+            if (!capture) capture = await waitForWindowFunction('electronicLabCaptureCircuitImage', 2500);
+            if (!capture) return '';
+            return capture({ maxSide: 640, quality: 0.82 }) || '';
+        } catch (error) {
+            return '';
+        }
+    }
+
     function buildRequestMessages(baseMessages, allowTools, allowKnowledgeGraphRetrieval = false) {
         if (allowKnowledgeGraphRetrieval) {
             const selected = pendingKnowledgeGraphContext || {};
@@ -1253,6 +1377,33 @@ document.addEventListener('DOMContentLoaded', () => {
             ].join('\n')
         };
         return [baseMessages[0], guard, ...baseMessages.slice(1)];
+    }
+
+    function getAgentReasoningPayload() {
+        let mode = 'max';
+        try {
+            mode = String(localStorage.getItem('AGENTMASTER_REASONING_EFFORT') || window.AGENTMASTER_REASONING_EFFORT || 'max').trim().toLowerCase();
+        } catch (error) {
+            mode = 'max';
+        }
+        if (mode === 'off' || mode === 'none' || mode === 'disabled') {
+            return { thinking: { type: 'disabled' }, reasoning_effort: 'none' };
+        }
+        if (mode === 'low' || mode === 'high' || mode === 'max') {
+            return { thinking: { type: 'enabled' }, reasoning_effort: mode };
+        }
+        return { thinking: { type: 'enabled' }, reasoning_effort: 'max' };
+    }
+
+    function getAgentRequestTimeoutMs() {
+        const custom = Number(window.AGENTMASTER_REQUEST_TIMEOUT_MS);
+        return Number.isFinite(custom) && custom >= 1000 ? custom : 0;
+    }
+
+    function getAgentIdleTimeoutMs() {
+        const custom = Number(window.AGENTMASTER_IDLE_TIMEOUT_MS);
+        if (Number.isFinite(custom) && custom >= 1000) return custom;
+        return getAgentRequestTimeoutMs();
     }
 
     async function readStream(res, allowInlineActions = true) {
@@ -1293,11 +1444,33 @@ document.addEventListener('DOMContentLoaded', () => {
             const preview = reasoning.length > 220 ? `…${reasoning.slice(-220)}` : reasoning;
             thinkingPreview.textContent = preview.replace(/\s+/g, ' ').trim();
             thinkingBody.textContent = reasoning;
-            if (done) thinkingEl.dataset.streaming = 'false';
+            if (done) {
+                thinkingEl.dataset.streaming = 'false';
+            }
         };
 
+        const idleTimeoutMs = getAgentIdleTimeoutMs();
         while (true) {
-            const { done, value } = await reader.read();
+            let readTimer = null;
+            let chunk;
+            try {
+                if (idleTimeoutMs > 0) {
+                    chunk = await Promise.race([
+                        reader.read(),
+                        new Promise((_, reject) => {
+                            readTimer = setTimeout(() => reject(new Error('模型响应超时（长时间无数据）')), idleTimeoutMs);
+                        })
+                    ]);
+                } else {
+                    chunk = await reader.read();
+                }
+            } catch (readError) {
+                try { await reader.cancel(); } catch (error) { /* ignore */ }
+                throw readError;
+            } finally {
+                if (readTimer) clearTimeout(readTimer);
+            }
+            const { done, value } = chunk;
             if (done) break;
             buf += decoder.decode(value, { stream: true });
             const lines = buf.split('\n');
@@ -1320,7 +1493,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (delta.reasoning_content) {
                         reasoning += delta.reasoning_content;
                         updateThinking(false);
-                        if (!reply) setLoadingLabel('正在推理…');
+                        if (!reply) setLoadingLabel('正在生成…');
                     }
 
                     if (delta.content) {
@@ -1529,6 +1702,27 @@ document.addEventListener('DOMContentLoaded', () => {
         return start >= 0 ? cleaned.slice(0, start) : cleaned;
     }
 
+    function looksLikeCircuitNetlist(raw) {
+        const text = String(raw || '').trim();
+        if (!text) return false;
+        const lines = text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+        if (lines.length < 2) return false;
+        if (!/^\$\s+\d/.test(lines[0])) return false;
+        const elementRe = /^(?:w|r|c|l|v|g|d|z|t|T|a|L|M|O|R|I|s|x|f|m|j|n|[0-9]{2,3})\s+/;
+        let elements = 0;
+        for (let i = 1; i < lines.length; i++) {
+            if (elementRe.test(lines[i])) elements += 1;
+        }
+        return elements >= 2;
+    }
+
+    function cleanCodeFences(raw) {
+        return String(raw || '')
+            .replace(/^\s*```[a-zA-Z0-9_-]*\s*\n?/, '')
+            .replace(/\n?```\s*$/, '')
+            .trim();
+    }
+
     function extractInlineActions(text) {
         const actions = [];
         const rawText = String(text || '');
@@ -1582,6 +1776,34 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             actions.push({ name, arguments: parsed });
             return '';
+        }).trim();
+
+        // 模型有时不调用 build_circuit，而是把完整 CircuitJS 网表/结构 JSON 打印成代码块；
+        // 这里把这类代码块提取为真实工具动作，确保电路面板真的被更新。
+        cleaned = cleaned.replace(/<(circuitjs|circuit_netlist|netlist)>([\s\S]*?)(?:<\/\1>|$)/gi, (match, tag, raw) => {
+            const netlist = cleanCodeFences(raw);
+            if (!looksLikeCircuitNetlist(netlist)) return match;
+            actions.push({ name: 'ui_action', arguments: { action: 'build_circuit', format: 'circuitjs', netlist } });
+            return '';
+        }).trim();
+        cleaned = cleaned.replace(/```([a-zA-Z0-9_-]*)[ \t]*\n([\s\S]*?)```/g, (match, lang, raw) => {
+            const code = String(raw || '').trim();
+            const langLower = String(lang || '').toLowerCase();
+            if (['circuitjs', 'circuit', 'falstad', 'netlist'].includes(langLower) || looksLikeCircuitNetlist(code)) {
+                if (!looksLikeCircuitNetlist(code)) return match;
+                actions.push({ name: 'ui_action', arguments: { action: 'build_circuit', format: 'circuitjs', netlist: code } });
+                return '';
+            }
+            if (['json', 'spec', 'circuit_spec', ''].includes(langLower)) {
+                try {
+                    const parsed = JSON.parse(code);
+                    if (parsed && typeof parsed === 'object' && Array.isArray(parsed.components)) {
+                        actions.push({ name: 'ui_action', arguments: { action: 'build_circuit', circuit: parsed } });
+                        return '';
+                    }
+                } catch (error) { /* 不是电路 JSON，保留原代码块 */ }
+            }
+            return match;
         }).trim();
 
         const fencedIndustrial = actions.some(action => action.name === 'ui_action'
@@ -1710,9 +1932,10 @@ document.addEventListener('DOMContentLoaded', () => {
             },
             { role: 'user', content: userText }
         ];
-        const loader = showLoading();
+        const loader = showLoading('正在整理知识回答…');
         try {
             const payload = { messages: followupMessages, stream: true };
+            Object.assign(payload, getAgentReasoningPayload());
             if (AGENT_MODEL) payload.model = AGENT_MODEL;
             const res = await fetch(AGENT_API_URL, {
                 method: 'POST',
@@ -1781,12 +2004,24 @@ document.addEventListener('DOMContentLoaded', () => {
                 return readPcbCode(args);
             case 'build_circuit':
                 return buildCircuit(args);
+            case 'adjust_circuit_layout':
+                return adjustCircuitLayout(args);
             case 'read_circuit':
                 return readCircuit(args);
             case 'run_circuit':
                 return runCircuit(args);
             case 'stop_circuit':
                 return stopCircuit(args);
+            case 'circuit_preview':
+                return circuitPreview(args);
+            case 'circuit_blocks':
+                return circuitBlocks(args);
+            case 'list_circuit_templates':
+                return listCircuitTemplates(args);
+            case 'read_circuit_template':
+                return readCircuitTemplate(args);
+            case 'circuit_components':
+                return circuitComponents(args);
             case 'write_industrial_code':
                 return writeIndustrialCode(args);
             case 'read_industrial_code':
@@ -2120,7 +2355,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function parseCircuitSpec(args = {}) {
-        let spec = args.circuit ?? args.spec ?? args.plan ?? args.value ?? args.text ?? args.netlist;
+        let spec = args.format === 'circuitjs'
+            ? (args.netlist ?? args.value ?? args.text ?? args.circuit ?? args.spec ?? args.plan)
+            : (args.circuit ?? args.spec ?? args.plan ?? args.value ?? args.text ?? args.netlist);
+        if (args.format === 'circuitjs' && spec && typeof spec === 'object') {
+            spec = spec.netlist ?? spec.code ?? spec.value ?? spec;
+        }
         if (!spec && args.components !== undefined) {
             let components = args.components;
             if (typeof components === 'string') {
@@ -2135,6 +2375,114 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
         return spec;
+    }
+
+    function summarizeCircuitLayout(result) {
+        const netlist = typeof result?.netlist === 'string' ? result.netlist : '';
+        const issues = [];
+        const tags = new Set(['v', 'r', 'c', 'l', 'd', '162', '159', 'i']);
+        let hCount = 0;
+        let vCount = 0;
+        let wireSegments = 0;
+        let wireLength = 0;
+        let minX = Infinity;
+        let minY = Infinity;
+        let maxX = -Infinity;
+        let maxY = -Infinity;
+        const boxes = [];
+        const compXs = [];
+        const compYs = [];
+        const wireSegs = [];
+        netlist.split('\n').forEach(line => {
+            const parts = String(line || '').trim().split(/\s+/);
+            const tag = parts[0];
+            if (!tag || tag === '$') return;
+            const x1 = Number(parts[1]);
+            const y1 = Number(parts[2]);
+            const x2 = Number(parts[3]);
+            const y2 = Number(parts[4]);
+            if ([x1, y1].every(Number.isFinite)) {
+                minX = Math.min(minX, x1); minY = Math.min(minY, y1);
+                maxX = Math.max(maxX, x1); maxY = Math.max(maxY, y1);
+            }
+            if ([x2, y2].every(Number.isFinite)) {
+                minX = Math.min(minX, x2); minY = Math.min(minY, y2);
+                maxX = Math.max(maxX, x2); maxY = Math.max(maxY, y2);
+            }
+            if (tag === 'w') {
+                wireSegments += 1;
+                wireLength += Math.abs(x2 - x1) + Math.abs(y2 - y1);
+                if ([x1, y1, x2, y2].every(Number.isFinite)) wireSegs.push({ x1, y1, x2, y2 });
+                return;
+            }
+            if (!tags.has(tag)) return;
+            if (![x1, y1, x2, y2].every(Number.isFinite)) return;
+            if (y1 === y2 && x1 !== x2) hCount += 1;
+            else if (x1 === x2 && y1 !== y2) vCount += 1;
+            compXs.push(x1, x2);
+            compYs.push(y1, y2);
+            boxes.push({
+                x1: Math.min(x1, x2) - 8, y1: Math.min(y1, y2) - 8,
+                x2: Math.max(x1, x2) + 8, y2: Math.max(y1, y2) + 8
+            });
+        });
+        let overlapCount = 0;
+        for (let i = 0; i < boxes.length; i++) {
+            for (let j = i + 1; j < boxes.length; j++) {
+                const a = boxes[i];
+                const b = boxes[j];
+                if (a.x1 < b.x2 && a.x2 > b.x1 && a.y1 < b.y2 && a.y2 > b.y1) overlapCount += 1;
+            }
+        }
+        const width = Number.isFinite(maxX - minX) && maxX >= minX ? Math.round(maxX - minX) : 0;
+        const height = Number.isFinite(maxY - minY) && maxY >= minY ? Math.round(maxY - minY) : 0;
+        const componentCount = hCount + vCount;
+        let maxXGap = 0, maxXGapFrom = null, maxXGapTo = null;
+        let maxYGap = 0, maxYGapFrom = null, maxYGapTo = null;
+        const sortedXs = Array.from(new Set(compXs)).sort((a, b) => a - b);
+        const sortedYs = Array.from(new Set(compYs)).sort((a, b) => a - b);
+        for (let i = 1; i < sortedXs.length; i++) {
+            const gap = sortedXs[i] - sortedXs[i - 1];
+            if (gap > maxXGap) { maxXGap = gap; maxXGapFrom = sortedXs[i - 1]; maxXGapTo = sortedXs[i]; }
+        }
+        for (let i = 1; i < sortedYs.length; i++) {
+            const gap = sortedYs[i] - sortedYs[i - 1];
+            if (gap > maxYGap) { maxYGap = gap; maxYGapFrom = sortedYs[i - 1]; maxYGapTo = sortedYs[i]; }
+        }
+        let wireCrossings = 0;
+        for (let i = 0; i < wireSegs.length; i++) {
+            const h = wireSegs[i];
+            if (h.y1 !== h.y2) continue;
+            for (let j = 0; j < wireSegs.length; j++) {
+                const v = wireSegs[j];
+                if (v.x1 !== v.x2) continue;
+                const hx1 = Math.min(h.x1, h.x2), hx2 = Math.max(h.x1, h.x2);
+                const vy1 = Math.min(v.y1, v.y2), vy2 = Math.max(v.y1, v.y2);
+                if (v.x1 > hx1 && v.x1 < hx2 && h.y1 > vy1 && h.y1 < vy2) wireCrossings += 1;
+            }
+        }
+        if (componentCount >= 4 && overlapCount > 0) {
+            issues.push(`布局问题：检测到 ${overlapCount} 处元件位置重叠，请调整坐标或朝向`);
+        }
+        if (componentCount >= 4 && vCount === 0) {
+            issues.push('布局问题：所有元件都是横向排列，没有竖向元件，请按支路方向混合使用竖向和横向元件');
+        }
+        if (componentCount >= 4 && maxXGap > 224) {
+            issues.push(`布局过于松散：元件之间最大横向空白带约 ${maxXGap}px（x=${maxXGapFrom}→${maxXGapTo}），请收紧列间距避免大面积空白`);
+        }
+        if (componentCount >= 4 && maxYGap > 224) {
+            issues.push(`布局过于松散：元件之间最大纵向空白带约 ${maxYGap}px（y=${maxYGapFrom}→${maxYGapTo}），请收紧行间距避免大面积空白`);
+        }
+        if (componentCount >= 6 && width > 0 && height > 0 && (width / height > 5 || height / width > 5)) {
+            issues.push(`布局警告：画布过于狭长（约 ${width}×${height}），建议重排元件让比例更均衡`);
+        }
+        return {
+            hCount, vCount, overlapCount, width, height,
+            maxXGap, maxYGap, wireCrossings,
+            wireSegments, wireLength: Math.round(wireLength),
+            summary: `横向元件 ${hCount} / 竖向元件 ${vCount}，画布约 ${width}×${height}，元件重叠 ${overlapCount} 处，导线 ${wireSegments} 段、交叉 ${wireCrossings} 处，最大横向空白带 ${maxXGap}px、纵向空白带 ${maxYGap}px`,
+            issues
+        };
     }
 
     function auditCircuitResult(result) {
@@ -2163,28 +2511,107 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function buildCircuit(args = {}) {
-        const spec = parseCircuitSpec(args);
-        if (!spec) throw new Error('build_circuit requires a circuit spec in circuit');
+        let spec;
+        let format = args.format;
+        if (args.block) {
+            const block = await resolveCircuitBlock(args.block);
+            if (block.kind === 'spec' && block.spec) {
+                spec = Object.assign({ title: args.title || block.name }, block.spec);
+                format = 'spec';
+            } else {
+                const tpl = await resolveCircuitTemplate(block.file || block.id);
+                spec = { netlist: tpl.text, title: args.title || block.name || tpl.title };
+                format = 'circuitjs';
+            }
+        } else if (args.template) {
+            const tpl = await resolveCircuitTemplate(args.template);
+            spec = { netlist: tpl.text, title: args.title || tpl.title };
+            format = 'circuitjs';
+        } else {
+            spec = parseCircuitSpec(args);
+        }
+        if (!spec) throw new Error('build_circuit requires a complete CircuitJS netlist in netlist (or value) with format circuitjs');
+        if (!format && typeof spec === 'string' && /^\s*\$/.test(spec)) {
+            format = 'circuitjs';
+        }
+        let buildSignature = '';
+        try { buildSignature = JSON.stringify({ format: format || '', spec: typeof spec === 'string' ? spec : spec, block: args.block || '', template: args.template || '' }); } catch (error) { buildSignature = ''; }
+        const turnBuildState = window.__agentmasterTurnBuildState || (window.__agentmasterTurnBuildState = { success: false });
+        if (turnBuildState.success) {
+            try {
+                await prepareCircuitLab(args.reason);
+                const adjust = await waitForWindowFunction('electronicLabAdjustCircuitLayout', 15000);
+                if (adjust) {
+                    const adjusted = await adjust({ run: args.run !== false, timeoutMs: 20000 });
+                    if (adjusted && adjusted.ok !== false) {
+                        const warnings = (adjusted.warnings || []).filter(Boolean).join('；');
+                        const readings = formatCircuitReadings(adjusted.readings);
+                        const text = adjusted.changed === false
+                            ? '本轮已成功搭建电路，第二次请求已转为布局检查：当前布局已紧凑，无需重复搭建。'
+                            : '本轮已成功搭建电路，第二次请求已转为流式布局移动调整（未重复搭建）。';
+                        return ok([text, warnings, readings].filter(Boolean).join('\n'), args.reason, { skippedBuild: true, adjustedLayout: adjusted.changed !== false });
+                    }
+                }
+            } catch (error) { /* 回退为直接拒绝重复搭建 */ }
+            return ok('本轮电路已成功搭建完成，按工程规则不会重复 build_circuit。请直接回答用户。', args.reason, { skipped: true });
+        }
+        const cachedBuild = window.__agentmasterLastCircuitBuild;
+        if (buildSignature && cachedBuild && cachedBuild.signature === buildSignature && cachedBuild.result && Date.now() - cachedBuild.at < 60000) {
+            return Object.assign({}, cachedBuild.result, { message: '当前电路已是最新搭建结果，已跳过重复搭建，无需再重建。\n' + cachedBuild.result.message });
+        }
         await prepareCircuitLab(args.reason);
         const build = await waitForWindowFunction('electronicLabBuildCircuit', 15000);
         if (!build) throw new Error('电子实验室模块未就绪，无法搭建电路');
         const result = await build(spec, {
-            format: args.format,
+            format: format,
             run: args.run !== false,
-            reason: args.reason || ''
+            reason: args.reason || '',
+            progressive: args.progressive !== false && format !== 'circuitjs'
         });
         if (!result || result.ok === false) throw new Error(result?.message || '电路搭建失败');
         const readings = formatCircuitReadings(result.readings);
         const warnings = (result.warnings || []).filter(Boolean).join('；');
         const componentCount = Number.isFinite(result.componentCount) ? result.componentCount : (result.readings || []).length;
         const netCount = Number.isFinite(result.netCount) ? result.netCount : 0;
-        const summary = `已搭建「${result.title || 'Agentmaster 电路'}」：${componentCount} 个元件 / ${netCount} 个网络，仿真已运行。`;
-        const issues = auditCircuitResult(result);
-        const issueText = issues.length ? `电路校验问题：\n${issues.map(item => `- ${item}`).join('\n')}` : '';
-        return ok([summary, warnings ? `提示：${warnings}` : '', issueText, readings].filter(Boolean).join('\n'), args.reason, {
-            success: issues.length === 0,
-            mustRepair: issues.length > 0
+        const layoutInfo = summarizeCircuitLayout(result);
+        const summary = `已搭建「${result.title || 'Agentmaster 电路'}」：${componentCount} 个元件 / ${netCount} 个网络，${result.running === false ? '仿真未能运行' : '仿真已运行'}。`;
+        const electricalIssues = auditCircuitResult(result);
+        if (result.running === false) {
+            electricalIssues.push('仿真未能自动运行：电路可能存在短路、导线环路或未连接端点，请检查网络连接并重试。');
+        }
+        const layoutIssues = layoutInfo.issues || [];
+        const issueText = electricalIssues.length ? `电路校验问题：\n${electricalIssues.map(item => `- ${item}`).join('\n')}` : '';
+        const layoutText = layoutIssues.length ? `布局建议（非阻塞，可按需优化）：\n${layoutIssues.map(item => `- ${item}`).join('\n')}` : '';
+        const buildResult = ok([summary, `布局自检：${layoutInfo.summary}。`, layoutText, warnings ? `提示：${warnings}` : '', issueText, readings].filter(Boolean).join('\n'), args.reason, {
+            success: electricalIssues.length === 0,
+            mustRepair: electricalIssues.length > 0
         });
+        if (buildSignature) {
+            window.__agentmasterLastCircuitBuild = { signature: buildSignature, at: Date.now(), result: buildResult };
+        }
+        if (electricalIssues.length === 0) {
+            turnBuildState.success = true;
+        }
+        return buildResult;
+    }
+
+    async function adjustCircuitLayout(args = {}) {
+        const turnAdjustState = window.__agentmasterTurnAdjustState || (window.__agentmasterTurnAdjustState = { count: 0 });
+        if (turnAdjustState.count >= 1) {
+            return ok('本轮已执行过一次布局调整，请直接查看当前电路截图并回答用户，不要继续重复调整。', args.reason, { skipped: true });
+        }
+        turnAdjustState.count += 1;
+        await prepareCircuitLab(args.reason);
+        const adjust = await waitForWindowFunction('electronicLabAdjustCircuitLayout', 15000);
+        if (!adjust) throw new Error('电子实验室模块未就绪，无法调整电路布局');
+        const result = await adjust({ run: args.run !== false, timeoutMs: 20000 });
+        if (!result || result.ok === false) throw new Error(result?.message || '电路布局调整失败');
+        const readings = formatCircuitReadings(result.readings);
+        const warnings = (result.warnings || []).filter(Boolean).join('；');
+        const summary = result.changed === false
+            ? '电路布局已经紧凑，无需移动调整。'
+            : '已流式移动调整电路布局：压缩空白并对齐边距（未重建电路）。';
+        return ok([summary, warnings, readings].filter(Boolean).join('\n'), args.reason);
     }
 
     async function readCircuit(args = {}) {
@@ -2195,8 +2622,235 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!result || result.ok === false) throw new Error(result?.message || '电路读取失败');
         const netlist = String(result.netlist || '');
         const readings = formatCircuitReadings(result.readings);
-        const header = `当前电路「${result.title || '未命名'}」${result.running ? '，仿真运行中' : '，仿真已暂停'}（${netlist.split('\n').filter(Boolean).length} 行网表）：`;
+        const layoutInfo = summarizeCircuitLayout(result);
+        const header = `当前电路「${result.title || '未命名'}」${result.running ? '，仿真运行中' : '，仿真已暂停'}（${netlist.split('\n').filter(Boolean).length} 行网表）：\n布局自检：${layoutInfo.summary}。`;
         return ok(`${header}\n\`\`\`circuitjs\n${netlist.slice(0, 8000)}\n\`\`\`\n${readings}`, args.reason);
+    }
+
+    function circuitPreviewSymbol(tag) {
+        const map = {
+            r: 'R', c: 'C', l: 'L', v: 'V', i: 'I', d: 'D', z: 'Z', '162': 'O', '159': 'S', '160': 'S',
+            a: 'A', '165': '5', t: 'T', T: 'M', '178': 'K', '174': 'P', '156': 'C', '150': 'G', '151': 'G',
+            L: 'I', M: 'O', g: 'G', w: '·'
+        };
+        return map[String(tag || '')] || (String(tag || '?').slice(0, 1).toUpperCase());
+    }
+
+    function buildCircuitAsciiPreview(netlist) {
+        const lines = String(netlist || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+        const wires = [];
+        const grounds = [];
+        const elements = [];
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        const skip = new Set(['$', 'o', 'h', '38', '&', '?']);
+        lines.forEach(line => {
+            const parts = line.split(/\s+/);
+            const tag = parts[0];
+            if (!tag || skip.has(tag) || parts.length < 5) return;
+            const x1 = Number(parts[1]), y1 = Number(parts[2]), x2 = Number(parts[3]), y2 = Number(parts[4]);
+            if (![x1, y1, x2, y2].every(Number.isFinite)) return;
+            minX = Math.min(minX, x1, x2); maxX = Math.max(maxX, x1, x2);
+            minY = Math.min(minY, y1, y2); maxY = Math.max(maxY, y1, y2);
+            if (tag === 'w') wires.push({ x1, y1, x2, y2 });
+            else if (tag === 'g') grounds.push({ x1, y1, x2, y2 });
+            else elements.push({ tag, x1, y1, x2, y2, line });
+        });
+        if (!Number.isFinite(minX) || !Number.isFinite(minY)) return '（当前没有可预览的电路元素）';
+        const W = 78, H = 30;
+        const spanX = Math.max(64, maxX - minX), spanY = Math.max(64, maxY - minY);
+        const grid = Array.from({ length: H }, () => Array(W).fill(' '));
+        const gx = x => Math.max(0, Math.min(W - 1, Math.round((x - minX) / spanX * (W - 1))));
+        const gy = y => Math.max(0, Math.min(H - 1, Math.round((y - minY) / spanY * (H - 1))));
+        function put(x, y, ch) {
+            if (x < 0 || x >= W || y < 0 || y >= H) return;
+            const cur = grid[y][x];
+            if (ch === '+' || (cur !== ' ' && cur !== ch)) grid[y][x] = '+';
+            else grid[y][x] = ch;
+        }
+        wires.forEach(wire => {
+            const xa = gx(wire.x1), ya = gy(wire.y1), xb = gx(wire.x2), yb = gy(wire.y2);
+            if (ya === yb) {
+                for (let x = Math.min(xa, xb); x <= Math.max(xa, xb); x++) put(x, ya, '-');
+            } else if (xa === xb) {
+                for (let y = Math.min(ya, yb); y <= Math.max(ya, yb); y++) put(xa, y, '|');
+            }
+        });
+        elements.forEach(el => {
+            const x = gx((el.x1 + el.x2) / 2), y = gy((el.y1 + el.y2) / 2);
+            grid[y][x] = circuitPreviewSymbol(el.tag);
+        });
+        grounds.forEach(g => {
+            const x = gx(g.x1), y = gy(g.y1);
+            grid[y][x] = 'G';
+        });
+        const ascii = grid.map(row => row.join('').replace(/\s+$/, '')).join('\n').replace(/^\n+|\n+$/g, '');
+        const counts = {};
+        elements.forEach(el => { counts[el.tag] = (counts[el.tag] || 0) + 1; });
+        const legend = Object.keys(counts).map(tag => `${circuitPreviewSymbol(tag)}=${tag}(${counts[tag]})`).join(' ');
+        const sample = elements.slice(0, 24).map(el => {
+            const mx = Math.round((el.x1 + el.x2) / 2), my = Math.round((el.y1 + el.y2) / 2);
+            return `${circuitPreviewSymbol(el.tag)}[${el.tag}]@(${mx},${my})`;
+        }).join(' ');
+        return [
+            `ASCII 电路预览（非按比例，帮助理解相对位置/空白区域/布线；实际画布模型看不到）：画布 ${Math.round(maxX - minX)}×${Math.round(maxY - minY)}px`,
+            '```',
+            ascii,
+            '```',
+            `图例：${legend || '无元件'}${grounds.length ? ' G=ground' : ''}`,
+            sample ? `元件位置：${sample}${elements.length > 24 ? ' …' : ''}` : ''
+        ].filter(Boolean).join('\n');
+    }
+
+    async function circuitPreview(args = {}) {
+        await prepareCircuitLab(args.reason);
+        const read = await waitForWindowFunction('electronicLabReadCircuit', 15000);
+        if (!read) throw new Error('电子实验室模块未就绪，无法预览电路');
+        const result = await read({ timeoutMs: 20000 });
+        if (!result || result.ok === false) throw new Error(result?.message || '电路读取失败');
+        const netlist = String(result.netlist || '');
+        const layoutInfo = summarizeCircuitLayout(result);
+        const preview = buildCircuitAsciiPreview(netlist);
+        return ok(`当前电路「${result.title || '未命名'}」${result.running ? '，仿真运行中' : '，仿真已暂停'}。\n布局自检：${layoutInfo.summary}。\n${preview}\n若布局松散/布线混乱，调用 adjust_circuit_layout 一次即可流式移动收紧布局，不要重复 build_circuit。`, args.reason);
+    }
+
+    async function resolveCircuitBlock(idOrName) {
+        const library = await loadCircuitLibrary();
+        const blocks = library.blocks || [];
+        const key = String(idOrName ?? '').trim().toLowerCase();
+        if (!key) throw new Error('build_circuit block 需要电路块 id（先用 circuit_blocks 查看）');
+        let found = blocks.find(block => String(block.id || '').toLowerCase() === key || String(block.name || '').toLowerCase() === key);
+        if (!found) {
+            found = blocks.find(block => String(block.id || '').toLowerCase().includes(key)
+                || String(block.name || '').toLowerCase().includes(key)
+                || (block.keywords || []).some(word => String(word || '').toLowerCase() === key));
+        }
+        if (!found) {
+            throw new Error('未找到标准电路块 "' + idOrName + '"，可用 id：' + blocks.map(block => block.id).join(', '));
+        }
+        return found;
+    }
+
+    async function circuitBlocks(args = {}) {
+        const library = await loadCircuitLibrary();
+        const blocks = library.blocks || [];
+        const query = String(args.query ?? args.value ?? args.target ?? '').trim().toLowerCase();
+        const tokens = query ? query.split(/[\s,，、/;；|]+/).filter(Boolean) : [];
+        const matches = tokens.length ? blocks.filter(block => {
+            const haystack = [block.id, block.name, block.description, ...(block.keywords || [])].join(' ').toLowerCase();
+            return tokens.some(token => haystack.includes(token));
+        }) : blocks;
+        const lines = matches.map(block => `- ${block.id} — ${block.name}${block.kind === 'template' ? '（CircuitJS 模板 ' + block.file + '）' : '（结构化）'}：${block.description || ''}`).join('\n');
+        return ok(`精选标准电路块${query ? `（匹配 ${tokens.join(' / ')}）` : ''}，共 ${matches.length} 个：\n${lines || '（无匹配）'}\n用 build_circuit 传 block:"<id>" 可直接搭建（如 block:"led_indicator" 或 block:"555_astable"）；也可用 list_circuit_templates/read_circuit_template 查看模板后再修改。`, args.reason);
+    }
+
+    let circuitLibraryPromise = null;
+
+    function loadCircuitLibrary() {
+        if (!circuitLibraryPromise) {
+            circuitLibraryPromise = fetch('./electronic/war/circuitjs1/circuit-library.json', { cache: 'no-store' }).then(response => {
+                if (!response.ok) throw new Error('CircuitJS 模板目录加载失败（HTTP ' + response.status + '）');
+                return response.json();
+            }).catch(error => {
+                circuitLibraryPromise = null;
+                throw error;
+            });
+        }
+        return circuitLibraryPromise;
+    }
+
+    async function listCircuitTemplates(args = {}) {
+        const library = await loadCircuitLibrary();
+        const query = String(args.query ?? args.value ?? args.keyword ?? args.search ?? args.target ?? '').trim().toLowerCase();
+        const category = String(args.category ?? '').trim().toLowerCase();
+        let matches = library.templates || [];
+        if (category) matches = matches.filter(item => String(item.category || '').toLowerCase().includes(category));
+        if (query) {
+            const tokens = query.split(/[\s,，、/;；|]+/).filter(Boolean);
+            const scored = [];
+            matches.forEach((item, order) => {
+                const haystack = [item.title, item.file, item.category].join(' ').toLowerCase();
+                const score = tokens.filter(token => haystack.includes(token)).length;
+                if (score > 0) scored.push({ item, score, order });
+            });
+            scored.sort((a, b) => (b.score - a.score) || (a.order - b.order));
+            matches = scored.map(entry => entry.item);
+        }
+        if (!query && !category) {
+            const categories = (library.categories || []).map(cat => {
+                const examples = (cat.templates || []).slice(0, 3).join(', ');
+                return `- ${cat.name}（${cat.count} 个，例：${examples}）`;
+            }).join('\n');
+            return ok(`CircuitJS 内置模板库共 ${library.templateCount} 个电路模板、${library.categoryCount} 个分类：\n${categories}\n\n用 list_circuit_templates 传 query（如 555、opamp、counter、adc、relay、transformer、motor、filter）搜索模板；用 read_circuit_template 传 template 读取完整网表；模板可被 build_circuit format:"circuitjs" 直接导入或改绘。`, args.reason);
+        }
+        if (!matches.length) {
+            return ok(`没有找到匹配「${query || category}」的 CircuitJS 模板。可不带参数查看全部分类，或换关键词搜索。`, args.reason);
+        }
+        const limit = Math.max(1, Math.min(80, Number(args.limit) || 40));
+        const shown = matches.slice(0, limit);
+        const lines = shown.map(item => `- ${item.title} [${item.category}] → ${item.file}`).join('\n');
+        return ok(`找到 ${matches.length} 个 CircuitJS 模板（显示 ${shown.length} 个）：\n${lines}${matches.length > shown.length ? `\n…还有 ${matches.length - shown.length} 个，可加更具体关键词或 category` : ''}\n用 read_circuit_template 传 template（例如 "${shown[0].file}"）读取完整网表；可直接用 build_circuit format:"circuitjs" 导入，或作为结构/语法/布局参考。`, args.reason);
+    }
+
+    async function resolveCircuitTemplate(nameOrTitle) {
+        const library = await loadCircuitLibrary();
+        let name = String(nameOrTitle ?? '').trim();
+        if (!name) throw new Error('需要 template 参数（如 555square.txt 或模板标题）');
+        if (!/\.txt$/i.test(name)) name += '.txt';
+        if (!/^[A-Za-z0-9._-]+\.txt$/.test(name)) {
+            const lower = name.toLowerCase();
+            const matches = (library.templates || []).filter(item =>
+                item.file.toLowerCase() === lower || String(item.title || '').toLowerCase().includes(lower.replace(/\.txt$/i, ''))
+            );
+            if (matches.length === 1) name = matches[0].file;
+            else if (matches.length > 1) {
+                throw new Error('找到多个匹配模板，请用列表中的文件名：' + matches.slice(0, 8).map(item => item.file).join(', '));
+            } else {
+                throw new Error('未找到模板 "' + name + '"，请先用 list_circuit_templates 搜索');
+            }
+        }
+        const known = (library.templates || []).find(item => item.file === name);
+        let response;
+        try {
+            response = await fetch('./electronic/war/circuitjs1/circuits/' + encodeURIComponent(name), { cache: 'no-store' });
+        } catch (error) {
+            throw new Error('读取模板失败：' + (error?.message || error));
+        }
+        if (!response.ok) throw new Error('未找到模板 ' + name + '（HTTP ' + response.status + '），请先用 list_circuit_templates 搜索');
+        const text = await response.text();
+        return { name, title: known ? known.title : name, category: known ? known.category : '模板', text };
+    }
+
+    async function readCircuitTemplate(args = {}) {
+        const tpl = await resolveCircuitTemplate(args.template ?? args.file ?? args.name ?? args.value ?? args.target ?? '');
+        const lineCount = tpl.text.split(/\r?\n/).filter(line => line.trim()).length;
+        const body = tpl.text.length > 4000 ? tpl.text.slice(0, 4000) + '\n…（模板较长，仅展示前 4000 字符；可直接传 template:"' + tpl.name + '" 给 build_circuit 导入完整模板）' : tpl.text;
+        return ok(`CircuitJS 模板「${tpl.title}」［${tpl.category}］（${tpl.name}，${lineCount} 行）：\n\`\`\`circuitjs\n${body}\n\`\`\`\n可原样用 build_circuit（format:"circuitjs"，netlist 或 value 传入；也可直接传 template:"${tpl.name}"）导入，保留其元件、参数和布线；也可以基于它改参数或增减元件。`, args.reason);
+    }
+
+    async function circuitComponents(args = {}) {
+        const library = await loadCircuitLibrary();
+        const query = String(args.query ?? args.value ?? args.target ?? '').trim().toLowerCase();
+        const tokens = query ? query.split(/[\s,，、/;；|]+/).filter(Boolean) : [];
+        let elements = library.elements || [];
+        if (tokens.length) {
+            elements = elements.filter(item => {
+                const haystack = [item.tag, item.label || '', item.example?.line || ''].join(' ').toLowerCase();
+                return tokens.some(token => haystack.includes(token));
+            });
+        } else {
+            elements = elements.slice(0, 70);
+        }
+        const shown = elements.slice(0, 80);
+        const lines = shown.map(item => `- ${item.tag}${item.label ? `（${item.label}）` : ''} ×${item.count}：例 ${item.example.line}（${item.example.file}）`).join('\n');
+        let templateMatches = [];
+        if (tokens.length) {
+            templateMatches = (library.templates || []).filter(item => {
+                const haystack = [item.title, item.file, item.category].join(' ').toLowerCase();
+                return tokens.some(token => haystack.includes(token));
+            }).slice(0, 12);
+        }
+        const templateLines = templateMatches.map(item => `- ${item.title} [${item.category}] → ${item.file}`).join('\n');
+        return ok(`结构化 build_circuit 支持类型：${(library.structuredTypes || []).join(', ')}。\nCircuitJS 原始网表元件标签（从 ${library.templateCount} 个内置模板统计，共 ${(library.elements || []).length} 个标签）${query ? `，按关键词 ${tokens.join(' / ')} 匹配` : ''}：\n${lines || '（无匹配标签）'}${templateLines ? `\n\n相关 CircuitJS 模板（可直接 read_circuit_template 查看或 build_circuit template 导入）：\n${templateLines}` : ''}\n原始网表可使用 CircuitJS 的全部元件/芯片/子电路标签；查看具体芯片接法请用 list_circuit_templates 搜索并 read_circuit_template，然后用 build_circuit format:"circuitjs" 或 template 导入。`, args.reason);
     }
 
     async function runCircuit(args = {}) {
@@ -2221,7 +2875,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!args || typeof args !== 'object') return '';
         // 世界生成 / PCB 编码没有元素目标，别让 prompt 或代码被当成 CSS 选择器去 normalize
         if (action === 'generate_world' || action === 'edit_pcb_code' || action === 'read_pcb_code'
-            || action === 'build_circuit' || action === 'read_circuit' || action === 'run_circuit' || action === 'stop_circuit'
+            || action === 'build_circuit' || action === 'adjust_circuit_layout' || action === 'read_circuit' || action === 'run_circuit' || action === 'stop_circuit' || action === 'circuit_preview'
+            || action === 'circuit_blocks' || action === 'list_circuit_templates' || action === 'read_circuit_template' || action === 'circuit_components'
             || action === 'write_industrial_code' || action === 'read_industrial_code' || action === 'run_industrial_code'
             || action === 'industrial_status' || action === 'industrial_reference') return '';
         const direct = args.target ?? args.selector ?? args.element ?? args.id ?? args.name;
@@ -2296,6 +2951,11 @@ document.addEventListener('DOMContentLoaded', () => {
             read_pcb_tsx: 'read_pcb_code',
             get_pcb_tsx: 'read_pcb_code',
             build_circuit: 'build_circuit',
+            adjust_circuit_layout: 'adjust_circuit_layout',
+            layout_circuit: 'adjust_circuit_layout',
+            adjust_layout: 'adjust_circuit_layout',
+            compact_layout: 'adjust_circuit_layout',
+            auto_layout_circuit: 'adjust_circuit_layout',
             create_circuit: 'build_circuit',
             make_circuit: 'build_circuit',
             generate_circuit: 'build_circuit',
@@ -2316,6 +2976,29 @@ document.addEventListener('DOMContentLoaded', () => {
             resume_circuit: 'run_circuit',
             stop_circuit: 'stop_circuit',
             pause_circuit: 'stop_circuit',
+            circuit_preview: 'circuit_preview',
+            preview_circuit: 'circuit_preview',
+            circuit_blocks: 'circuit_blocks',
+            list_circuit_blocks: 'circuit_blocks',
+            standard_circuit_blocks: 'circuit_blocks',
+            circuit_modules: 'circuit_blocks',
+            circuit_map: 'circuit_preview',
+            circuit_layout_preview: 'circuit_preview',
+            layout_preview: 'circuit_preview',
+            list_circuit_templates: 'list_circuit_templates',
+            search_circuit_templates: 'list_circuit_templates',
+            circuit_templates: 'list_circuit_templates',
+            find_circuit_templates: 'list_circuit_templates',
+            list_templates: 'list_circuit_templates',
+            read_circuit_template: 'read_circuit_template',
+            get_circuit_template: 'read_circuit_template',
+            circuit_template: 'read_circuit_template',
+            show_circuit_template: 'read_circuit_template',
+            circuit_components: 'circuit_components',
+            list_circuit_components: 'circuit_components',
+            circuit_component_help: 'circuit_components',
+            circuit_component_reference: 'circuit_components',
+            circuit_elements: 'circuit_components',
             write_industrial_code: 'write_industrial_code',
             write_cascade_code: 'write_industrial_code',
             set_cascade_code: 'write_industrial_code',
@@ -3405,11 +4088,36 @@ document.addEventListener('DOMContentLoaded', () => {
         return mobileAgentMedia.matches;
     }
 
+    let lastOperationContextUntil = 0;
+    const OPERATION_CONTEXT_MS = 15 * 60 * 1000;
+
+    function recentOperationContext() {
+        if (Date.now() < lastOperationContextUntil) return true;
+        const recent = messages
+            .filter(message => message.role !== 'system')
+            .slice(-6)
+            .map(message => String(message.content || ''))
+            .join('\n');
+        return /(电子实验室|电路模拟|电路板|原理图|元件|仿真|芯片|模板|PCB|建模实验室|世界模型|工作流|逻辑拼图|数独|魔方|已搭建|已生成|已写入|已修改|已运行|已暂停)/.test(recent);
+    }
+
+    function isContextualOperationFollowup(raw, normalized) {
+        if (!raw) return false;
+        if (!recentOperationContext()) return false;
+        if (raw.length > 120) return false;
+        const knowledgeQuestion = /(解释|是什么|什么意思|含义|定义|用途|原理|为什么|为何|区别|谁|哪|何时|多少|科普|what|why|how|explain)/.test(normalized)
+            && !/(改|加|换|用|优化|美化|复杂|简单|详细|丰富|完善|布局|排版|芯片|模板|再|继续|接着|重|搭|画|生成|运行|停止|调整|补|删|去掉)/.test(normalized);
+        if (knowledgeQuestion) return false;
+        const followupPattern = /(再|更|还|继续|接着|重|改|换|用|加|增加|多|少|删|去掉|补|优化|美化|复杂|简单|详细|丰富|完善|布局|排版|芯片|模板|元件|电路|仿真|运行|停止|搭|画|生成|设计|调整|好看|试试|可以|行|好)/;
+        return raw.length <= 30 || followupPattern.test(raw);
+    }
+
     function shouldAllowAgentTools(text) {
         const raw = String(text || '').trim();
         const normalized = normalizeText(raw);
         if (!normalized) return false;
 
+        if (isContextualOperationFollowup(raw, normalized)) return true;
         if (isLikelyAnswerOnlyRequest(raw, normalized)) return false;
         return hasExplicitOperationIntent(raw, normalized);
     }
@@ -3431,11 +4139,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const normalized = normalizeText(raw);
         if (!normalized || raw.length < 4) return false;
         if (isConversationFollowup(raw)) return false;
+        if (isContextualOperationFollowup(raw, normalized)) return false;
         if (hasExplicitOperationIntent(raw, normalized)) return false;
         if (/^(?:你好|您好|hi|hello|hey|谢谢|多谢|再见|晚安|早上好|晚上好)[!！。,.，\s]*$/i.test(raw)) return false;
         if (/^(?:写|帮我写|生成|画|翻译|润色|续写|总结一下这|把这段)/.test(raw)) return false;
-        if (isLikelyAnswerOnlyRequest(raw, normalized)) return true;
-        return /^[\u4e00-\u9fffA-Za-z0-9][\u4e00-\u9fffA-Za-z0-9 .·+\-]{1,40}$/.test(raw);
+        return isLikelyAnswerOnlyRequest(raw, normalized);
     }
 
     function isLikelyAnswerOnlyRequest(raw, normalized) {
@@ -3478,8 +4186,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function hasExplicitOperationIntent(raw, normalized) {
-        if (isPcbCodingIntent(raw, normalized)) return true;
-        if (isCircuitBuildIntent(raw, normalized)) return true;
+        if (isPcbCodingIntent(raw, normalized)) { lastOperationContextUntil = Date.now() + OPERATION_CONTEXT_MS; return true; }
+        if (isCircuitBuildIntent(raw, normalized)) { lastOperationContextUntil = Date.now() + OPERATION_CONTEXT_MS; return true; }
         if (isIndustrialModelingRequest(raw)) {
             industrialIntentContextUntil = Date.now() + INDUSTRIAL_INTENT_CONTEXT_MS;
             return true;

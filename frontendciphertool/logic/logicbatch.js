@@ -1,7 +1,7 @@
 // 逻辑区按需加载器
 // modules.js 只加载此文件；具体谜题脚本在用户点击对应谜题时再加载。
 (function () {
-    const loadVersion = window.CIPHERTOOL_ASSET_VERSION || '20261021-3';
+    const loadVersion = window.CIPHERTOOL_ASSET_VERSION || '20261216-07';
     const loadedScripts = new Set();
     const loadedPuzzles = new Set();
 
@@ -108,6 +108,10 @@
         );
         if (!html) return false;
         container.insertAdjacentHTML('beforeend', html);
+        const workspace = document.getElementById(workspaceId);
+        if (workspace && window.LogicUI && typeof window.LogicUI.enhanceWorkspace === 'function') {
+            window.LogicUI.enhanceWorkspace(workspace);
+        }
         return true;
     }
 
@@ -122,6 +126,9 @@
             if (el.id && el.id.endsWith('-workspace')) el.style.display = 'none';
         });
         workspace.style.display = 'flex';
+        if (window.LogicUI && typeof window.LogicUI.refreshWorkspace === 'function') {
+            window.LogicUI.refreshWorkspace(workspace);
+        }
     }
 
     async function openLogicPuzzle(target) {
@@ -135,6 +142,10 @@
         showWorkspace(target);
         if (typeof window[meta.init] === 'function') {
             window[meta.init]();
+        }
+        const workspace = document.getElementById(getWorkspaceId(target));
+        if (workspace && window.LogicUI && typeof window.LogicUI.refreshWorkspace === 'function') {
+            window.LogicUI.refreshWorkspace(workspace);
         }
     }
 

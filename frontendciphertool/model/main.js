@@ -20,6 +20,17 @@
     const lastGeneratedImageByChat = new Map();
     let agentHistorySyncTimer = null;
     let agentHistorySyncPromise = null;
+    const AGENT_TEMPLATE_FILES = [
+        './model/agent/agent-template-nobel-chemistry.txt',
+        './model/agent/agent-template-esports-hotel.txt',
+        './model/agent/agent-template-stm32-shuttle.txt'
+    ];
+    const AGENT_TEMPLATE_ASSET_VERSION = '20261216-01';
+    let guestTemplates = [];
+    let guestTemplatesPromise = null;
+    let guestTemplatesLoaded = false;
+    let activeTemplateId = null;
+    let guestTemplateQuery = '';
 
     const MAX_ATTACHMENTS = 80;
     // 本地 checkpoint 恢复提示语：所有写入/比较都必须走这个常量，避免再有第二份字面量口径不一致。
@@ -1859,6 +1870,11 @@
      * 搜索历史
      */
     function searchHistory(query) {
+        if (!checkLogin()) {
+            guestTemplateQuery = String(query || '').trim();
+            renderGuestTemplateHistory();
+            return;
+        }
         const filtered = window.historyManager.searchHistory(query);
         const sorted = window.historyManager.getSortedHistory(filtered);
         window.chatUI.updateHistoryList(sorted, window.historyManager.getCurrentChatId(), loadChat, selectedChatIds, updateHistorySelection);
@@ -1868,6 +1884,10 @@
      * 更新历史列表 UI
      */
     function updateHistoryUI() {
+        if (!checkLogin()) {
+            renderGuestTemplateHistory();
+            return;
+        }
         const history = window.historyManager.getChatHistory();
         pruneHistorySelection(history);
         const sorted = window.historyManager.getSortedHistory(history);
@@ -2824,13 +2844,127 @@
         return agentHistorySyncPromise;
     }
 
+    async function loadAgentTemplateChats() {
+        if (guestTemplatesLoaded) return guestTemplates;
+        if (guestTemplatesPromise) return guestTemplatesPromise;
+        guestTemplatesPromise = (async () => {
+            const loaded = [];
+            for (const file of AGENT_TEMPLATE_FILES) {
+                try {
+                    const response = await fetch(`${file}?v=${AGENT_TEMPLATE_ASSET_VERSION}`);
+                    if (!response.ok) continue;
+                    const text = await response.text();
+                    const chat = parseChatExportText(text)[0];
+                    if (!chat?.messages?.length) continue;
+                    loaded.push({
+                        ...chat,
+                        id: `guest_template_${loaded.length + 1}`,
+                        template: true
+                    });
+                } catch (error) {
+                    console.warn('Failed to load Agent template chat.', file, error);
+                }
+            }
+            guestTemplates = loaded.sort((a, b) =>
+                (Number(b.timestamp) || 0) - (Number(a.timestamp) || 0));
+            guestTemplatesLoaded = true;
+            return guestTemplates;
+        })().finally(() => {
+            guestTemplatesPromise = null;
+        });
+        return guestTemplatesPromise;
+    }
+
+    function cleanupLegacyGuestSampleChats() {
+        try {
+            const raw = localStorage.getItem('chatHistory::guest');
+            if (!raw) return;
+            const history = JSON.parse(raw) || {};
+            let changed = false;
+            ['chat_1793572316416', 'chat_1794001883355', 'chat_1793628927407'].forEach(id => {
+                if (Object.prototype.hasOwnProperty.call(history, id)) {
+                    delete history[id];
+                    changed = true;
+                }
+            });
+            if (changed) localStorage.setItem('chatHistory::guest', JSON.stringify(history));
+        } catch (error) {
+            // 本地历史损坏时保持原状。
+        }
+    }
+
+    function getFilteredGuestTemplates() {
+        const query = guestTemplateQuery.trim().toLowerCase();
+        if (!query) return guestTemplates;
+        return guestTemplates.filter(chat => {
+            const title = String(chat.title || '').toLowerCase();
+            if (title.includes(query)) return true;
+            return (chat.messages || []).some(message => {
+                const content = typeof message?.content === 'string' ? message.content : '';
+                return content.toLowerCase().includes(query);
+            });
+        });
+    }
+
+    function renderGuestTemplateHistory() {
+        const historyList = document.getElementById('chat-history-list');
+        if (!historyList) return;
+        historyList.innerHTML = '';
+        const items = getFilteredGuestTemplates();
+        items.forEach(chat => {
+            const item = document.createElement('div');
+            item.className = 'history-item';
+            if (chat.id === activeTemplateId) item.classList.add('active');
+            const title = document.createElement('div');
+            title.className = 'history-title';
+            title.textContent = chat.title || '示例会话';
+            const time = document.createElement('div');
+            time.className = 'history-time';
+            time.textContent = window.historyManager.formatDate(chat.timestamp);
+            item.appendChild(title);
+            item.appendChild(time);
+            item.addEventListener('click', () => loadTemplateChat(chat));
+            historyList.appendChild(item);
+        });
+    }
+
+    function loadTemplateChat(chat) {
+        if (!chat?.messages?.length) return;
+        if (checkLogin()) return;
+        activeTemplateId = chat.id;
+        window.chatUI.init();
+        const container = document.getElementById('chat-messages');
+        if (!container) return;
+        container.innerHTML = '';
+        chat.messages.forEach(msg => {
+            if (msg.role === 'tool' || msg.role === 'system') return;
+            try {
+                window.chatUI.displayMessageFromHistory(msg);
+            } catch (error) {
+                console.warn('Failed to render template message:', error, msg);
+            }
+        });
+        container.scrollTop = 0;
+        renderGuestTemplateHistory();
+        refreshSendButtonState();
+    }
+
     async function refreshAgentForCurrentAccount() {
         if (!checkLogin()) {
-            window.chatUI.clearMessages();
             selectedChatIds.clear();
-            const historyList = document.getElementById('chat-history-list');
-            if (historyList) historyList.innerHTML = '';
+            guestTemplateQuery = '';
+            cleanupLegacyGuestSampleChats();
+            window.historyManager?.clearCurrentChatId?.();
+            window.chatUI.clearMessages();
+            window.chatUI.syncWelcomeMode?.();
+            renderGuestTemplateHistory();
+            refreshSendButtonState();
             updateAgentUsageBadge();
+            loadAgentTemplateChats().then(() => {
+                if (checkLogin()) return;
+                renderGuestTemplateHistory();
+                refreshSendButtonState();
+            });
             return;
         }
 

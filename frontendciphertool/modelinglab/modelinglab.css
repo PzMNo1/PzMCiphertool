@@ -91,3 +91,15 @@
   height: 100%;
   border: 0;
 }
+
+/* 世界模型页签：只保留 iframe 内的工作台面板，外层壳不再套一层卡片。 */
+.modelinglab-shell.is-world-view {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.modelinglab-shell.is-world-view .modelinglab-header {
+  border-bottom-color: transparent;
+  background: transparent;
+}

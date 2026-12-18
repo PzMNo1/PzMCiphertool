@@ -337,7 +337,7 @@ iframe#circuit-frame {
 /* ---- 手机/窄屏：收起大标题，子模块按钮悬浮在 iframe 右下角 ---- */
 @media (max-width: 900px) {
     #electroniclab-content {
-        padding-top: 72px;
+        padding-top: 0;
         padding-left: 0;
         padding-right: 0;
         padding-bottom: 0;
@@ -345,15 +345,28 @@ iframe#circuit-frame {
 
     #electroniclab-content .electronic-module-header {
         flex-direction: row;
-        height: 0;
+        align-items: center;
+        justify-content: center;
+        height: auto;
         min-height: 0;
-        margin: 0;
-        padding: 0;
+        margin: 0 0 0.35rem;
+        padding: calc(env(safe-area-inset-top, 0px) + 12px) 10px 0;
         overflow: visible;
     }
 
     #electroniclab-content .electronic-module-header .neon-title {
-        display: none;
+        display: block;
+        width: auto;
+        max-width: 100%;
+        margin: 0;
+        font-size: clamp(0.62rem, 3.6vw, 0.95rem);
+        line-height: 48px;
+        letter-spacing: 0.5px;
+        text-align: center;
+        align-self: center;
+        white-space: nowrap;
+        overflow: visible;
+        text-overflow: clip;
     }
 
     #electroniclab-content .electronic-submodule-nav {
@@ -480,6 +493,13 @@ iframe#circuit-frame {
 }
 
 /* 横屏矮视口：右侧一列全是 CircuitJS 控件，切换按钮改停在顶部留白区 */
+
+@media (max-width: 350px) {
+    #electroniclab-content .electronic-module-header .neon-title {
+        font-size: clamp(0.58rem, 3.3vw, 0.78rem);
+    }
+}
+
 @media (max-width: 900px) and (max-height: 480px) {
     #electroniclab-content .electronic-submodule-nav {
         top: calc(env(safe-area-inset-top, 0px) + 10px);

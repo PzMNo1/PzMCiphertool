@@ -2304,3 +2304,40 @@ body {
     padding: 1rem;
   }
 }
+
+
+/* 触屏点击外部时收起侧边栏（与收起态 64×48 胶囊一致） */
+.sidebar.sidebar-suppressed:not(.sidebar-pinned) {
+  top: 12px !important;
+  left: 20px !important;
+  width: 64px !important;
+  height: 1vh !important;
+  padding: 1.5rem 0 !important;
+  border-radius: 24px !important;
+  -webkit-backdrop-filter: blur(4px) !important;
+  backdrop-filter: blur(4px) !important;
+}
+
+.sidebar.sidebar-suppressed:not(.sidebar-pinned) .menu-text {
+  opacity: 0;
+  max-width: 0;
+}
+
+.sidebar.sidebar-suppressed:not(.sidebar-pinned) h1 {
+  filter: none;
+}
+
+.sidebar.sidebar-suppressed:not(.sidebar-pinned) .sidebar-pin-btn {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sidebar.sidebar-suppressed:not(.sidebar-pinned) .sidebar-search {
+  opacity: 0;
+  max-height: 0;
+  pointer-events: none;
+}
+
+.sidebar.sidebar-suppressed:not(.sidebar-pinned) .menu-item {
+  pointer-events: none;
+}
