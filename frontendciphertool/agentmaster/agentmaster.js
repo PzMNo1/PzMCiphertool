@@ -1315,11 +1315,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function getAgentReasoningPayload() {
-        let mode = 'high';
+        let mode = 'max';
         try {
-            mode = String(localStorage.getItem('AGENTMASTER_REASONING_EFFORT') || window.AGENTMASTER_REASONING_EFFORT || 'high').trim().toLowerCase();
+            mode = String(localStorage.getItem('AGENTMASTER_REASONING_EFFORT') || window.AGENTMASTER_REASONING_EFFORT || 'max').trim().toLowerCase();
         } catch (error) {
-            mode = 'high';
+            mode = 'max';
         }
         if (mode === 'off' || mode === 'none' || mode === 'disabled') {
             return { thinking: { type: 'disabled' }, reasoning_effort: 'none' };
@@ -1327,7 +1327,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (mode === 'low' || mode === 'high' || mode === 'max') {
             return { thinking: { type: 'enabled' }, reasoning_effort: mode };
         }
-        return { thinking: { type: 'enabled' }, reasoning_effort: 'high' };
+        return { thinking: { type: 'enabled' }, reasoning_effort: 'max' };
     }
 
     function getAgentRequestTimeoutMs() {

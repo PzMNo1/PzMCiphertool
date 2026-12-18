@@ -172,6 +172,11 @@
 - getAgentReasoningPayload 默认改为 `thinking:{type:"enabled"}, reasoning_effort:"high"`（可用 localStorage/window `AGENTMASTER_REASONING_EFFORT` 设为 off/none/low/high/max）；因当前后端尚未重启，运行中的旧后端仍按 DeepSeek 默认 high 执行，行为一致。
 - 公网校验 v62：CSS 不再隐藏 .agent-thinking，agentmaster.js 含默认 high 与 enabled，且已去掉自动收起。
 
+## 20261218 v63：推理档位默认 max
+
+- getAgentReasoningPayload 默认改为 `thinking:{type:"enabled"}, reasoning_effort:"max"`（可被 localStorage/window `AGENTMASTER_REASONING_EFFORT` 覆盖）。公网 mock 验证 v63 请求体确实携带 max。
+- 注意：当前 ciphertool.service 仍运行 Dec 14 的旧进程（未重启，旧 DTO 不接收该字段），需要管理员执行 `sudo systemctl restart ciphertool` 后 max 才会真正生效；jar 已于 05:42 重建包含 thinking/reasoning_effort 字段。
+
 ## Before / After
 
 同一 8 支路冰箱温控测试电路（15 个以上元件，单 12V 电源），同一 390×844 手机视口，由线上 electronicLabBuildCircuit 渲染：
