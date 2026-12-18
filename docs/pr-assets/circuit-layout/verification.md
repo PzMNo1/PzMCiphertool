@@ -189,6 +189,12 @@
 - 同一用户请求首次 build_circuit 电气校验通过后，若模型再次调用 build_circuit：不再执行搭建，而是自动转调 electronicLabAdjustCircuitLayout，流式移动/收紧现有电路（compact 后坐标已紧凑时返回“已紧凑，无需重复搭建”）；消息明确“第二次请求已转为流式布局移动调整（未重复搭建）”。
 - E2E mock：build_circuit block led_array_3 两次 → 第 2 次 converted=true，调用数 3（build→convert→final），无 JS 错误；首次实际搭建只执行一次（tool summary 中“已搭建「三路”仅一条记录）。
 
+## 20261218 v66：修复 max 推理下 30 秒超时
+
+- 截图报错 [Timeout] 模型请求超时（30 秒）来自前端 fetch 头部等待计时（requestTimer=30000ms），不是上游失败；reasoning_effort=max 时首包可能超过 30s。
+- 将默认请求/流空闲超时提高到 180 秒（与后端 5 分钟 emitter 上限匹配前留余量），仍支持 window.AGENTMASTER_REQUEST_TIMEOUT_MS / AGENTMASTER_IDLE_TIMEOUT_MS 覆盖；活跃流仍按 idle-only 重置计时，不取消持续输出。golden idle 测试依赖覆盖 800ms，逻辑不变。
+- PR 描述同步 v66。
+
 ## Before / After
 
 同一 8 支路冰箱温控测试电路（15 个以上元件，单 12V 电源），同一 390×844 手机视口，由线上 electronicLabBuildCircuit 渲染：

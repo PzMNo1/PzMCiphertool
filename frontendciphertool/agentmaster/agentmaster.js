@@ -1334,7 +1334,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function getAgentRequestTimeoutMs() {
         const custom = Number(window.AGENTMASTER_REQUEST_TIMEOUT_MS);
-        return Number.isFinite(custom) && custom >= 1000 ? custom : 30000;
+        return Number.isFinite(custom) && custom >= 1000 ? custom : 180000;
+    }
+
+    function getAgentIdleTimeoutMs() {
+        const custom = Number(window.AGENTMASTER_IDLE_TIMEOUT_MS);
+        if (Number.isFinite(custom) && custom >= 1000) return custom;
+        return getAgentRequestTimeoutMs();
     }
 
     async function readStream(res, allowInlineActions = true) {
@@ -1380,7 +1386,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         };
 
-        const idleTimeoutMs = getAgentRequestTimeoutMs();
+        const idleTimeoutMs = getAgentIdleTimeoutMs();
         while (true) {
             let readTimer = null;
             let chunk;
