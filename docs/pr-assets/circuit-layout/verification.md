@@ -220,6 +220,13 @@
 - 根治方向：布局不再交给模型手写坐标。新增 circuit_builder.rawToSpec：解析 CircuitJS 网表（受支持两端元件 r/c/l/i/d/162/v，支持任意 wire/ground 连通与网络提取、保留阻容值/源波形频率幅度/LED颜色/极性），转为 structured spec，然后由标准布局引擎（信号从左到右、电源/地分离、元件列统一间距、正交布线）自动排版。electronicLabBuildCircuit 的 circuitjs/raw 分支优先尝试转换；转换成功则走标准结构化布局并加 warning“原始网表已自动转换为标准结构化布局”，失败（含多脚芯片/晶体管等）才回退原网表压缩。adjust_circuit_layout 也会先尝试把当前 raw 网表转为标准布局重排。
 - 实测：原始手写坐标 RC+LED 网表转换后生成标准结构化网表（15 行、元件列整齐、running=true、5 components），555square（含 165 芯片，不受支持）正常回退原模板并 running/6 readings；无 JS 错误。PR 描述同步。
 
+## 20261218 v71：模型真正看到电路画布（视觉反馈闭环）
+
+- 根因补齐：Agentmaster 之前完全看不到画布。DeepSeek API 文档确认 deepseek-flash 支持 image_url 视觉输入（/guides/vision）；现已实现：electronicLabCaptureCircuitImage 抓取 CircuitJS 最大画布（缩放到 maxSide 640，JPEG 0.82）；Agentmaster 在 build_circuit / adjust_circuit_layout 工具结果的下一条模型消息，以及电路相关用户追问消息中附带该截图（detail:low）。模型可据此检查空白/拥挤/对齐/走线，并最多再调用一次 adjust_circuit_layout。
+- 约束：每轮用户请求最多 1 次 build（成功后锁定，第二次 build 自动转 adjust）+ 最多 1 次 adjust（新增 turnAdjustState），避免无限轮次。
+- 实测：Playwright 拦截 Agentmaster 请求体，第 2 步包含 image_url（data:image/jpeg;base64，269×640，约 13.7KB，request body 38KB）；截图经服务器真实 DeepSeek API 以图片+tools+thinking 流式请求验证可接受并正常输出（reasoning_content 立即流式）。前端无 JS 错误。
+- 仍需扩展：多脚器件（opamp/555/NPN/逻辑芯片）结构化布局或标准模板支持；当前仅对支持的两端元件 raw 做标准布局转换，其余回退原模板/压缩。
+
 ## Before / After
 
 同一 8 支路冰箱温控测试电路（15 个以上元件，单 12V 电源），同一 390×844 手机视口，由线上 electronicLabBuildCircuit 渲染：

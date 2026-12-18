@@ -758,6 +758,36 @@ window.electronicLabAdjustCircuitLayout = function (options) {
     });
 };
 
+window.electronicLabCaptureCircuitImage = function (options) {
+    options = options || {};
+    var frame = electronicLabGet('circuit-frame');
+    if (!frame) return '';
+    var doc = null;
+    try { doc = frame.contentDocument; } catch (e) { return ''; }
+    if (!doc) return '';
+    var best = null, bestArea = 0;
+    var canvases = doc.querySelectorAll('canvas');
+    for (var i = 0; i < canvases.length; i++) {
+        var c = canvases[i];
+        var area = (c.width || 0) * (c.height || 0);
+        if (area > bestArea) { bestArea = area; best = c; }
+    }
+    if (!best || !best.width || !best.height) return '';
+    var maxSide = Math.max(160, Number(options.maxSide) || 640);
+    var scale = Math.min(1, maxSide / Math.max(best.width, best.height));
+    var w = Math.max(1, Math.round(best.width * scale));
+    var h = Math.max(1, Math.round(best.height * scale));
+    var out = document.createElement('canvas');
+    out.width = w;
+    out.height = h;
+    var ctx = out.getContext('2d');
+    if (!ctx) return '';
+    ctx.fillStyle = options.background || '#000000';
+    ctx.fillRect(0, 0, w, h);
+    try { ctx.drawImage(best, 0, 0, w, h); } catch (e) { return ''; }
+    try { return out.toDataURL('image/jpeg', Number(options.quality) || 0.8); } catch (e) { return ''; }
+};
+
 window.electronicLabReadCircuit = function (options) {
     options = options || {};
     electronicLabOpenCircuitSim();
