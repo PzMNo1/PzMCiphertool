@@ -166,6 +166,12 @@
 - v61：渐进动画改为使用**最终网表的元件行**按最终坐标逐帧导入（不再用部分 spec 重新 auto-layout，避免每帧位置跳动像“重新搭建五次”），每帧 80ms；最后导入完整网表启动仿真。实测 led_array_3 帧间 CircuitJS 元素数 2→3→5→6 递增，最终 running=true/7 读数。
 - v61：Agentmaster build_circuit 增加 60 秒内相同 build 签名缓存；重复调用同一 build 直接返回“当前电路已是最新搭建结果，已跳过重复搭建”，不再重复清空/重绘。
 
+## 20261218 v62：恢复思维链显示，默认推理档位 high
+
+- 用户要求把思维链重新加上：移除 `.agent-thinking` 的 display:none，恢复思考面板显示；取消回答完成时自动收起（保留用户展开状态）。
+- getAgentReasoningPayload 默认改为 `thinking:{type:"enabled"}, reasoning_effort:"high"`（可用 localStorage/window `AGENTMASTER_REASONING_EFFORT` 设为 off/none/low/high/max）；因当前后端尚未重启，运行中的旧后端仍按 DeepSeek 默认 high 执行，行为一致。
+- 公网校验 v62：CSS 不再隐藏 .agent-thinking，agentmaster.js 含默认 high 与 enabled，且已去掉自动收起。
+
 ## Before / After
 
 同一 8 支路冰箱温控测试电路（15 个以上元件，单 12V 电源），同一 390×844 手机视口，由线上 electronicLabBuildCircuit 渲染：
