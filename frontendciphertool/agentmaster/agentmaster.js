@@ -1031,6 +1031,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
         currentUsageTurnId = `agentmaster-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
         setLoader(showLoading('正在生成…'));
+        const loadingStartedAt = Date.now();
+        const progressTimer = setInterval(() => {
+            if (!activeLoadingEl) return;
+            const labelEl = activeLoadingEl.querySelector('span');
+            if (!labelEl) return;
+            if (!/^正在生成/.test(labelEl.textContent || '')) return;
+            const seconds = Math.max(1, Math.round((Date.now() - loadingStartedAt) / 1000));
+            labelEl.textContent = `正在生成… ${seconds}s`;
+        }, 1000);
         let discoveryStreak = 0;
 
         const clipHarnessResult = (value, maxChars = 8000) => {
@@ -1085,7 +1094,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 const requestTimeoutMs = getAgentRequestTimeoutMs();
                 const requestController = new AbortController();
-                const requestTimer = setTimeout(() => requestController.abort(), requestTimeoutMs);
+                const requestTimer = requestTimeoutMs > 0
+                    ? setTimeout(() => requestController.abort(), requestTimeoutMs)
+                    : null;
                 let res;
                 try {
                     res = await fetch(AGENT_API_URL, {
@@ -1095,7 +1106,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         signal: requestController.signal
                     });
                 } catch (fetchError) {
-                    clearTimeout(requestTimer);
+                    if (requestTimer) clearTimeout(requestTimer);
                     if (requestController.signal.aborted) {
                         addMsg('ai', `**[Timeout]** 模型请求超时（${Math.round(requestTimeoutMs / 1000)} 秒），请稍后重试。`);
                         rememberAssistant(`上一轮模型请求超时（${Math.round(requestTimeoutMs / 1000)} 秒）。`);
@@ -1104,7 +1115,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     throw fetchError;
                 }
 
-                clearTimeout(requestTimer);
+                if (requestTimer) clearTimeout(requestTimer);
                 if (!res.ok) {
                     const errorText = await res.text().catch(() => '');
                     const detail = errorText ? `\n\n${errorText.slice(0, 500)}` : '';
@@ -1213,6 +1224,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const timeout = err?.name === 'AbortError' || /abort|超时|timeout/i.test(String(err?.message || ''));
             addMsg('ai', timeout ? '**[Timeout]** 模型请求超时或中断，请稍后重试。' : `**[Network Error]** ${err.message}`);
             rememberAssistant(timeout ? '上一轮请求超时或被中断。' : `上一轮请求网络异常：${err.message}`);
+        } finally {
+            clearInterval(progressTimer);
         }
     }
 
@@ -1334,7 +1347,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function getAgentRequestTimeoutMs() {
         const custom = Number(window.AGENTMASTER_REQUEST_TIMEOUT_MS);
-        return Number.isFinite(custom) && custom >= 1000 ? custom : 180000;
+        return Number.isFinite(custom) && custom >= 1000 ? custom : 0;
     }
 
     function getAgentIdleTimeoutMs() {
@@ -1391,12 +1404,16 @@ document.addEventListener('DOMContentLoaded', () => {
             let readTimer = null;
             let chunk;
             try {
-                chunk = await Promise.race([
-                    reader.read(),
-                    new Promise((_, reject) => {
-                        readTimer = setTimeout(() => reject(new Error('模型响应超时（长时间无数据）')), idleTimeoutMs);
-                    })
-                ]);
+                if (idleTimeoutMs > 0) {
+                    chunk = await Promise.race([
+                        reader.read(),
+                        new Promise((_, reject) => {
+                            readTimer = setTimeout(() => reject(new Error('模型响应超时（长时间无数据）')), idleTimeoutMs);
+                        })
+                    ]);
+                } else {
+                    chunk = await reader.read();
+                }
             } catch (readError) {
                 try { await reader.cancel(); } catch (error) { /* ignore */ }
                 throw readError;

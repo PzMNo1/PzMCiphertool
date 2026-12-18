@@ -195,6 +195,13 @@
 - 将默认请求/流空闲超时提高到 180 秒（与后端 5 分钟 emitter 上限匹配前留余量），仍支持 window.AGENTMASTER_REQUEST_TIMEOUT_MS / AGENTMASTER_IDLE_TIMEOUT_MS 覆盖；活跃流仍按 idle-only 重置计时，不取消持续输出。golden idle 测试依赖覆盖 800ms，逻辑不变。
 - PR 描述同步 v66。
 
+## 20261218 v67：第二轮卡死根因修复（后端连接复用）+ 前端取消自动超时递增
+
+- 现象：第二轮“继续调整”前端完全无流式数据，30s/180s 等超时只是表象。用服务器上游 API 直接重放第二轮实际请求体（system+tools+history，thinking enabled/reasoning_effort max），首包 reasoning_content 0.39s 返回，说明不是 DeepSeek 或 max 推理本身。
+- 根因修复：ChatProxyServiceImpl 原使用共享 `HttpClient.newHttpClient()`（默认 HTTP/2）复用连接，第二轮请求可能卡在失效/复用异常的上游连接等待响应头；改为每次请求新建独立 HttpClient（强制 HTTP/1.1，connectTimeout 15s，请求头超时 120s），避免复用；已离线重建 jar 并重启 ciphertool（新 PID 2503119，Active since 2026-12-18 21:29:36），健康检查 OK。
+- 前端 v67：取消默认 30s→180s 这类自动超时递增（默认不再自动 abort，交给后端/上游超时与用户刷新；保留 AGENTMASTER_REQUEST_TIMEOUT_MS/IDLE 覆盖用于测试）；加载文案增加“正在生成… Ns”秒数进度，避免看起来动都不动。golden E2E idle 测试使用自定义 800ms 覆盖，逻辑保持。
+- PR 描述同步 v67。
+
 ## Before / After
 
 同一 8 支路冰箱温控测试电路（15 个以上元件，单 12V 电源），同一 390×844 手机视口，由线上 electronicLabBuildCircuit 渲染：
