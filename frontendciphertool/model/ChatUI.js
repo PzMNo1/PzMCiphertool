@@ -3,6 +3,60 @@
  * 负责消息显示、格式化、工具调用状态展示
  */
 
+const AGENT_IMAGE_GUIDES = [
+    { tag: '作图', prompt: '帮我生成一张赛博朋克风格的上海夜景图片，霓虹灯、雨后街道、16:9' },
+    { tag: '作图', prompt: '帮我生成一张极简产品海报图片，白色背景、柔和阴影、留白' },
+    { tag: '作图', prompt: '帮我生成一张 3D 等距视角的智能家居场景图片，干净配色' },
+    { tag: '作图', prompt: '帮我生成一张国潮风格的中秋月饼包装图片，红色金色、精致' },
+    { tag: '作图', prompt: '帮我生成一张未来火星基地的图片，黄昏、穹顶建筑、电影感' },
+    { tag: '作图', prompt: '帮我生成一张水彩风格的江南水乡图片，清晨薄雾' },
+    { tag: '作图', prompt: '帮我生成一张科技公司发布会主视觉图片，深蓝渐变、光束' },
+    { tag: '作图', prompt: '帮我生成一张可爱的橘猫宇航员图片，卡通风格、圆润' },
+    { tag: '作图', prompt: '帮我生成一张咖啡店菜单封面图片，复古纸质、手写字体' }
+];
+
+const AGENT_VIDEO_GUIDES = [
+    { tag: '视频', prompt: '帮我生成一个 5 秒的海边日落视频，镜头缓慢推进，电影感' },
+    { tag: '视频', prompt: '帮我生成一个产品旋转展示视频，白色背景、柔和灯光' },
+    { tag: '视频', prompt: '帮我生成一个城市夜景延时视频，车流灯轨、雨后反光' },
+    { tag: '视频', prompt: '帮我生成一个卡通橘猫在太空漂浮的视频，轻松可爱' },
+    { tag: '视频', prompt: '帮我生成一个咖啡拉花特写视频，慢动作、暖色调' },
+    { tag: '视频', prompt: '帮我生成一个科技发布会开场视频，粒子汇聚、深蓝背景' },
+    { tag: '视频', prompt: '帮我生成一个森林清晨航拍视频，薄雾、阳光穿透树叶' },
+    { tag: '视频', prompt: '帮我生成一个机械臂装配零件的视频，工业风、精准动作' },
+    { tag: '视频', prompt: '帮我生成一个中秋月亮升起的视频，国潮插画风、金色' }
+];
+
+const AGENT_ENGINEERING_GUIDES = [
+    { tag: 'PPT', prompt: '帮我做一份「2026 年 AI Agent 行业趋势」的 PPT，包含市场、产品和竞争格局' },
+    { tag: 'PPT', prompt: '帮我做一份「新产品发布会」的 PPT，10 页左右，科技感风格' },
+    { tag: 'PPT', prompt: '帮我做一份「季度经营分析」的 PPT，包含收入、成本和下季度计划' },
+    { tag: 'Word', prompt: '帮我写一份「智能家居产品需求文档」的 Word，并转成 PDF 给我' },
+    { tag: 'Word', prompt: '帮我写一份「项目验收报告」的 Word，整理成正式文档并导出 PDF' },
+    { tag: 'Word', prompt: '帮我写一份「软件使用说明书」的 Word，配操作步骤，最后转 PDF' },
+    { tag: '网页', prompt: '帮我做一个展示个人作品集的响应式网页，深色科技风' },
+    { tag: '网页', prompt: '帮我做一个「在线番茄钟」网页，支持开始、暂停和重置' },
+    { tag: '网页', prompt: '帮我做一个产品落地页网页，包含首屏、功能和价格区块' },
+    { tag: '表格', prompt: '帮我做一个团队项目排期与预算的 Excel 表格，带公式和汇总' },
+    { tag: '表格', prompt: '帮我做一个「库存管理」表格，包含出入库、预警和月度统计' },
+    { tag: '表格', prompt: '帮我做一个「客户跟进」表格，带状态筛选和提醒' },
+    { tag: '软件', prompt: '帮我写一个批量重命名文件的小工具，支持预览和撤销' },
+    { tag: '软件', prompt: '帮我写一个「Markdown 转 HTML」的脚本，保留代码块和表格' },
+    { tag: '软件', prompt: '帮我写一个本地记账命令行工具，支持分类统计和导出 CSV' },
+    { tag: 'CAD', prompt: '帮我画一张机械零件三视图的 CAD 工程图，标注尺寸和公差' },
+    { tag: 'CAD', prompt: '帮我画一张法兰盘的 CAD 图纸，包含剖面和孔位标注' },
+    { tag: 'CAD', prompt: '帮我画一个简单支架的 CAD 图，给出加工尺寸' },
+    { tag: '3D', prompt: '帮我建一个可 3D 打印的手机支架模型，导出 STL' },
+    { tag: '3D', prompt: '帮我建一个桌面收纳盒的 3D 模型，带可开合盖子' },
+    { tag: '3D', prompt: '帮我建一个机械臂关节的 3D 模型，适合装配演示' },
+    { tag: '电路', prompt: '帮我搭一个 5V LED 闪烁电路的仿真，给出元件清单' },
+    { tag: '电路', prompt: '帮我搭一个电机驱动电路的仿真，支持正反转' },
+    { tag: '电路', prompt: '帮我搭一个温湿度采集电路的仿真，带串口输出' },
+    { tag: 'PCB', prompt: '帮我画一块 ESP32 温湿度传感器的 PCB 板，包含电源和排针' },
+    { tag: 'PCB', prompt: '帮我画一块 USB 供电的 LED 灯板 PCB，给出 Gerber 说明' },
+    { tag: 'PCB', prompt: '帮我画一块电机驱动 PCB，包含散热和接线端子' }
+];
+
 const AGENT_WELCOME_GUIDES = [
     { tag: '研报', prompt: '半导体最近的产能动态，以及未来几年的产能供给与落地进展' },
     { tag: '研报', prompt: '先进封装最近的产能进展，以及未来两年的扩产规划' },
@@ -119,6 +173,11 @@ class ChatUI {
         this.messagesContainer.addEventListener('click', event => this.handleCitationClick(event));
         this.messagesContainer.addEventListener('click', event => this.handleMediaClick(event));
         this.messagesContainer.addEventListener('click', event => this.handleWelcomeClick(event));
+        document.addEventListener('click', event => {
+            if (event.target.closest('#image-mode-toggle, #video-mode-toggle')) {
+                setTimeout(() => this.syncWelcomeMode(), 0);
+            }
+        }, true);
         document.addEventListener('keydown', event => {
             if (event.key === 'Escape' && this._lightbox) this.closeLightbox();
         });
@@ -206,17 +265,18 @@ class ChatUI {
         stage.className = 'agent-lightbox-stage';
         const content = document.createElement('div');
         content.className = 'agent-lightbox-content';
-        const closeButton = document.createElement('button');
-        closeButton.type = 'button';
-        closeButton.className = 'agent-lightbox-close';
-        closeButton.setAttribute('aria-label', '关闭');
-        closeButton.textContent = '×';
 
+        let lightboxImage = null;
+        let originalImageSrc = '';
         if (node.tagName === 'IMG') {
             const img = document.createElement('img');
             img.src = node.src;
             img.alt = node.alt || label;
+            img.draggable = false;
             content.appendChild(img);
+            lightboxImage = img;
+            // 聊天区默认加载压缩预览；只有点「显示原图」才切到真正的原图。
+            originalImageSrc = String(node.dataset?.originalSrc || '');
         } else {
             const clone = node.cloneNode(true);
             clone.removeAttribute('style');
@@ -227,68 +287,469 @@ class ChatUI {
 
         stage.appendChild(content);
         overlay.appendChild(stage);
-        overlay.appendChild(closeButton);
         document.body.appendChild(overlay);
         document.body.classList.add('agent-lightbox-open');
 
-        const state = { scale: 1, x: 0, y: 0, dragging: false, startX: 0, startY: 0, originX: 0, originY: 0 };
+        const originalAbsolute = value => {
+            try { return new URL(value, window.location.href).href; } catch (error) { return value; }
+        };
+        if (lightboxImage && originalImageSrc
+            && originalAbsolute(originalImageSrc) !== originalAbsolute(lightboxImage.src)) {
+            const originalButton = document.createElement('button');
+            originalButton.type = 'button';
+            originalButton.className = 'agent-lightbox-original';
+            originalButton.textContent = '显示原图';
+            originalButton.setAttribute('aria-label', '显示原图');
+            originalButton.addEventListener('click', () => {
+                if (originalButton.disabled) return;
+                originalButton.disabled = true;
+                originalButton.textContent = '正在加载原图…';
+                const onLoad = () => originalButton.remove();
+                const onError = () => {
+                    originalButton.disabled = false;
+                    originalButton.textContent = '原图加载失败，重试';
+                };
+                lightboxImage.addEventListener('load', onLoad, { once: true });
+                lightboxImage.addEventListener('error', onError, { once: true });
+                lightboxImage.src = originalImageSrc;
+            });
+            overlay.appendChild(originalButton);
+        }
+
+        const MIN_SCALE = 1;
+        const MAX_SCALE = 8;
+        const ZOOM_TAP_SCALE = 2.5;
+        const TAP_MAX_DELAY = 300;
+        const TAP_MAX_DISTANCE = 30;
+        const state = {
+            scale: 1,
+            x: 0,
+            y: 0,
+            pointers: new Map(),
+            dragging: false,
+            dragPointerId: null,
+            moved: false,
+            lastX: 0,
+            lastY: 0,
+            pinch: null,
+            gestureMultiTouch: false,
+            lastTap: null,
+        };
+        const isZoomed = () => state.scale > MIN_SCALE + 0.001;
+        // 放大后图片边缘不能进入视口内部：图片在某一方向大于视口时，平移量最多
+        // 等于溢出那一半（图片边贴住视口边）；小于视口的方向保持居中。
+        const clampPan = () => {
+            if (!isZoomed()) return;
+            const stageWidth = stage.clientWidth;
+            const stageHeight = stage.clientHeight;
+            const maxX = Math.max(0, (content.offsetWidth * state.scale - stageWidth) / 2);
+            const maxY = Math.max(0, (content.offsetHeight * state.scale - stageHeight) / 2);
+            state.x = Math.min(maxX, Math.max(-maxX, state.x));
+            state.y = Math.min(maxY, Math.max(-maxY, state.y));
+        };
         const apply = () => {
+            if (!isZoomed()) {
+                state.x = 0;
+                state.y = 0;
+            }
+            clampPan();
             content.style.transform = `translate(${state.x}px, ${state.y}px) scale(${state.scale})`;
+            stage.classList.toggle('zoomed', isZoomed());
         };
         const reset = () => {
-            state.scale = 1;
+            state.scale = MIN_SCALE;
             state.x = 0;
             state.y = 0;
+            state.dragging = false;
+            state.dragPointerId = null;
+            state.pinch = null;
+            state.moved = false;
+            stage.classList.remove('dragging');
             apply();
         };
-        this._lightbox = { overlay, reset };
-
-        closeButton.addEventListener('click', () => this.closeLightbox());
+        const clampScale = scale => Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale));
+        const stageCenter = () => {
+            const rect = stage.getBoundingClientRect();
+            return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+        };
+        const zoomAt = (targetScale, clientX, clientY) => {
+            const nextScale = clampScale(targetScale);
+            const center = stageCenter();
+            const px = clientX - center.x;
+            const py = clientY - center.y;
+            if (nextScale <= MIN_SCALE) {
+                state.scale = MIN_SCALE;
+                state.x = 0;
+                state.y = 0;
+                apply();
+                return;
+            }
+            const ratio = nextScale / state.scale;
+            state.x = px - (px - state.x) * ratio;
+            state.y = py - (py - state.y) * ratio;
+            state.scale = nextScale;
+            apply();
+        };
+        const toggleTapZoom = (clientX, clientY) => {
+            if (isZoomed()) {
+                reset();
+            } else {
+                zoomAt(ZOOM_TAP_SCALE, clientX, clientY);
+            }
+        };
+        const beginPinch = () => {
+            const points = Array.from(state.pointers.values()).slice(0, 2);
+            if (points.length < 2) return;
+            const center = stageCenter();
+            const [a, b] = points;
+            state.dragging = false;
+            state.dragPointerId = null;
+            stage.classList.remove('dragging');
+            state.pinch = {
+                ids: [a.id, b.id],
+                startDistance: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)),
+                startScale: state.scale,
+                startX: state.x,
+                startY: state.y,
+                startCenterX: (a.x + b.x) / 2 - center.x,
+                startCenterY: (a.y + b.y) / 2 - center.y,
+            };
+        };
+        const updatePinch = () => {
+            if (!state.pinch) return;
+            const a = state.pointers.get(state.pinch.ids[0]);
+            const b = state.pointers.get(state.pinch.ids[1]);
+            if (!a || !b) return;
+            const center = stageCenter();
+            const distance = Math.hypot(a.x - b.x, a.y - b.y);
+            const nextScale = clampScale(state.pinch.startScale * (distance / state.pinch.startDistance));
+            if (nextScale <= MIN_SCALE) {
+                state.scale = MIN_SCALE;
+                state.x = 0;
+                state.y = 0;
+                apply();
+                return;
+            }
+            const ratio = nextScale / state.pinch.startScale;
+            const currentCenterX = (a.x + b.x) / 2 - center.x;
+            const currentCenterY = (a.y + b.y) / 2 - center.y;
+            state.scale = nextScale;
+            state.x = currentCenterX - (state.pinch.startCenterX - state.pinch.startX) * ratio;
+            state.y = currentCenterY - (state.pinch.startCenterY - state.pinch.startY) * ratio;
+            apply();
+        };
+        let closeTimer = null;
+        const cancelClose = () => {
+            if (closeTimer) {
+                clearTimeout(closeTimer);
+                closeTimer = null;
+            }
+        };
+        const scheduleClose = () => {
+            cancelClose();
+            closeTimer = setTimeout(() => {
+                closeTimer = null;
+                this.closeLightbox();
+            }, TAP_MAX_DELAY);
+        };
+        this._lightbox = { overlay, reset, cancelClose };
 
         stage.addEventListener('wheel', event => {
             event.preventDefault();
             const factor = Math.exp(-event.deltaY * 0.0012);
-            state.scale = Math.min(8, Math.max(0.2, state.scale * factor));
-            apply();
+            zoomAt(state.scale * factor, event.clientX, event.clientY);
         }, { passive: false });
-
-        stage.addEventListener('dblclick', reset);
 
         stage.addEventListener('pointerdown', event => {
             if (event.target.closest('.agent-lightbox-btn')) return;
-            state.dragging = true;
-            state.startX = event.clientX;
-            state.startY = event.clientY;
-            state.originX = state.x;
-            state.originY = state.y;
-            stage.classList.add('dragging');
-            stage.setPointerCapture(event.pointerId);
+            if (event.pointerType === 'mouse' && event.button !== 0) return;
+            cancelClose();
+            if (stage.setPointerCapture) {
+                try { stage.setPointerCapture(event.pointerId); } catch (error) { /* 忽略无效指针 */ }
+            }
+            state.pointers.set(event.pointerId, {
+                id: event.pointerId,
+                x: event.clientX,
+                y: event.clientY,
+                startX: event.clientX,
+                startY: event.clientY,
+                startedAt: Date.now(),
+                moved: false,
+            });
+            state.moved = false;
+            if (state.pointers.size === 1) {
+                // 只有放大之后才允许拖拽；未放大时图片固定在居中位置。
+                if (isZoomed()) {
+                    state.dragging = true;
+                    state.dragPointerId = event.pointerId;
+                    state.lastX = event.clientX;
+                    state.lastY = event.clientY;
+                    stage.classList.add('dragging');
+                }
+            } else if (state.pointers.size === 2) {
+                state.gestureMultiTouch = true;
+                state.lastTap = null;
+                beginPinch();
+            }
         });
 
         stage.addEventListener('pointermove', event => {
-            if (!state.dragging) return;
-            state.x = state.originX + (event.clientX - state.startX);
-            state.y = state.originY + (event.clientY - state.startY);
+            const pointer = state.pointers.get(event.pointerId);
+            if (!pointer) return;
+            pointer.x = event.clientX;
+            pointer.y = event.clientY;
+            if (state.pointers.size >= 2) {
+                if (!state.pinch) beginPinch();
+                else updatePinch();
+                return;
+            }
+            if (state.pinch) return;
+            if (!state.dragging || state.dragPointerId !== event.pointerId) {
+                if (Math.hypot(event.clientX - pointer.startX, event.clientY - pointer.startY) > 8) {
+                    pointer.moved = true;
+                    state.lastTap = null;
+                }
+                return;
+            }
+            const dx = event.clientX - state.lastX;
+            const dy = event.clientY - state.lastY;
+            if (Math.hypot(event.clientX - pointer.startX, event.clientY - pointer.startY) > 3) {
+                state.moved = true;
+                pointer.moved = true;
+                state.lastTap = null;
+            }
+            state.x += dx;
+            state.y += dy;
+            state.lastX = event.clientX;
+            state.lastY = event.clientY;
             apply();
         });
 
-        const stopDrag = () => {
-            state.dragging = false;
-            stage.classList.remove('dragging');
+        const finishPointer = (event, cancelled) => {
+            const pointer = state.pointers.get(event.pointerId);
+            state.pointers.delete(event.pointerId);
+            const wasMultiTouch = state.gestureMultiTouch;
+            if (state.pointers.size === 0) state.gestureMultiTouch = false;
+            if (state.pinch) {
+                if (state.pointers.size < 2) {
+                    state.pinch = null;
+                    const remaining = state.pointers.values().next().value;
+                    if (remaining && isZoomed()) {
+                        state.dragging = true;
+                        state.dragPointerId = remaining.id;
+                        state.lastX = remaining.x;
+                        state.lastY = remaining.y;
+                        stage.classList.add('dragging');
+                    } else {
+                        state.dragging = false;
+                        state.dragPointerId = null;
+                        stage.classList.remove('dragging');
+                    }
+                }
+            } else if (state.dragging && state.dragPointerId === event.pointerId) {
+                state.dragging = false;
+                state.dragPointerId = null;
+                stage.classList.remove('dragging');
+            }
+            if (!pointer) return;
+            if (cancelled) {
+                cancelClose();
+                state.lastTap = null;
+                return;
+            }
+            // 轻点图片或背景都关闭预览；长按（如微信保存菜单）、拖动、双指操作不关闭。
+            const isTap = !wasMultiTouch && !pointer.moved && !state.moved
+                && state.pointers.size === 0
+                && Date.now() - pointer.startedAt < 500;
+            if (!isTap) {
+                cancelClose();
+                state.lastTap = null;
+                return;
+            }
+            const tap = { time: Date.now(), x: event.clientX, y: event.clientY };
+            const previous = state.lastTap;
+            // 双击/双击触摸仍用于放大/复位：先等待一次轻点的时间窗。
+            if (previous && tap.time - previous.time <= TAP_MAX_DELAY
+                && Math.hypot(tap.x - previous.x, tap.y - previous.y) <= TAP_MAX_DISTANCE) {
+                cancelClose();
+                state.lastTap = null;
+                toggleTapZoom(event.clientX, event.clientY);
+                return;
+            }
+            state.lastTap = tap;
+            scheduleClose();
         };
-        stage.addEventListener('pointerup', stopDrag);
-        stage.addEventListener('pointercancel', stopDrag);
+        stage.addEventListener('pointerup', event => finishPointer(event, false));
+        stage.addEventListener('pointercancel', event => finishPointer(event, true));
 
-        overlay.addEventListener('click', event => {
-            if (event.target === stage) this.closeLightbox();
+        // App 内 WebView 没有微信那种长按保存/转发菜单，这里补一套（网页/微信不拦截，保留系统菜单）。
+        this.setupImageLongPress({
+            stage,
+            img: lightboxImage,
+            onLongPress: () => {
+                state.moved = true;
+                state.lastTap = null;
+            }
         });
     }
 
     closeLightbox() {
+        if (this._lightbox && typeof this._lightbox.cancelClose === 'function') {
+            this._lightbox.cancelClose();
+        }
         const overlay = document.getElementById('agent-media-lightbox');
         if (overlay) overlay.remove();
+        const actionSheet = document.getElementById('agent-lightbox-actionsheet');
+        if (actionSheet) actionSheet.remove();
         document.body.classList.remove('agent-lightbox-open');
         this._lightbox = null;
+    }
+
+    /**
+     * Android App（WebView 壳）内的图片长按菜单：保存到手机 / 转发给朋友。
+     * 只有存在 PzMAndroid 桥时才启用；普通网页和微信内置浏览器保留各自的原生长按菜单。
+     */
+    setupImageLongPress({ stage, img, onLongPress }) {
+        const bridge = window.PzMAndroid;
+        if (!stage || !img || !bridge) return;
+        const canSave = typeof bridge.saveBlob === 'function';
+        const canShare = typeof bridge.shareImage === 'function';
+        if (!canSave && !canShare) return;
+
+        const LONG_PRESS_MS = 550;
+        const MOVE_LIMIT = 12;
+        let timer = null;
+        let startX = 0;
+        let startY = 0;
+
+        const clearTimer = () => {
+            if (timer) clearTimeout(timer);
+            timer = null;
+        };
+        const cancel = () => {
+            clearTimer();
+            startX = 0;
+            startY = 0;
+        };
+        stage.addEventListener('touchstart', event => {
+            if (event.touches.length !== 1) {
+                cancel();
+                return;
+            }
+            const touch = event.touches[0];
+            startX = touch.clientX;
+            startY = touch.clientY;
+            clearTimer();
+            timer = setTimeout(() => {
+                timer = null;
+                onLongPress?.();
+                this.openLightboxImageActions(img, { canSave, canShare, bridge });
+            }, LONG_PRESS_MS);
+        }, { passive: true });
+        stage.addEventListener('touchmove', event => {
+            if (!timer) return;
+            const touch = event.touches[0];
+            if (!touch) return;
+            if (Math.hypot(touch.clientX - startX, touch.clientY - startY) > MOVE_LIMIT) cancel();
+        }, { passive: true });
+        stage.addEventListener('touchend', cancel, { passive: true });
+        stage.addEventListener('touchcancel', cancel, { passive: true });
+        // 拦住 WebView 自带的长按图片菜单，避免和自定义菜单叠在一起。
+        stage.addEventListener('contextmenu', event => event.preventDefault());
+    }
+
+    openLightboxImageActions(img, { canSave, canShare, bridge }) {
+        if (document.getElementById('agent-lightbox-actionsheet')) return;
+        const sheet = document.createElement('div');
+        sheet.id = 'agent-lightbox-actionsheet';
+        sheet.className = 'agent-lightbox-actionsheet';
+        // 长按松手时系统可能把这次触摸补成一次 click；刚弹出的 400ms 内忽略背景点击，
+        // 否则菜单会瞬间被自己关掉。
+        const openedAt = Date.now();
+        const panel = document.createElement('div');
+        panel.className = 'agent-lightbox-actionsheet-panel';
+
+        const close = () => sheet.remove();
+        const addAction = (label, run) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'agent-lightbox-actionsheet-btn';
+            button.textContent = label;
+            button.addEventListener('click', () => {
+                close();
+                run();
+            });
+            panel.appendChild(button);
+        };
+
+        if (canSave) addAction('保存到手机', () => this.saveLightboxImage(img, bridge));
+        if (canShare) addAction('转发给朋友', () => this.shareLightboxImage(img, bridge));
+
+        const cancelButton = document.createElement('button');
+        cancelButton.type = 'button';
+        cancelButton.className = 'agent-lightbox-actionsheet-btn agent-lightbox-actionsheet-cancel';
+        cancelButton.textContent = '取消';
+        cancelButton.addEventListener('click', close);
+        panel.appendChild(cancelButton);
+
+        sheet.appendChild(panel);
+        sheet.addEventListener('click', event => {
+            if (event.target !== sheet) return;
+            if (Date.now() - openedAt < 400) return;
+            close();
+        });
+        document.body.appendChild(sheet);
+    }
+
+    lightboxImageFile(img) {
+        const src = img.currentSrc || img.src;
+        let mime = 'image/png';
+        if (/^data:image\/jpeg/i.test(src) || /\.jpe?g(?:[?#]|$)/i.test(src)) mime = 'image/jpeg';
+        else if (/^data:image\/webp/i.test(src) || /\.webp(?:[?#]|$)/i.test(src)) mime = 'image/webp';
+        else if (/^data:image\/gif/i.test(src) || /\.gif(?:[?#]|$)/i.test(src)) mime = 'image/gif';
+        return { src, mime, name: this.imageFileName(mime) };
+    }
+
+    imageFileName(mime) {
+        const type = String(mime || 'image/png').toLowerCase();
+        const extension = type === 'image/jpeg' ? 'jpg' : (type.split('/')[1] || 'png');
+        const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\..+$/, '');
+        return `M-Agent-${stamp}.${extension}`;
+    }
+
+    async lightboxImageDataUrl(img) {
+        const { src } = this.lightboxImageFile(img);
+        const response = await fetch(src, { credentials: 'same-origin' });
+        if (!response.ok) throw new Error(`图片读取失败：HTTP ${response.status}`);
+        const blob = await response.blob();
+        return await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve({ dataUrl: String(reader.result || ''), mime: blob.type || '' });
+            reader.onerror = () => reject(reader.error || new Error('图片读取失败'));
+            reader.readAsDataURL(blob);
+        });
+    }
+
+    async saveLightboxImage(img, bridge) {
+        const { mime } = this.lightboxImageFile(img);
+        try {
+            const result = await this.lightboxImageDataUrl(img);
+            const type = result.mime || mime;
+            bridge.saveBlob(this.imageFileName(type), type, result.dataUrl);
+        } catch (error) {
+            window.alert('保存失败，请稍后重试');
+        }
+    }
+
+    async shareLightboxImage(img, bridge) {
+        const { mime } = this.lightboxImageFile(img);
+        try {
+            const result = await this.lightboxImageDataUrl(img);
+            const type = result.mime || mime;
+            bridge.shareImage(this.imageFileName(type), type, result.dataUrl);
+        } catch (error) {
+            window.alert('转发失败，请稍后重试');
+        }
     }
 
     /**
@@ -1236,7 +1697,12 @@ class ChatUI {
             link.setAttribute('aria-label', `打开生成图片 ${index + 1}`);
 
             const img = document.createElement('img');
-            img.src = imageUrl;
+            // 默认加载服务端压缩预览（长边约 1600 的 JPEG）；点开大图后可切换原图。
+            const previewUrl = this.getImagePreviewUrl(imageUrl);
+            img.src = previewUrl;
+            if (previewUrl !== imageUrl) {
+                img.dataset.originalSrc = imageUrl;
+            }
             img.alt = image.revisedPrompt || `生成图片 ${index + 1}`;
             img.loading = 'lazy';
 
@@ -1248,6 +1714,26 @@ class ChatUI {
 
     isOmittedImageUrl(url) {
         return /^\[(data|base64) image omitted,/i.test(String(url || '').trim());
+    }
+
+    /**
+     * 生成图的压缩预览地址：后端对 /api/images/generated/ 文件支持 ?preview=1，
+     * 返回长边约 1600 的 JPEG（通常几百 KB）；原图只在用户点「显示原图」时加载。
+     * data URL 和外链图片无法走该接口，直接返回原地址。
+     */
+    getImagePreviewUrl(url) {
+        const value = String(url || '');
+        if (!/\/api\/images\/generated\/[^/?#]+\.(?:png|jpe?g|webp|gif)(?:[?#]|$)/i.test(value)) {
+            return value;
+        }
+        try {
+            const parsed = new URL(value, window.location.href);
+            if (parsed.searchParams.get('preview') === '1') return value;
+            parsed.searchParams.set('preview', '1');
+            return parsed.href;
+        } catch (error) {
+            return value + (value.includes('?') ? '&' : '?') + 'preview=1';
+        }
     }
 
     appendGeneratedVideos(parent, videos = []) {
@@ -1561,6 +2047,7 @@ class ChatUI {
             act: 'ACT',
             observe: 'OBSERVE',
             synthesize: 'SYNTH',
+            think: 'THINK',
             error: 'ERROR'
         }[key] || String(stage || 'RUN').toUpperCase();
     }
@@ -1766,6 +2253,25 @@ class ChatUI {
         const findingsTotal = list.reduce((sum, item) =>
             sum + (Number(item?.findings_chars ?? item?.activity?.findingsChars) || 0), 0);
         return `${done}/${list.length} ok · 工具×${toolTotal} · 材料${findingsTotal}字`;
+    }
+
+    /**
+     * 运行中刷新协作面板：页面内运行时由 AgentRuntime.renderExpertStatus 调用，
+     * 后台任务回放事件时由 AgentJobClient 调用。会话切换后按当前 DOM 重新定位面板。
+     */
+    updateAgentCollaboration(container, collaboration) {
+        if (!container || !collaboration) return;
+        let panel = container.agentCollaboration;
+        if (!panel || panel.isConnected === false) {
+            panel = container.element?.querySelector?.('.agent-collaboration-panel') || null;
+            if (!panel) return;
+            container.agentCollaboration = panel;
+        }
+        const collaborators = Array.isArray(collaboration.collaborators) ? collaboration.collaborators : [];
+        const members = panel.querySelector('.agent-collaboration-members');
+        if (members) members.innerHTML = this.buildCollaboratorRows(collaborators);
+        const count = panel.querySelector('.agent-collaboration-count');
+        if (count) count.textContent = this.buildCollaboratorSummary(collaborators) || '0/0 ok';
     }
 
     setAgentStage(container, stageId, state, note = '') {
@@ -2321,6 +2827,8 @@ class ChatUI {
         const element = container?.element;
         const content = container?.contentDiv;
         if (!element || !content || !content.isConnected) return;
+        // 工程模式以交付文件列表为准，回复正文下方不再挂 PDF 导出入口。
+        if (window.historyManager?.isEngineeringMode?.() || document.body.classList.contains('pzm-engineering-mode')) return;
         if (element.querySelector('.agent-pdf-bar')) return;
         if (String(content.textContent || '').trim().length < 240) return;
 
@@ -2411,7 +2919,23 @@ class ChatUI {
             this.hideEmptyReasoning(container);
         }
         this.setThoughtStatus(container, '运行出错', true);
-        container.contentDiv.innerHTML = `<span style="color:#ff0055">[SYSTEM FAILURE]: ${errorMessage}</span>`;
+        const message = String(errorMessage ?? '');
+        container.contentDiv.innerHTML = '';
+        const errorLine = document.createElement('span');
+        errorLine.style.color = '#ff0055';
+        errorLine.textContent = `[SYSTEM FAILURE]: ${message}`;
+        container.contentDiv.appendChild(errorLine);
+        if (/次数已用完|次数不足|请前往充值|额度不足/.test(message)) {
+            container.contentDiv.appendChild(document.createTextNode(' '));
+            const rechargeLink = document.createElement('a');
+            rechargeLink.className = 'agent-recharge-inline-link';
+            rechargeLink.href = './index.html#damoxing';
+            rechargeLink.dataset.agentRecharge = '1';
+            rechargeLink.target = '_blank';
+            rechargeLink.rel = 'noopener';
+            rechargeLink.textContent = '去充值';
+            container.contentDiv.appendChild(rechargeLink);
+        }
     }
 
     /**
@@ -2515,6 +3039,9 @@ class ChatUI {
             this.appendGeneratedVideos(grid, msg.videos);
             messageElement.appendChild(grid);
         }
+        if (msg.role !== 'user' && Array.isArray(msg.files) && msg.files.length) {
+            window.PZMEngineeringFiles?.render(messageElement, msg.files, msg.engineering_job_id);
+        }
 
         this.messagesContainer.appendChild(messageElement);
 
@@ -2563,7 +3090,7 @@ class ChatUI {
             element.className = 'message assistant-message agent-login-required';
             element.innerHTML = `
                 <div class="message-content message-text">
-                    <p>请先登录后再和 Agent 对话。登录后，使用次数与聊天记录会绑定当前账号。</p>
+                    <p>请先登录后再和 Agent 对话。</p>
                     <button type="button" class="cyber-button agent-login-btn" data-agent-login>
                         <span class="cyber-button__tag">登录 / 注册</span>
                     </button>
@@ -2591,12 +3118,47 @@ class ChatUI {
         panel.className = 'agent-welcome';
         panel.innerHTML = `
             <div class="agent-welcome-inner">
-                <div class="agent-welcome-title">PzM Agent能为你做什么研究？</div>
+                <div class="agent-welcome-title">${this.welcomeTitleFor(this.getWelcomeMode())}</div>
                 <div class="agent-welcome-guides">${this.renderWelcomeGuides()}</div>
-                <button type="button" class="agent-welcome-shuffle">换一批</button>
+                <div class="agent-welcome-actions">
+                    <button type="button" class="agent-welcome-shuffle">换一批</button>
+                    <button type="button" class="agent-welcome-mode" data-agent-mode="image">我要生成图片</button>
+                    <button type="button" class="agent-welcome-mode" data-agent-mode="video">我要生成视频</button>
+                    <button type="button" class="agent-welcome-guide-btn usage-guide-btn" data-guide-id="agent">使用说明</button>
+                </div>
             </div>
         `;
         return panel;
+    }
+
+    getWelcomeMode() {
+        if (window.historyManager?.isEngineeringMode?.() || document.body.classList.contains('pzm-engineering-mode')) return 'engineering';
+        if (document.getElementById('image-mode-toggle')?.classList.contains('active')) return 'image';
+        if (document.getElementById('video-mode-toggle')?.classList.contains('active')) return 'video';
+        return 'research';
+    }
+
+    welcomeGuidesFor(mode) {
+        if (mode === 'engineering') return AGENT_ENGINEERING_GUIDES;
+        if (mode === 'image') return AGENT_IMAGE_GUIDES;
+        if (mode === 'video') return AGENT_VIDEO_GUIDES;
+        return AGENT_WELCOME_GUIDES;
+    }
+
+    welcomeTitleFor(mode) {
+        if (mode === 'engineering') return 'M Agent能为你做什么任务？';
+        if (mode === 'image') return 'M Agent 帮你生成图片';
+        if (mode === 'video') return 'M Agent 帮你生成视频';
+        return 'M Agent能为你做什么研究？';
+    }
+
+    syncWelcomeMode() {
+        const panel = this.messagesContainer?.querySelector('.agent-welcome');
+        if (!panel) return;
+        const title = panel.querySelector('.agent-welcome-title');
+        if (title) title.textContent = this.welcomeTitleFor(this.getWelcomeMode());
+        const guides = panel.querySelector('.agent-welcome-guides');
+        if (guides) guides.innerHTML = this.renderWelcomeGuides();
     }
 
     renderWelcomeGuides() {
@@ -2612,8 +3174,13 @@ class ChatUI {
      * 每次抽三个不同体裁的选题，保证换一批之后不会总是同一类
      */
     pickWelcomeGuides() {
+        const mode = this.getWelcomeMode();
+        const source = this.welcomeGuidesFor(mode);
+        if (mode !== 'research' && mode !== 'engineering') {
+            return source.slice().sort(() => Math.random() - 0.5).slice(0, 3);
+        }
         const groups = new Map();
-        AGENT_WELCOME_GUIDES.forEach(guide => {
+        source.forEach(guide => {
             if (!groups.has(guide.tag)) groups.set(guide.tag, []);
             groups.get(guide.tag).push(guide);
         });
@@ -2629,6 +3196,19 @@ class ChatUI {
         if (shuffle) {
             const guides = shuffle.closest('.agent-welcome-inner')?.querySelector('.agent-welcome-guides');
             if (guides) guides.innerHTML = this.renderWelcomeGuides();
+            return;
+        }
+
+        const modeButton = event.target.closest('[data-agent-mode]');
+        if (modeButton) {
+            const mode = modeButton.getAttribute('data-agent-mode');
+            const toggleId = mode === 'video' ? 'video-mode-toggle' : 'image-mode-toggle';
+            const toggle = document.getElementById(toggleId);
+            if (toggle && !toggle.classList.contains('active')) {
+                toggle.click();
+            }
+            setTimeout(() => this.syncWelcomeMode(), 0);
+            document.getElementById('user-input')?.focus();
             return;
         }
 
@@ -2652,21 +3232,24 @@ class ChatUI {
         const historyList = document.getElementById('chat-history-list');
         if (!historyList) return;
 
+        const renderToken = (this._historyRenderToken || 0) + 1;
+        this._historyRenderToken = renderToken;
         historyList.innerHTML = '';
 
-        sortedHistory.forEach(chat => {
+        const items = Array.isArray(sortedHistory) ? sortedHistory : [];
+        if (!items.length) return;
+
+        const buildItem = chat => {
             const chatItem = document.createElement('div');
             chatItem.className = 'history-item';
             if (chat.id === currentChatId) {
                 chatItem.classList.add('active');
             }
-
             chatItem.innerHTML = `
-                <div class="history-title">${chat.title}</div>
-                <div class="history-time">${window.historyManager.formatDate(chat.timestamp)}</div>
-                <div class="history-select"><input type="checkbox" class="history-checkbox" data-id="${chat.id}"></div>
+                <div class="history-title">${this.escapeHtml(chat.title || '未命名对话')}</div>
+                <div class="history-time">${this.escapeHtml(window.historyManager.formatDate(chat.timestamp))}</div>
+                <div class="history-select"><input type="checkbox" class="history-checkbox" data-id="${this.escapeHtml(chat.id)}"></div>
             `;
-
             const checkbox = chatItem.querySelector('.history-checkbox');
             if (checkbox) {
                 checkbox.checked = selectedChatIds.has(chat.id);
@@ -2677,14 +3260,34 @@ class ChatUI {
                     }
                 });
             }
-
             chatItem.addEventListener('click', (e) => {
                 if (e.target.classList.contains('history-checkbox')) return;
                 onSelect(chat.id);
             });
+            return chatItem;
+        };
 
-            historyList.appendChild(chatItem);
-        });
+        // 历史很多时不要一次性同步插入全部节点：首屏先给前 30 条，其余分帧追加，
+        // 让侧边栏逐步出现而不是卡住后突然全部显示。
+        const chunkSize = 30;
+        let cursor = 0;
+        const renderChunk = () => {
+            if (this._historyRenderToken !== renderToken) return;
+            const fragment = document.createDocumentFragment();
+            const end = Math.min(cursor + chunkSize, items.length);
+            for (; cursor < end; cursor += 1) {
+                fragment.appendChild(buildItem(items[cursor]));
+            }
+            historyList.appendChild(fragment);
+            if (cursor < items.length) {
+                if (typeof window.requestAnimationFrame === 'function') {
+                    window.requestAnimationFrame(renderChunk);
+                } else {
+                    window.setTimeout(renderChunk, 0);
+                }
+            }
+        };
+        renderChunk();
     }
 
     /**
