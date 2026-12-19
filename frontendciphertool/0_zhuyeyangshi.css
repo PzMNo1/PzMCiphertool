@@ -2304,3 +2304,56 @@ body {
     padding: 1rem;
   }
 }
+/* ===== 分析区增强 ===== */
+#fenxiqu .analysis-hint {
+  align-self: center;
+  color: rgba(236, 240, 241, 0.68);
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+
+#fenxiqu .result {
+  max-height: 420px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(64, 224, 255, 0.35) transparent;
+}
+
+#fenxiqu input[type="file"] {
+  padding: 0.55rem;
+  border: 1px dashed rgba(64, 224, 255, 0.28);
+  border-radius: 8px;
+  background: rgba(0, 20, 40, 0.25);
+  color: var(--text);
+  cursor: pointer;
+}
+
+#fenxiqu input[type="file"]::file-selector-button {
+  margin-right: 0.7rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid rgba(64, 224, 255, 0.35);
+  border-radius: 6px;
+  background: rgba(64, 224, 255, 0.12);
+  color: var(--text);
+  cursor: pointer;
+}
+
+#fenxiqu .result::-webkit-scrollbar {
+  width: 8px;
+}
+
+#fenxiqu .result::-webkit-scrollbar-thumb {
+  background: rgba(64, 224, 255, 0.28);
+  border-radius: 999px;
+}
+
+@media (max-width: 700px) {
+  #fenxiqu .result {
+    max-height: 360px;
+  }
+}
+
+#fenxiqu .grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}

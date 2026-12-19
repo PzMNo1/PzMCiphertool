@@ -935,6 +935,7 @@
                 <div class="badge">XOR 工具</div>
                 <div class="grid-2">
                     <select id="xorMode">
+                        <option value="auto">自动求解（重复密钥）</option>
                         <option value="single">单字节枚举</option>
                         <option value="repeat">重复密钥解密</option>
                         <option value="keylen">密钥长度（汉明距离）</option>
@@ -990,20 +991,49 @@
                         <option value="sort">按行排序</option>
                         <option value="dedup">去重</option>
                         <option value="reverse">整体反转</option>
+                        <option value="wordFirst">每词首字母</option>
+                        <option value="wordLast">每词尾字母</option>
+                        <option value="wordNth">每词第 n 字</option>
+                        <option value="column">每行第 n 列</option>
+                        <option value="regex">正则匹配（优先捕获组 1）</option>
+                        <option value="sortLengthAsc">按行长升序</option>
+                        <option value="sortLengthDesc">按行长降序</option>
                     </select>
                     <input type="number" id="indexN" placeholder="n" value="1">
                 </div>
+                <input type="text" id="indexRegex" placeholder="正则表达式（仅“正则匹配”模式使用）" autocomplete="off">
                 <div class="result" id="indexResult"></div>
             </div>
 
             <div class="card">
                 <div class="badge">自动解码链</div>
+                <div class="grid-2">
+                    <select id="autoDepth">
+                        <option value="1">最多 1 层</option>
+                        <option value="2">最多 2 层</option>
+                        <option value="3">最多 3 层</option>
+                        <option value="4" selected>最多 4 层</option>
+                        <option value="5">最多 5 层</option>
+                    </select>
+                    <div class="analysis-hint">多层递归，按可读性排序</div>
+                </div>
                 <div class="result" id="autoResult"></div>
             </div>
 
             <div class="card">
                 <div class="badge">谜格</div>
                 <div class="result" id="migeResult"></div>
+            </div>
+
+            <div class="card">
+                <div class="badge">文件检查</div>
+                <input type="file" id="anaFileInput">
+                <div class="grid-2">
+                    <input type="number" id="anaFileStringsMin" placeholder="Strings 最短长度" value="4" min="3" max="16">
+                    <input type="number" id="anaFileHexBytes" placeholder="Hex 预览字节数" value="256" min="16" max="4096">
+                </div>
+                <div class="analysis-hint">本地查看类型、元数据、尾部数据、Hex 与 Strings，不上传文件。</div>
+                <div class="result" id="fileResult"></div>
             </div>
 
             <div class="card">
@@ -1039,9 +1069,28 @@
                     <input type="number" id="imgGain" placeholder="差值增益" value="4">
                 </div>
                 <div class="grid-2">
-                    <input type="number" id="imgLsbChannel" placeholder="LSB 通道 0-3" value="0" min="0" max="3">
-                    <input type="number" id="imgLsbBit" placeholder="LSB 位 0-7" value="0" min="0" max="7">
+                    <select id="imgLsbSource">
+                        <option value="single">单通道</option>
+                        <option value="rgb">R→G→B</option>
+                        <option value="rgba">R→G→B→A</option>
+                    </select>
+                    <select id="imgLsbOrder">
+                        <option value="msb">高位优先</option>
+                        <option value="lsb">低位优先</option>
+                    </select>
                 </div>
+                <div class="grid-2">
+                    <input type="number" id="imgLsbChannel" placeholder="通道 0-3" value="0" min="0" max="3">
+                    <input type="number" id="imgLsbBit" placeholder="起始位" value="0" min="0" max="7">
+                </div>
+                <div class="grid-2">
+                    <input type="number" id="imgLsbWidth" placeholder="位宽 1-4" value="1" min="1" max="4">
+                    <select id="imgLsbScan">
+                        <option value="row">按行扫描</option>
+                        <option value="col">按列扫描</option>
+                    </select>
+                </div>
+                <input type="number" id="imgLsbMax" placeholder="最大字符数" value="2048" min="1" max="65536">
                 <div id="imgInfo"></div>
                 <div id="imgOutput"></div>
                 <div class="result" id="imgResult"></div>

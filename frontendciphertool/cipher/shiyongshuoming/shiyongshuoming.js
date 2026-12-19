@@ -66,12 +66,12 @@
         {
           selector: '#quick-nav-container-fenxiqu',
           title: '用搜索框快速定位工具',
-          body: '输入“XOR”“频数”“Kasiski”“自动解码”等关键词，可以直接跳到对应工具卡片，8 张卡里找起来快很多。'
+          body: '输入“XOR”“频数”“Kasiski”“自动解码”“文件检查”等关键词，可以直接跳到对应工具卡片。'
         },
         {
           selector: '#fenxiqu .card[data-card-id]:not(.main-input)',
           title: '卡片只留参数和模式',
-          body: '分析区的卡片不再各自带一个文本框：文本统一走上面的主输入，卡片里只留下拉框和数字输入这类参数。改了参数结果会立刻重算。'
+          body: '分析区的卡片不再各自带一个文本框：文本统一走上面的主输入，卡片里只留下拉框和数字输入这类参数。改了参数结果会立刻重算；图片和文件卡片直接在本地上传读取。'
         },
         {
           selector: '#freqResult',
@@ -79,9 +79,19 @@
           body: '每张卡的结果区都跟着主输入重算，没有「点一下才算」的按钮。像频数分析、Kasiski 这类统计卡需要足够长的密文。'
         },
         {
-          selector: '#autoResult',
+          selector: '#autoDepth',
           title: '不知道是什么编码就先看「自动解码链」',
-          body: '它会按固定顺序逐个尝试 Base、ROT、摩尔斯、进制、URL、Unicode 等算子，直接列出可读结果；拿到候选后再用具体的卡片复算。'
+          body: '它会递归尝试 Base、URL、HTML、Unicode、摩尔斯、进制、ROT 等算子，并按可读性给候选排序、显示解码操作链；嵌套编码可以调高最多层数。'
+        },
+        {
+          selector: '#anaFileInput',
+          title: '文件检查在本地完成',
+          body: '选择文件后会显示魔数/类型、熵、PNG/JPEG/ZIP 等元数据、尾部追加数据、Hex 预览和 Strings 片段。文件只在浏览器本地读取，不会上传。'
+        },
+        {
+          selector: '#imgLsbSource',
+          title: '图片 LSB 可以调来源和位序',
+          body: '图片隐写支持单通道或 R→G→B / R→G→B→A 提取，可设置起始位、每通道位宽、字节位序和按行/按列扫描；提取结果最多保留设定的字符数。'
         }
       ]
     },
