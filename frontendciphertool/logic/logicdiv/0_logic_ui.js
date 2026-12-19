@@ -5,9 +5,13 @@
  */
 window.LogicUI = (function () {
 
-    /* ── 返回按钮 ── */
+    /* ── 左面板顶部按钮：返回列表 + 图片导入 ── */
     function backButton(workspaceId) {
-        return `<button class="cyber-button" style="margin-top:-55px;align-self:flex-start;width:auto;padding:4px 15px;font-size:0.85rem;margin-bottom:1rem;min-height:32px;" onclick="document.getElementById('logic-workspace-container').style.display='none';document.getElementById('logic-list-container').style.display='';document.getElementById('${workspaceId}').style.display='none';"><span class="cyber-button__tag">← 返回列表</span></button>`;
+        const buttonStyle = 'align-self:flex-start;width:auto;padding:4px 15px;font-size:0.85rem;min-height:32px;margin:0;';
+        return `<div class="logic-left-actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:-55px;margin-bottom:1rem;">
+            <button class="cyber-button" type="button" style="${buttonStyle}" onclick="document.getElementById('logic-workspace-container').style.display='none';document.getElementById('logic-list-container').style.display='';document.getElementById('${workspaceId}').style.display='none';"><span class="cyber-button__tag">← 返回列表</span></button>
+            <button class="cyber-button" type="button" style="${buttonStyle}"><span class="cyber-button__tag">图片导入</span></button>
+        </div>`;
     }
 
     /* ── 统计面板 ── */
