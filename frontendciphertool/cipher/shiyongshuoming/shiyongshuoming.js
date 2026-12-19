@@ -157,6 +157,7 @@
   let activeIndex = 0;
   let activeTarget;
   let revealedHistory = false;
+  let revealedOrbRadial = false;
 
   function ensureGuideDom() {
     if (guideEl) return;
@@ -223,6 +224,7 @@
     document.body.classList.remove('cipher-guide-open');
     clearActiveTarget();
     hideRevealedChatHistory();
+    syncOrbRadialDemo(false);
   }
 
   function moveStep(offset) {
@@ -241,6 +243,17 @@
     if (activeTarget) {
       activeTarget.classList.remove('cipher-guide-active-target');
       activeTarget = null;
+    }
+  }
+
+  function syncOrbRadialDemo(open) {
+    if (open) {
+      if (revealedOrbRadial) return;
+      window.dispatchEvent(new CustomEvent('pzm:orb-radial-demo', { detail: { open: true } }));
+      revealedOrbRadial = true;
+    } else if (revealedOrbRadial) {
+      revealedOrbRadial = false;
+      window.dispatchEvent(new CustomEvent('pzm:orb-radial-demo', { detail: { open: false } }));
     }
   }
 
@@ -294,19 +307,26 @@
     if (!activeSet || !guideEl) return;
     const step = activeSet.steps[activeIndex];
     syncChatHistoryReveal(step);
+    const isOrbRadialDemo = step.selector === '#agent-orb';
+    syncOrbRadialDemo(isOrbRadialDemo);
     const target = findTarget(step.selector);
 
     clearActiveTarget();
     const hideBox = Boolean(step.hideBox);
     activeTarget = target;
-    if (activeTarget) activeTarget.classList.add('cipher-guide-active-target');
+    if (activeTarget && !isOrbRadialDemo) activeTarget.classList.add('cipher-guide-active-target');
     if (shadeEl) shadeEl.style.background = '';
+    // 第一步自动展示长按后的径向模块菜单，由径向菜单自带遮罩，不再叠加外层定位框。
     // hideBox：去掉外层大定位框（边框/发光），保留目标自身的高亮定位框与聚光区域。
-    spotlightEl.style.display = '';
-    spotlightEl.style.borderColor = hideBox ? 'transparent' : '';
-    spotlightEl.style.boxShadow = hideBox
-      ? '0 0 0 9999px rgba(0, 0, 0, 0.58)'
-      : '';
+    if (isOrbRadialDemo) {
+      spotlightEl.style.display = 'none';
+    } else {
+      spotlightEl.style.display = '';
+      spotlightEl.style.borderColor = hideBox ? 'transparent' : '';
+      spotlightEl.style.boxShadow = hideBox
+        ? '0 0 0 9999px rgba(0, 0, 0, 0.58)'
+        : '';
+    }
 
     panelEl.querySelector('.cipher-guide-kicker').textContent = `${activeSet.label} · ${activeIndex + 1}/${activeSet.steps.length}`;
     panelEl.querySelector('.cipher-guide-title').textContent = step.title;
@@ -322,6 +342,8 @@
         positionGuide();
         window.setTimeout(positionGuide, 380);
       } else {
+        // 先同步定位一次，避免说明面板首次打开时在默认位置闪一下再跳走。
+        positionGuide();
         target.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
         window.setTimeout(positionGuide, 260);
       }
@@ -346,6 +368,16 @@
     };
     const rect = target ? target.getBoundingClientRect() : fallbackRect;
     const highlightPad = target ? 8 : 0;
+
+    // 第一步展示径向模块菜单时，说明面板放在顶部居中，避免遮挡底部展开的菜单。
+    if (step.selector === '#agent-orb') {
+      const demoWidth = Math.min(360, window.innerWidth - pad * 2);
+      panelEl.style.width = `${demoWidth}px`;
+      void panelEl.offsetHeight;
+      panelEl.style.top = `${pad}px`;
+      panelEl.style.left = `${Math.max(pad, (window.innerWidth - demoWidth) / 2)}px`;
+      return;
+    }
 
     // 高亮框完整包住目标：贴边目标（顶部箭头、左上角胶囊）不再被视口边距裁掉。
     const spotTop = target ? Math.max(0, rect.top - highlightPad) : rect.top;

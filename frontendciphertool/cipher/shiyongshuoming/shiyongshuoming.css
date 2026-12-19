@@ -1,7 +1,7 @@
 .cipher-guide {
   position: fixed;
   inset: 0;
-  z-index: 10000;
+  z-index: 13000;
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
