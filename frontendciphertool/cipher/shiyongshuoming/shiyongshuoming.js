@@ -369,13 +369,50 @@
     const rect = target ? target.getBoundingClientRect() : fallbackRect;
     const highlightPad = target ? 8 : 0;
 
-    // 第一步展示径向模块菜单时，说明面板放在顶部居中，避免遮挡底部展开的菜单。
+    // 第一步展示径向模块菜单时，说明面板放在展开菜单上方（空间不足时改放左右侧），不遮挡菜单也不贴在页面顶部。
     if (step.selector === '#agent-orb') {
       const demoWidth = Math.min(360, window.innerWidth - pad * 2);
       panelEl.style.width = `${demoWidth}px`;
       void panelEl.offsetHeight;
-      panelEl.style.top = `${pad}px`;
-      panelEl.style.left = `${Math.max(pad, (window.innerWidth - demoWidth) / 2)}px`;
+      const demoHeight = panelEl.offsetHeight || 220;
+      let minLeft = window.innerWidth;
+      let minTop = window.innerHeight;
+      let maxRight = 0;
+      let maxBottom = 0;
+      document.querySelectorAll('#agent-orb-radial .agent-orb-radial__item, #agent-orb-radial .agent-orb-radial__hint').forEach(node => {
+        const r = node.getBoundingClientRect();
+        if (!r.width && !r.height) return;
+        minLeft = Math.min(minLeft, r.left);
+        minTop = Math.min(minTop, r.top);
+        maxRight = Math.max(maxRight, r.right);
+        maxBottom = Math.max(maxBottom, r.bottom);
+      });
+      let top = pad;
+      let left = Math.max(pad, (window.innerWidth - demoWidth) / 2);
+      if (maxRight > 0 && maxBottom > 0) {
+        const aboveTop = minTop - gap - demoHeight;
+        if (aboveTop >= pad) {
+          top = aboveTop;
+          left = Math.max(pad, Math.min(
+            minLeft + (maxRight - minLeft) / 2 - demoWidth / 2,
+            window.innerWidth - demoWidth - pad
+          ));
+        } else {
+          const sideTop = Math.max(pad, Math.min(
+            (minTop + maxBottom) / 2 - demoHeight / 2,
+            window.innerHeight - demoHeight - pad
+          ));
+          if (minLeft - gap - demoWidth >= pad) {
+            left = minLeft - gap - demoWidth;
+            top = sideTop;
+          } else if (maxRight + gap + demoWidth <= window.innerWidth - pad) {
+            left = maxRight + gap;
+            top = sideTop;
+          }
+        }
+      }
+      panelEl.style.top = `${top}px`;
+      panelEl.style.left = `${left}px`;
       return;
     }
 

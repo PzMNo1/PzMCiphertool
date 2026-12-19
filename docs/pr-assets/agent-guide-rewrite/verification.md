@@ -22,7 +22,7 @@ Agent 模块使用说明只保留五个定位标注，工程模式使用说明�
 ## 线上部署
 
 - 基线版本（Before）：`20261219-01`
-- 最终部署版本（After）：`20261219-08`
+- 最终部署版本（After）：`20261219-09`
 - 已按用户要求直接线上部署，改动文件：
   - `/home/ubuntu/10_Leochad/08_Ciphertool/frontendciphertool/cipher/shiyongshuoming/shiyongshuoming.js`
   - `/home/ubuntu/10_Leochad/08_Ciphertool/frontendciphertool/cipher/shiyongshuoming/shiyongshuoming.css`
@@ -30,13 +30,13 @@ Agent 模块使用说明只保留五个定位标注，工程模式使用说明�
   - `/home/ubuntu/10_Leochad/08_Ciphertool/frontendciphertool/index.html`
   - `/home/ubuntu/10_Leochad/08_Ciphertool/frontendciphertool/modules.js`
 - 线上基线备份：`live-backup/20261219-212612/`（基线 01）；后续中间版本备份均在 `live-backup/*-20261219-0x/`
-- 部署后（20261219-08）sha256：
-  - `index.html` `1f5d645c393371f4f655c5345b972bbd82f1985e2247d23a49f7b7a7778beef1`
-  - `modules.js` `5ffeafb50ea2dc8014df8665c597a5ceb6f2e27f71779a11eb939395d3427b9c`
-  - `cipher/shiyongshuoming/shiyongshuoming.js` `1f87544118cb9fb1f2f86a206ef7022960908bcb8263e8e5e06350a4cb747696`
+- 部署后（20261219-09）sha256：
+  - `index.html` `e398a8575cf8ddd92c1c100821f9acdf0131fe21804b51117690ba32f56276ee`
+  - `modules.js` `10535ca724566d19b454a92d275617dbfa2b2d53c99cdab2ffbcffae7d8107a6`
+  - `cipher/shiyongshuoming/shiyongshuoming.js` `f261f7566d063abbbc4bd361fd409298b044ba4e89762fc27394c11c50fc8507`
   - `cipher/shiyongshuoming/shiyongshuoming.css` `1c9eb076d8d3189d4018ea949a444d682eb4e86abfd821384636c4ffa56eff2d`（z-index 13000）
   - `agentmaster/agentmaster.js` `2928de80657f8476f7906cae9089086de4c1dd9fc9b9b0cdba70cfc3234c742f`（新增 `pzm:orb-radial-demo` 事件）
-- 线上校验：`index.html` 中 `CIPHERTOOL_ASSET_VERSION = '20261219-08'`；`shiyongshuoming.js?v=20261219-08` 返回新五步内容与 `hideBox` 配置；`agentmaster.js?v=20261219-08` 包含 `pzm:orb-radial-demo`；`shiyongshuoming.css?v=20261219-08` 中 `.cipher-guide` 为 `z-index: 13000`。
+- 线上校验：`index.html` 中 `CIPHERTOOL_ASSET_VERSION = '20261219-09'`；`shiyongshuoming.js?v=20261219-09` 返回新五步内容与 `hideBox` 配置；`agentmaster.js?v=20261219-09` 包含 `pzm:orb-radial-demo`；`shiyongshuoming.css?v=20261219-09` 中 `.cipher-guide` 为 `z-index: 13000`。
 
 ## 采集条件
 
@@ -51,7 +51,7 @@ Agent 模块使用说明只保留五个定位标注，工程模式使用说明�
 | --- | --- | --- |
 | 说明步数（普通模式） | 6 步（交付物/风格/质量档/材料/输入/发送） | 5 步 |
 | 说明步数（工程模式） | 6 步（同一旧集合） | 5 步（同一新集合） |
-| 第 1 步 | 无目标（旧 `#agent-deliverable-select` 不存在） | 自动展开径向模块菜单（长按效果），说明面板位于顶部居中且不遮挡菜单；下一步/关闭时自动收起 |
+| 第 1 步 | 无目标（旧 `#agent-deliverable-select` 不存在） | 自动展开径向模块菜单（长按效果），说明面板位于展开菜单上方且不遮挡菜单；下一步/关闭时自动收起 |
 | 第 2 步 | 无目标（旧 `#agent-style-select` 不存在） | 说明 M 侧边栏胶囊；保留贴合胶囊的定位框与聚光高亮，隐藏错位的外层大框 |
 | 第 3 步 | 无目标（旧 `.agent-segmented` 不存在） | 说明进入工程模式箭头；保留贴合箭头的定位框与聚光高亮，隐藏错位的外层大框 |
 | 第 4 步 | `#attachment-add-btn`（旧内容） | 高亮 `#agent-plugin-btn`（插件切换） |
@@ -62,9 +62,9 @@ Agent 模块使用说明只保留五个定位标注，工程模式使用说明�
 | 首次打开说明 | 面板先在默认位置闪一下再跳到目标附近 | 同步调用 `positionGuide`，首次打开即处于最终位置，无跳动 |
 | 说明面板与高亮框 | 面板可能压住高亮框（第二步、第三步错位明显） | 高亮框完整包住目标且不被视口裁切；面板与高亮框留 14px 间距；整高目标（桌面聊天记录面板）面板改放左侧 |
 
-## 部署后采集结果（20261219-08）
+## 部署后采集结果（20261219-09）
 
-- 第 1 步：`#agent-orb-radial.is-open` 为 true（普通/工程模式、手机/桌面）；说明面板位于顶部居中（手机 x=35 y=16，桌面 x=460 y=16），`z-index=13000` 位于径向菜单之上；切到第 2 步和关闭说明后径向菜单关闭。
+- 第 1 步：`#agent-orb-radial.is-open` 为 true（普通/工程模式、手机/桌面）；说明面板位于展开菜单上方（手机 x=54 y=472、bottom=641，菜单 top=655；桌面 x=904 y=315、bottom=488，菜单 top=502），不重叠；`z-index=13000` 位于径向菜单之上；切到第 2 步和关闭说明后径向菜单关闭。
 - 第 2/3 步：目标 outline 定位框存在；外层 spotlight 边框透明、box-shadow 仅保留 9999px 遮罩（无外框/发光）；面板位于目标下方不重叠。
 - 第 4 步：`#agent-plugin-btn` 高亮框正常。
 - 第 5 步：手机端聊天记录面板展开（x=170、w=260），说明面板位于顶部不遮挡菜单；关闭后 `historyActive=false`、`historyToggleActive=false`、`chatInterfaceScrollLeft=0`。桌面聊天记录面板高亮，说明面板位于其左侧（x=548），不遮挡目标。
@@ -76,7 +76,7 @@ Agent 模块使用说明只保留五个定位标注，工程模式使用说明�
 
 - `frontendciphertool/cipher/shiyongshuoming/shiyongshuoming.js`
   - `GUIDE_SETS.agent.steps` 改为上述 5 个定位标注；工程模式复用同一说明集。
-  - 第一步通过 `pzm:orb-radial-demo` 自定义事件自动打开/关闭径向模块菜单；说明面板放在顶部居中，关闭或切换步骤时收起菜单。
+  - 第一步通过 `pzm:orb-radial-demo` 自定义事件自动打开/关闭径向模块菜单；说明面板放在展开菜单上方（空间不足时改放左右侧），关闭或切换步骤时收起菜单。
   - 第二、三步配置 `hideBox: true`：隐藏错位的外层大定位框（spotlight 边框/发光），保留目标自身定位框（`.cipher-guide-active-target`）与聚光高亮。
   - `positionGuide`：高亮框贴边目标不再被 16px 视口边距裁切；说明面板与高亮框留 14px 间距；整高目标把面板改放左侧；`renderStep` 中先同步调用 `positionGuide`，修复首次打开时面板在默认位置闪一下的问题。
   - `syncChatHistoryReveal` / `hideRevealedChatHistory`：手机端聊天记录面板在对应步骤临时展开、离开或关闭时收起。
@@ -87,7 +87,7 @@ Agent 模块使用说明只保留五个定位标注，工程模式使用说明�
 - `frontendciphertool/index.html`、`frontendciphertool/modules.js`：资源版本 `20261219-01` → `20261219-08`；同步更新 `shiyongshuoming.css` 版本号。这些文件以当前线上版本为基线，因此与 `main` 的 diff 包含线上已有但尚未合并的改动。
 - 未改动后端、接口与数据结构。
 
-## 证据图片（After 均为 20261219-08）
+## 证据图片（After 均为 20261219-09）
 
 - `before-after-mobile.jpg`：手机普通/工程模式第 1 步 Before vs After
 - `before-after-desktop.jpg`：桌面普通/工程模式第 1 步 Before vs After
