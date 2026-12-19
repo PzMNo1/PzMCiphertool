@@ -126,12 +126,14 @@
         {
           selector: '#sidebar',
           title: 'M 侧边栏胶囊',
-          body: '点击左上角的 M 胶囊可以展开侧边栏，切换其他模块、查看登录状态和搜索知识图谱。'
+          body: '点击左上角的 M 胶囊可以展开侧边栏，切换其他模块、查看登录状态和搜索知识图谱。',
+          hideHighlight: true
         },
         {
           selector: '#hcp-handle',
           title: '进入工程模式',
-          body: '点击中间顶上的箭头可以进入工程模式，你可以在这里做 PPT、表格、建模、游戏等等。'
+          body: '点击中间顶上的箭头可以进入工程模式，你可以在这里做 PPT、表格、建模、游戏等等。',
+          hideHighlight: true
         },
         {
           selector: '#agent-plugin-btn',
@@ -148,6 +150,7 @@
   };
 
   let guideEl;
+  let shadeEl;
   let spotlightEl;
   let panelEl;
   let activeSet;
@@ -180,6 +183,7 @@
     `;
     document.body.appendChild(guideEl);
 
+    shadeEl = guideEl.querySelector('.cipher-guide-shade');
     spotlightEl = guideEl.querySelector('.cipher-guide-spotlight');
     panelEl = guideEl.querySelector('.cipher-guide-panel');
     // 指南面板内的点击不冒泡到全局：避免手机端“点击外部关闭聊天记录面板”等监听器
@@ -293,8 +297,11 @@
     const target = findTarget(step.selector);
 
     clearActiveTarget();
-    activeTarget = target;
+    const hideHighlight = Boolean(step.hideHighlight);
+    activeTarget = hideHighlight ? null : target;
     if (activeTarget) activeTarget.classList.add('cipher-guide-active-target');
+    if (shadeEl) shadeEl.style.background = hideHighlight ? 'rgba(0, 0, 0, 0.58)' : '';
+    spotlightEl.style.display = hideHighlight ? 'none' : '';
 
     panelEl.querySelector('.cipher-guide-kicker').textContent = `${activeSet.label} · ${activeIndex + 1}/${activeSet.steps.length}`;
     panelEl.querySelector('.cipher-guide-title').textContent = step.title;
@@ -323,6 +330,7 @@
     const step = activeSet.steps[activeIndex];
     const target = findTarget(step.selector);
     const pad = 16;
+    const gap = 14;
     const fallbackRect = {
       top: window.innerHeight / 2 - 40,
       left: window.innerWidth / 2 - 80,
@@ -334,23 +342,51 @@
     const rect = target ? target.getBoundingClientRect() : fallbackRect;
     const highlightPad = target ? 8 : 0;
 
-    spotlightEl.style.top = `${Math.max(pad, rect.top - highlightPad)}px`;
-    spotlightEl.style.left = `${Math.max(pad, rect.left - highlightPad)}px`;
-    spotlightEl.style.width = `${Math.min(window.innerWidth - pad * 2, rect.width + highlightPad * 2)}px`;
-    spotlightEl.style.height = `${Math.min(window.innerHeight - pad * 2, rect.height + highlightPad * 2)}px`;
+    // 高亮框完整包住目标：贴边目标（顶部箭头、左上角胶囊）不再被视口边距裁掉。
+    const spotTop = target ? Math.max(0, rect.top - highlightPad) : rect.top;
+    const spotLeft = target ? Math.max(0, rect.left - highlightPad) : rect.left;
+    const spotRight = target ? Math.min(window.innerWidth, rect.right + highlightPad) : rect.right;
+    const spotBottom = target ? Math.min(window.innerHeight, rect.bottom + highlightPad) : rect.bottom;
+    const spotWidth = Math.max(0, spotRight - spotLeft);
+    const spotHeight = Math.max(0, spotBottom - spotTop);
+
+    spotlightEl.style.top = `${spotTop}px`;
+    spotlightEl.style.left = `${spotLeft}px`;
+    spotlightEl.style.width = `${spotWidth}px`;
+    spotlightEl.style.height = `${spotHeight}px`;
 
     const panelWidth = Math.min(360, window.innerWidth - pad * 2);
     panelEl.style.width = `${panelWidth}px`;
     void panelEl.offsetHeight;
     const panelHeight = panelEl.offsetHeight || 220;
-    let top = rect.bottom + 18;
+
+    // 默认放在高亮框下方或上方，并留出间距，避免盖住目标本身。
+    let top = spotBottom + gap;
     if (top + panelHeight > window.innerHeight - pad) {
-      top = rect.top - panelHeight - 18;
+      top = spotTop - panelHeight - gap;
     }
     if (top < pad) top = pad;
 
     let left = rect.left + rect.width / 2 - panelWidth / 2;
     left = Math.max(pad, Math.min(left, window.innerWidth - panelWidth - pad));
+
+    const overlapsSpotlight = top < spotBottom && top + panelHeight > spotTop &&
+      left < spotLeft + spotWidth && left + panelWidth > spotLeft;
+    if (overlapsSpotlight) {
+      const centeredTop = Math.max(pad, Math.min(
+        rect.top + rect.height / 2 - panelHeight / 2,
+        window.innerHeight - panelHeight - pad
+      ));
+      if (spotLeft - panelWidth - gap >= pad) {
+        left = spotLeft - panelWidth - gap;
+        top = centeredTop;
+      } else if (spotLeft + spotWidth + gap + panelWidth <= window.innerWidth - pad) {
+        left = spotLeft + spotWidth + gap;
+        top = centeredTop;
+      } else {
+        top = pad;
+      }
+    }
 
     panelEl.style.top = `${top}px`;
     panelEl.style.left = `${left}px`;
