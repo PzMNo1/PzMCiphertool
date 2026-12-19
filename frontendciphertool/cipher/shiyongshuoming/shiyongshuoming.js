@@ -127,13 +127,13 @@
           selector: '#sidebar',
           title: 'M 侧边栏胶囊',
           body: '点击左上角的 M 胶囊可以展开侧边栏，切换其他模块、查看登录状态和搜索知识图谱。',
-          hideHighlight: true
+          hideBox: true
         },
         {
           selector: '#hcp-handle',
           title: '进入工程模式',
           body: '点击中间顶上的箭头可以进入工程模式，你可以在这里做 PPT、表格、建模、游戏等等。',
-          hideHighlight: true
+          hideBox: true
         },
         {
           selector: '#agent-plugin-btn',
@@ -297,11 +297,16 @@
     const target = findTarget(step.selector);
 
     clearActiveTarget();
-    const hideHighlight = Boolean(step.hideHighlight);
-    activeTarget = hideHighlight ? null : target;
+    const hideBox = Boolean(step.hideBox);
+    activeTarget = target;
     if (activeTarget) activeTarget.classList.add('cipher-guide-active-target');
-    if (shadeEl) shadeEl.style.background = hideHighlight ? 'rgba(0, 0, 0, 0.58)' : '';
-    spotlightEl.style.display = hideHighlight ? 'none' : '';
+    if (shadeEl) shadeEl.style.background = '';
+    // hideBox：去掉外层大定位框（边框/发光），保留目标自身的高亮定位框与聚光区域。
+    spotlightEl.style.display = '';
+    spotlightEl.style.borderColor = hideBox ? 'transparent' : '';
+    spotlightEl.style.boxShadow = hideBox
+      ? '0 0 0 9999px rgba(0, 0, 0, 0.58)'
+      : '';
 
     panelEl.querySelector('.cipher-guide-kicker').textContent = `${activeSet.label} · ${activeIndex + 1}/${activeSet.steps.length}`;
     panelEl.querySelector('.cipher-guide-title').textContent = step.title;
