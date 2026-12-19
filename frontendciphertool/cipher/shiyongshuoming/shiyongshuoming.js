@@ -119,45 +119,45 @@
       label: 'Agent 使用说明',
       steps: [
         {
-          selector: '#agent-deliverable-select',
-          title: '选择交付物',
-          body: '先选择你要的最终形态：研报、论文、文章或白皮书。Agent 会按这个方向组织标题、结构、证据和语气。'
+          selector: '#agent-orb',
+          title: 'AgentMaster 悬浮球',
+          body: '长按 AgentMaster 悬浮球可以切换其他模块。'
         },
         {
-          selector: '#agent-style-select',
-          title: '确定写作风格',
-          body: '风格控制文章的味道。编辑风格更锋利，学术风格更克制，咨询风格更像研报，杂志风格更适合长文。'
+          selector: '#sidebar',
+          title: 'M 侧边栏胶囊',
+          body: '点击左上角的 M 胶囊可以展开侧边栏，切换其他模块、查看登录状态和搜索知识图谱。',
+          hideBox: true
         },
         {
-          selector: '.agent-segmented',
-          title: '设置质量档',
-          body: '快写适合快速成稿，深研适合完整论证，出版适合更强结构和语言完成度。这里是写作倾向，不是固定门槛。'
+          selector: '#hcp-handle',
+          title: '进入工程模式',
+          body: '点击中间顶上的箭头可以进入工程模式，你可以在这里做 PPT、表格、建模、游戏等等。',
+          hideBox: true
         },
         {
-          selector: '#attachment-add-btn',
-          title: '按需导入材料',
-          body: '可以导入文件、目录或聊天记录。Agent 会优先阅读你的材料，再把它们融入正文，而不是只做摘要。'
+          selector: '#agent-plugin-btn',
+          title: '插件切换',
+          body: '可以在这里导入你的 Agent 插件。'
         },
         {
-          selector: '#user-input',
-          title: '写清真实目标',
-          body: '直接描述主题、读者、立场、长度和必须覆盖的角度。比如“写一篇面向投资人的机器人产业深度研报，要有判断、有数据、有风险”。'
-        },
-        {
-          selector: '#send-message',
-          title: '发送后直接成稿',
-          body: '当前是单次成稿模式：内部过程不会展开给你。结果应是一篇完整、可读、有风格的正文。'
+          selector: '.chat-sidebar',
+          title: '聊天记录面板',
+          body: '可以预览和查看这里的聊天记录。'
         }
       ]
     }
   };
 
   let guideEl;
+  let shadeEl;
   let spotlightEl;
   let panelEl;
   let activeSet;
   let activeIndex = 0;
   let activeTarget;
+  let revealedHistory = false;
+  let revealedOrbRadial = false;
 
   function ensureGuideDom() {
     if (guideEl) return;
@@ -184,8 +184,14 @@
     `;
     document.body.appendChild(guideEl);
 
+    shadeEl = guideEl.querySelector('.cipher-guide-shade');
     spotlightEl = guideEl.querySelector('.cipher-guide-spotlight');
     panelEl = guideEl.querySelector('.cipher-guide-panel');
+    // 指南面板内的点击不冒泡到全局：避免手机端“点击外部关闭聊天记录面板”等监听器
+    // 在说明步骤临时展开聊天记录面板时把它重新收起。
+    panelEl.addEventListener('click', function (event) {
+      event.stopPropagation();
+    });
     guideEl.querySelector('.cipher-guide-close').addEventListener('click', closeGuide);
     guideEl.querySelector('.cipher-guide-skip').addEventListener('click', closeGuide);
     guideEl.querySelector('.cipher-guide-prev').addEventListener('click', () => moveStep(-1));
@@ -217,6 +223,8 @@
     guideEl.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('cipher-guide-open');
     clearActiveTarget();
+    hideRevealedChatHistory();
+    syncOrbRadialDemo(false);
   }
 
   function moveStep(offset) {
@@ -236,6 +244,44 @@
       activeTarget.classList.remove('cipher-guide-active-target');
       activeTarget = null;
     }
+  }
+
+  function syncOrbRadialDemo(open) {
+    if (open) {
+      if (revealedOrbRadial) return;
+      window.dispatchEvent(new CustomEvent('pzm:orb-radial-demo', { detail: { open: true } }));
+      revealedOrbRadial = true;
+    } else if (revealedOrbRadial) {
+      revealedOrbRadial = false;
+      window.dispatchEvent(new CustomEvent('pzm:orb-radial-demo', { detail: { open: false } }));
+    }
+  }
+
+  function hideRevealedChatHistory() {
+    if (!revealedHistory) return;
+    revealedHistory = false;
+    document.querySelector('.chat-sidebar')?.classList.remove('active');
+    document.getElementById('sidebar-toggle')?.classList.remove('active');
+  }
+
+  /**
+   * 手机端聊天记录面板默认藏在屏幕外，说明到该步骤时临时展开；离开后收起。
+   */
+  function syncChatHistoryReveal(step) {
+    const sidebar = document.querySelector('.chat-sidebar');
+    if (!sidebar) return;
+    if (step && step.selector === '.chat-sidebar') {
+      if (revealedHistory) return;
+      const rect = sidebar.getBoundingClientRect();
+      const offscreen = rect.left >= window.innerWidth - 1 || rect.right <= 1;
+      if (offscreen) {
+        sidebar.classList.add('active');
+        document.getElementById('sidebar-toggle')?.classList.add('active');
+        revealedHistory = true;
+        return;
+      }
+    }
+    hideRevealedChatHistory();
   }
 
   /**
@@ -260,11 +306,27 @@
   function renderStep(shouldScroll) {
     if (!activeSet || !guideEl) return;
     const step = activeSet.steps[activeIndex];
+    syncChatHistoryReveal(step);
+    const isOrbRadialDemo = step.selector === '#agent-orb';
+    syncOrbRadialDemo(isOrbRadialDemo);
     const target = findTarget(step.selector);
 
     clearActiveTarget();
+    const hideBox = Boolean(step.hideBox);
     activeTarget = target;
-    if (activeTarget) activeTarget.classList.add('cipher-guide-active-target');
+    if (activeTarget && !isOrbRadialDemo) activeTarget.classList.add('cipher-guide-active-target');
+    if (shadeEl) shadeEl.style.background = '';
+    // 第一步自动展示长按后的径向模块菜单，由径向菜单自带遮罩，不再叠加外层定位框。
+    // hideBox：去掉外层大定位框（边框/发光），保留目标自身的高亮定位框与聚光区域。
+    if (isOrbRadialDemo) {
+      spotlightEl.style.display = 'none';
+    } else {
+      spotlightEl.style.display = '';
+      spotlightEl.style.borderColor = hideBox ? 'transparent' : '';
+      spotlightEl.style.boxShadow = hideBox
+        ? '0 0 0 9999px rgba(0, 0, 0, 0.58)'
+        : '';
+    }
 
     panelEl.querySelector('.cipher-guide-kicker').textContent = `${activeSet.label} · ${activeIndex + 1}/${activeSet.steps.length}`;
     panelEl.querySelector('.cipher-guide-title').textContent = step.title;
@@ -275,8 +337,14 @@
     if (target && shouldScroll) {
       if (getComputedStyle(target).position === 'fixed') {
         positionGuide();
+      } else if (revealedHistory) {
+        // 等待聊天记录面板滑入动画结束后再定位高亮框
+        positionGuide();
+        window.setTimeout(positionGuide, 380);
       } else {
-        target.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' });
+        // 先同步定位一次，避免说明面板首次打开时在默认位置闪一下再跳走。
+        positionGuide();
+        target.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
         window.setTimeout(positionGuide, 260);
       }
     } else {
@@ -289,6 +357,7 @@
     const step = activeSet.steps[activeIndex];
     const target = findTarget(step.selector);
     const pad = 16;
+    const gap = 14;
     const fallbackRect = {
       top: window.innerHeight / 2 - 40,
       left: window.innerWidth / 2 - 80,
@@ -300,23 +369,98 @@
     const rect = target ? target.getBoundingClientRect() : fallbackRect;
     const highlightPad = target ? 8 : 0;
 
-    spotlightEl.style.top = `${Math.max(pad, rect.top - highlightPad)}px`;
-    spotlightEl.style.left = `${Math.max(pad, rect.left - highlightPad)}px`;
-    spotlightEl.style.width = `${Math.min(window.innerWidth - pad * 2, rect.width + highlightPad * 2)}px`;
-    spotlightEl.style.height = `${Math.min(window.innerHeight - pad * 2, rect.height + highlightPad * 2)}px`;
+    // 第一步展示径向模块菜单时，说明面板放在展开菜单上方（空间不足时改放左右侧），不遮挡菜单也不贴在页面顶部。
+    if (step.selector === '#agent-orb') {
+      const demoWidth = Math.min(360, window.innerWidth - pad * 2);
+      panelEl.style.width = `${demoWidth}px`;
+      void panelEl.offsetHeight;
+      const demoHeight = panelEl.offsetHeight || 220;
+      let minLeft = window.innerWidth;
+      let minTop = window.innerHeight;
+      let maxRight = 0;
+      let maxBottom = 0;
+      document.querySelectorAll('#agent-orb-radial .agent-orb-radial__item, #agent-orb-radial .agent-orb-radial__hint').forEach(node => {
+        const r = node.getBoundingClientRect();
+        if (!r.width && !r.height) return;
+        minLeft = Math.min(minLeft, r.left);
+        minTop = Math.min(minTop, r.top);
+        maxRight = Math.max(maxRight, r.right);
+        maxBottom = Math.max(maxBottom, r.bottom);
+      });
+      let top = pad;
+      let left = Math.max(pad, (window.innerWidth - demoWidth) / 2);
+      if (maxRight > 0 && maxBottom > 0) {
+        const aboveTop = minTop - gap - demoHeight;
+        if (aboveTop >= pad) {
+          top = aboveTop;
+          left = Math.max(pad, Math.min(
+            minLeft + (maxRight - minLeft) / 2 - demoWidth / 2,
+            window.innerWidth - demoWidth - pad
+          ));
+        } else {
+          const sideTop = Math.max(pad, Math.min(
+            (minTop + maxBottom) / 2 - demoHeight / 2,
+            window.innerHeight - demoHeight - pad
+          ));
+          if (minLeft - gap - demoWidth >= pad) {
+            left = minLeft - gap - demoWidth;
+            top = sideTop;
+          } else if (maxRight + gap + demoWidth <= window.innerWidth - pad) {
+            left = maxRight + gap;
+            top = sideTop;
+          }
+        }
+      }
+      panelEl.style.top = `${top}px`;
+      panelEl.style.left = `${left}px`;
+      return;
+    }
+
+    // 高亮框完整包住目标：贴边目标（顶部箭头、左上角胶囊）不再被视口边距裁掉。
+    const spotTop = target ? Math.max(0, rect.top - highlightPad) : rect.top;
+    const spotLeft = target ? Math.max(0, rect.left - highlightPad) : rect.left;
+    const spotRight = target ? Math.min(window.innerWidth, rect.right + highlightPad) : rect.right;
+    const spotBottom = target ? Math.min(window.innerHeight, rect.bottom + highlightPad) : rect.bottom;
+    const spotWidth = Math.max(0, spotRight - spotLeft);
+    const spotHeight = Math.max(0, spotBottom - spotTop);
+
+    spotlightEl.style.top = `${spotTop}px`;
+    spotlightEl.style.left = `${spotLeft}px`;
+    spotlightEl.style.width = `${spotWidth}px`;
+    spotlightEl.style.height = `${spotHeight}px`;
 
     const panelWidth = Math.min(360, window.innerWidth - pad * 2);
     panelEl.style.width = `${panelWidth}px`;
     void panelEl.offsetHeight;
     const panelHeight = panelEl.offsetHeight || 220;
-    let top = rect.bottom + 18;
+
+    // 默认放在高亮框下方或上方，并留出间距，避免盖住目标本身。
+    let top = spotBottom + gap;
     if (top + panelHeight > window.innerHeight - pad) {
-      top = rect.top - panelHeight - 18;
+      top = spotTop - panelHeight - gap;
     }
     if (top < pad) top = pad;
 
     let left = rect.left + rect.width / 2 - panelWidth / 2;
     left = Math.max(pad, Math.min(left, window.innerWidth - panelWidth - pad));
+
+    const overlapsSpotlight = top < spotBottom && top + panelHeight > spotTop &&
+      left < spotLeft + spotWidth && left + panelWidth > spotLeft;
+    if (overlapsSpotlight) {
+      const centeredTop = Math.max(pad, Math.min(
+        rect.top + rect.height / 2 - panelHeight / 2,
+        window.innerHeight - panelHeight - pad
+      ));
+      if (spotLeft - panelWidth - gap >= pad) {
+        left = spotLeft - panelWidth - gap;
+        top = centeredTop;
+      } else if (spotLeft + spotWidth + gap + panelWidth <= window.innerWidth - pad) {
+        left = spotLeft + spotWidth + gap;
+        top = centeredTop;
+      } else {
+        top = pad;
+      }
+    }
 
     panelEl.style.top = `${top}px`;
     panelEl.style.left = `${left}px`;
