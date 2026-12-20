@@ -280,7 +280,7 @@ const MODULES = {
                     <div><span class="key">CLICK</span> FOCUS 聚焦</div>
                 </div>
                 <div style="margin-top: 10px; font-size: 10px; line-height: 1.6; color: rgba(124, 247, 255, 0.62); letter-spacing: 0.5px;">由内向外：知识大陆 → 分类 → 百科条目<br>默认只看结构，右上角可显示全部节点<br>粉色节点为跨学科概念，方向键切换六个正交视角</div>
-                <div style="margin-top: 15px; font-size: 10px; color: #4a6; letter-spacing: 1px;">● SYSTEM ONLINE</div>
+                <div id="zstp-status" style="margin-top: 15px; font-size: 10px; color: #4a6; letter-spacing: 1px;">● SYSTEM ONLINE</div>
             </div>
         </div>
 
@@ -333,7 +333,7 @@ const MODULES = {
                 <div id="chat-messages">
                     <!-- 初始消息 -->
                     <div class="message system-message">
-                        <div class="message-content">请输入你的问题...长按输入框可以语音转文字</div>
+                        <div class="message-content">加载中 请耐心等待</div>
                     </div>
                 </div>
                 
@@ -353,7 +353,7 @@ const MODULES = {
                         <div id="attachment-list" class="attachment-list" aria-live="polite"></div>
                         <div id="attachment-status" class="attachment-status" aria-live="polite"></div>
                         <div class="input-field-wrap">
-                            <textarea id="user-input" placeholder="请输入你的问题...长按输入框可以语音转文字" autofocus></textarea>
+                            <textarea id="user-input" rows="1" placeholder="请输入你的问题…长按语音" autofocus></textarea>
                             <div id="context-progress-ring" class="context-progress-ring" role="img"
                                 aria-label="上下文窗口使用率" title="上下文窗口使用率">
                                 <svg viewBox="0 0 44 44" aria-hidden="true">
@@ -372,6 +372,9 @@ const MODULES = {
                         <button id="image-mode-toggle" class="cyber-button image-mode-toggle" title="作图模式：自动接续本会话中的上一张图，可用「换个主题」重新开始" type="button">
                             <span class="cyber-button__tag">作图模式</span>
                         </button>
+                        <button id="engineering-status-btn" class="cyber-button" title="查看当前账号的工程工单状态" type="button">
+                            <span class="cyber-button__tag">查看状态</span>
+                        </button>
                         <button id="agent-plugin-btn" class="cyber-button" title="插件切换：Skill / Harness / MCP" type="button">
                             <span class="cyber-button__tag">插件切换</span>
                         </button>
@@ -380,6 +383,7 @@ const MODULES = {
                         </button>
                     </div>
                     <div id="agent-plugin-panel" class="agent-plugin-panel" aria-hidden="true"></div>
+                    <div id="engineering-status-panel" class="agent-plugin-panel engineering-status-panel" aria-hidden="true"></div>
                 </div>
             </div>
             
@@ -401,7 +405,7 @@ const MODULES = {
                     <input type="text" id="history-search" placeholder="搜索对话...">
                 </div>
 
-                <div class="agent-usage-line">本账号剩余使用次数：<span id="agent-usage-count">登录后启用</span></div>
+                <div class="agent-usage-line"><span class="agent-usage-label">本账号剩余使用次数：</span><span id="agent-usage-count">登录后启用</span><button class="agent-login-inline" type="button" data-agent-login hidden>登录</button><a class="agent-recharge-link" href="./model/recharge.html" data-agent-recharge hidden>充值</a></div>
 
                 <div id="chat-history-list">
                     <!-- 历史对话会动态添加到这里 -->
@@ -652,6 +656,11 @@ document.addEventListener('DOMContentLoaded', () => {
             './model/agent/AgentPluginPanel.js',
             './model/agent/AgentReportPdf.js',
             './model/AgentRuntime.js',
+            './model/AgentJobClient.js',
+            './model/EngineeringModeWelcome.js',
+            './model/EngineeringStatusPanel.js',
+            './model/hidden-code-panel.js',
+            './model/RechargeModal.js',
             './model/main.js',
         ],
     };
@@ -687,6 +696,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (typeof initKnowledgeGraph === 'function') initKnowledgeGraph();
         },
         damoxing: () => {
+            if (typeof window.initHiddenCodePanel === 'function') window.initHiddenCodePanel();
             if (typeof initChatFunctions === 'function') initChatFunctions();
             else if (typeof bindChatEvents === 'function') bindChatEvents();
         },
@@ -698,7 +708,7 @@ document.addEventListener('DOMContentLoaded', () => {
         },
     };
 
-    const loadVersion = window.CIPHERTOOL_ASSET_VERSION || '20261117-05';
+    const loadVersion = window.CIPHERTOOL_ASSET_VERSION || '20261221-01';
     function loadBatch(list) {
         return Promise.all(list.map(src => new Promise(resolve => {
             const s = document.createElement('script');
