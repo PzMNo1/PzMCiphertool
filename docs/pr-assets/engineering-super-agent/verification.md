@@ -38,6 +38,16 @@
 - `evidence/before/status-panel-{mobile,desktop}.png` vs `evidence/after/status-panel-{mobile,desktop}.png`
 - `evidence/before/chat-{mobile,desktop}.png` vs `evidence/after/chat-{mobile,desktop}.png`
 
-## 线上部署
-- 后端 jar 重新构建并重启 `ciphertool.service`；前端静态文件直接更新到 `/home/ubuntu/10_Leochad/08_Ciphertool/frontendciphertool`。
-- 线上验证见下方记录（部署后补充）。
+## 线上部署与实际验证
+- 后端 jar 重新构建并部署到 `/home/ubuntu/10_Leochad/08_Ciphertool/backendcipher/target/ciphertool-backend-1.0.0.jar`；前端静态文件直接更新到 `/home/ubuntu/10_Leochad/08_Ciphertool/frontendciphertool`（资源版本 `20261221-01`）。
+- 为不中断用户当时正在运行的工程任务（`job_71d18bf8cdc14aed8e51`，02:41 启动），部署 watcher 等所有活动任务结束后于 03:42:56 重启 `ciphertool.service`；新 PID 403886，`/api/auth/health` 返回 200，站点首页 200。
+- 启动日志：`Loaded 35 agent jobs`、`Loaded 0 engineering tickets`、`Migrated 10 legacy engineering chat(s) into tickets`、`Agent job store ready ... tickets=10`，无错误；旧工程对话按对话迁移为历史工单并继续复用原 `chat-workspaces/<hash>` 工作区/会话。
+- 线上 API 实测（隔离测试账号 `eng_arch_test`，真实模型 + 生产 Docker 沙箱，结果见 `prod_verify_result.json` / `prod_verify_live.log`）：
+  1. `live_m1`「创建 deliverables/live-check.txt，内容写 live-ok」→ 决策 `new`，新工单 `tkt_e38295d785934204`「创建 live-check.txt」，任务完成，交付 `live-check.txt`（8 B）。
+  2. `live_m2`「再新增 deliverables/live-check2.txt，内容写 live-ok-2」→ 决策 `continue`（同一对话/同一交付物延续），沿用同一工单与工作区，只交付新增 `live-check2.txt`（10 B），原 `live-check.txt` 保持不变；工单 `assignmentCount=2`、`lastDecision=continue`。
+  3. `live_m3`「谢谢！」→ 决策 `ignore`，不建工单，回复简短致谢。
+  4. `GET /api/agent-jobs/tickets` 返回 1 个工单（含 2 次已完成 assignment 与评估原因）。
+- 部署前用线上 nginx 静态页面（`127.0.0.1:8081`，资源版本 `20261221-01`）兼容性冒烟：旧后端无 `/tickets` 时面板自动回退任务列表、无 pageerror。
+- 验证结束后已停止隔离测试后端、清理临时目录与测试账号的相关任务/工单数据及 Redis 测试会话。
+
+PR：https://github.com/PzMNo1/PzMCiphertool/pull/75
