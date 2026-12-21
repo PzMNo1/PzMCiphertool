@@ -1,0 +1,18 @@
+[Unit]
+Description=WebRTC remote control signaling + web controller
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=wxbot
+Group=wxbot
+WorkingDirectory=/srv/wxbot/workspace/webrtc-remote
+ExecStart=/srv/wxbot/sa-home/runtime/tools/node-v24.22.3-linux-x64/bin/node server.js --config /srv/wxbot/workspace/webrtc-remote/config.json
+Restart=always
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

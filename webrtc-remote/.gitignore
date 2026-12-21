@@ -1,0 +1,8 @@
+server/node_modules/
+android/.gradle/
+android/app/build/
+android/local.properties
+dist/
+*.keystore
+keystore.properties
+config.json
