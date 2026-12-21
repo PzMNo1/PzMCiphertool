@@ -289,6 +289,9 @@ public class RemoteService extends Service {
         int th = Math.max(2, Math.round(size.y * scale / 2f) * 2);
         videoSource.adaptOutputFormat(tw, th, TARGET_FPS);
         screenCapturer.startCapture(size.x, size.y, 30);
+        // Keep the display awake for the whole remote session so the phone does
+        // not time out and lock when the controller disconnects.
+        acquireScreenLock();
         log("屏幕采集已启动：" + size.x + "x" + size.y + " → " + tw + "x" + th + " @" + TARGET_FPS + "fps");
     }
 
@@ -432,7 +435,6 @@ public class RemoteService extends Service {
     private void handleSignalingLost(final int gen, String message, long delayMs) {
         closePeerConnection();
         controllerJoined = false;
-        releaseScreenLock();
         setStatus(message);
         signalHandler.postDelayed(() -> {
             if (gen == generation) connectSignaling(gen);
@@ -494,7 +496,6 @@ public class RemoteService extends Service {
                 break;
             case "controller-left":
                 controllerJoined = false;
-                releaseScreenLock();
                 closePeerConnection();
                 setStatus("控制端已断开，等待重新连接…");
                 break;
@@ -941,12 +942,7 @@ public class RemoteService extends Service {
     }
 
     private void wakeScreen() {
-        if (screenLock == null) return;
-        try {
-            if (screenLock.isHeld()) screenLock.release();
-            screenLock.acquire(15000);
-        } catch (Exception ignored) {
-        }
+        acquireScreenLock();
     }
 
     private void createChannel() {

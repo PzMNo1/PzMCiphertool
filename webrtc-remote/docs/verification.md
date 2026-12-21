@@ -72,11 +72,23 @@ page_errors: []
 ## 4. Android APK
 
 - 构建：Gradle 8.7 + AGP 8.5.2 + compileSdk/targetSdk 34 + minSdk 26 + JDK 17；依赖 `io.github.webrtc-sdk:android:125.6422.07`（`libjingle_peerconnection_so.so` arm64-v8a）与 `okhttp:4.12.0`。
-- 产物：`dist/remote-phone.apk`（12,613,595 字节，sha256 `76fd7f132c4594c67ad4b446696426612e919d2cec529e450e53414f52100036`），已部署到 `/srv/wxbot/workspace/webrtc-remote/apk/remote-phone.apk`。
+- 产物：初版 v1.0.0 为 `dist/remote-phone.apk`（12,613,595 字节，sha256 `76fd7f132c4594c67ad4b446696426612e919d2cec529e450e53414f52100036`）；当前线上为 v1.0.1（见 4.1 节，sha256 `637864b9…`），已部署到 `/srv/wxbot/workspace/webrtc-remote/apk/remote-phone.apk`。
 - 签名：`apksigner verify` 通过（v2/v3，证书 `CN=Paomian Remote, O=Personal, C=CN`，SHA-256 `3c9b3f82…251e4e`），`zipalign -p 4` 对齐。
 - 清单检查（`aapt2 dump badging`）：包名 `com.paomian.webrtc.remote`，versionName 1.0.0，label「手机远控」，launchable `MainActivity`，native-code `arm64-v8a`；权限 INTERNET / ACCESS_NETWORK_STATE / WAKE_LOCK / POST_NOTIFICATIONS / FOREGROUND_SERVICE / FOREGROUND_SERVICE_MEDIA_PROJECTION；`RemoteService` 声明 `foregroundServiceType="mediaProjection"`；`ControlAccessibilityService` 带 `BIND_ACCESSIBILITY_SERVICE` 与 `canPerformGestures` 配置。
 - 内置配置校验：`classes.dex` 中存在 `https://www.paomian233.com/remote/` 与线上访问码。
 - 编译错误修复记录：`RtpParameters.encodings` 为 final 字段（不可重新赋值），改为 `encodings.add(...)` 后 `assembleRelease` 成功（41 tasks）。
+
+## 4.1 真机实测与 v1.0.1（2026-12-22 01:20–01:25 HKT）
+
+用户在自己的 Redmi K60 Ultra（型号 23078RKD5C，1220×2712，HyperOS）上安装并启动手机端 App 后，从服务器侧用 Chromium 打开线上控制端 `https://www.paomian233.com/remote/#key=<token>` 实测：
+
+- 信令：App 以 `role=phone` 连上 `wss://www.paomian233.com/remote/ws`，`/api/status` 返回 `phoneOnline=true`、`device={name:"23078RKD5C · Xiaomi 23078RKD5C", w:1220, h:2712}`。
+- 媒体：控制端 `#videoWrap.live` 成功出现，`videoWidth×videoHeight=610×1356`（约 1440 长边缩放后的输出），编码 VP8，静止画面 2 fps / 0.02–0.05 Mbps，有操作时约 10 fps / 0.55–0.89 Mbps；`getStats()` 判定 `直连 P2P`，RTT 45–117 ms（个别采样 150/252 ms）。画面内容为主屏、桌面、微信小窗与系统最近任务，实时更新。
+- 控制（DataChannel）：控制台点击「主页」→ 手机回到桌面；点击「返回」生效；在桌面用指针点按 0.502,0.688 打开「手机远控」图标成功 → 证明触摸坐标映射、DataChannel 与无障碍 `dispatchGesture`/`performGlobalAction` 在真机上工作。
+- 现象与修复：
+  1. 控制端断开后服务释放了 `SCREEN_BRIGHT_WAKE_LOCK`，手机按系统超时息屏并进入锁屏；再次接入时 `ACQUIRE_CAUSES_WAKEUP` 只唤醒到锁屏页，无法远程解锁。**v1.0.1** 改为开始远控期间持续持有屏幕常亮锁（仅「锁屏」按钮、停止服务或清理会话时释放；「唤醒」重新获取），避免自动锁屏。
+  2. 远控画面切到「手机远控」App 自身时，该窗口区域为纯黑（状态栏、HyperOS 侧边栏把手、桌面、微信、最近任务缩略图均正常显示）；用户同时反馈在 App 内无法截屏。该 App 代码与清单中没有任何 `FLAG_SECURE`（已全文检索与反查 APK dex/manifest），疑似 HyperOS 对正在共享屏幕的 App 自身窗口做了截屏保护。**v1.0.1** 在 `MainActivity.onCreate` 显式 `clearFlags(FLAG_SECURE)`，并新增「复制状态与运行日志」按钮（把状态 + 最近 30 行日志复制到剪贴板，便于用户在无法截屏时发回日志）；真正原因仍待用户确认 App 界面本身是否可见。
+- v1.0.1 产物：versionCode 2 / versionName 1.0.1，12,617,691 字节，sha256 `637864b96be4a16079d6f804182fa02e3c97e04a1ae46349595952dec39425c9`，已部署到运行目录与 `/remote/app.apk`（同签名证书 `3c9b3f82…251e4e`）。
 
 ## 5. 未验证 / 限制
 

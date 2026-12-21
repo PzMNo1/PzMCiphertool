@@ -131,6 +131,14 @@
             android:layout_marginTop="8dp"
             android:text="停止远控" />
 
+        <Button
+            android:id="@+id/btnCopyLog"
+            style="@style/Btn"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="复制状态与运行日志（可粘贴到微信发送）" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -145,7 +153,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:lineSpacingExtra="5dp"
-            android:text="1. 首次使用点「开启无障碍服务」，在系统列表里找到「手机远控」并打开（用于点击/滑动/输入）。\n2. 确认服务器地址与访问码（已按你的服务端预填好）。\n3. 点「开始远控」，在系统弹窗中允许屏幕捕获。\n4. 保持 App 运行；状态显示「远控已连接」后，用浏览器打开控制端页面即可操作。\n5. HyperOS / 小米：建议在电池设置里给本 App「无限制」并允许自启动；锁屏时画面会变黑，可在控制端点「唤醒」。"
+            android:text="1. 首次使用点「开启无障碍服务」，在系统列表里找到「手机远控」并打开（用于点击/滑动/输入）。\n2. 确认服务器地址与访问码（已按你的服务端预填好）。\n3. 点「开始远控」，在系统弹窗中允许屏幕捕获。\n4. 保持 App 运行；状态显示「远控已连接」后，在另一台设备的浏览器打开控制端页面即可看到画面并操作（本 App 只是发送端，不显示远程画面）。\n5. 开始远控期间屏幕会保持常亮；点控制端「锁屏」会释放常亮，点「唤醒」可重新点亮。\n6. HyperOS / 小米：建议在电池设置里给本 App「无限制」并允许自启动；如果系统拦截截屏，可点「复制状态与运行日志」粘贴发送。"
             android:textColor="@color/muted"
             android:textSize="13sp" />
 

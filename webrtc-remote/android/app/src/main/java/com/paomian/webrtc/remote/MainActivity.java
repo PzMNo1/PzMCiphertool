@@ -2,6 +2,8 @@ package com.paomian.webrtc.remote;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -12,6 +14,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
+import android.view.WindowManager;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -40,6 +43,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Never block screenshots of our own screen if a ROM/theme sets it.
+        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
         setContentView(R.layout.activity_main);
         etServer = findViewById(R.id.etServer);
         etToken = findViewById(R.id.etToken);
@@ -67,6 +72,7 @@ public class MainActivity extends Activity {
             stopService(new Intent(this, RemoteService.class));
             toast("已请求停止远控");
         });
+        findViewById(R.id.btnCopyLog).setOnClickListener(v -> copyLog());
         refreshStatus();
     }
 
@@ -165,26 +171,45 @@ public class MainActivity extends Activity {
         return false;
     }
 
-    private void refreshStatus() {
+    private String statusReport() {
         boolean a11y = ControlAccessibilityService.get() != null || isAccessibilityEnabled();
         String state = RemoteService.getStatus();
-        String text = "状态：" + state
+        return "状态：" + state
                 + "\n无障碍服务：" + (a11y ? "已开启（可点击 / 滑动 / 输入）" : "未开启（只能看画面，不能操作）")
                 + "\n当前时间：" + new java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault()).format(new java.util.Date());
-        tvStatus.setText(text);
+    }
 
+    private String logReport() {
         List<String> lines = RemoteService.getLogLines();
+        StringBuilder sb = new StringBuilder();
         if (lines.isEmpty()) {
-            tvLog.setText("（暂无）");
+            sb.append("（暂无）");
         } else {
-            StringBuilder sb = new StringBuilder();
-            int start = Math.max(0, lines.size() - 12);
+            int start = Math.max(0, lines.size() - 30);
             for (int i = start; i < lines.size(); i++) {
                 if (sb.length() > 0) sb.append('\n');
                 sb.append(lines.get(i));
             }
-            tvLog.setText(sb);
         }
+        return sb.toString();
+    }
+
+    private void copyLog() {
+        String text = statusReport() + "\n--- 日志 ---\n" + logReport();
+        try {
+            ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+            if (cm != null) {
+                cm.setPrimaryClip(ClipData.newPlainText("remote-log", text));
+                toast("状态和日志已复制，可直接粘贴到微信发送");
+            }
+        } catch (Exception e) {
+            toast("复制失败：" + e.getMessage());
+        }
+    }
+
+    private void refreshStatus() {
+        tvStatus.setText(statusReport());
+        tvLog.setText(logReport());
     }
 
     private void toast(String msg) {
