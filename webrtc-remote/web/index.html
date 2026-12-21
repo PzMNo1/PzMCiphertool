@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+  <meta name="theme-color" content="#070c17">
+  <meta name="referrer" content="no-referrer">
+  <title>手机远控 · WebRTC 直连</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span class="brand-name">手机远控</span>
+    </div>
+    <div class="pills">
+      <span id="netPill" class="pill muted">未连接</span>
+      <span id="latPill" class="pill muted">-- ms</span>
+    </div>
+    <button id="btnFullscreen" class="icon-btn hidden" type="button" title="全屏" aria-label="全屏">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M4 9V4h5v2H6v3H4zm11-5h5v5h-2V6h-3V4zM4 15h2v3h3v2H4v-5zm14 3v-3h2v5h-5v-2h3z"/></svg>
+    </button>
+    <button id="btnSettings" class="icon-btn" type="button" title="连接详情与设置" aria-label="连接详情与设置">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.9 7.9 0 0 0 0-2l2-1.6-2-3.4-2.4 1a8 8 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a8 8 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.9 7.9 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a8 8 0 0 0 1.7 1l.4 2.5h4l.4-2.5a8 8 0 0 0 1.7-1l2.4 1 2-3.4-2-1.6zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>
+    </button>
+  </header>
+
+  <main id="stage">
+    <div id="videoWrap">
+      <video id="video" playsinline muted autoplay></video>
+      <div id="touchLayer" aria-label="手机画面，可触摸操作"></div>
+
+      <div id="placeholder" class="placeholder">
+        <div class="ph-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="42" height="42"><path fill="currentColor" d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm0 3v13h10V5H7zm4 14.5h2v1h-2v-1z"/></svg>
+        </div>
+        <h1 id="phTitle">正在连接…</h1>
+        <p id="phText" class="ph-text">正在连接信令服务器</p>
+        <ol id="phSteps" class="ph-steps hidden">
+          <li>在手机上安装并打开「手机远控」App</li>
+          <li>授予屏幕共享与无障碍权限，点「开始远控」</li>
+          <li>手机连接成功后，这里会自动出现画面</li>
+        </ol>
+        <div class="ph-actions">
+          <a id="phApk" class="btn primary hidden" href="#" download>下载手机端 App</a>
+          <button id="phRetry" class="btn ghost hidden" type="button">重新接管</button>
+        </div>
+      </div>
+
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </div>
+  </main>
+
+  <footer id="controls">
+    <div class="key-grid" role="group" aria-label="手机按键">
+      <button class="key-btn" type="button" data-key="back">返回</button>
+      <button class="key-btn" type="button" data-key="home">主页</button>
+      <button class="key-btn" type="button" data-key="recents">多任务</button>
+      <button class="key-btn" type="button" data-key="notifications">通知</button>
+      <button class="key-btn" type="button" data-key="wake">唤醒</button>
+      <button class="key-btn" type="button" data-key="lock">锁屏</button>
+    </div>
+    <form id="textForm" class="text-bar" autocomplete="off">
+      <input id="textInput" type="text" inputmode="text" enterkeyhint="send" placeholder="输入文字发送到手机…" aria-label="输入文字发送到手机">
+      <button id="btnSend" class="btn primary" type="submit">发送</button>
+    </form>
+  </footer>
+
+  <div id="sheetBackdrop" class="backdrop hidden"></div>
+  <aside id="sheet" class="sheet hidden" aria-label="连接详情与设置">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h2>连接详情</h2>
+      <button id="btnCloseSheet" class="icon-btn" type="button" aria-label="关闭">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4 17.6 5 12 10.6z"/></svg>
+      </button>
+    </div>
+    <dl class="kv">
+      <dt>线路</dt><dd id="setNet">--</dd>
+      <dt>延迟 (RTT)</dt><dd id="setRtt">--</dd>
+      <dt>分辨率</dt><dd id="setRes">--</dd>
+      <dt>帧率</dt><dd id="setFps">--</dd>
+      <dt>码率</dt><dd id="setBitrate">--</dd>
+      <dt>丢包</dt><dd id="setLoss">--</dd>
+      <dt>编码</dt><dd id="setCodec">--</dd>
+      <dt>手机</dt><dd id="setDevice">--</dd>
+      <dt>服务器</dt><dd id="setServer" class="mono">--</dd>
+      <dt>访问码</dt><dd id="setToken" class="mono">--</dd>
+    </dl>
+    <div class="sheet-actions">
+      <a id="setApk" class="btn primary" href="#" download>下载手机端 App</a>
+      <button id="btnReconnect" class="btn ghost" type="button">重新连接</button>
+      <button id="btnChangeToken" class="btn ghost" type="button">更换访问码</button>
+      <button id="btnForget" class="btn danger" type="button">断开并清除访问码</button>
+    </div>
+    <p class="sheet-note">
+      画面与操控优先走手机与当前设备之间的 WebRTC 直连（P2P）；只有直连失败时才经自建 TURN 中转。
+      访问码只保存在本机浏览器中。
+    </p>
+  </aside>
+
+  <div id="authGate" class="gate hidden">
+    <form id="authForm" class="gate-card" autocomplete="off">
+      <div class="gate-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="36" height="36"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3H9zm3 4a1.5 1.5 0 0 1 1 2.6V18h-2v-1.4A1.5 1.5 0 0 1 12 14z"/></svg>
+      </div>
+      <h1>手机远控</h1>
+      <p>输入访问码以连接你的手机。访问码由服务端配置，首次输入后会保存在本机。</p>
+      <input id="authToken" type="password" placeholder="访问码" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="访问码">
+      <button id="authSubmit" class="btn primary wide" type="submit">连接</button>
+      <p id="authError" class="gate-error" role="alert"></p>
+    </form>
+  </div>
+</div>
+<script src="app.js?v=1"></script>
+</body>
+</html>

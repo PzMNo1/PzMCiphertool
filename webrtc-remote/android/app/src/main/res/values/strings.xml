@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">手机远控</string>
+    <string name="accessibility_label">手机远控 · 输入注入</string>
+    <string name="accessibility_desc">用于把电脑或浏览器控制端发来的点击、滑动、按键与文字输入注入到手机屏幕。只有在你主动开启并在 App 中开始远控时才会使用。</string>
+    <string name="server_hint">服务器地址（如 https://www.paomian233.com/remote/）</string>
+    <string name="token_hint">访问码</string>
+    <string name="device_hint">设备名称</string>
+</resources>
