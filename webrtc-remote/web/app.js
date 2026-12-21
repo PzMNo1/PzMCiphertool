@@ -60,6 +60,8 @@
     phoneOnline: false,
     device: null,
     view: '',
+    watch: false,
+    watchTimer: null,
     recoverTimer: null,
     recoverCount: 0,
     statsTimer: null,
@@ -106,22 +108,26 @@
     }
   }
 
-  function takeHashToken() {
+  function takeHashParams() {
     const hash = location.hash || '';
+    const out = { token: '', watch: false };
     const m = hash.match(/(?:^#|&)(?:k|key|token)=([^&]+)/);
-    if (!m) return '';
-    let token = '';
-    try {
-      token = decodeURIComponent(m[1]);
-    } catch (e) {
-      token = m[1];
+    if (m) {
+      try {
+        out.token = decodeURIComponent(m[1]);
+      } catch (e) {
+        out.token = m[1];
+      }
     }
-    try {
-      history.replaceState(null, '', location.pathname + location.search);
-    } catch (e) {
-      /* ignore */
+    out.watch = /(?:^#|&)watch=1(?:&|$)/.test(hash);
+    if (hash) {
+      try {
+        history.replaceState(null, '', location.pathname + location.search);
+      } catch (e) {
+        /* ignore */
+      }
     }
-    return token;
+    return out;
   }
 
   function basePath() {
@@ -208,11 +214,14 @@
         setPills('未连接', 'bad', '-- ms', 'muted');
         break;
       case 'replaced':
-        el.phTitle.textContent = '已在其他页面接管';
-        el.phText.textContent = '当前访问码正在另一个页面使用控制端，本页面已停止连接。';
+        el.phTitle.textContent = state.watch ? '等待其他控制端释放' : '已在其他页面接管';
+        el.phText.textContent = state.watch
+          ? '监控模式：另一个页面正在使用控制端；等它关闭后会自动恢复连接。'
+          : '当前访问码正在另一个页面使用控制端，本页面已停止连接。';
         el.phRetry.textContent = '重新接管';
         el.phRetry.classList.remove('hidden');
         setPills('已断开', 'muted', '-- ms', 'muted');
+        startWatchPoll();
         break;
       case 'waiting-phone':
         el.phTitle.textContent = '等待手机端连接';
@@ -312,8 +321,34 @@
     return sendWs({ type: 'signal', data });
   }
 
+  function stopWatchPoll() {
+    if (state.watchTimer) clearInterval(state.watchTimer);
+    state.watchTimer = null;
+  }
+
+  // Watch mode (server-side monitor page): when another controller takes over,
+  // yield to it and automatically retake the connection once it closes.
+  function startWatchPoll() {
+    if (!state.watch || !state.token) return;
+    stopWatchPoll();
+    state.watchTimer = setInterval(() => {
+      if (state.view !== 'replaced' || state.ws) return;
+      fetch(basePath() + 'api/status?k=' + encodeURIComponent(state.token), { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (d && d.ok && !d.controllerOnline && state.view === 'replaced' && !state.ws) {
+            stopWatchPoll();
+            state.wsRetry = 0;
+            connect();
+          }
+        })
+        .catch(() => {});
+    }, 5000);
+  }
+
   function connect() {
     clearTimeout(state.wsTimer);
+    stopWatchPoll();
     state.manualClose = false;
     closePc();
     setView('connecting');
@@ -1006,9 +1041,10 @@
 
   function init() {
     bindUi();
-    const hashToken = takeHashToken();
-    if (hashToken) saveToken(hashToken);
-    state.token = hashToken || loadToken();
+    const hp = takeHashParams();
+    if (hp.watch) state.watch = true;
+    if (hp.token) saveToken(hp.token);
+    state.token = hp.token || loadToken();
     updateApkLinks();
     el.setServer.textContent = wsUrl();
     if (!state.token) {

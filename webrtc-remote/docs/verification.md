@@ -90,6 +90,16 @@ page_errors: []
   2. 远控画面切到「手机远控」App 自身时，该窗口区域为纯黑（状态栏、HyperOS 侧边栏把手、桌面、微信、最近任务缩略图均正常显示）；用户同时反馈在 App 内无法截屏。该 App 代码与清单中没有任何 `FLAG_SECURE`（已全文检索与反查 APK dex/manifest），疑似 HyperOS 对正在共享屏幕的 App 自身窗口做了截屏保护。**v1.0.1** 在 `MainActivity.onCreate` 显式 `clearFlags(FLAG_SECURE)`，并新增「复制状态与运行日志」按钮（把状态 + 最近 30 行日志复制到剪贴板，便于用户在无法截屏时发回日志）；真正原因仍待用户确认 App 界面本身是否可见。
 - v1.0.1 产物：versionCode 2 / versionName 1.0.1，12,617,691 字节，sha256 `637864b96be4a16079d6f804182fa02e3c97e04a1ae46349595952dec39425c9`，已部署到运行目录与 `/remote/app.apk`（同签名证书 `3c9b3f82…251e4e`）。
 
+## 4.2 用户反馈确认与常驻控制端（2026-12-22 01:31–01:34 HKT）
+
+- 用户确认：v1.0.1 安装后 **App 本身显示正常**；此前截屏失败时系统提示「该页面不允许屏幕截图」——即 HyperOS 在远控/共享屏幕期间对 App 窗口的截屏保护（非 App 代码设置；v1.0.1 已显式 `clearFlags(FLAG_SECURE)` 仍如此，停止远控即可恢复截屏）。远控画面中该 App 窗口为黑屏与此同源，其他 App/桌面/系统 UI 正常。
+- 用户反馈：此前每次连接后手机都会跳到桌面（测试脚本在每次观测开始时点了「主页」键验证按键注入）——已停止该做法，不再主动按任何按键；并解释「控制端已断开」来自测试脚本连几秒即关闭控制端，而非手机断线。
+- v1.0.1 常亮修复验证：控制端断开后等待 40 秒再次观测，手机仍停留在原界面（未息屏/未锁屏），`直连 P2P`、610×1356 视频正常。
+- 新增**常驻控制端（watch 模式）**：
+  - `web/app.js` 支持 `#key=<token>&watch=1`：被其他控制端接管时显示「等待其他控制端释放」，每 5 秒查询 `/api/status`，在 `controllerOnline=false` 时自动重新接管，从而对真实用户让位并在其关闭后恢复常驻连接。
+  - 服务端新增 systemd `webrtc-remote-watch.service`（User=wxbot，headless Chromium `chrome-headless-shell` + 远程调试端口 127.0.0.1:9333，`watch-profile` 用户数据目录）；`scripts/watch-controller.sh` 启动页面，`scripts/watch-cdp.mjs` 可在不断开连接的前提下通过 CDP 截图（`shot`）或读取页面状态（`eval`）。
+  - 实测：服务 active；`/api/status` 显示 `phoneOnline=true, controllerOnline=true`；通过 CDP 读取控制端页面 `live=true, net="直连 P2P", lat="45 ms"` 且 `video.currentTime` 持续推进；手机端状态持续「远控已连接」，不再出现反复的「控制端已断开」。
+
 ## 5. 未验证 / 限制
 
 - **安卓 App 未在真机或模拟器运行**：本机无 `/dev/kvm`（无法加速模拟器），没有 ADB/网络可达设备（旧 phone-bridge 手机离线）。以下路径只经过编译期检查与静态核对，需首次装到手机上确认：`MediaProjection` 授权与前台服务类型、`ScreenCapturerAndroid` 采集、硬件 H.264 编码与浏览器解码、`AccessibilityService.dispatchGesture` / `performGlobalAction` / 文字注入、HyperOS 后台保活。

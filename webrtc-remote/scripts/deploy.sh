@@ -13,6 +13,9 @@ NODE_BIN="${NODE_BIN:-/srv/wxbot/sa-home/runtime/tools/node-v24.22.3-linux-x64/b
 mkdir -p "$DEPLOY_DIR/web" "$DEPLOY_DIR/apk"
 cp "$REPO_DIR/server/server.js" "$DEPLOY_DIR/server.js"
 cp "$REPO_DIR/server/package.json" "$DEPLOY_DIR/package.json"
+cp "$REPO_DIR/scripts/watch-controller.sh" "$DEPLOY_DIR/watch-controller.sh"
+cp "$REPO_DIR/scripts/watch-cdp.mjs" "$DEPLOY_DIR/watch-cdp.mjs"
+chmod +x "$DEPLOY_DIR/watch-controller.sh" "$DEPLOY_DIR/watch-cdp.mjs"
 
 if [ ! -d "$DEPLOY_DIR/node_modules/ws" ]; then
   (cd "$DEPLOY_DIR" && npm install --omit=dev --cache "${TMPDIR:-/tmp}/npmcache" --no-audit --no-fund)

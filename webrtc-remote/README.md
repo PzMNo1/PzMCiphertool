@@ -46,7 +46,7 @@
 | 项 | 位置 |
 |---|---|
 | 运行目录 | `/srv/wxbot/workspace/webrtc-remote/`（`server.js`、`web/`、`apk/remote-phone.apk`、`config.json` 600） |
-| systemd | `webrtc-remote.service`（User=wxbot，`127.0.0.1:8100`，开机自启） |
+| systemd | `webrtc-remote.service`（User=wxbot，`127.0.0.1:8100`，开机自启）；`webrtc-remote-watch.service`（常驻控制端：headless Chromium 打开 `#key=<token>&watch=1`，被真实用户接管时让位、关闭后 5 秒内自动接回；CDP 127.0.0.1:9333） |
 | nginx | `/etc/nginx/sites-enabled/ciphertool` 中 `location ^~ /remote/` → `http://127.0.0.1:8100/`（含 WebSocket Upgrade；经 SafeLine 反代实测 `wss://www.paomian233.com/remote/ws` 可用） |
 | coturn | `coturn.service`，`/etc/turnserver.conf`（UDP/TCP 3478、`use-auth-secret` + REST 临时凭据、realm `paomian233.com`、`external-ip=152.32.170.93/10.7.169.20`、中继端口 49160–49260） |
 | 签名 | `/srv/wxbot/workspace/webrtc-remote/signing/`（keystore + properties，600，不在仓库） |
@@ -88,7 +88,7 @@ sh scripts/root-setup.sh
 ## 已知限制
 
 - 真机实测（v1.0.0 → v1.0.1，详见 `docs/verification.md` 4.1 节）：用户 Redmi K60 Ultra 上已验证信令、MediaProjection 上行、真实 WebRTC P2P 直连（45–117 ms）与「主页/返回/点击」注入。v1.0.1 修复了断开控制端后手机会自动息屏锁屏的问题（远控期间保持常亮），并新增「复制状态与运行日志」按钮；v1.0.1 的这两项修复待用户覆盖安装后确认。
-- **App 自身窗口在远控画面中为黑屏 / App 内无法截屏**：代码与清单未设置 `FLAG_SECURE`，疑似 HyperOS 对正在共享屏幕的 App 窗口做了保护；v1.0.1 已显式清除 `FLAG_SECURE` 并提供日志复制，尚未确认根因。其他 App、桌面、微信等画面与截屏不受影响。
+- **App 自身窗口在远控画面中为黑屏 / 远控期间系统提示「该页面不允许屏幕截图」**：用户已确认 App 界面本身显示正常；这是 HyperOS 在远控/共享屏幕期间对窗口的截屏保护（代码与清单未设置 `FLAG_SECURE`，v1.0.1 显式清除后现象不变），停止远控即可正常截屏；需要画面证据时可用常驻控制端的 `scripts/watch-cdp.mjs shot` 直接抓图。
 - **TURN 兜底暂不可用**：云安全组未放行 UDP 端口（见上）；在放行前若两端都是对称 NAT（打洞失败）会连不上，页面会一直提示重连。
 - **控制端 App 未做**：本 PR 按「先做网页，再做 App」完成网页控制端 + 手机端 App；后续控制端 App 复用同一 WSS 信令与 `control` DataChannel 指令即可。
 - **横竖屏/锁屏**：远控期间建议固定手机方向（坐标按当前屏幕尺寸映射）；锁屏后画面变黑，需要先点「唤醒」再滑动解锁；部分安全键盘/支付页面会禁止截图或无障碍注入。
