@@ -80,6 +80,7 @@ timeout 20 adb shell pm list packages | grep com.pzmn.paomiantool
 adb shell settings put global window_animation_scale 1 || true
 adb shell settings put global transition_animation_scale 1 || true
 adb shell settings put global animator_duration_scale 1 || true
+echo "animator_duration_scale=$(adb shell settings get global animator_duration_scale || true)"
 
 # Cold-start evidence: the splash page should stay on screen until the first
 # page load finishes. Record 24s (first loads can take >10s) and grab a shot

@@ -6,7 +6,6 @@ import android.animation.AnimatorListenerAdapter;
 import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.animation.PropertyValuesHolder;
-import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -224,17 +223,20 @@ public class MainActivity extends Activity {
                 PropertyValuesHolder.ofFloat(View.SCALE_Y, SPLASH_REST_SCALE, shrunk));
         shrink.setDuration(SPLASH_SHRINK_MS);
         shrink.setInterpolator(new DecelerateInterpolator(1.8f));
-        // 在对数尺度上做加速插值：视觉上的放大速度会持续加快，而不是线性放大显得匀速。
-        ValueAnimator zoom = ValueAnimator.ofFloat(0f, 1f);
+        // 用 ObjectAnimator 驱动标准属性动画（保证首帧渲染），插值函数在视觉的对数尺度上
+        // 做加速：q = 当前视觉比例，等价于 scale = shrunk * (26/shrunk)^(t^2.2)，放大越来越快。
+        ObjectAnimator zoom = ObjectAnimator.ofPropertyValuesHolder(
+                splashLogo,
+                PropertyValuesHolder.ofFloat(View.SCALE_X, shrunk, SPLASH_ZOOM_DEEP_SCALE),
+                PropertyValuesHolder.ofFloat(View.SCALE_Y, shrunk, SPLASH_ZOOM_DEEP_SCALE),
+                PropertyValuesHolder.ofFloat(View.TRANSLATION_Y, 0f,
+                        SPLASH_GROOVE_OFFSET_Y * (SPLASH_ZOOM_DEEP_SCALE - shrunk)));
         zoom.setDuration(SPLASH_ZOOM_MS);
         zoom.setStartDelay(SPLASH_ZOOM_DELAY_MS);
-        zoom.setInterpolator(new AccelerateInterpolator(2.2f));
-        zoom.addUpdateListener(animation -> {
-            float fraction = (float) animation.getAnimatedValue();
-            float scale = shrunk * (float) Math.pow(SPLASH_ZOOM_DEEP_SCALE / shrunk, fraction);
-            splashLogo.setScaleX(scale);
-            splashLogo.setScaleY(scale);
-            splashLogo.setTranslationY(SPLASH_GROOVE_OFFSET_Y * (scale - shrunk));
+        zoom.setInterpolator(input -> {
+            float accel = (float) Math.pow(input, 2.2f);
+            float scale = shrunk * (float) Math.pow(SPLASH_ZOOM_DEEP_SCALE / shrunk, accel);
+            return (scale - shrunk) / (SPLASH_ZOOM_DEEP_SCALE - shrunk);
         });
         AnimatorSet set = new AnimatorSet();
         set.playSequentially(shrink, zoom);
