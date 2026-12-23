@@ -1,9 +1,12 @@
 package com.pzmn.paomiantool;
 
 import android.Manifest;
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
 import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.animation.PropertyValuesHolder;
+import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -21,7 +24,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.os.Message;
-import android.os.SystemClock;
 import android.provider.MediaStore;
 import android.util.Base64;
 import android.view.View;
@@ -84,13 +86,13 @@ public class MainActivity extends Activity {
     private static final long SPLASH_SHRINK_MS = 130L;
     private static final long SPLASH_ZOOM_MS = 600L;
     private static final long SPLASH_ZOOM_DELAY_MS = 20L;
-    private static final long SPLASH_INTRO_TOTAL_MS = SPLASH_SHRINK_MS + SPLASH_ZOOM_DELAY_MS + SPLASH_ZOOM_MS;
     private static final float SPLASH_REST_SCALE = 0.695f;
     private static final float SPLASH_SHRINK_SCALE = 0.86f;
     private static final float SPLASH_ZOOM_DEEP_SCALE = 26f;
-    // 凹槽中心在视图中比中心偏上 56 源像素 × 2.5 密度缩放 = 140px；缩放同时下移，镜头始终对准凹槽。
+    // 凹槽中心在视图中比中心偏上 56 源像素 × 2.5 密度缩放 = 140px；缩放同时下移，镜头对准凹槽。
     private static final float SPLASH_GROOVE_OFFSET_Y = 140f;
-    private static final long SPLASH_FADE_MS = 240L;
+    private static final long SPLASH_FADE_MS = 140L;
+    private static final long SPLASH_WEBVIEW_FADE_MS = 180L;
 
     // 注入网页：DOM/资源加载完、再等两帧后，通过 JS bridge 通知原生可以进入。
     private static final String PAGE_READY_JS =
@@ -115,7 +117,6 @@ public class MainActivity extends Activity {
     private boolean pageRevealed;
     private Runnable launchTimeout;
     private AnimatorSet splashIntroAnimator;
-    private long splashIntroEndsAt;
     private boolean splashIntroStarted;
 
     private View customView;
@@ -181,7 +182,6 @@ public class MainActivity extends Activity {
     /** 冷启动/重试时露出静态 M 等网页就绪；页面就绪时再播放缩小→加速放大动画。 */
     private void startSplashHold() {
         pageRevealed = false;
-        splashIntroEndsAt = 0L;
         splashIntroStarted = false;
         showSplashStage();
         if (webView != null) {
@@ -209,7 +209,6 @@ public class MainActivity extends Activity {
             splashLogo.setScaleY(SPLASH_REST_SCALE);
             splashLogo.setTranslationY(0f);
         }
-        splashIntroEndsAt = 0L;
     }
 
     /** 进入页面前：微缩后一次连续加速钻过凹槽、直接进入暗青内部，然后淡入页面。 */
@@ -225,26 +224,36 @@ public class MainActivity extends Activity {
                 PropertyValuesHolder.ofFloat(View.SCALE_Y, SPLASH_REST_SCALE, shrunk));
         shrink.setDuration(SPLASH_SHRINK_MS);
         shrink.setInterpolator(new DecelerateInterpolator(1.8f));
-        ObjectAnimator zoom = grooveZoom(shrunk, SPLASH_ZOOM_DEEP_SCALE,
-                0f, SPLASH_GROOVE_OFFSET_Y * SPLASH_ZOOM_DEEP_SCALE);
+        // 在对数尺度上做加速插值：视觉上的放大速度会持续加快，而不是线性放大显得匀速。
+        ValueAnimator zoom = ValueAnimator.ofFloat(0f, 1f);
         zoom.setDuration(SPLASH_ZOOM_MS);
         zoom.setStartDelay(SPLASH_ZOOM_DELAY_MS);
-        zoom.setInterpolator(new AccelerateInterpolator(2.4f));
+        zoom.setInterpolator(new AccelerateInterpolator(2.2f));
+        zoom.addUpdateListener(animation -> {
+            float fraction = (float) animation.getAnimatedValue();
+            float scale = shrunk * (float) Math.pow(SPLASH_ZOOM_DEEP_SCALE / shrunk, fraction);
+            splashLogo.setScaleX(scale);
+            splashLogo.setScaleY(scale);
+            splashLogo.setTranslationY(SPLASH_GROOVE_OFFSET_Y * (scale - shrunk));
+        });
         AnimatorSet set = new AnimatorSet();
         set.playSequentially(shrink, zoom);
+        set.addListener(new AnimatorListenerAdapter() {
+            private boolean cancelled;
+            @Override
+            public void onAnimationCancel(Animator animation) {
+                cancelled = true;
+            }
+            @Override
+            public void onAnimationEnd(Animator animation) {
+                if (!cancelled) {
+                    splashIntroAnimator = null;
+                    showPage();
+                }
+            }
+        });
         splashIntroAnimator = set;
-        splashIntroEndsAt = SystemClock.uptimeMillis() + SPLASH_INTRO_TOTAL_MS;
         set.start();
-    }
-
-    /** 放大同时把镜头从中心移向比中心高 140px 的凹槽中心，让 V 形槽始终对准镜头。 */
-    private ObjectAnimator grooveZoom(float fromScale, float toScale,
-                                      float fromTranslationY, float toTranslationY) {
-        return ObjectAnimator.ofPropertyValuesHolder(
-                splashLogo,
-                PropertyValuesHolder.ofFloat(View.SCALE_X, fromScale, toScale),
-                PropertyValuesHolder.ofFloat(View.SCALE_Y, fromScale, toScale),
-                PropertyValuesHolder.ofFloat(View.TRANSLATION_Y, fromTranslationY, toTranslationY));
     }
 
     private void hideSplashImmediately() {
@@ -252,7 +261,6 @@ public class MainActivity extends Activity {
             splashIntroAnimator.cancel();
             splashIntroAnimator = null;
         }
-        splashIntroEndsAt = 0L;
         if (splashStage != null) {
             splashStage.animate().cancel();
             splashStage.setAlpha(1f);
@@ -260,7 +268,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** 网页首屏出现时先播 M 入场动画，动画结束后再淡掉 M、淡入 WebView。 */
+    /** 网页首屏出现时先播 M 入场动画；动画结束监听会立刻调用 showPage()。 */
     private void revealPage() {
         if (pageRevealed) return;
         if (errorPanel != null && errorPanel.getVisibility() == View.VISIBLE) {
@@ -271,14 +279,23 @@ public class MainActivity extends Activity {
                 && splashLogo != null && !splashIntroStarted) {
             splashIntroStarted = true;
             startSplashIntro();
+            return;
         }
-        long remain = splashIntroEndsAt - SystemClock.uptimeMillis();
-        if (remain > 0 && splashStage != null && splashStage.getVisibility() == View.VISIBLE) {
-            rootLayout.postDelayed(this::revealPage, remain + 16);
+        if (splashStage != null && splashStage.getVisibility() == View.VISIBLE) {
+            // 动画还没走完；结束监听会直接接 showPage()，不额外等待。
+            return;
+        }
+        showPage();
+    }
+
+    /** 动画一结束立即淡掉 M、淡入 WebView，不再多停几帧。 */
+    private void showPage() {
+        if (pageRevealed) return;
+        if (errorPanel != null && errorPanel.getVisibility() == View.VISIBLE) {
+            hideSplashImmediately();
             return;
         }
         pageRevealed = true;
-        splashIntroEndsAt = 0L;
         if (launchTimeout != null) rootLayout.removeCallbacks(launchTimeout);
         if (progressBar != null) progressBar.setVisibility(View.GONE);
         if (splashIntroAnimator != null) {
@@ -301,7 +318,7 @@ public class MainActivity extends Activity {
         if (webView == null) return;
         webView.setAlpha(0f);
         webView.setVisibility(View.VISIBLE);
-        webView.animate().alpha(1f).setDuration(260).start();
+        webView.animate().alpha(1f).setDuration(SPLASH_WEBVIEW_FADE_MS).start();
     }
 
     /** 启动画面第一帧画完后再创建 WebView，缩短冷启动黑屏时间。 */
