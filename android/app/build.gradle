@@ -10,11 +10,11 @@ android {
         applicationId "com.pzmn.paomiantool"
         minSdk 24
         targetSdk 34
-        versionCode 6
-        versionName "1.0.5"
+        versionCode 7
+        versionName "1.0.6"
 
         buildConfigField "String", "START_URL", '"https://www.paomian233.com/"'
-        buildConfigField "String", "APP_USER_AGENT_SUFFIX", '"PzMToolApp/1.0.5"'
+        buildConfigField "String", "APP_USER_AGENT_SUFFIX", '"PzMToolApp/1.0.6"'
     }
 
     buildFeatures {

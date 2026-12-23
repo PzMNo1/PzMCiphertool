@@ -79,14 +79,21 @@ public class MainActivity extends Activity {
     // 网页 load 完后再等两帧 + 这点时间，确保首屏真的画出来再淡入。
     private static final long PAGE_READY_GRACE_MS = 250L;
 
-    // 冷启动 M 动画：先微微缩小，再加速放大到“贴脸”；整个入场约 0.57s。
+    // 冷启动 M 动画：先微微缩小，再对准 M 中间 V 形凹槽加速钻进去：
+    // 先让凹槽＋两侧发光白边占屏（mid），再继续深入直到整屏都是凹槽的暗青渐变。
     private static final long SPLASH_SHRINK_MS = 130L;
-    private static final long SPLASH_ZOOM_MS = 420L;
+    private static final long SPLASH_ZOOM_MID_MS = 400L;
+    private static final long SPLASH_GROOVE_HOLD_MS = 80L;
+    private static final long SPLASH_ZOOM_DEEP_MS = 260L;
     private static final long SPLASH_ZOOM_DELAY_MS = 20L;
-    private static final long SPLASH_INTRO_TOTAL_MS = SPLASH_SHRINK_MS + SPLASH_ZOOM_DELAY_MS + SPLASH_ZOOM_MS;
+    private static final long SPLASH_INTRO_TOTAL_MS = SPLASH_SHRINK_MS + SPLASH_ZOOM_DELAY_MS
+            + SPLASH_ZOOM_MID_MS + SPLASH_GROOVE_HOLD_MS + SPLASH_ZOOM_DEEP_MS;
     private static final float SPLASH_REST_SCALE = 0.695f;
     private static final float SPLASH_SHRINK_SCALE = 0.86f;
-    private static final float SPLASH_ZOOM_SCALE = 8.5f;
+    private static final float SPLASH_ZOOM_MID_SCALE = 10f;
+    private static final float SPLASH_ZOOM_DEEP_SCALE = 26f;
+    // 凹槽中心在视图中比中心偏上 56 源像素 × 2.5 密度缩放 = 140px；缩放同时下移，镜头始终对准凹槽。
+    private static final float SPLASH_GROOVE_OFFSET_Y = 140f;
     private static final long SPLASH_FADE_MS = 240L;
 
     // 注入网页：DOM/资源加载完、再等两帧后，通过 JS bridge 通知原生可以进入。
@@ -204,34 +211,50 @@ public class MainActivity extends Activity {
         if (splashLogo != null) {
             splashLogo.setScaleX(SPLASH_REST_SCALE);
             splashLogo.setScaleY(SPLASH_REST_SCALE);
+            splashLogo.setTranslationY(0f);
         }
         splashIntroEndsAt = 0L;
     }
 
-    /** 进入页面前：从系统启动页同尺寸 0.695 再微缩到 0.86×，随后加速放大到 8.5 贴脸，再淡入页面。 */
+    /** 进入页面前：微缩→加速钻入凹槽→凹槽近景停留→再钻入暗青内部，最后淡入页面。 */
     private void startSplashIntro() {
         if (splashLogo == null || splashStage == null) return;
         float shrunk = SPLASH_REST_SCALE * SPLASH_SHRINK_SCALE;
         splashLogo.setScaleX(SPLASH_REST_SCALE);
         splashLogo.setScaleY(SPLASH_REST_SCALE);
+        splashLogo.setTranslationY(0f);
         ObjectAnimator shrink = ObjectAnimator.ofPropertyValuesHolder(
                 splashLogo,
                 PropertyValuesHolder.ofFloat(View.SCALE_X, SPLASH_REST_SCALE, shrunk),
                 PropertyValuesHolder.ofFloat(View.SCALE_Y, SPLASH_REST_SCALE, shrunk));
         shrink.setDuration(SPLASH_SHRINK_MS);
         shrink.setInterpolator(new DecelerateInterpolator(1.8f));
-        ObjectAnimator zoom = ObjectAnimator.ofPropertyValuesHolder(
-                splashLogo,
-                PropertyValuesHolder.ofFloat(View.SCALE_X, shrunk, SPLASH_ZOOM_SCALE),
-                PropertyValuesHolder.ofFloat(View.SCALE_Y, shrunk, SPLASH_ZOOM_SCALE));
-        zoom.setDuration(SPLASH_ZOOM_MS);
-        zoom.setStartDelay(SPLASH_ZOOM_DELAY_MS);
-        zoom.setInterpolator(new AccelerateInterpolator(2.6f));
+        ObjectAnimator zoomMid = grooveZoom(shrunk, SPLASH_ZOOM_MID_SCALE,
+                0f, SPLASH_GROOVE_OFFSET_Y * SPLASH_ZOOM_MID_SCALE);
+        zoomMid.setDuration(SPLASH_ZOOM_MID_MS);
+        zoomMid.setStartDelay(SPLASH_ZOOM_DELAY_MS);
+        zoomMid.setInterpolator(new AccelerateInterpolator(2.2f));
+        ObjectAnimator zoomDeep = grooveZoom(SPLASH_ZOOM_MID_SCALE, SPLASH_ZOOM_DEEP_SCALE,
+                SPLASH_GROOVE_OFFSET_Y * SPLASH_ZOOM_MID_SCALE,
+                SPLASH_GROOVE_OFFSET_Y * SPLASH_ZOOM_DEEP_SCALE);
+        zoomDeep.setDuration(SPLASH_ZOOM_DEEP_MS);
+        zoomDeep.setStartDelay(SPLASH_GROOVE_HOLD_MS);
+        zoomDeep.setInterpolator(new AccelerateInterpolator(1.8f));
         AnimatorSet set = new AnimatorSet();
-        set.playSequentially(shrink, zoom);
+        set.playSequentially(shrink, zoomMid, zoomDeep);
         splashIntroAnimator = set;
         splashIntroEndsAt = SystemClock.uptimeMillis() + SPLASH_INTRO_TOTAL_MS;
         set.start();
+    }
+
+    /** 放大同时把镜头从中心移向比中心高 140px 的凹槽中心，让 V 形槽始终对准镜头。 */
+    private ObjectAnimator grooveZoom(float fromScale, float toScale,
+                                      float fromTranslationY, float toTranslationY) {
+        return ObjectAnimator.ofPropertyValuesHolder(
+                splashLogo,
+                PropertyValuesHolder.ofFloat(View.SCALE_X, fromScale, toScale),
+                PropertyValuesHolder.ofFloat(View.SCALE_Y, fromScale, toScale),
+                PropertyValuesHolder.ofFloat(View.TRANSLATION_Y, fromTranslationY, toTranslationY));
     }
 
     private void hideSplashImmediately() {
