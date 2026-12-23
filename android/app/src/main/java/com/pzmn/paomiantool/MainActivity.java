@@ -112,7 +112,7 @@ public class MainActivity extends Activity {
     private Runnable launchTimeout;
     private AnimatorSet splashIntroAnimator;
     private long splashIntroEndsAt;
-    private boolean splashIntroWaitingForSystem;
+    private boolean splashIntroStarted;
 
     private View customView;
     private WebChromeClient.CustomViewCallback customViewCallback;
@@ -130,17 +130,9 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         // 系统启动页只负责把第一帧交给 Activity 里的 splash_stage：
         // 进入应用后由同一张发光 M 播放“先微缩、再加速放大贴脸”的入场动画。
-        splashIntroWaitingForSystem = true;
         SplashScreen splashScreen = SplashScreen.installSplashScreen(this);
         splashScreen.setKeepOnScreenCondition(() -> false);
-        splashScreen.setOnExitAnimationListener(provider -> {
-            provider.remove();
-            splashIntroWaitingForSystem = false;
-            if (!pageRevealed && splashStage != null
-                    && splashStage.getVisibility() == View.VISIBLE && splashIntroEndsAt == 0L) {
-                startSplashIntro();
-            }
-        });
+        splashScreen.setOnExitAnimationListener(provider -> provider.remove());
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
@@ -182,12 +174,12 @@ public class MainActivity extends Activity {
         });
     }
 
-    /** 冷启动/重试时露出 M，并播放缩小→加速放大动画，同时开始兜底计时。 */
+    /** 冷启动/重试时露出静态 M 等网页就绪；页面就绪时再播放缩小→加速放大动画。 */
     private void startSplashHold() {
         pageRevealed = false;
         splashIntroEndsAt = 0L;
+        splashIntroStarted = false;
         showSplashStage();
-        if (!splashIntroWaitingForSystem) startSplashIntro();
         if (webView != null) {
             webView.animate().cancel();
             webView.setAlpha(0f);
@@ -215,7 +207,7 @@ public class MainActivity extends Activity {
         splashIntroEndsAt = 0L;
     }
 
-    /** 先 1.0→0.86 微缩，再加速 0.86→5.8 放大到贴脸；结束前页面就算就绪也会等动画走完。 */
+    /** 进入页面前：先 1.0→0.86 微缩，再加速 0.86→5.8 放大到贴脸，随后淡入页面。 */
     private void startSplashIntro() {
         if (splashLogo == null || splashStage == null) return;
         splashLogo.setScaleX(1f);
@@ -253,12 +245,17 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** 网页准备好了：等入场动画结束后淡掉 M，淡入 WebView。 */
+    /** 网页首屏出现时先播 M 入场动画，动画结束后再淡掉 M、淡入 WebView。 */
     private void revealPage() {
         if (pageRevealed) return;
         if (errorPanel != null && errorPanel.getVisibility() == View.VISIBLE) {
             hideSplashImmediately();
             return;
+        }
+        if (splashStage != null && splashStage.getVisibility() == View.VISIBLE
+                && splashLogo != null && !splashIntroStarted) {
+            splashIntroStarted = true;
+            startSplashIntro();
         }
         long remain = splashIntroEndsAt - SystemClock.uptimeMillis();
         if (remain > 0 && splashStage != null && splashStage.getVisibility() == View.VISIBLE) {
