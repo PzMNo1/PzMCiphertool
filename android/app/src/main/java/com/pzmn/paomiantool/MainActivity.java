@@ -80,18 +80,18 @@ public class MainActivity extends Activity {
     // 网页 load 完后再等两帧 + 这点时间，确保首屏真的画出来再淡入。
     private static final long PAGE_READY_GRACE_MS = 250L;
 
-    // 冷启动 M 动画：先微微缩小，再一路加速对准 M 中间 V 形凹槽钻进去，
+    // 冷启动 M 动画：先微微缩小，再弹射起步并持续加速对准 M 中间 V 形凹槽钻进更深处，
     // 中途不减速、不停顿；最后整屏都是凹槽的暗青渐变。
-    private static final long SPLASH_SHRINK_MS = 100L;
-    private static final long SPLASH_ZOOM_MS = 420L;
-    private static final long SPLASH_ZOOM_DELAY_MS = 10L;
+    private static final long SPLASH_SHRINK_MS = 80L;
+    private static final long SPLASH_ZOOM_MS = 280L;
+    private static final long SPLASH_ZOOM_DELAY_MS = 0L;
     private static final float SPLASH_REST_SCALE = 0.695f;
     private static final float SPLASH_SHRINK_SCALE = 0.86f;
-    private static final float SPLASH_ZOOM_DEEP_SCALE = 26f;
+    private static final float SPLASH_ZOOM_DEEP_SCALE = 44f;
     // 凹槽中心在视图中比中心偏上 56 源像素 × 2.5 密度缩放 = 140px；缩放同时下移，镜头对准凹槽。
     private static final float SPLASH_GROOVE_OFFSET_Y = 140f;
-    private static final long SPLASH_FADE_MS = 140L;
-    private static final long SPLASH_WEBVIEW_FADE_MS = 180L;
+    private static final long SPLASH_FADE_MS = 120L;
+    private static final long SPLASH_WEBVIEW_FADE_MS = 150L;
 
     // 注入网页：DOM/资源加载完、再等两帧后，通过 JS bridge 通知原生可以进入。
     private static final String PAGE_READY_JS =
@@ -223,8 +223,8 @@ public class MainActivity extends Activity {
                 PropertyValuesHolder.ofFloat(View.SCALE_Y, SPLASH_REST_SCALE, shrunk));
         shrink.setDuration(SPLASH_SHRINK_MS);
         shrink.setInterpolator(new DecelerateInterpolator(1.8f));
-        // 弹射起步：视觉对数尺度上先快速加速起步（前 25%），之后保持高速匀速冲到暗青内部。
-        // 速度曲线 v(t)=t/0.25 (t<0.25)，之后恒为 1；无末尾减速。
+        // 弹射起步 + 全程继续加速：视觉对数进度 a(t)=0.45t+0.35t²+0.20t³，
+        // 起步速度不为零（弹射），之后速度持续增大（无匀速尾巴、无末尾减速）。
         ObjectAnimator zoom = ObjectAnimator.ofPropertyValuesHolder(
                 splashLogo,
                 PropertyValuesHolder.ofFloat(View.SCALE_X, shrunk, SPLASH_ZOOM_DEEP_SCALE),
@@ -234,9 +234,8 @@ public class MainActivity extends Activity {
         zoom.setDuration(SPLASH_ZOOM_MS);
         zoom.setStartDelay(SPLASH_ZOOM_DELAY_MS);
         zoom.setInterpolator(input -> {
-            final float t0 = 0.25f;
-            float area = input <= t0 ? (input * input) / (2f * t0) : (input - t0 / 2f);
-            float logProgress = area / (1f - t0 / 2f);
+            float t = input;
+            float logProgress = 0.45f * t + 0.35f * t * t + 0.20f * t * t * t;
             float scale = shrunk * (float) Math.pow(SPLASH_ZOOM_DEEP_SCALE / shrunk, logProgress);
             return (scale - shrunk) / (SPLASH_ZOOM_DEEP_SCALE - shrunk);
         });
