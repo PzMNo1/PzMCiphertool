@@ -80,11 +80,10 @@ public class MainActivity extends Activity {
     // 网页 load 完后再等两帧 + 这点时间，确保首屏真的画出来再淡入。
     private static final long PAGE_READY_GRACE_MS = 250L;
 
-    // 冷启动 M 动画：先微微缩小，再弹射起步并持续加速对准 M 中间 V 形凹槽钻进更深处，
-    // 中途不减速、不停顿；最后整屏都是凹槽的暗青渐变。
-    private static final long SPLASH_SHRINK_MS = 80L;
+    // 冷启动 M 动画：先连续缩小 150ms（让“先缩小再放大”看得清），紧接着弹射起步并持续加速
+    // 对准 M 中间 V 形凹槽钻进更深处，中途不减速、不停顿；最后整屏都是凹槽的暗青渐变。
+    private static final long SPLASH_SHRINK_MS = 150L;
     private static final long SPLASH_ZOOM_MS = 280L;
-    private static final long SPLASH_ZOOM_DELAY_MS = 0L;
     private static final float SPLASH_REST_SCALE = 0.695f;
     private static final float SPLASH_SHRINK_SCALE = 0.86f;
     private static final float SPLASH_ZOOM_DEEP_SCALE = 44f;
@@ -232,7 +231,6 @@ public class MainActivity extends Activity {
                 PropertyValuesHolder.ofFloat(View.TRANSLATION_Y, 0f,
                         SPLASH_GROOVE_OFFSET_Y * (SPLASH_ZOOM_DEEP_SCALE - shrunk)));
         zoom.setDuration(SPLASH_ZOOM_MS);
-        zoom.setStartDelay(SPLASH_ZOOM_DELAY_MS);
         zoom.setInterpolator(input -> {
             float t = input;
             float logProgress = 0.45f * t + 0.35f * t * t + 0.20f * t * t * t;
