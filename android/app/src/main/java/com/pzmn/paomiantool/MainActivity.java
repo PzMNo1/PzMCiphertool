@@ -84,6 +84,7 @@ public class MainActivity extends Activity {
     private static final long SPLASH_ZOOM_MS = 420L;
     private static final long SPLASH_ZOOM_DELAY_MS = 20L;
     private static final long SPLASH_INTRO_TOTAL_MS = SPLASH_SHRINK_MS + SPLASH_ZOOM_DELAY_MS + SPLASH_ZOOM_MS;
+    private static final float SPLASH_REST_SCALE = 0.695f;
     private static final float SPLASH_SHRINK_SCALE = 0.86f;
     private static final float SPLASH_ZOOM_SCALE = 8.5f;
     private static final long SPLASH_FADE_MS = 240L;
@@ -201,27 +202,28 @@ public class MainActivity extends Activity {
             splashStage.setVisibility(View.VISIBLE);
         }
         if (splashLogo != null) {
-            splashLogo.setScaleX(1f);
-            splashLogo.setScaleY(1f);
+            splashLogo.setScaleX(SPLASH_REST_SCALE);
+            splashLogo.setScaleY(SPLASH_REST_SCALE);
         }
         splashIntroEndsAt = 0L;
     }
 
-    /** 进入页面前：先 1.0→0.86 微缩，再加速 0.86→8.5 放大到贴脸，随后淡入页面。 */
+    /** 进入页面前：从系统启动页同尺寸 0.695 再微缩到 0.86×，随后加速放大到 8.5 贴脸，再淡入页面。 */
     private void startSplashIntro() {
         if (splashLogo == null || splashStage == null) return;
-        splashLogo.setScaleX(1f);
-        splashLogo.setScaleY(1f);
+        float shrunk = SPLASH_REST_SCALE * SPLASH_SHRINK_SCALE;
+        splashLogo.setScaleX(SPLASH_REST_SCALE);
+        splashLogo.setScaleY(SPLASH_REST_SCALE);
         ObjectAnimator shrink = ObjectAnimator.ofPropertyValuesHolder(
                 splashLogo,
-                PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, SPLASH_SHRINK_SCALE),
-                PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, SPLASH_SHRINK_SCALE));
+                PropertyValuesHolder.ofFloat(View.SCALE_X, SPLASH_REST_SCALE, shrunk),
+                PropertyValuesHolder.ofFloat(View.SCALE_Y, SPLASH_REST_SCALE, shrunk));
         shrink.setDuration(SPLASH_SHRINK_MS);
         shrink.setInterpolator(new DecelerateInterpolator(1.8f));
         ObjectAnimator zoom = ObjectAnimator.ofPropertyValuesHolder(
                 splashLogo,
-                PropertyValuesHolder.ofFloat(View.SCALE_X, SPLASH_SHRINK_SCALE, SPLASH_ZOOM_SCALE),
-                PropertyValuesHolder.ofFloat(View.SCALE_Y, SPLASH_SHRINK_SCALE, SPLASH_ZOOM_SCALE));
+                PropertyValuesHolder.ofFloat(View.SCALE_X, shrunk, SPLASH_ZOOM_SCALE),
+                PropertyValuesHolder.ofFloat(View.SCALE_Y, shrunk, SPLASH_ZOOM_SCALE));
         zoom.setDuration(SPLASH_ZOOM_MS);
         zoom.setStartDelay(SPLASH_ZOOM_DELAY_MS);
         zoom.setInterpolator(new AccelerateInterpolator(2.6f));

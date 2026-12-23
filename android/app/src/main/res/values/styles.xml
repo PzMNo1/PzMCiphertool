@@ -13,9 +13,9 @@
          随即交给 Activity 里的 splash_stage 播放微缩→加速放大动画。 -->
     <style name="StartingTheme" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/app_background</item>
-        <!-- 用大一号的 splash_icon 让系统启动页的 M 与 Activity 里 splash_logo
-             的 M 视觉尺寸一致，避免启动最开始先闪一个更小的 m。 -->
-        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
+        <!-- Android 12 起系统启动页图标有圆形遮罩，放大 M 会被裁成圆徽章；
+             保持 fit 版，App 内 splash_logo 的静态尺寸与它对齐（0.695×），不跳尺寸。 -->
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon_fit</item>
         <item name="postSplashScreenTheme">@style/AppTheme</item>
     </style>
 </resources>
