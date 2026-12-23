@@ -82,9 +82,9 @@ public class MainActivity extends Activity {
 
     // 冷启动 M 动画：先微微缩小，再一路加速对准 M 中间 V 形凹槽钻进去，
     // 中途不减速、不停顿；最后整屏都是凹槽的暗青渐变。
-    private static final long SPLASH_SHRINK_MS = 130L;
-    private static final long SPLASH_ZOOM_MS = 600L;
-    private static final long SPLASH_ZOOM_DELAY_MS = 20L;
+    private static final long SPLASH_SHRINK_MS = 100L;
+    private static final long SPLASH_ZOOM_MS = 420L;
+    private static final long SPLASH_ZOOM_DELAY_MS = 10L;
     private static final float SPLASH_REST_SCALE = 0.695f;
     private static final float SPLASH_SHRINK_SCALE = 0.86f;
     private static final float SPLASH_ZOOM_DEEP_SCALE = 26f;
@@ -223,8 +223,8 @@ public class MainActivity extends Activity {
                 PropertyValuesHolder.ofFloat(View.SCALE_Y, SPLASH_REST_SCALE, shrunk));
         shrink.setDuration(SPLASH_SHRINK_MS);
         shrink.setInterpolator(new DecelerateInterpolator(1.8f));
-        // 用 ObjectAnimator 驱动标准属性动画（保证首帧渲染），插值函数在视觉的对数尺度上
-        // 做加速：q = 当前视觉比例，等价于 scale = shrunk * (26/shrunk)^(t^2.2)，放大越来越快。
+        // 弹射起步：视觉对数尺度上先快速加速起步（前 25%），之后保持高速匀速冲到暗青内部。
+        // 速度曲线 v(t)=t/0.25 (t<0.25)，之后恒为 1；无末尾减速。
         ObjectAnimator zoom = ObjectAnimator.ofPropertyValuesHolder(
                 splashLogo,
                 PropertyValuesHolder.ofFloat(View.SCALE_X, shrunk, SPLASH_ZOOM_DEEP_SCALE),
@@ -234,8 +234,10 @@ public class MainActivity extends Activity {
         zoom.setDuration(SPLASH_ZOOM_MS);
         zoom.setStartDelay(SPLASH_ZOOM_DELAY_MS);
         zoom.setInterpolator(input -> {
-            float accel = (float) Math.pow(input, 2.2f);
-            float scale = shrunk * (float) Math.pow(SPLASH_ZOOM_DEEP_SCALE / shrunk, accel);
+            final float t0 = 0.25f;
+            float area = input <= t0 ? (input * input) / (2f * t0) : (input - t0 / 2f);
+            float logProgress = area / (1f - t0 / 2f);
+            float scale = shrunk * (float) Math.pow(SPLASH_ZOOM_DEEP_SCALE / shrunk, logProgress);
             return (scale - shrunk) / (SPLASH_ZOOM_DEEP_SCALE - shrunk);
         });
         AnimatorSet set = new AnimatorSet();
