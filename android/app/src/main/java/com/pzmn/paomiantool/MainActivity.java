@@ -1,6 +1,9 @@
 package com.pzmn.paomiantool;
 
 import android.Manifest;
+import android.animation.AnimatorSet;
+import android.animation.ObjectAnimator;
+import android.animation.PropertyValuesHolder;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -18,11 +21,14 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.os.Message;
+import android.os.SystemClock;
 import android.provider.MediaStore;
 import android.util.Base64;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
+import android.view.animation.AccelerateInterpolator;
+import android.view.animation.DecelerateInterpolator;
 import android.webkit.CookieManager;
 import android.webkit.DownloadListener;
 import android.webkit.JavascriptInterface;
@@ -38,6 +44,7 @@ import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.Toast;
 
@@ -72,6 +79,15 @@ public class MainActivity extends Activity {
     // 网页 load 完后再等两帧 + 这点时间，确保首屏真的画出来再淡入。
     private static final long PAGE_READY_GRACE_MS = 250L;
 
+    // 冷启动 M 动画：先微微缩小，再加速放大到“贴脸”；整个入场约 0.57s。
+    private static final long SPLASH_SHRINK_MS = 130L;
+    private static final long SPLASH_ZOOM_MS = 420L;
+    private static final long SPLASH_ZOOM_DELAY_MS = 20L;
+    private static final long SPLASH_INTRO_TOTAL_MS = SPLASH_SHRINK_MS + SPLASH_ZOOM_DELAY_MS + SPLASH_ZOOM_MS;
+    private static final float SPLASH_SHRINK_SCALE = 0.86f;
+    private static final float SPLASH_ZOOM_SCALE = 5.8f;
+    private static final long SPLASH_FADE_MS = 240L;
+
     // 注入网页：DOM/资源加载完、再等两帧后，通过 JS bridge 通知原生可以进入。
     private static final String PAGE_READY_JS =
         "(function(){var done=false;"
@@ -84,7 +100,8 @@ public class MainActivity extends Activity {
     private WebView webView;
     private ProgressBar progressBar;
     private View errorPanel;
-    private View splashGuard;
+    private View splashStage;
+    private ImageView splashLogo;
     private FrameLayout rootLayout;
 
     private ValueCallback<Uri[]> filePathCallback;
@@ -93,6 +110,9 @@ public class MainActivity extends Activity {
     private String lastFailedUrl;
     private boolean pageRevealed;
     private Runnable launchTimeout;
+    private AnimatorSet splashIntroAnimator;
+    private long splashIntroEndsAt;
+    private boolean splashIntroWaitingForSystem;
 
     private View customView;
     private WebChromeClient.CustomViewCallback customViewCallback;
@@ -108,22 +128,27 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        // 系统启动页/兼容启动页保持到网页就绪（pageRevealed=true），
-        // 退出时淡出到同一个 windowBackground M，避免中间闪黑。
+        // 系统启动页只负责把第一帧交给 Activity 里的 splash_stage：
+        // 进入应用后由同一张发光 M 播放“先微缩、再加速放大贴脸”的入场动画。
+        splashIntroWaitingForSystem = true;
         SplashScreen splashScreen = SplashScreen.installSplashScreen(this);
-        splashScreen.setKeepOnScreenCondition(() -> !pageRevealed);
-        splashScreen.setOnExitAnimationListener(provider -> provider.getView().animate()
-                .alpha(0f)
-                .setDuration(160)
-                .withEndAction(provider::remove)
-                .start());
+        splashScreen.setKeepOnScreenCondition(() -> false);
+        splashScreen.setOnExitAnimationListener(provider -> {
+            provider.remove();
+            splashIntroWaitingForSystem = false;
+            if (!pageRevealed && splashStage != null
+                    && splashStage.getVisibility() == View.VISIBLE && splashIntroEndsAt == 0L) {
+                startSplashIntro();
+            }
+        });
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
         rootLayout = findViewById(R.id.root);
         progressBar = findViewById(R.id.progress);
         errorPanel = findViewById(R.id.error_panel);
-        splashGuard = findViewById(R.id.splash_guard);
+        splashStage = findViewById(R.id.splash_stage);
+        splashLogo = findViewById(R.id.splash_logo);
 
         getWindow().setStatusBarColor(Color.parseColor("#0a0a12"));
         getWindow().setNavigationBarColor(Color.parseColor("#0a0a12"));
@@ -140,7 +165,7 @@ public class MainActivity extends Activity {
         if (savedInstanceState != null) {
             // 进程恢复：直接显示恢复后的页面，不再走冷启动 M。
             pageRevealed = true;
-            splashGuard.setVisibility(View.GONE);
+            hideSplashImmediately();
         } else {
             startSplashHold();
         }
@@ -157,10 +182,12 @@ public class MainActivity extends Activity {
         });
     }
 
-    /** 冷启动/重试时露出 M，并开始兜底计时。 */
+    /** 冷启动/重试时露出 M，并播放缩小→加速放大动画，同时开始兜底计时。 */
     private void startSplashHold() {
         pageRevealed = false;
-        if (splashGuard != null) splashGuard.setVisibility(View.VISIBLE);
+        splashIntroEndsAt = 0L;
+        showSplashStage();
+        if (!splashIntroWaitingForSystem) startSplashIntro();
         if (webView != null) {
             webView.animate().cancel();
             webView.setAlpha(0f);
@@ -171,21 +198,101 @@ public class MainActivity extends Activity {
         rootLayout.postDelayed(launchTimeout, LAUNCH_SPLASH_TIMEOUT_MS);
     }
 
-    /** 网页准备好了：撤掉 M，淡入 WebView。 */
-    private void revealPage() {
-        if (pageRevealed) return;
-        pageRevealed = true;
-        if (launchTimeout != null) rootLayout.removeCallbacks(launchTimeout);
-        if (progressBar != null) progressBar.setVisibility(View.GONE);
-        if (splashGuard != null) splashGuard.setVisibility(View.GONE);
-        if (webView == null) return;
-        if (errorPanel != null && errorPanel.getVisibility() == View.VISIBLE) return;
-        webView.setAlpha(0f);
-        webView.setVisibility(View.VISIBLE);
-        webView.animate().alpha(1f).setDuration(220).start();
+    private void showSplashStage() {
+        if (splashIntroAnimator != null) {
+            splashIntroAnimator.cancel();
+            splashIntroAnimator = null;
+        }
+        if (splashStage != null) {
+            splashStage.animate().cancel();
+            splashStage.setAlpha(1f);
+            splashStage.setVisibility(View.VISIBLE);
+        }
+        if (splashLogo != null) {
+            splashLogo.setScaleX(1f);
+            splashLogo.setScaleY(1f);
+        }
+        splashIntroEndsAt = 0L;
     }
 
-    /** 第一帧（全屏 M）画完后再创建 WebView，缩短冷启动黑屏时间。 */
+    /** 先 1.0→0.86 微缩，再加速 0.86→5.8 放大到贴脸；结束前页面就算就绪也会等动画走完。 */
+    private void startSplashIntro() {
+        if (splashLogo == null || splashStage == null) return;
+        splashLogo.setScaleX(1f);
+        splashLogo.setScaleY(1f);
+        ObjectAnimator shrink = ObjectAnimator.ofPropertyValuesHolder(
+                splashLogo,
+                PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, SPLASH_SHRINK_SCALE),
+                PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, SPLASH_SHRINK_SCALE));
+        shrink.setDuration(SPLASH_SHRINK_MS);
+        shrink.setInterpolator(new DecelerateInterpolator(1.8f));
+        ObjectAnimator zoom = ObjectAnimator.ofPropertyValuesHolder(
+                splashLogo,
+                PropertyValuesHolder.ofFloat(View.SCALE_X, SPLASH_SHRINK_SCALE, SPLASH_ZOOM_SCALE),
+                PropertyValuesHolder.ofFloat(View.SCALE_Y, SPLASH_SHRINK_SCALE, SPLASH_ZOOM_SCALE));
+        zoom.setDuration(SPLASH_ZOOM_MS);
+        zoom.setStartDelay(SPLASH_ZOOM_DELAY_MS);
+        zoom.setInterpolator(new AccelerateInterpolator(2.6f));
+        AnimatorSet set = new AnimatorSet();
+        set.playSequentially(shrink, zoom);
+        splashIntroAnimator = set;
+        splashIntroEndsAt = SystemClock.uptimeMillis() + SPLASH_INTRO_TOTAL_MS;
+        set.start();
+    }
+
+    private void hideSplashImmediately() {
+        if (splashIntroAnimator != null) {
+            splashIntroAnimator.cancel();
+            splashIntroAnimator = null;
+        }
+        splashIntroEndsAt = 0L;
+        if (splashStage != null) {
+            splashStage.animate().cancel();
+            splashStage.setAlpha(1f);
+            splashStage.setVisibility(View.GONE);
+        }
+    }
+
+    /** 网页准备好了：等入场动画结束后淡掉 M，淡入 WebView。 */
+    private void revealPage() {
+        if (pageRevealed) return;
+        if (errorPanel != null && errorPanel.getVisibility() == View.VISIBLE) {
+            hideSplashImmediately();
+            return;
+        }
+        long remain = splashIntroEndsAt - SystemClock.uptimeMillis();
+        if (remain > 0 && splashStage != null && splashStage.getVisibility() == View.VISIBLE) {
+            rootLayout.postDelayed(this::revealPage, remain + 16);
+            return;
+        }
+        pageRevealed = true;
+        splashIntroEndsAt = 0L;
+        if (launchTimeout != null) rootLayout.removeCallbacks(launchTimeout);
+        if (progressBar != null) progressBar.setVisibility(View.GONE);
+        if (splashIntroAnimator != null) {
+            splashIntroAnimator.cancel();
+            splashIntroAnimator = null;
+        }
+        if (splashStage != null) {
+            splashStage.animate().cancel();
+            splashStage.animate()
+                    .alpha(0f)
+                    .setDuration(SPLASH_FADE_MS)
+                    .withEndAction(() -> {
+                        if (pageRevealed) {
+                            splashStage.setAlpha(1f);
+                            splashStage.setVisibility(View.GONE);
+                        }
+                    })
+                    .start();
+        }
+        if (webView == null) return;
+        webView.setAlpha(0f);
+        webView.setVisibility(View.VISIBLE);
+        webView.animate().alpha(1f).setDuration(260).start();
+    }
+
+    /** 启动画面第一帧画完后再创建 WebView，缩短冷启动黑屏时间。 */
     private void initWebView(Bundle savedInstanceState) {
         if (isFinishing() || isDestroyed()) return;
         WebView created = new WebView(this);
@@ -292,7 +399,7 @@ public class MainActivity extends Activity {
                     // 加载失败：直接显示重试页，M 让位。
                     pageRevealed = true;
                     if (launchTimeout != null) rootLayout.removeCallbacks(launchTimeout);
-                    if (splashGuard != null) splashGuard.setVisibility(View.GONE);
+                    hideSplashImmediately();
                 }
             }
 

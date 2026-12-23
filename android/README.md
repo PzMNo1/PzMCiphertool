@@ -5,7 +5,7 @@
 ## 功能
 
 - 启动即打开线上站点，桌面图标名「M Agent」。
-- 启动页在系统启动页阶段直接显示完整发光 M（点开第一帧就是带光晕的 M），由 `androidx.core:core-splashscreen` 保持到网页 `onPageFinished` 且 DOM 画完、通过 JS bridge 通知原生后再淡出到同一个 `windowBackground` M，页面再淡入；加载失败则退出启动页显示原生重试页。
+- 启动即播放 M 的入场动画：先微微缩小（1.0→0.86），再加速放大到贴脸（0.86→5.8），随后等网页首屏就绪淡入页面；加载失败时退出启动页显示原生重试页。
 - 网页登录态、localStorage、Cookie 与浏览器一致（WebView 独立存储）。
 - 支持网页里的文件选择（相册/文件）、相机/麦克风权限申请、JavaScript 弹窗。
 - 支持下载：普通 http(s) 下载走系统 DownloadManager；生成图片/视频常见的 `blob:`、`data:` 下载会保存到「下载/PzMTool」。

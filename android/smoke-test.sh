@@ -75,6 +75,12 @@ fi
 timeout 60 adb install -r "$APK"
 timeout 20 adb shell pm list packages | grep com.pzmn.paomiantool
 
+# CI runs with Android animations disabled; re-enable the animator scale so the
+# M launch transition (slight shrink, then accelerating zoom) is captured.
+adb shell settings put global window_animation_scale 1 || true
+adb shell settings put global transition_animation_scale 1 || true
+adb shell settings put global animator_duration_scale 1 || true
+
 # Cold-start evidence: the splash page should stay on screen until the first
 # page load finishes. Record 24s (first loads can take >10s) and grab a shot
 # after the recording ends; screencap can be black while the splash is held.
