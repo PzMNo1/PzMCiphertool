@@ -29,7 +29,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.view.animation.AccelerateInterpolator;
-import android.view.animation.DecelerateInterpolator;
 import android.webkit.CookieManager;
 import android.webkit.DownloadListener;
 import android.webkit.JavascriptInterface;
@@ -80,9 +79,9 @@ public class MainActivity extends Activity {
     // 网页 load 完后再等两帧 + 这点时间，确保首屏真的画出来再淡入。
     private static final long PAGE_READY_GRACE_MS = 250L;
 
-    // 冷启动 M 动画：先连续缩小 150ms（让“先缩小再放大”看得清），紧接着弹射起步并持续加速
-    // 对准 M 中间 V 形凹槽钻进更深处，中途不减速、不停顿；最后整屏都是凹槽的暗青渐变。
-    private static final long SPLASH_SHRINK_MS = 150L;
+    // 冷启动 M 动画：先弹射缩小 300ms 并一路减速到 0.86×，紧接着再弹射起步并持续加速
+    // 对准 M 中间 V 形凹槽钻进更深处，放大中途不减速、不停顿；最后整屏都是凹槽的暗青渐变。
+    private static final long SPLASH_SHRINK_MS = 300L;
     private static final long SPLASH_ZOOM_MS = 280L;
     private static final float SPLASH_REST_SCALE = 0.695f;
     private static final float SPLASH_SHRINK_SCALE = 0.86f;
@@ -221,7 +220,12 @@ public class MainActivity extends Activity {
                 PropertyValuesHolder.ofFloat(View.SCALE_X, SPLASH_REST_SCALE, shrunk),
                 PropertyValuesHolder.ofFloat(View.SCALE_Y, SPLASH_REST_SCALE, shrunk));
         shrink.setDuration(SPLASH_SHRINK_MS);
-        shrink.setInterpolator(new DecelerateInterpolator(1.8f));
+        // 缩小也走“弹射起步 + 持续减速”：视觉进度 s(t)=1.8t-0.8t²（初速 1.8、末速 0.2），
+        // 起步快、随后一路减速，但末尾仍保留少量速度，避免看起来像停顿。
+        shrink.setInterpolator(input -> {
+            float t = input;
+            return 1.8f * t - 0.8f * t * t;
+        });
         // 弹射起步 + 全程继续加速：视觉对数进度 a(t)=0.45t+0.35t²+0.20t³，
         // 起步速度不为零（弹射），之后速度持续增大（无匀速尾巴、无末尾减速）。
         ObjectAnimator zoom = ObjectAnimator.ofPropertyValuesHolder(
