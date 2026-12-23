@@ -79,18 +79,14 @@ public class MainActivity extends Activity {
     // 网页 load 完后再等两帧 + 这点时间，确保首屏真的画出来再淡入。
     private static final long PAGE_READY_GRACE_MS = 250L;
 
-    // 冷启动 M 动画：先微微缩小，再对准 M 中间 V 形凹槽加速钻进去：
-    // 先让凹槽＋两侧发光白边占屏（mid），再继续深入直到整屏都是凹槽的暗青渐变。
+    // 冷启动 M 动画：先微微缩小，再一路加速对准 M 中间 V 形凹槽钻进去，
+    // 中途不减速、不停顿；最后整屏都是凹槽的暗青渐变。
     private static final long SPLASH_SHRINK_MS = 130L;
-    private static final long SPLASH_ZOOM_MID_MS = 400L;
-    private static final long SPLASH_GROOVE_HOLD_MS = 80L;
-    private static final long SPLASH_ZOOM_DEEP_MS = 260L;
+    private static final long SPLASH_ZOOM_MS = 600L;
     private static final long SPLASH_ZOOM_DELAY_MS = 20L;
-    private static final long SPLASH_INTRO_TOTAL_MS = SPLASH_SHRINK_MS + SPLASH_ZOOM_DELAY_MS
-            + SPLASH_ZOOM_MID_MS + SPLASH_GROOVE_HOLD_MS + SPLASH_ZOOM_DEEP_MS;
+    private static final long SPLASH_INTRO_TOTAL_MS = SPLASH_SHRINK_MS + SPLASH_ZOOM_DELAY_MS + SPLASH_ZOOM_MS;
     private static final float SPLASH_REST_SCALE = 0.695f;
     private static final float SPLASH_SHRINK_SCALE = 0.86f;
-    private static final float SPLASH_ZOOM_MID_SCALE = 10f;
     private static final float SPLASH_ZOOM_DEEP_SCALE = 26f;
     // 凹槽中心在视图中比中心偏上 56 源像素 × 2.5 密度缩放 = 140px；缩放同时下移，镜头始终对准凹槽。
     private static final float SPLASH_GROOVE_OFFSET_Y = 140f;
@@ -216,7 +212,7 @@ public class MainActivity extends Activity {
         splashIntroEndsAt = 0L;
     }
 
-    /** 进入页面前：微缩→加速钻入凹槽→凹槽近景停留→再钻入暗青内部，最后淡入页面。 */
+    /** 进入页面前：微缩后一次连续加速钻过凹槽、直接进入暗青内部，然后淡入页面。 */
     private void startSplashIntro() {
         if (splashLogo == null || splashStage == null) return;
         float shrunk = SPLASH_REST_SCALE * SPLASH_SHRINK_SCALE;
@@ -229,19 +225,13 @@ public class MainActivity extends Activity {
                 PropertyValuesHolder.ofFloat(View.SCALE_Y, SPLASH_REST_SCALE, shrunk));
         shrink.setDuration(SPLASH_SHRINK_MS);
         shrink.setInterpolator(new DecelerateInterpolator(1.8f));
-        ObjectAnimator zoomMid = grooveZoom(shrunk, SPLASH_ZOOM_MID_SCALE,
-                0f, SPLASH_GROOVE_OFFSET_Y * SPLASH_ZOOM_MID_SCALE);
-        zoomMid.setDuration(SPLASH_ZOOM_MID_MS);
-        zoomMid.setStartDelay(SPLASH_ZOOM_DELAY_MS);
-        zoomMid.setInterpolator(new AccelerateInterpolator(2.2f));
-        ObjectAnimator zoomDeep = grooveZoom(SPLASH_ZOOM_MID_SCALE, SPLASH_ZOOM_DEEP_SCALE,
-                SPLASH_GROOVE_OFFSET_Y * SPLASH_ZOOM_MID_SCALE,
-                SPLASH_GROOVE_OFFSET_Y * SPLASH_ZOOM_DEEP_SCALE);
-        zoomDeep.setDuration(SPLASH_ZOOM_DEEP_MS);
-        zoomDeep.setStartDelay(SPLASH_GROOVE_HOLD_MS);
-        zoomDeep.setInterpolator(new AccelerateInterpolator(1.8f));
+        ObjectAnimator zoom = grooveZoom(shrunk, SPLASH_ZOOM_DEEP_SCALE,
+                0f, SPLASH_GROOVE_OFFSET_Y * SPLASH_ZOOM_DEEP_SCALE);
+        zoom.setDuration(SPLASH_ZOOM_MS);
+        zoom.setStartDelay(SPLASH_ZOOM_DELAY_MS);
+        zoom.setInterpolator(new AccelerateInterpolator(2.4f));
         AnimatorSet set = new AnimatorSet();
-        set.playSequentially(shrink, zoomMid, zoomDeep);
+        set.playSequentially(shrink, zoom);
         splashIntroAnimator = set;
         splashIntroEndsAt = SystemClock.uptimeMillis() + SPLASH_INTRO_TOTAL_MS;
         set.start();
