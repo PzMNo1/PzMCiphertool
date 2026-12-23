@@ -85,7 +85,7 @@ public class MainActivity extends Activity {
     private static final long SPLASH_ZOOM_DELAY_MS = 20L;
     private static final long SPLASH_INTRO_TOTAL_MS = SPLASH_SHRINK_MS + SPLASH_ZOOM_DELAY_MS + SPLASH_ZOOM_MS;
     private static final float SPLASH_SHRINK_SCALE = 0.86f;
-    private static final float SPLASH_ZOOM_SCALE = 5.8f;
+    private static final float SPLASH_ZOOM_SCALE = 8.5f;
     private static final long SPLASH_FADE_MS = 240L;
 
     // 注入网页：DOM/资源加载完、再等两帧后，通过 JS bridge 通知原生可以进入。
@@ -207,7 +207,7 @@ public class MainActivity extends Activity {
         splashIntroEndsAt = 0L;
     }
 
-    /** 进入页面前：先 1.0→0.86 微缩，再加速 0.86→5.8 放大到贴脸，随后淡入页面。 */
+    /** 进入页面前：先 1.0→0.86 微缩，再加速 0.86→8.5 放大到贴脸，随后淡入页面。 */
     private void startSplashIntro() {
         if (splashLogo == null || splashStage == null) return;
         splashLogo.setScaleX(1f);
