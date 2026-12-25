@@ -5,6 +5,27 @@
 
 (function () {
     let agentRuntime = null;
+    // 用户在本轮历史同步开始后手动点开过会话：同步完成后不要再用 latest/newChat 覆盖他的选择。
+    let lastUserChatSelectionAt = 0;
+
+    const AGENT_VOICE_LONG_PRESS_MS = 550;
+    const agentVoiceInput = {
+        timer: null,
+        maxTimer: null,
+        client: null,
+        active: false,
+        starting: false,
+        stopping: false,
+        pointerId: null,
+        holdStartX: 0,
+        holdStartY: 0,
+        releaseRequested: false,
+        pendingAction: null,
+        hud: null,
+        initialText: '',
+        placeholder: '请输入你的问题...长按输入框可以语音转文字'
+    };
+
     // 默认客户端实例保留给兼容路径；每个并发运行会创建独立客户端。
     let client = null;
 
@@ -20,6 +41,17 @@
     const lastGeneratedImageByChat = new Map();
     let agentHistorySyncTimer = null;
     let agentHistorySyncPromise = null;
+    const AGENT_TEMPLATE_FILES = [
+        './model/agent/agent-template-nobel-chemistry.txt',
+        './model/agent/agent-template-esports-hotel.txt',
+        './model/agent/agent-template-stm32-shuttle.txt'
+    ];
+    const AGENT_TEMPLATE_ASSET_VERSION = '20261216-01';
+    let guestTemplates = [];
+    let guestTemplatesPromise = null;
+    let guestTemplatesLoaded = false;
+    let activeTemplateId = null;
+    let guestTemplateQuery = '';
 
     const MAX_ATTACHMENTS = 80;
     // 本地 checkpoint 恢复提示语：所有写入/比较都必须走这个常量，避免再有第二份字面量口径不一致。
@@ -28,7 +60,20 @@
     const MAX_TEXT_CHARS_PER_FILE = 12000;
     const MAX_TOTAL_TEXT_CHARS = 60000;
     const MAX_IMAGE_ATTACHMENTS = 8;
-    const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+    const MAX_INLINE_IMAGE_BYTES = 5 * 1024 * 1024;
+    const MAX_IMAGE_BYTES = 64 * 1024 * 1024;
+    // 作图模式参考图走本地压缩：上限低于后端 20MB data URL 限制，也避免大图走 Files API 慢上传。
+    const IMAGE_REFERENCE_MAX_SIDE = 2048;
+    const IMAGE_REFERENCE_MAX_CHARS = 4 * 1024 * 1024;
+    // 消息气泡里的图片缩略预览只持久化轻量 JPEG data URL，点开后再加载原图。
+    const IMAGE_PREVIEW_MAX_SIDE = 960;
+    const IMAGE_PREVIEW_MAX_CHARS = 260 * 1024;
+    const MAX_DOCUMENT_BYTES = 96 * 1024 * 1024;
+    const IMAGE_UPLOAD_EXTENSIONS = new Set(['jpg', 'jpeg', 'png', 'gif', 'webp']);
+    const DOCUMENT_TEXT_RECOGNITION_EXTENSIONS = new Set(['pdf', 'doc', 'docx', 'ppt', 'pptx', 'bmp', 'tiff', 'tif']);
+    const DOCUMENT_USER_DATA_EXTENSIONS = new Set(['xlsx', 'xls', 'epub', 'mobi']);
+    const OCR_EXTENSIONS = new Set(['pdf', 'doc', 'docx', 'ppt', 'pptx', 'png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'tiff', 'tif']);
+    const OCR_REQUEST_RE = /(?:\bocr\b|识别.{0,8}(?:文字|文本|字)|提取.{0,8}(?:文字|文本|字)|文字识别|图.{0,4}(?:转|变).{0,4}文字)/i;
     const SKIPPED_ATTACHMENT_DIRS = new Set(['.git', 'node_modules', 'target', 'dist', 'build', '.idea', '.vscode', '__pycache__']);
     const SKIPPED_ATTACHMENT_FILES = new Set(['.env', '.env.local', '.env.production', 'agentmaster.local.js', 'llm.txt']);
     const SKIPPED_ATTACHMENT_EXTENSIONS = new Set(['pem', 'key', 'p12', 'pfx']);
@@ -74,9 +119,115 @@
     }
 
     function getAttachmentKind(file) {
-        if ((file.type || '').startsWith('image/')) return 'image';
+        const ext = getFileExtension(file);
+        if (IMAGE_UPLOAD_EXTENSIONS.has(ext)) return 'image';
+        if (DOCUMENT_TEXT_RECOGNITION_EXTENSIONS.has(ext) || DOCUMENT_USER_DATA_EXTENSIONS.has(ext)) return 'document';
         if (isTextAttachment(file)) return 'text';
         return 'binary';
+    }
+
+    function resolveBackendBase() {
+        try {
+            const override = window.CIPHERTOOL_API_BASE || localStorage.getItem('CIPHERTOOL_API_BASE') || '';
+            if (/^https?:\/\//i.test(override)) {
+                return override.replace(/\/+$/, '');
+            }
+        } catch (error) {
+            // Fall through to the local default.
+        }
+        return 'http://127.0.0.1:8080';
+    }
+
+    function buildBackendHeaders(extra = {}) {
+        const headers = { Accept: 'application/json', ...extra };
+        try {
+            const auth = window.CipherAuth;
+            if (auth && typeof auth.getAuthHeaders === 'function') {
+                Object.assign(headers, auth.getAuthHeaders());
+            }
+        } catch (error) {
+            // Ignore auth header failures and fall back to anonymous request.
+        }
+        return headers;
+    }
+
+    async function parseBackendPayload(response) {
+        const raw = await response.text();
+        let payload = null;
+        try { payload = raw ? JSON.parse(raw) : null; } catch (error) { /* non-JSON */ }
+        if (!response.ok) {
+            throw new Error(payload?.message || payload?.error || raw || `HTTP ${response.status}`);
+        }
+        if (payload && payload.success === false) {
+            throw new Error(payload.message || payload.error || '请求失败');
+        }
+        let data = payload && Object.prototype.hasOwnProperty.call(payload, 'data') ? payload.data : payload;
+        if (typeof data === 'string') {
+            try { data = JSON.parse(data); } catch (error) { /* keep string */ }
+        }
+        if (data && typeof data === 'object' && data.error) {
+            throw new Error(String(data.error));
+        }
+        return data;
+    }
+
+    async function deepseekUploadAttachment(item, purpose, expiresSeconds = 3600) {
+        const form = new FormData();
+        form.append('purpose', purpose);
+        form.append('expires_seconds', String(expiresSeconds));
+        form.append('file', item.file, item.name || 'file');
+        const response = await fetch(`${resolveBackendBase()}/api/crawler/deepseek/files`, {
+            method: 'POST',
+            headers: buildBackendHeaders(),
+            body: form
+        });
+        return await parseBackendPayload(response);
+    }
+
+    async function deepseekOcrAttachment(item, purpose = 'text_recognition') {
+        const form = new FormData();
+        form.append('purpose', purpose);
+        form.append('file', item.file, item.name || 'file');
+        const response = await fetch(`${resolveBackendBase()}/api/crawler/deepseek/ocr`, {
+            method: 'POST',
+            headers: buildBackendHeaders(),
+            body: form
+        });
+        return await parseBackendPayload(response);
+    }
+
+    let latestReminderCache = { text: '', at: 0 };
+
+    function buildClientLatestReminder() {
+        const now = new Date();
+        const weekdayNames = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+        const date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        return `${date},${weekdayNames[now.getDay()]},本地,Web,中文`;
+    }
+
+    async function getLatestReminder() {
+        if (latestReminderCache.text && Date.now() - latestReminderCache.at < 60000) {
+            return latestReminderCache.text;
+        }
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 3000);
+        try {
+            const response = await fetch(`${resolveBackendBase()}/api/chat/reminder`, {
+                headers: buildBackendHeaders(),
+                signal: controller.signal
+            });
+            const payload = await response.json();
+            const text = payload?.data?.reminder;
+            if (response.ok && text) {
+                latestReminderCache = { text, at: Date.now() };
+                return text;
+            }
+        } catch (error) {
+            // Fall back to client metadata below.
+        } finally {
+            clearTimeout(timer);
+        }
+        return buildClientLatestReminder();
     }
 
     function shouldSkipAttachment(path) {
@@ -269,11 +420,166 @@
         });
     }
 
+    function renderImageToJpegDataUrl(image, maxSide, quality) {
+        const sourceWidth = image?.naturalWidth || image?.width || 0;
+        const sourceHeight = image?.naturalHeight || image?.height || 0;
+        if (!sourceWidth || !sourceHeight) return '';
+        const scale = Math.min(1, maxSide / Math.max(sourceWidth, sourceHeight));
+        const width = Math.max(1, Math.round(sourceWidth * scale));
+        const height = Math.max(1, Math.round(sourceHeight * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const context = canvas.getContext('2d');
+        if (!context) return '';
+        context.fillStyle = '#ffffff';
+        context.fillRect(0, 0, width, height);
+        context.drawImage(image, 0, 0, width, height);
+        return canvas.toDataURL('image/jpeg', quality);
+    }
+
+    /**
+     * 在浏览器内把图片压缩到指定体积预算以内。大图参考图和消息气泡缩略图都走这里，
+     * 不依赖外网，避免 8MB 级 JPG 先上传 DeepSeek Files API 才继续发消息。
+     */
+    function encodeBoundedImageDataUrl(image, options = {}) {
+        const maxSide = Math.max(320, Number(options.maxSide) || IMAGE_PREVIEW_MAX_SIDE);
+        const minSide = Math.max(240, Number(options.minSide) || 480);
+        const maxChars = Math.max(10000, Number(options.maxChars) || IMAGE_PREVIEW_MAX_CHARS);
+        let quality = Math.max(0.3, Math.min(0.95, Number(options.quality) || 0.82));
+        const minQuality = Math.max(0.3, Math.min(quality, Number(options.minQuality) || 0.56));
+        let side = maxSide;
+        let dataUrl = '';
+        for (let attempt = 0; attempt < 8; attempt += 1) {
+            dataUrl = renderImageToJpegDataUrl(image, side, quality);
+            if (dataUrl && dataUrl.length <= maxChars) return dataUrl;
+            if (quality > minQuality + 0.01) {
+                quality = Math.max(minQuality, quality - 0.1);
+            } else if (side > minSide) {
+                side = Math.max(minSide, Math.round(side * 0.8));
+            } else {
+                break;
+            }
+        }
+        return dataUrl && dataUrl.length <= maxChars * 1.35 ? dataUrl : '';
+    }
+
+    async function createBoundedImageDataUrl(file, options = {}) {
+        const objectUrl = URL.createObjectURL(file);
+        try {
+            const image = await loadImageForStorage(objectUrl);
+            return encodeBoundedImageDataUrl(image, options);
+        } finally {
+            URL.revokeObjectURL(objectUrl);
+        }
+    }
+
+    async function createBoundedImageDataUrlFromUrl(url, options = {}) {
+        const image = await loadImageForStorage(url);
+        return encodeBoundedImageDataUrl(image, options);
+    }
+
+    function getGeneratedImagePreviewUrl(url) {
+        const value = String(url || '');
+        if (!/\/api\/images\/generated\/[^/?#]+\.(?:png|jpe?g|webp|gif)(?:[?#]|$)/i.test(value)) {
+            return value;
+        }
+        try {
+            const parsed = new URL(value, window.location.href);
+            if (parsed.searchParams.get('preview') === '1') return parsed.href;
+            parsed.searchParams.set('preview', '1');
+            return parsed.href;
+        } catch (error) {
+            return value + (value.includes('?') ? '&' : '?') + 'preview=1';
+        }
+    }
+
+    /**
+     * 续图时上一张生成图在历史里是 9MB 级 PNG 相对 URL。直接把它整张转 data URL
+     * 发给上游会超出上游可接受体积并导致编辑接口返回空；这里统一在浏览器里压成
+     * 有界 JPEG data URL（生成图优先走服务端 1600px JPEG 预览）再作为参考图发送。
+     */
+    async function prepareGenerationReferenceImage(referenceImage) {
+        const value = String(referenceImage || '').trim();
+        if (!value) return '';
+        if (/^data:image\/[a-z0-9.+-]+;base64,/i.test(value) && value.length <= IMAGE_REFERENCE_MAX_CHARS) {
+            return value;
+        }
+        const isGenerated = /\/api\/images\/generated\/[^/?#]+\.(?:png|jpe?g|webp|gif)(?:[?#]|$)/i.test(value);
+        const isBlob = /^blob:/i.test(value);
+        const isData = /^data:image\//i.test(value);
+        const isHttp = /^https?:\/\//i.test(value);
+        if (!isGenerated && !isBlob && !isData && !isHttp) return value;
+        const candidates = [];
+        if (isGenerated) candidates.push(getGeneratedImagePreviewUrl(value), value);
+        else candidates.push(value);
+        for (const candidate of candidates) {
+            if (!candidate) continue;
+            try {
+                const compressed = await createBoundedImageDataUrlFromUrl(candidate, {
+                    maxSide: IMAGE_REFERENCE_MAX_SIDE,
+                    minSide: 1024,
+                    quality: 0.9,
+                    minQuality: 0.72,
+                    maxChars: IMAGE_REFERENCE_MAX_CHARS
+                });
+                if (compressed) return compressed;
+            } catch (error) {
+                console.warn('Reference image compression failed.', error);
+            }
+        }
+        if (isData && value.length <= 20 * 1024 * 1024) return value;
+        return value;
+    }
+
+    async function createImageReferenceDataUrl(item) {
+        if (item.size <= MAX_INLINE_IMAGE_BYTES) {
+            return await readAttachmentImage(item);
+        }
+        const compressed = await createBoundedImageDataUrl(item.file, {
+            maxSide: IMAGE_REFERENCE_MAX_SIDE,
+            minSide: 1024,
+            quality: 0.9,
+            minQuality: 0.72,
+            maxChars: IMAGE_REFERENCE_MAX_CHARS
+        });
+        if (compressed) return compressed;
+        const original = await readAttachmentImage(item);
+        if (original.length <= 20 * 1024 * 1024) return original;
+        throw new Error('图片过大，无法压缩为作图参考图，请缩小图片后重试');
+    }
+
+    async function createImagePreviewDataUrl(item) {
+        if (item.size <= 200 * 1024) {
+            try {
+                const original = await readAttachmentImage(item);
+                if (original && original.length <= IMAGE_PREVIEW_MAX_CHARS) return original;
+            } catch (error) {
+                // Fall through to canvas compression.
+            }
+        }
+        return await createBoundedImageDataUrl(item.file, {
+            maxSide: IMAGE_PREVIEW_MAX_SIDE,
+            minSide: 480,
+            quality: 0.8,
+            minQuality: 0.56,
+            maxChars: IMAGE_PREVIEW_MAX_CHARS
+        });
+    }
+
+    function createAttachmentViewUrl(item) {
+        try {
+            return URL.createObjectURL(item.file);
+        } catch (error) {
+            return '';
+        }
+    }
+
     function escapeAttachmentAttr(value) {
         return String(value || '').replace(/"/g, '&quot;');
     }
 
-    async function prepareAttachmentsForModel() {
+    async function prepareAttachmentsForModel(userMessage = '', options = {}) {
         const historyAttachments = attachments.map(item => ({
             name: item.name,
             path: item.path,
@@ -283,18 +589,28 @@
         }));
 
         if (!attachments.length) {
-            return { contextText: '', imageParts: [], historyAttachments, routingText: '' };
+            return { contextText: '', imageParts: [], fileParts: [], historyAttachments, routingText: '', uploadedFileIds: [] };
         }
 
+        const isImageMode = Boolean(options.imageMode);
         const manifest = [];
         const textSections = [];
+        const ocrSections = [];
         const notes = [];
         const imageParts = [];
+        const fileParts = [];
+        const uploadedFileIds = [];
+        const promptText = String(userMessage || '');
+        const wantsOcr = !isImageMode && OCR_REQUEST_RE.test(promptText);
+        const wantsRichLayout = /图片|图表|表格|示意图|幻灯片|版式|插图|图里|图中/i.test(promptText);
         let totalTextChars = 0;
         let imageCount = 0;
 
-        for (const item of attachments) {
+        for (let attachmentIndex = 0; attachmentIndex < attachments.length; attachmentIndex += 1) {
+            const item = attachments[attachmentIndex];
+            const historyAttachment = historyAttachments[attachmentIndex];
             manifest.push(`- ${item.path} | ${item.kind} | ${formatBytes(item.size)} | ${item.type || 'unknown'}`);
+            const ext = getFileExtension(item);
 
             if (item.kind === 'text') {
                 if (totalTextChars >= MAX_TOTAL_TEXT_CHARS) {
@@ -329,11 +645,51 @@
                     continue;
                 }
                 try {
-                    const dataUrl = await readAttachmentImage(item);
-                    imageParts.push({
-                        type: 'image_url',
-                        image_url: { url: dataUrl, detail: 'auto' }
-                    });
+                    // 气泡预览只做本地缩略图，当前会话额外保留原图 blob URL；展示不阻塞后面的模型调用。
+                    const previewTask = createImagePreviewDataUrl(item)
+                        .then(previewUrl => {
+                            if (previewUrl) historyAttachment.previewUrl = previewUrl;
+                        })
+                        .catch(error => {
+                            console.warn('Attachment preview failed.', error);
+                        });
+                    const viewUrl = createAttachmentViewUrl(item);
+                    if (viewUrl) historyAttachment.viewUrl = viewUrl;
+
+                    if (wantsOcr && OCR_EXTENSIONS.has(ext)) {
+                        try {
+                            const ocr = await deepseekOcrAttachment(item, 'text_recognition');
+                            const ocrText = String(ocr?.text || '').trim();
+                            if (ocrText) {
+                                ocrSections.push(
+                                    `<attachment_ocr path="${escapeAttachmentAttr(item.path)}">\n${ocrText.slice(0, 8000)}\n</attachment_ocr>`
+                                );
+                            }
+                        } catch (error) {
+                            notes.push(`${item.path}: DeepSeek OCR 失败：${error.message}`);
+                        }
+                    }
+                    if (isImageMode) {
+                        // 作图模式只要参考图本身：在浏览器本地读取/压缩后直接随生图请求发送，
+                        // 不上传 DeepSeek Files API（那条路径慢且文件 file_id 无法作为生图参考图）。
+                        const dataUrl = await createImageReferenceDataUrl(item);
+                        imageParts.push({
+                            type: 'image_url',
+                            image_url: { url: dataUrl, detail: 'auto' }
+                        });
+                    } else if (item.size > MAX_INLINE_IMAGE_BYTES) {
+                        const uploaded = await deepseekUploadAttachment(item, 'user_data', 3600);
+                        if (!uploaded?.id) throw new Error('DeepSeek Files API 未返回 file_id');
+                        fileParts.push({ type: 'file', file_id: uploaded.id });
+                        uploadedFileIds.push(uploaded.id);
+                    } else {
+                        const dataUrl = await readAttachmentImage(item);
+                        imageParts.push({
+                            type: 'image_url',
+                            image_url: { url: dataUrl, detail: 'auto' }
+                        });
+                    }
+                    await previewTask;
                     imageCount++;
                 } catch (error) {
                     notes.push(`${item.path}: 图片读取失败：${error.message}`);
@@ -341,7 +697,41 @@
                 continue;
             }
 
-            notes.push(`${item.path}: 二进制或暂不支持的文件类型，仅提供文件名、类型与大小。`);
+            if (item.kind === 'document') {
+                if (item.size > MAX_DOCUMENT_BYTES) {
+                    notes.push(`${item.path}: 文档超过 ${formatBytes(MAX_DOCUMENT_BYTES)}，未上传解析。`);
+                    continue;
+                }
+                try {
+                    let purpose = 'user_data';
+                    if (DOCUMENT_TEXT_RECOGNITION_EXTENSIONS.has(ext)) {
+                        const rich = ext === 'ppt' || ext === 'pptx' || wantsRichLayout;
+                        purpose = rich ? 'rich_layout_recognition' : 'text_recognition';
+                    }
+                    const uploaded = await deepseekUploadAttachment(item, purpose, 3600);
+                    if (!uploaded?.id) throw new Error('DeepSeek Files API 未返回 file_id');
+                    fileParts.push({ type: 'file', file_id: uploaded.id });
+                    uploadedFileIds.push(uploaded.id);
+                    if (wantsOcr && OCR_EXTENSIONS.has(ext)) {
+                        try {
+                            const ocr = await deepseekOcrAttachment(item, 'text_recognition');
+                            const ocrText = String(ocr?.text || '').trim();
+                            if (ocrText) {
+                                ocrSections.push(
+                                    `<attachment_ocr path="${escapeAttachmentAttr(item.path)}">\n${ocrText.slice(0, 12000)}\n</attachment_ocr>`
+                                );
+                            }
+                        } catch (error) {
+                            notes.push(`${item.path}: DeepSeek OCR 失败：${error.message}`);
+                        }
+                    }
+                } catch (error) {
+                    notes.push(`${item.path}: DeepSeek Files API 上传/解析失败：${error.message}`);
+                }
+                continue;
+            }
+
+            notes.push(`${item.path}: 暂不支持的文件类型，仅提供文件名、类型与大小。`);
         }
 
         const contextParts = [
@@ -350,9 +740,16 @@
             manifest.join('\n'),
             '</attachment_manifest>'
         ];
-
+        if (fileParts.length) {
+            contextParts.push(
+                `<attachment_files>${fileParts.length} 个文档/大图已通过 DeepSeek Files API 上传并解析（file_id 以 file 内容块随本条消息附带）。</attachment_files>`
+            );
+        }
         if (textSections.length) {
             contextParts.push('<attachment_texts>', textSections.join('\n\n'), '</attachment_texts>');
+        }
+        if (ocrSections.length) {
+            contextParts.push('<attachment_ocr_texts>', ocrSections.join('\n\n'), '</attachment_ocr_texts>');
         }
         if (notes.length) {
             contextParts.push('<attachment_notes>', notes.join('\n'), '</attachment_notes>');
@@ -364,17 +761,22 @@
         return {
             contextText: contextParts.join('\n'),
             imageParts,
+            fileParts,
             historyAttachments,
-            routingText: manifest.join('\n')
+            routingText: manifest.join('\n'),
+            uploadedFileIds
         };
     }
 
     function buildUserApiContent(userText, preparedAttachments) {
         const text = [userText, preparedAttachments.contextText].filter(Boolean).join('\n\n');
-        if (preparedAttachments.imageParts.length > 0) {
+        const fileParts = Array.isArray(preparedAttachments?.fileParts) ? preparedAttachments.fileParts : [];
+        const imageParts = Array.isArray(preparedAttachments?.imageParts) ? preparedAttachments.imageParts : [];
+        if (fileParts.length > 0 || imageParts.length > 0) {
             return [
                 { type: 'text', text },
-                ...preparedAttachments.imageParts
+                ...fileParts,
+                ...imageParts
             ];
         }
         return text;
@@ -402,6 +804,7 @@
         const historyAttachments = preparedAttachments.historyAttachments || [];
         const textAttachmentCount = historyAttachments.filter(item => item.kind === 'text').length;
         const imageAttachmentCount = historyAttachments.filter(item => item.kind === 'image').length;
+        const documentAttachmentCount = historyAttachments.filter(item => item.kind === 'document').length;
         return {
             id: `ctx-${Date.now().toString(36)}-${Math.random().toString(16).slice(2, 8)}`,
             contract_version: 'agent-contract-v1',
@@ -417,7 +820,13 @@
                 role: msg.role,
                 contentPreview: String(msg.content || '').slice(0, 600)
             })),
-            attachmentsManifest: historyAttachments,
+            attachmentsManifest: historyAttachments.map(item => ({
+                name: item.name,
+                path: item.path,
+                size: item.size,
+                type: item.type,
+                kind: item.kind
+            })),
             attachmentChunks: historyAttachments.filter(item => item.kind === 'text').map(item => ({
                 path: item.path,
                 kind: 'text',
@@ -426,6 +835,11 @@
             imageInputs: historyAttachments.filter(item => item.kind === 'image').map(item => ({
                 path: item.path,
                 kind: 'image',
+                includedInPrompt: true
+            })),
+            fileInputs: historyAttachments.filter(item => item.kind === 'document').map(item => ({
+                path: item.path,
+                kind: 'document',
                 includedInPrompt: true
             })),
             projectSnippets: [],
@@ -448,6 +862,7 @@
                 attachmentCount: historyAttachments.length,
                 textAttachmentCount,
                 imageAttachmentCount,
+                documentAttachmentCount,
                 hasAttachmentContext: Boolean(preparedAttachments.contextText),
                 priorAgentRunCount: priorAgentRuns.length,
                 priorEvidenceCount: priorAgentRuns.reduce((sum, run) => sum + (Array.isArray(run.evidence) ? run.evidence.length : 0), 0)
@@ -586,6 +1001,8 @@
         const url = String(value || '').trim();
         if (!url) return false;
         if (/^\[(data|base64) image omitted,/i.test(url)) return false;
+        // 生图改用服务端文件后，历史里存的是 /api/images/generated/<name> 相对 URL。
+        if (/^\/api\/images\/generated\/[A-Za-z0-9_-]+\.(png|jpe?g|webp|gif)$/i.test(url)) return true;
         return /^data:image\/[a-z0-9.+-]+;base64,/i.test(url) || /^https?:\/\//i.test(url);
     }
 
@@ -650,16 +1067,9 @@
             ? options.priorImageTurns.filter(Boolean).slice(-3)
             : [];
 
-        if (options.hasReferenceImage) {
-            const latest = priorTurns[priorTurns.length - 1] || {};
-            return [
-                '这是对随请求附上的参考图做局部精调，不是重新创作。',
-                latest.userText ? `参考图来自上一轮用户要求：${latest.userText}` : '',
-                '【本轮修改】',
-                brief,
-                '【规则】以随请求附上的参考图为唯一视觉基准。只修改本轮明确点名的对象或区域；未提到的构图、视角、背景、光线、风格、配色和其他细节保持不变。不要重新设计成无关的新图。'
-            ].filter(Boolean).join('\n\n');
-        }
+        // 有参考图时只把用户原始要求交给模型，不再拼接参考图规则模板；
+        // 画幅仍由下方 size 参数按参考图比例控制。
+        if (options.hasReferenceImage) return brief;
 
         if (!priorTurns.length) return brief;
 
@@ -789,13 +1199,22 @@
         return `${base}/api/usage/summary`;
     }
 
+    function syncAgentRechargeControls(loggedIn) {
+        const rechargeLink = document.querySelector('.agent-recharge-link');
+        const loginButton = document.querySelector('.agent-login-inline');
+        if (rechargeLink) rechargeLink.hidden = !loggedIn;
+        if (loginButton) loginButton.hidden = loggedIn;
+    }
+
     async function updateAgentUsageBadge() {
         const badge = document.getElementById('agent-usage-count');
         if (!badge) return;
         if (!checkLogin()) {
             badge.textContent = '登录后启用';
+            syncAgentRechargeControls(false);
             return;
         }
+        syncAgentRechargeControls(true);
 
         const seq = ++agentUsageRequestSeq;
         try {
@@ -804,12 +1223,23 @@
             });
             const result = await response.json();
             if (seq !== agentUsageRequestSeq) return;
+            if (!checkLogin()) {
+                badge.textContent = '登录后启用';
+                return;
+            }
             const agentUsage = result?.data?.agent;
             if (!result?.success || !agentUsage) {
                 badge.textContent = '暂不可用';
                 return;
             }
-            badge.textContent = agentUsage.unlimited ? '不限次' : `${agentUsage.remaining} 次`;
+            const purchased = Number(agentUsage.credits) || 0;
+            if (agentUsage.unlimited) {
+                badge.textContent = '不限次';
+            } else {
+                badge.textContent = purchased > 0
+                    ? `${agentUsage.remaining} 次 · 已购 ${purchased} 次`
+                    : `${agentUsage.remaining} 次`;
+            }
         } catch (error) {
             if (seq === agentUsageRequestSeq) badge.textContent = '暂不可用';
         }
@@ -1101,6 +1531,9 @@
         if (!rendered?.element || msg?.role !== 'assistant' || msg.status !== 'recoverable') return;
         if (!msg.resume_prompt && !msg.durable_run_id) return;
         if (rendered.element.querySelector('.agent-recovery-actions')) return;
+        // 这条消息对应的后台任务还在跑（或刚跑完）时，运行面板会/已经接管，
+        // 不要再显示「本地检查点」的继续按钮，避免用户误以为任务已中断。
+        if (window.AgentJobClient?.getJobForMessage?.(chatId, msg.message_id || msg.id)) return;
 
         const actions = document.createElement('div');
         actions.className = 'agent-recovery-actions';
@@ -1111,14 +1544,32 @@
         resume.type = 'button';
         resume.className = 'agent-recovery-btn';
         resume.textContent = '继续此任务';
-        resume.addEventListener('click', () => {
+        resume.addEventListener('click', async () => {
+            if (resume.disabled) return;
             getDurableStore()?.markResumed?.(msg.durable_run_id);
+            window.historyManager.setCurrentChatId(chatId);
+            // 后台任务可用时直接续跑同一条回答：checkpoint 只作为模型内部上下文，
+            // 不再把整段说明塞进输入框、显示成一条新的长文用户消息。
+            if (window.AgentJobClient?.resumeMessage) {
+                resume.disabled = true;
+                try {
+                    const handled = await window.AgentJobClient.resumeMessage({
+                        chatId,
+                        message: msg,
+                        rendered
+                    });
+                    if (handled) return;
+                } catch (error) {
+                    console.warn('Agent job resume failed, falling back to local resume prompt.', error);
+                }
+                resume.disabled = false;
+            }
             const input = document.getElementById('user-input');
             if (input) {
                 input.value = msg.resume_prompt || buildFallbackResumePrompt(msg);
                 input.focus();
+                resizeChatInput();
             }
-            window.historyManager.setCurrentChatId(chatId);
             sendMessage();
         });
         actions.append(label, resume);
@@ -1275,6 +1726,10 @@
     function refreshSendButtonState() {
         const inputElement = document.getElementById('user-input');
         const rawMessage = inputElement?.value?.trim() || '';
+        if (document.body.classList.contains('pzm-engineering-mode')) {
+            setSendButtonLabel('发送');
+            return;
+        }
         const chatId = window.historyManager?.getCurrentChatId?.();
         const hasRunningCurrentChat = Boolean(chatId && getLatestActiveRunForChat(chatId));
         setSendButtonLabel(!rawMessage && !attachments.length && hasRunningCurrentChat ? '停止' : '发送');
@@ -1344,17 +1799,20 @@
         const rawMessage = inputElement.value.trim();
         const hasAttachments = attachments.length > 0;
 
-        // 已经在生成回答时，按钮语义是“停止”：先中止当前聊天里的所有 Run，不并发堆叠新请求。
-        const currentChatId = window.historyManager.getCurrentChatId();
-        const activeIds = [...(runningRunOrderByChat.get(currentChatId) || [])];
-        let abortedAny = false;
-        activeIds.forEach(messageId => {
-            const entry = getActiveRun(currentChatId, messageId);
-            if (entry?.status === 'running' && abortActiveRun(entry)) abortedAny = true;
-        });
-        if (abortedAny) {
-            refreshSendButtonState();
-            return;
+        // 普通模式：生成中按钮是“停止”；工程模式像微信一样允许连续发消息，不中止当前任务。
+        const isEngineeringMode = document.body.classList.contains('pzm-engineering-mode');
+        if (!isEngineeringMode) {
+            const currentChatId = window.historyManager.getCurrentChatId();
+            const activeIds = [...(runningRunOrderByChat.get(currentChatId) || [])];
+            let abortedAny = false;
+            activeIds.forEach(messageId => {
+                const entry = getActiveRun(currentChatId, messageId);
+                if (entry?.status === 'running' && abortActiveRun(entry)) abortedAny = true;
+            });
+            if (abortedAny) {
+                refreshSendButtonState();
+                return;
+            }
         }
 
         if (!rawMessage && !hasAttachments) return;
@@ -1367,12 +1825,14 @@
 
         // 更新按钮状态
         if (sendButton) {
-            sendButton.querySelector('.cyber-button__tag').textContent = hasAttachments ? '读取中' : isImageModeEnabled ? '作图中' : isVideoModeEnabled ? '视频中' : '停止';
+            sendButton.querySelector('.cyber-button__tag').textContent = isEngineeringMode
+                ? '发送'
+                : (hasAttachments ? '读取中' : isImageModeEnabled ? '作图中' : isVideoModeEnabled ? '视频中' : '停止');
         }
 
         let preparedAttachments;
         try {
-            preparedAttachments = await prepareAttachmentsForModel();
+            preparedAttachments = await prepareAttachmentsForModel(message, { imageMode: isImageModeEnabled });
         } catch (error) {
             setAttachmentStatus(`附件读取失败：${error.message}`);
             refreshSendButtonState();
@@ -1388,6 +1848,10 @@
         if (!chatId) {
             chatId = window.historyManager.createNewChat();
         }
+        // 手机端：会话一开始就把返回键落点记成「回到首页欢迎面板」。
+        if (isAgentMobileLayout() && !getAgentNavLayer()) {
+            pushAgentNavLayer('chat');
+        }
         window.agentPerformanceMonitor?.setChatContext?.(chatId);
         window.agentContextManager?.setChatContext?.(chatId);
         const priorStoredMessages = window.historyManager.getMessages(chatId);
@@ -1402,6 +1866,7 @@
         // 清空输入框和本轮附件
         inputElement.value = '';
         clearAttachments();
+        resizeChatInput();
 
         // 创建助手消息容器
         const container = window.chatUI.createAssistantMessageContainer();
@@ -1440,10 +1905,12 @@
             isDeepThinkEnabled = !isImageModeEnabled && !isVideoModeEnabled;
             isToolEnabled = !isImageModeEnabled && !isVideoModeEnabled;
 
-            // 构建消息
+            // 构建消息：用户元信息标记使用服务器元信息（日期/星期/地点/平台/语言）
+            const latestReminder = await getLatestReminder();
             const messages = [
                 { role: 'system', content: window.PZM_SYSTEM_PROMPT },
                 ...priorMessages,
+                { role: 'latest_reminder', content: latestReminder },
                 { role: 'user', content: apiUserContent }
             ];
             const routingMessage = [isImageModeEnabled ? '作图模式' : isVideoModeEnabled ? '视频创作' : '', message, preparedAttachments.routingText].filter(Boolean).join('\n');
@@ -1469,35 +1936,69 @@
 
             if (isImageModeEnabled) {
                 const priorImageTurns = collectPriorImageTurns(priorStoredMessages);
-                const imageReset = isImageResetRequest(message);
+                // 同一提示词再次发送视为重新生成，而不是拿上一张图做局部精调；
+                // 否则上一张是方图时，新图会被参考图比例锁死，无法按内容切到竖版。
+                const repeatedPrompt = priorImageTurns.some(turn =>
+                    turn.userText && turn.userText === truncateContextText(message, 600)
+                );
+                const imageReset = isImageResetRequest(message) || repeatedPrompt;
                 const memoryReference = imageReset ? '' : lastGeneratedImageByChat.get(chatId) || '';
                 const renderedReference = imageReset ? '' : findLastRenderedImageUrl();
                 const attachmentReference = findAttachmentReferenceImage(preparedAttachments);
+                const hasAttachmentReference = Boolean(attachmentReference);
                 const isImageContinuation = !imageReset
                     && (priorImageTurns.length > 0 || Boolean(memoryReference) || Boolean(renderedReference));
                 const historyReference = isImageContinuation ? findReferenceImage(priorImageTurns) : '';
-                const referenceImage = memoryReference || historyReference || renderedReference || attachmentReference;
+                // 本轮明确上传的参考图优先级最高；没有新附件时才接续本会话上一张图。
+                const referenceImage = attachmentReference || memoryReference || historyReference || renderedReference;
                 const hasReferenceImage = Boolean(referenceImage);
                 const imageBrief = buildImageBrief(message, preparedAttachments);
                 const imageStartedAt = Date.now();
                 const imageConfig = window.ImageGenerationClient?.resolveConfig?.() || {};
-                const imageModel = imageConfig.model || runClient.imageModel || 'gpt-image-2.5-sunburst';
+                const imageModel = imageConfig.model || runClient.imageModel || 'gpt-image-2.6-sunburst';
                 const imageProgress = window.chatUI.startImageGenerationProgress(container, {
                     startedAt: imageStartedAt,
                     model: imageModel,
                     continuation: isImageContinuation,
                     reference: hasReferenceImage
                 });
-                const imagePrompt = buildImageGenerationPrompt(message, preparedAttachments, {
-                    brief: imageBrief,
-                    priorImageTurns: isImageContinuation ? priorImageTurns : [],
-                    hasReferenceImage
-                });
+                const rawUserPrompt = String(message || '').trim();
+                const imagePrompt = hasAttachmentReference
+                    ? rawUserPrompt
+                    : buildImageGenerationPrompt(message, preparedAttachments, {
+                        brief: imageBrief,
+                        priorImageTurns: isImageContinuation ? priorImageTurns : [],
+                        hasReferenceImage
+                    });
+                let generationReferenceImage = referenceImage;
+                if (hasReferenceImage) {
+                    try {
+                        const preparedReference = await prepareGenerationReferenceImage(referenceImage);
+                        if (preparedReference) generationReferenceImage = preparedReference;
+                    } catch (error) {
+                        console.warn('参考图预处理失败，继续使用原参考图。', error);
+                    }
+                }
+                // 后台任务会绕过 ImageGenerationClient 的前端生成逻辑，所以在这里先算好
+                // 自适应画幅并显式传入 size，保证前台直连和后台任务两条路径一致。
+                let imageRequest = { prompt: imagePrompt, size: '' };
+                if (window.ImageGenerationClient?.prepareRequest) {
+                    try {
+                        imageRequest = await window.ImageGenerationClient.prepareRequest(imagePrompt, generationReferenceImage);
+                        // 有参考图时提示词只保留用户原始要求；画幅仍通过 size 参数下发。
+                        if (hasReferenceImage) {
+                            imageRequest = { ...imageRequest, prompt: imagePrompt };
+                        }
+                    } catch (error) {
+                        console.warn('图片画幅自适应准备失败，使用默认尺寸。', error);
+                    }
+                }
                 let imageResponse;
                 try {
                     imageResponse = await runClient.generateImage({
-                        prompt: imagePrompt,
-                        referenceImage,
+                        prompt: imageRequest.prompt || imagePrompt,
+                        size: imageRequest.size || undefined,
+                        referenceImage: generationReferenceImage,
                         signal: abortController.signal,
                         startedAt: imageStartedAt,
                         onProgress: event => imageProgress.update?.(event)
@@ -1507,9 +2008,11 @@
                     throw error;
                 }
                 imageProgress.stop?.();
-                finalContent = isImageContinuation
-                    ? (hasReferenceImage ? '已基于上一轮图片完成精调。' : '已结合上一轮上下文完成重绘。')
-                    : (hasReferenceImage ? '已基于参考图完成编辑。' : (imageResponse.content || '已生成图片。'));
+                finalContent = hasAttachmentReference
+                    ? '已基于参考图完成编辑。'
+                    : (isImageContinuation
+                        ? (hasReferenceImage ? '已基于上一轮图片完成精调。' : '已结合上一轮上下文完成重绘。')
+                        : (hasReferenceImage ? '已基于参考图完成编辑。' : (imageResponse.content || '已生成图片。')));
                 window.chatUI.displayGeneratedImages(container, imageResponse.images, finalContent);
                 window.chatUI.finalizeMessage(container);
                 window.chatUI.scrollToBottom?.();
@@ -1526,7 +2029,7 @@
                 completeActiveRun(activeRun, {
                     content: finalContent,
                     images: persistableImages,
-                    image_prompt: imageBrief
+                    image_prompt: hasAttachmentReference ? rawUserPrompt : imageBrief
                 });
                 return;
             } else if (isVideoModeEnabled) {
@@ -1535,7 +2038,7 @@
                 const videoConfig = window.VideoGenerationClient?.resolveConfig?.() || {};
                 const videoProgress = window.chatUI.startVideoGenerationProgress(container, {
                     startedAt: videoStartedAt,
-                    model: videoConfig.model || 'muse-video',
+                    model: videoConfig.model || 'muse-video-2',
                     aspectRatio: videoConfig.aspectRatio || ''
                 });
                 let videoResponse;
@@ -1607,7 +2110,7 @@
                     signal: abortController.signal,
                     onReasoning: (text) => {
                         finalReasoning += text;
-                        window.chatUI.appendReasoningContent(container, text);
+                        window.chatUI.appendAgentThought(container, 'think', text, { streamKey: 'reasoning', status: '思考中' });
                         persistActiveRun(activeRun, { reasoning_content: finalReasoning });
                     },
                     onContent: (delta, full) => {
@@ -1737,6 +2240,120 @@
         }
     }
 
+    // 手机端 Agent 的「首页 / 历史面板 / 会话」层级：把右侧历史面板和打开的会话写进页面历史，
+    // 系统返回键（安卓 WebView、浏览器返回手势）先回到首页欢迎面板或收起面板，而不是直接退出网页或 App。
+    const AGENT_NAV_STATE_KEY = 'pzmAgentNavLayer';
+    let agentNavLastLayer = '';
+
+    function isAgentMobileLayout() {
+        return window.innerWidth <= 768;
+    }
+
+    function getAgentNavLayer() {
+        try {
+            const state = window.history.state;
+            return state && typeof state === 'object' ? state[AGENT_NAV_STATE_KEY] || '' : '';
+        } catch (error) {
+            return '';
+        }
+    }
+
+    function pushAgentNavLayer(layer) {
+        if (!layer || !isAgentMobileLayout() || getAgentNavLayer() === layer) return;
+        try {
+            const state = Object.assign({}, window.history.state || {});
+            state[AGENT_NAV_STATE_KEY] = layer;
+            window.history.pushState(state, '', window.location.href);
+            agentNavLastLayer = layer;
+        } catch (error) {
+            // 隐私模式或受限 WebView 禁用 History API 时保持原有返回行为。
+        }
+    }
+
+    function replaceAgentNavLayer(layer) {
+        if (!isAgentMobileLayout()) return;
+        try {
+            const state = Object.assign({}, window.history.state || {});
+            state[AGENT_NAV_STATE_KEY] = layer;
+            window.history.replaceState(state, '', window.location.href);
+            agentNavLastLayer = layer;
+        } catch (error) {
+            // 忽略受限环境里的 History API 异常。
+        }
+    }
+
+    function showAgentHistoryPanel() {
+        document.querySelector('.chat-sidebar')?.classList.add('active');
+        document.getElementById('sidebar-toggle')?.classList.add('active');
+    }
+
+    function hideAgentHistoryPanel() {
+        document.querySelector('.chat-sidebar')?.classList.remove('active');
+        document.getElementById('sidebar-toggle')?.classList.remove('active');
+    }
+
+    /**
+     * 首页欢迎面板：复用已有的空会话（没有就新建一个），与「新建会话」落到同一个状态，
+     * 但不抢输入框焦点，避免按返回键时手机弹出键盘。
+     */
+    function showAgentHomePanel() {
+        hideAgentHistoryPanel();
+        const emptyChatId = window.historyManager?.findEmptyChat?.();
+        if (emptyChatId) {
+            window.historyManager.setCurrentChatId(emptyChatId);
+        } else {
+            const newChatId = window.historyManager.createNewChat();
+            window.historyManager.saveChatHistory(newChatId);
+        }
+        window.chatUI.clearMessages();
+        window.chatUI.syncWelcomeMode?.();
+        updateHistoryUI();
+        refreshSendButtonState();
+    }
+
+    function openAgentHistoryPanel() {
+        showAgentHistoryPanel();
+        pushAgentNavLayer('panel');
+    }
+
+    function closeAgentHistoryPanel() {
+        hideAgentHistoryPanel();
+        if (isAgentMobileLayout() && getAgentNavLayer() === 'panel') {
+            try {
+                window.history.back();
+            } catch (error) {
+                // 忽略受限环境里的 History API 异常。
+            }
+        }
+    }
+
+    /**
+     * 返回键落点：
+     * - 在会话里按返回：回到首页欢迎面板（不再回到历史列表）；
+     * - 历史面板只是叠在会话上：先收起面板，会话保持打开；
+     * - 已经在首页：交给浏览器/系统退出。
+     */
+    function handleAgentNavPopState(event) {
+        if (!isAgentMobileLayout()) return;
+        const previousLayer = agentNavLastLayer;
+        const state = event.state;
+        const layer = state && typeof state === 'object' ? state[AGENT_NAV_STATE_KEY] || '' : '';
+        agentNavLastLayer = layer;
+        if (layer === 'panel') {
+            showAgentHistoryPanel();
+            return;
+        }
+        hideAgentHistoryPanel();
+        if (layer === 'chat' && previousLayer === 'panel') return;
+        if (!document.querySelector('.agent-welcome')) showAgentHomePanel();
+    }
+
+    if (!window.__agentNavPopStateBound) {
+        window.__agentNavPopStateBound = true;
+        agentNavLastLayer = getAgentNavLayer();
+        window.addEventListener('popstate', handleAgentNavPopState);
+    }
+
     /**
      * 加载聊天
      */
@@ -1772,12 +2389,35 @@
         updateHistoryUI();
         restoreChatTelemetry(chatId, messages);
 
-        // 移动端关闭侧边栏
-        if (window.innerWidth <= 768) {
-            const sidebar = document.querySelector('.chat-sidebar');
-            if (sidebar) sidebar.classList.remove('active');
+        // 移动端关闭侧边栏；打开会话时把「历史面板 / 首页」那一层换成「会话」层，
+        // 这样系统返回键会回到首页欢迎面板，而不是又弹回历史列表或直接退出。
+        if (isAgentMobileLayout()) {
+            if (getAgentNavLayer() === 'panel') replaceAgentNavLayer('chat');
+            else if (messages.length > 0 && !getAgentNavLayer()) pushAgentNavLayer('chat');
+            hideAgentHistoryPanel();
         }
         refreshSendButtonState();
+    }
+
+    /**
+     * 从右侧历史面板打开一个会话。
+     * 手机端由 loadChat 把「历史面板」这一层换成「会话」层，返回键会直接回到首页欢迎面板。
+     */
+    function selectHistoryChat(chatId) {
+        lastUserChatSelectionAt = Date.now();
+        loadChat(chatId);
+    }
+
+    function closeAgentSidebar() {
+        closeAgentHistoryPanel();
+    }
+
+    function isEngineeringModeActive() {
+        try {
+            return Boolean(window.historyManager?.isEngineeringMode?.() || document.body.classList.contains('pzm-engineering-mode'));
+        } catch (error) {
+            return false;
+        }
     }
 
     /**
@@ -1859,19 +2499,28 @@
      * 搜索历史
      */
     function searchHistory(query) {
+        if (!checkLogin()) {
+            guestTemplateQuery = String(query || '').trim();
+            renderGuestTemplateHistory();
+            return;
+        }
         const filtered = window.historyManager.searchHistory(query);
         const sorted = window.historyManager.getSortedHistory(filtered);
-        window.chatUI.updateHistoryList(sorted, window.historyManager.getCurrentChatId(), loadChat, selectedChatIds, updateHistorySelection);
+        window.chatUI.updateHistoryList(sorted, window.historyManager.getCurrentChatId(), selectHistoryChat, selectedChatIds, updateHistorySelection);
     }
 
     /**
      * 更新历史列表 UI
      */
     function updateHistoryUI() {
+        if (!checkLogin()) {
+            renderGuestTemplateHistory();
+            return;
+        }
         const history = window.historyManager.getChatHistory();
         pruneHistorySelection(history);
         const sorted = window.historyManager.getSortedHistory(history);
-        window.chatUI.updateHistoryList(sorted, window.historyManager.getCurrentChatId(), loadChat, selectedChatIds, updateHistorySelection);
+        window.chatUI.updateHistoryList(sorted, window.historyManager.getCurrentChatId(), selectHistoryChat, selectedChatIds, updateHistorySelection);
     }
 
     function updateHistorySelection(chatId, checked) {
@@ -2298,6 +2947,118 @@
             .filter(chat => chat.messages.length > 0);
     }
 
+    async function loadAgentTemplateChats() {
+        if (guestTemplatesLoaded) return guestTemplates;
+        if (guestTemplatesPromise) return guestTemplatesPromise;
+        guestTemplatesPromise = (async () => {
+            const loaded = [];
+            for (const file of AGENT_TEMPLATE_FILES) {
+                try {
+                    const response = await fetch(`${file}?v=${AGENT_TEMPLATE_ASSET_VERSION}`);
+                    if (!response.ok) continue;
+                    const text = await response.text();
+                    const chat = parseChatExportText(text)[0];
+                    if (!chat?.messages?.length) continue;
+                    loaded.push({
+                        ...chat,
+                        id: `guest_template_${loaded.length + 1}`,
+                        template: true
+                    });
+                } catch (error) {
+                    console.warn('Failed to load Agent template chat.', file, error);
+                }
+            }
+            guestTemplates = loaded.sort((a, b) =>
+                (Number(b.timestamp) || 0) - (Number(a.timestamp) || 0));
+            guestTemplatesLoaded = true;
+            return guestTemplates;
+        })().finally(() => {
+            guestTemplatesPromise = null;
+        });
+        return guestTemplatesPromise;
+    }
+
+    // 清理旧版本写入本地存储的三条摘要占位示例会话，完整示例会话改为直接从 txt 模板读取。
+    function cleanupLegacyGuestSampleChats() {
+        try {
+            const raw = localStorage.getItem('chatHistory::guest');
+            if (!raw) return;
+            const history = JSON.parse(raw) || {};
+            let changed = false;
+            ['chat_1793572316416', 'chat_1794001883355', 'chat_1793628927407'].forEach(id => {
+                if (Object.prototype.hasOwnProperty.call(history, id)) {
+                    delete history[id];
+                    changed = true;
+                }
+            });
+            if (changed) localStorage.setItem('chatHistory::guest', JSON.stringify(history));
+        } catch (error) {
+            // 本地历史损坏时保持原状。
+        }
+    }
+
+    function getFilteredGuestTemplates() {
+        const query = guestTemplateQuery.trim().toLowerCase();
+        if (!query) return guestTemplates;
+        return guestTemplates.filter(chat => {
+            const title = String(chat.title || '').toLowerCase();
+            if (title.includes(query)) return true;
+            return (chat.messages || []).some(message => {
+                const content = typeof message?.content === 'string' ? message.content : '';
+                return content.toLowerCase().includes(query);
+            });
+        });
+    }
+
+    function renderGuestTemplateHistory() {
+        const historyList = document.getElementById('chat-history-list');
+        if (!historyList) return;
+        historyList.innerHTML = '';
+        const items = getFilteredGuestTemplates();
+        items.forEach(chat => {
+            const item = document.createElement('div');
+            item.className = 'history-item';
+            if (chat.id === activeTemplateId) item.classList.add('active');
+            const title = document.createElement('div');
+            title.className = 'history-title';
+            title.textContent = chat.title || '示例会话';
+            const time = document.createElement('div');
+            time.className = 'history-time';
+            time.textContent = window.historyManager.formatDate(chat.timestamp);
+            item.appendChild(title);
+            item.appendChild(time);
+            item.addEventListener('click', () => loadTemplateChat(chat));
+            historyList.appendChild(item);
+        });
+    }
+
+    function loadTemplateChat(chat) {
+        if (!chat?.messages?.length) return;
+        if (checkLogin()) return;
+        activeTemplateId = chat.id;
+        window.chatUI.init();
+        const container = document.getElementById('chat-messages');
+        if (!container) return;
+        container.innerHTML = '';
+        chat.messages.forEach(msg => {
+            if (msg.role === 'tool' || msg.role === 'system') return;
+            try {
+                window.chatUI.displayMessageFromHistory(msg);
+            } catch (error) {
+                console.warn('Failed to render template message:', error, msg);
+            }
+        });
+        container.scrollTop = 0;
+        renderGuestTemplateHistory();
+        // 移动端关闭侧边栏；把「历史面板 / 首页」这一层换成「会话」层，返回键回到欢迎面板。
+        if (isAgentMobileLayout()) {
+            if (getAgentNavLayer() === 'panel') replaceAgentNavLayer('chat');
+            else if (!getAgentNavLayer()) pushAgentNavLayer('chat');
+            hideAgentHistoryPanel();
+        }
+        refreshSendButtonState();
+    }
+
     function parseExportedChatSection(section) {
         const title = matchLine(section, /^会话标题:\s*(.*)$/m) || '导入会话';
         const originalId = matchLine(section, /^会话 ID:\s*(.*)$/m) || '';
@@ -2638,11 +3399,310 @@
      * 处理按键事件
      */
     function handleKeyPress(event) {
-        if (event.key === 'Enter' && !event.shiftKey) {
-            event.preventDefault();
-            sendMessage();
+        if (event.key !== 'Enter') return;
+        if (event.isComposing || event.keyCode === 229) return;
+        if (!(event.ctrlKey || event.metaKey)) return;
+        event.preventDefault();
+        sendMessage();
+    }
+
+    /**
+     * 输入框随内容逐行向上增高，顶部最高与“视频创作”按钮对齐。
+     * 输入区固定在视口底部，所以增高只发生在上方；到达按钮顶部后改为内部滚动。
+     */
+    function resizeChatInput() {
+        const input = document.getElementById('user-input');
+        const anchor = document.getElementById('video-mode-toggle');
+        if (!input || !anchor || input.offsetParent === null) return;
+
+        // 输入框是 flex 列的子项；固定 flex-basis 会让 height 失效，这里显式改为内容高度。
+        input.style.setProperty('flex', '0 0 auto', 'important');
+        const minHeight = parseFloat(window.getComputedStyle(input).minHeight) || 0;
+        // 先用 !important 的行内高度归零，覆盖可能存在的固定高度样式，量出内容真实高度。
+        input.style.setProperty('height', 'auto', 'important');
+        input.style.setProperty('max-height', 'none', 'important');
+        const borderHeight = input.offsetHeight - input.clientHeight;
+        const contentHeight = input.scrollHeight + borderHeight;
+        const inputBottom = input.getBoundingClientRect().bottom;
+        const anchorTop = anchor.getBoundingClientRect().top;
+        if (!inputBottom || !anchorTop) return;
+
+        const maxHeight = Math.max(minHeight, Math.round(inputBottom - anchorTop));
+        const nextHeight = Math.min(Math.max(contentHeight, minHeight), maxHeight);
+        input.style.setProperty('max-height', `${maxHeight}px`, 'important');
+        input.style.setProperty('height', `${nextHeight}px`, 'important');
+        input.style.overflowY = contentHeight > maxHeight ? 'auto' : 'hidden';
+    }
+
+    function clearAgentVoiceTimer() {
+        if (!agentVoiceInput.timer) return;
+        clearTimeout(agentVoiceInput.timer);
+        agentVoiceInput.timer = null;
+    }
+
+    function closeAgentVoiceHud() {
+        if (!agentVoiceInput.hud) return;
+        agentVoiceInput.hud.close();
+        agentVoiceInput.hud = null;
+    }
+
+    function resetAgentVoiceInput(options) {
+        const focus = !options || options.focus !== false;
+        closeAgentVoiceHud();
+        clearAgentVoiceTimer();
+        clearTimeout(agentVoiceInput.maxTimer);
+        agentVoiceInput.maxTimer = null;
+        const input = document.getElementById('user-input');
+        if (input) {
+            input.readOnly = false;
+            input.placeholder = agentVoiceInput.placeholder || '请输入你的问题...长按输入框可以语音转文字';
+            if (focus) input.focus();
+            else input.blur();
+        }
+        try {
+            agentVoiceInput.client?.cancel();
+        } catch (error) {
+            // Ignore recorder shutdown errors.
+        }
+        agentVoiceInput.client = null;
+        agentVoiceInput.active = false;
+        agentVoiceInput.starting = false;
+        agentVoiceInput.stopping = false;
+        agentVoiceInput.pointerId = null;
+        agentVoiceInput.releaseRequested = false;
+        agentVoiceInput.pendingAction = null;
+    }
+
+    function cancelAgentVoiceInput() {
+        const client = agentVoiceInput.client;
+        closeAgentVoiceHud();
+        clearTimeout(agentVoiceInput.maxTimer);
+        agentVoiceInput.maxTimer = null;
+        try {
+            client?.cancel();
+        } catch (error) {
+            // Ignore recorder shutdown errors.
+        }
+        resetAgentVoiceInput({ focus: false });
+    }
+
+    function handleAgentVoiceAction(action) {
+        if (action === 'cancel') {
+            if (agentVoiceInput.starting) {
+                agentVoiceInput.pendingAction = 'cancel';
+                return;
+            }
+            if (agentVoiceInput.active || agentVoiceInput.client) cancelAgentVoiceInput();
+            return;
+        }
+        if (agentVoiceInput.starting) {
+            agentVoiceInput.pendingAction = 'edit';
+            return;
+        }
+        if (agentVoiceInput.active && !agentVoiceInput.stopping) stopAgentVoiceInput();
+    }
+
+    function createAgentVoiceHud() {
+        if (!window.PzMVoiceGesture) return null;
+        return new window.PzMVoiceGesture({
+            defaultAction: 'edit',
+            defaultHint: '松手转文字',
+            onAction: handleAgentVoiceAction,
+            onCancel: () => {
+                if (agentVoiceInput.starting) {
+                    agentVoiceInput.pendingAction = 'cancel';
+                    return;
+                }
+                if (agentVoiceInput.active || agentVoiceInput.client) cancelAgentVoiceInput();
+            }
+        });
+    }
+
+    async function beginAgentVoiceInput() {
+        if (agentVoiceInput.active || agentVoiceInput.starting || agentVoiceInput.stopping) return;
+        const VoiceInput = window.PzMVoiceInput;
+        if (!VoiceInput) {
+            setAttachmentStatus('语音输入组件未加载，请刷新页面重试');
+            return;
+        }
+        const input = document.getElementById('user-input');
+        const client = new VoiceInput();
+        agentVoiceInput.client = client;
+        agentVoiceInput.starting = true;
+        agentVoiceInput.pendingAction = null;
+        agentVoiceInput.initialText = input?.value.trim() || '';
+        agentVoiceInput.placeholder = input?.placeholder || agentVoiceInput.placeholder;
+        agentVoiceInput.hud = createAgentVoiceHud();
+        const hasVoiceHud = Boolean(agentVoiceInput.hud);
+        agentVoiceInput.hud?.prepare({
+            pointerId: agentVoiceInput.pointerId,
+            clientX: agentVoiceInput.holdStartX,
+            clientY: agentVoiceInput.holdStartY
+        });
+        if (input) {
+            input.readOnly = true;
+            input.blur();
+            input.placeholder = hasVoiceHud ? '' : '正在请求麦克风权限…';
+        }
+        setAttachmentStatus(hasVoiceHud ? '' : '正在请求麦克风权限…');
+        try {
+            await client.start();
+            if (agentVoiceInput.client !== client) return;
+            agentVoiceInput.starting = false;
+            agentVoiceInput.active = true;
+            if (input) input.placeholder = hasVoiceHud ? '' : '正在录音，松开结束并转文字';
+            setAttachmentStatus(hasVoiceHud ? '' : '正在录音，松开输入框结束并转为文字');
+            agentVoiceInput.hud?.begin(client.stream);
+            if (agentVoiceInput.pendingAction) {
+                const action = agentVoiceInput.pendingAction;
+                agentVoiceInput.pendingAction = null;
+                if (action === 'cancel') {
+                    cancelAgentVoiceInput();
+                } else {
+                    stopAgentVoiceInput();
+                }
+                return;
+            }
+            if (agentVoiceInput.releaseRequested) {
+                agentVoiceInput.releaseRequested = false;
+                stopAgentVoiceInput();
+                return;
+            }
+            agentVoiceInput.maxTimer = setTimeout(() => stopAgentVoiceInput(), 115000);
+        } catch (error) {
+            closeAgentVoiceHud();
+            resetAgentVoiceInput();
+            setAttachmentStatus(`录音启动失败：${error.message}`);
         }
     }
+
+    async function stopAgentVoiceInput() {
+        const client = agentVoiceInput.client;
+        if (!client || agentVoiceInput.stopping) return;
+        if (agentVoiceInput.starting) {
+            agentVoiceInput.releaseRequested = true;
+            return;
+        }
+        agentVoiceInput.hud?.transcribing();
+        agentVoiceInput.stopping = true;
+        const initialText = agentVoiceInput.initialText;
+        const input = document.getElementById('user-input');
+        const hasVoiceHud = Boolean(agentVoiceInput.hud);
+        if (input) input.placeholder = hasVoiceHud ? '' : '正在识别…';
+        setAttachmentStatus(hasVoiceHud ? '' : '正在识别语音…');
+        try {
+            const result = await client.stop();
+            const text = String(result?.text || '').trim();
+            resetAgentVoiceInput();
+            if (!text) {
+                setAttachmentStatus('没有识别到语音内容');
+                return;
+            }
+            if (input) {
+                input.value = initialText && text ? `${initialText} ${text}` : text;
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+                input.focus();
+            }
+            if (!checkLogin()) {
+                setAttachmentStatus('语音已转为文字，发送前请先登录');
+            } else {
+                setAttachmentStatus('');
+            }
+        } catch (error) {
+            resetAgentVoiceInput();
+            setAttachmentStatus(`语音识别失败：${error.message}`);
+        }
+    }
+
+    function setupAgentInputVoice(input) {
+        if (!input || input.dataset.voiceBound) return;
+        input.dataset.voiceBound = '1';
+        input.title = '长按输入框语音输入';
+        input.setAttribute('aria-label', '长按输入框语音输入');
+        const releasePointer = pointerId => {
+            try {
+                input.releasePointerCapture?.(pointerId);
+            } catch (error) {
+                // Ignore pointer capture release failures.
+            }
+        };
+        const clearHold = () => {
+            if (agentVoiceInput.timer) {
+                clearTimeout(agentVoiceInput.timer);
+                agentVoiceInput.timer = null;
+            }
+            if (agentVoiceInput.pointerId !== null) {
+                releasePointer(agentVoiceInput.pointerId);
+                agentVoiceInput.pointerId = null;
+            }
+        };
+
+        input.addEventListener('pointerdown', event => {
+            if (event.button !== undefined && event.button !== 0) return;
+            if (agentVoiceInput.active || agentVoiceInput.starting || agentVoiceInput.stopping) return;
+            clearHold();
+            agentVoiceInput.pointerId = event.pointerId;
+            agentVoiceInput.holdStartX = event.clientX;
+            agentVoiceInput.holdStartY = event.clientY;
+            agentVoiceInput.releaseRequested = false;
+            agentVoiceInput.pendingAction = null;
+            try {
+                input.setPointerCapture?.(event.pointerId);
+            } catch (error) {
+                // Synthetic/expired pointer ids cannot be captured; recording still works.
+            }
+            agentVoiceInput.timer = setTimeout(() => {
+                agentVoiceInput.timer = null;
+                beginAgentVoiceInput();
+            }, AGENT_VOICE_LONG_PRESS_MS);
+        });
+
+        // 上滑是语音手势，不取消长按；横向拖动（选词）或明显下滑才放弃。
+        input.addEventListener('pointermove', event => {
+            if (!agentVoiceInput.timer) return;
+            const dx = event.clientX - agentVoiceInput.holdStartX;
+            const dy = event.clientY - agentVoiceInput.holdStartY;
+            if (dy > 28 || (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy))) clearHold();
+        });
+
+        input.addEventListener('pointerup', event => {
+            if (agentVoiceInput.hud) return;
+            clearHold();
+            releasePointer(event.pointerId);
+            if (agentVoiceInput.starting) {
+                agentVoiceInput.releaseRequested = true;
+                return;
+            }
+            if (agentVoiceInput.active) stopAgentVoiceInput();
+        });
+
+        input.addEventListener('pointercancel', event => {
+            if (agentVoiceInput.hud) return;
+            clearHold();
+            releasePointer(event.pointerId);
+            if (agentVoiceInput.active || agentVoiceInput.starting) {
+                resetAgentVoiceInput({ focus: false });
+                setAttachmentStatus('');
+            }
+        });
+
+        input.addEventListener('contextmenu', event => {
+            if (agentVoiceInput.timer || agentVoiceInput.active || agentVoiceInput.starting || agentVoiceInput.hud) {
+                event.preventDefault();
+            }
+        });
+
+        // 长按/录音期间禁止页面跟着手指滚动，否则浏览器会抛 pointercancel，
+        // 表现为“上滑一点就取消录音并弹出键盘”。
+        window.addEventListener('touchmove', event => {
+            if (!(agentVoiceInput.timer || agentVoiceInput.active || agentVoiceInput.starting || agentVoiceInput.hud)) return;
+            if (event.cancelable) event.preventDefault();
+        }, { passive: false, capture: true });
+    }
+
+    /**
+     * 绑定事件
+     */
 
     /**
      * 绑定事件
@@ -2659,9 +3719,15 @@
         // 输入框
         const inputElement = document.getElementById('user-input');
         if (inputElement) {
-            inputElement.addEventListener('keypress', handleKeyPress);
-            inputElement.addEventListener('input', refreshSendButtonState);
+            inputElement.addEventListener('keydown', handleKeyPress);
+            inputElement.addEventListener('input', () => {
+                refreshSendButtonState();
+                resizeChatInput();
+            });
+            setupAgentInputVoice(inputElement);
+            resizeChatInput();
         }
+        window.addEventListener('resize', resizeChatInput);
 
         bindAttachmentEvents();
 
@@ -2736,7 +3802,9 @@
             sidebarToggle.addEventListener('click', (e) => {
                 e.stopPropagation();
                 const sidebar = document.querySelector('.chat-sidebar');
-                if (sidebar) sidebar.classList.toggle('active');
+                if (!sidebar) return;
+                if (sidebar.classList.contains('active')) closeAgentHistoryPanel();
+                else openAgentHistoryPanel();
             });
         }
 
@@ -2744,9 +3812,8 @@
         const newChatMobile = document.getElementById('new-chat-mobile');
         if (newChatMobile) {
             newChatMobile.addEventListener('click', () => {
+                closeAgentHistoryPanel();
                 newChat();
-                const sidebar = document.querySelector('.chat-sidebar');
-                if (sidebar) sidebar.classList.remove('active');
             });
         }
 
@@ -2758,7 +3825,7 @@
 
                 if (sidebar && sidebar.classList.contains('active')) {
                     if (!sidebar.contains(e.target) && (!toggle || !toggle.contains(e.target))) {
-                        sidebar.classList.remove('active');
+                        closeAgentHistoryPanel();
                     }
                 }
             }
@@ -2789,17 +3856,53 @@
         }, AGENT_HISTORY_SYNC_INTERVAL_MS);
     }
 
+    /**
+     * 退出网页/切到后台时把还没推送的历史（含删除结果）立即发出去。
+     * 只处理已有待推送任务的场景，平时不额外发整包历史。
+     */
+    function bindHistoryFlushOnExit() {
+        if (window.__agentHistoryExitFlushBound) return;
+        window.__agentHistoryExitFlushBound = true;
+        const flushPendingHistory = () => {
+            try {
+                if (!window.historyManager?.hasPendingBackendSync?.()) return;
+                window.historyManager.flushBackendSync({ keepalive: true });
+            } catch (error) {
+                // 退出时的推送只做尽力而为；删除本身已在 deleteChats 中立即推送过。
+            }
+        };
+        window.addEventListener('pagehide', flushPendingHistory);
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) flushPendingHistory();
+        });
+    }
+
     async function syncAgentHistoryFromRemote() {
-        if (!checkLogin() || agentHistorySyncPromise) return;
+        if (!checkLogin()) return;
+        if (agentHistorySyncPromise) return agentHistorySyncPromise;
+        const syncScope = window.historyManager.getAccountScope();
         agentHistorySyncPromise = (async () => {
+            const syncStartedAt = Date.now();
             const currentIdBefore = window.historyManager.getCurrentChatId();
             const signatureBefore = getChatSyncSignature(currentIdBefore);
             const result = await window.historyManager.syncFromBackend({ checkVersion: true });
+            // 同步期间退出登录或切号：结果属于旧账号，直接丢弃，既不刷新列表也不打开会话。
+            if (!checkLogin() || window.historyManager.getAccountScope() !== syncScope) return;
             if (!result?.remoteChanged) return;
+            if (lastUserChatSelectionAt > syncStartedAt || (lastUserChatSelectionAt && Date.now() - lastUserChatSelectionAt < 5000)) {
+                updateHistoryUI();
+                return;
+            }
+            if (isEngineeringModeActive()) {
+                updateHistoryUI();
+                return;
+            }
             const history = window.historyManager.getChatHistory();
             const currentId = window.historyManager.getCurrentChatId();
             updateHistoryUI();
             if (!currentId || !history[currentId]) {
+                // 已经回到首页欢迎面板时，后台同步只更新历史列表，不再把某个会话顶上来。
+                if (document.querySelector('#chat-messages .agent-welcome')) return;
                 const latest = window.historyManager.getSortedHistory(history)[0];
                 if (latest) loadChat(latest.id);
                 else newChat();
@@ -2824,34 +3927,72 @@
         return agentHistorySyncPromise;
     }
 
+    function renderAgentHistoryFromLocal() {
+        if (isEngineeringModeActive()) {
+            updateHistoryUI();
+            return;
+        }
+        // 只恢复历史列表并停留在欢迎面板，不自动打开会话；发送消息时会新建会话。
+        window.historyManager.clearCurrentChatId?.();
+        selectedChatIds.clear();
+        window.chatUI.clearMessages();
+        window.chatUI.syncWelcomeMode?.();
+        updateHistoryUI();
+        refreshSendButtonState();
+    }
+
     async function refreshAgentForCurrentAccount() {
         if (!checkLogin()) {
-            window.chatUI.clearMessages();
             selectedChatIds.clear();
-            const historyList = document.getElementById('chat-history-list');
-            if (historyList) historyList.innerHTML = '';
+            guestTemplateQuery = '';
+            cleanupLegacyGuestSampleChats();
+            window.historyManager?.clearCurrentChatId?.();
+            window.chatUI.clearMessages();
+            window.chatUI.syncWelcomeMode?.();
+            renderGuestTemplateHistory();
+            refreshSendButtonState();
             updateAgentUsageBadge();
+            loadAgentTemplateChats().then(() => {
+                if (checkLogin()) return;
+                renderGuestTemplateHistory();
+                refreshSendButtonState();
+            });
             return;
         }
 
+        updateAgentUsageBadge();
+        const accountScope = window.historyManager.getAccountScope();
+        if (window.historyManager.hasLocalHistoryCache()) {
+            // 本地有缓存：先立即渲染历史，远端同步放到后台，避免每次进入都等网络。
+            renderAgentHistoryFromLocal();
+            // checkpoint 恢复必须等远端历史同步之后再跑：本地缓存里的 running 消息
+            // 可能已经过时（任务在别的页面/设备上跑完了）。先跑恢复会把占位文写成
+            // 最新本地状态，合并时反而盖掉远端 completed 的视频/图片，并整包推回后端。
+            Promise.resolve(syncAgentHistoryFromRemote())
+                .finally(() => recoverDurableRunsIntoHistory())
+                .catch(() => {});
+            return;
+        }
+
+        // 本地没有缓存时不能先建空会话（可能把空历史推回后端），等本次同步结束后再渲染。
+        window.chatUI.clearMessages();
+        updateHistoryUI();
+        const syncStartedAt = Date.now();
         try {
             await window.historyManager.syncFromBackend({ checkVersion: true });
         } catch (error) {
             console.warn('Failed to sync chat history from backend.', error);
         }
+        // 等待期间退出登录/切号时不能继续渲染旧账号结果，否则会把历史写进当前状态。
+        if (!checkLogin() || window.historyManager.getAccountScope() !== accountScope) return;
         updateAgentUsageBadge();
-        const history = window.historyManager.getChatHistory();
-        recoverDurableRunsIntoHistory();
-        selectedChatIds.clear();
-        const currentId = window.historyManager.getCurrentChatId();
-        if (currentId && history[currentId]) {
-            loadChat(currentId);
-        } else {
-            const latest = window.historyManager.getSortedHistory(history)[0];
-            if (latest) loadChat(latest.id);
-            else newChat();
+        if (lastUserChatSelectionAt > syncStartedAt || (lastUserChatSelectionAt && Date.now() - lastUserChatSelectionAt < 5000)) {
+            updateHistoryUI();
+            updateAgentUsageBadge();
+            return;
         }
-        updateHistoryUI();
+        renderAgentHistoryFromLocal();
+        recoverDurableRunsIntoHistory();
         updateAgentUsageBadge();
     }
 
@@ -2861,6 +4002,16 @@
     function initChatFunctions() {
         // 初始化 UI
         window.chatUI.init();
+        const inlineLogin = document.querySelector('[data-agent-login]');
+        if (inlineLogin && !inlineLogin.dataset.bound) {
+            inlineLogin.dataset.bound = '1';
+            inlineLogin.addEventListener('click', () => window.CipherAuth?.openModal?.());
+        }
+        updateAgentUsageBadge();
+        // 先立即铺欢迎面板，不要等账号历史同步完成才把系统提示换掉。
+        window.chatUI.clearMessages();
+        window.chatUI.syncWelcomeMode?.();
+        closeAgentSidebar();
 
         if (window.agentPluginPanel) {
             window.agentPluginPanel.init();
@@ -2898,6 +4049,7 @@
 
         // 登录后才能加载该账号的历史与 Agent
         startAgentHistorySync();
+        bindHistoryFlushOnExit();
         refreshAgentForCurrentAccount();
     }
 
