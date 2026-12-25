@@ -1005,16 +1005,9 @@
             ? options.priorImageTurns.filter(Boolean).slice(-3)
             : [];
 
-        if (options.hasReferenceImage) {
-            const latest = priorTurns[priorTurns.length - 1] || {};
-            return [
-                '这是对随请求附上的参考图做局部精调，不是重新创作。',
-                !options.referenceFromAttachment && latest.userText ? `参考图来自上一轮用户要求：${latest.userText}` : '',
-                '【本轮修改】',
-                brief,
-                '【规则】以随请求附上的参考图为唯一视觉基准。只修改本轮明确点名的对象或区域；未提到的构图、视角、背景、光线、风格、配色和其他细节保持不变。不要重新设计成无关的新图。'
-            ].filter(Boolean).join('\n\n');
-        }
+        // 有参考图时只把用户原始要求交给模型，不再拼接参考图规则模板；
+        // 画幅仍由下方 size 参数按参考图比例控制。
+        if (options.hasReferenceImage) return brief;
 
         if (!priorTurns.length) return brief;
 
@@ -1907,18 +1900,24 @@
                     continuation: isImageContinuation,
                     reference: hasReferenceImage
                 });
-                const imagePrompt = buildImageGenerationPrompt(message, preparedAttachments, {
-                    brief: imageBrief,
-                    priorImageTurns: isImageContinuation ? priorImageTurns : [],
-                    hasReferenceImage,
-                    referenceFromAttachment: hasAttachmentReference
-                });
+                const rawUserPrompt = String(message || '').trim();
+                const imagePrompt = hasAttachmentReference
+                    ? rawUserPrompt
+                    : buildImageGenerationPrompt(message, preparedAttachments, {
+                        brief: imageBrief,
+                        priorImageTurns: isImageContinuation ? priorImageTurns : [],
+                        hasReferenceImage
+                    });
                 // 后台任务会绕过 ImageGenerationClient 的前端生成逻辑，所以在这里先算好
                 // 自适应画幅并显式传入 size，保证前台直连和后台任务两条路径一致。
                 let imageRequest = { prompt: imagePrompt, size: '' };
                 if (window.ImageGenerationClient?.prepareRequest) {
                     try {
                         imageRequest = await window.ImageGenerationClient.prepareRequest(imagePrompt, referenceImage);
+                        // 有参考图时提示词只保留用户原始要求；画幅仍通过 size 参数下发。
+                        if (hasReferenceImage) {
+                            imageRequest = { ...imageRequest, prompt: imagePrompt };
+                        }
                     } catch (error) {
                         console.warn('图片画幅自适应准备失败，使用默认尺寸。', error);
                     }
@@ -1959,7 +1958,7 @@
                 completeActiveRun(activeRun, {
                     content: finalContent,
                     images: persistableImages,
-                    image_prompt: imageBrief
+                    image_prompt: hasAttachmentReference ? rawUserPrompt : imageBrief
                 });
                 return;
             } else if (isVideoModeEnabled) {
