@@ -442,32 +442,94 @@
      * 在浏览器内把图片压缩到指定体积预算以内。大图参考图和消息气泡缩略图都走这里，
      * 不依赖外网，避免 8MB 级 JPG 先上传 DeepSeek Files API 才继续发消息。
      */
-    async function createBoundedImageDataUrl(file, options = {}) {
+    function encodeBoundedImageDataUrl(image, options = {}) {
         const maxSide = Math.max(320, Number(options.maxSide) || IMAGE_PREVIEW_MAX_SIDE);
         const minSide = Math.max(240, Number(options.minSide) || 480);
         const maxChars = Math.max(10000, Number(options.maxChars) || IMAGE_PREVIEW_MAX_CHARS);
         let quality = Math.max(0.3, Math.min(0.95, Number(options.quality) || 0.82));
         const minQuality = Math.max(0.3, Math.min(quality, Number(options.minQuality) || 0.56));
+        let side = maxSide;
+        let dataUrl = '';
+        for (let attempt = 0; attempt < 8; attempt += 1) {
+            dataUrl = renderImageToJpegDataUrl(image, side, quality);
+            if (dataUrl && dataUrl.length <= maxChars) return dataUrl;
+            if (quality > minQuality + 0.01) {
+                quality = Math.max(minQuality, quality - 0.1);
+            } else if (side > minSide) {
+                side = Math.max(minSide, Math.round(side * 0.8));
+            } else {
+                break;
+            }
+        }
+        return dataUrl && dataUrl.length <= maxChars * 1.35 ? dataUrl : '';
+    }
+
+    async function createBoundedImageDataUrl(file, options = {}) {
         const objectUrl = URL.createObjectURL(file);
         try {
             const image = await loadImageForStorage(objectUrl);
-            let side = maxSide;
-            let dataUrl = '';
-            for (let attempt = 0; attempt < 8; attempt += 1) {
-                dataUrl = renderImageToJpegDataUrl(image, side, quality);
-                if (dataUrl && dataUrl.length <= maxChars) return dataUrl;
-                if (quality > minQuality + 0.01) {
-                    quality = Math.max(minQuality, quality - 0.1);
-                } else if (side > minSide) {
-                    side = Math.max(minSide, Math.round(side * 0.8));
-                } else {
-                    break;
-                }
-            }
-            return dataUrl && dataUrl.length <= maxChars * 1.35 ? dataUrl : '';
+            return encodeBoundedImageDataUrl(image, options);
         } finally {
             URL.revokeObjectURL(objectUrl);
         }
+    }
+
+    async function createBoundedImageDataUrlFromUrl(url, options = {}) {
+        const image = await loadImageForStorage(url);
+        return encodeBoundedImageDataUrl(image, options);
+    }
+
+    function getGeneratedImagePreviewUrl(url) {
+        const value = String(url || '');
+        if (!/\/api\/images\/generated\/[^/?#]+\.(?:png|jpe?g|webp|gif)(?:[?#]|$)/i.test(value)) {
+            return value;
+        }
+        try {
+            const parsed = new URL(value, window.location.href);
+            if (parsed.searchParams.get('preview') === '1') return parsed.href;
+            parsed.searchParams.set('preview', '1');
+            return parsed.href;
+        } catch (error) {
+            return value + (value.includes('?') ? '&' : '?') + 'preview=1';
+        }
+    }
+
+    /**
+     * 续图时上一张生成图在历史里是 9MB 级 PNG 相对 URL。直接把它整张转 data URL
+     * 发给上游会超出上游可接受体积并导致编辑接口返回空；这里统一在浏览器里压成
+     * 有界 JPEG data URL（生成图优先走服务端 1600px JPEG 预览）再作为参考图发送。
+     */
+    async function prepareGenerationReferenceImage(referenceImage) {
+        const value = String(referenceImage || '').trim();
+        if (!value) return '';
+        if (/^data:image\/[a-z0-9.+-]+;base64,/i.test(value) && value.length <= IMAGE_REFERENCE_MAX_CHARS) {
+            return value;
+        }
+        const isGenerated = /\/api\/images\/generated\/[^/?#]+\.(?:png|jpe?g|webp|gif)(?:[?#]|$)/i.test(value);
+        const isBlob = /^blob:/i.test(value);
+        const isData = /^data:image\//i.test(value);
+        const isHttp = /^https?:\/\//i.test(value);
+        if (!isGenerated && !isBlob && !isData && !isHttp) return value;
+        const candidates = [];
+        if (isGenerated) candidates.push(getGeneratedImagePreviewUrl(value), value);
+        else candidates.push(value);
+        for (const candidate of candidates) {
+            if (!candidate) continue;
+            try {
+                const compressed = await createBoundedImageDataUrlFromUrl(candidate, {
+                    maxSide: IMAGE_REFERENCE_MAX_SIDE,
+                    minSide: 1024,
+                    quality: 0.9,
+                    minQuality: 0.72,
+                    maxChars: IMAGE_REFERENCE_MAX_CHARS
+                });
+                if (compressed) return compressed;
+            } catch (error) {
+                console.warn('Reference image compression failed.', error);
+            }
+        }
+        if (isData && value.length <= 20 * 1024 * 1024) return value;
+        return value;
     }
 
     async function createImageReferenceDataUrl(item) {
@@ -1908,12 +1970,21 @@
                         priorImageTurns: isImageContinuation ? priorImageTurns : [],
                         hasReferenceImage
                     });
+                let generationReferenceImage = referenceImage;
+                if (hasReferenceImage) {
+                    try {
+                        const preparedReference = await prepareGenerationReferenceImage(referenceImage);
+                        if (preparedReference) generationReferenceImage = preparedReference;
+                    } catch (error) {
+                        console.warn('参考图预处理失败，继续使用原参考图。', error);
+                    }
+                }
                 // 后台任务会绕过 ImageGenerationClient 的前端生成逻辑，所以在这里先算好
                 // 自适应画幅并显式传入 size，保证前台直连和后台任务两条路径一致。
                 let imageRequest = { prompt: imagePrompt, size: '' };
                 if (window.ImageGenerationClient?.prepareRequest) {
                     try {
-                        imageRequest = await window.ImageGenerationClient.prepareRequest(imagePrompt, referenceImage);
+                        imageRequest = await window.ImageGenerationClient.prepareRequest(imagePrompt, generationReferenceImage);
                         // 有参考图时提示词只保留用户原始要求；画幅仍通过 size 参数下发。
                         if (hasReferenceImage) {
                             imageRequest = { ...imageRequest, prompt: imagePrompt };
@@ -1927,7 +1998,7 @@
                     imageResponse = await runClient.generateImage({
                         prompt: imageRequest.prompt || imagePrompt,
                         size: imageRequest.size || undefined,
-                        referenceImage,
+                        referenceImage: generationReferenceImage,
                         signal: abortController.signal,
                         startedAt: imageStartedAt,
                         onProgress: event => imageProgress.update?.(event)

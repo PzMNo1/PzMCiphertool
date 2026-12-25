@@ -72,3 +72,25 @@
 - 生图请求的 `prompt` 现在就是用户输入的原始文本；画幅仍通过 `size` 参数按参考图比例选择，模型/质量档参数不变（`gpt-image-2.6-sunburst`、`max`）。
 - 线上资产版本 `20261226-01` → `20261226-02`。
 - 复验（staging 与线上 `20261226-02`，同一 8.3 MB JPG、同一提示词）：生图请求 `prompt` 与用户输入完全一致（无模板/规则/附件清单/画幅说明），`referenceImage` 仍为 707,019 字符 data URL，`size` 仍为 `2480x3312`（按 3:4 测试图推导），`quality=max`；气泡预览、点击大图、刷新恢复仍正常，无 `pageerror`。
+
+## 后续修复：第二次续图失败（2026-12-26 04:57）
+
+现象：同一会话第二次生图（无新上传附件）在约 11 秒后报「图片生成失败: 图片生成接口没有返回图片」，线上任务
+`job_2c8140163ee54371891f`、`job_210347dd627b4ed9b31b`、`job_acabe385b4d942ef86fb` 均为该错误；首轮上传图生图正常。
+
+原因：续图时参考图是上一张生成图 `/api/images/generated/img_*.png`（2160×3840 PNG，约 9–10MB）。后端
+`ImageGenerationServiceImpl.generatedImageDataUrl()` 会把原 PNG 整张转成 base64 data URL（约 13MB 字符）塞进上游
+`/images/edits` 的 `images[].image_url`；上游在约 11 秒后返回 200 但不含图片，后端 `parseImages()` 为空抛出
+「图片生成接口没有返回图片」。首轮上传的参考图是本地压缩后的 JPEG（~707KB 字符），所以正常。
+
+修复：`main.js` 新增 `prepareGenerationReferenceImage()`，在发送前把任意参考图（上一轮生成图 URL、blob、大 data URL、http(s) URL）
+在浏览器内压成有界 JPEG data URL（长边 ≤2048、≤4M 字符）；对 `/api/images/generated/` 优先走服务端 1600px JPEG 预览
+（`?preview=1`），失败再回退原图。`ImageGenerationClient.prepareRequest()` 与 `generateImage()` 都使用压缩后的参考图。
+
+- 线上资源版本 `20261226-02` → `20261226-03`。
+- staging mock 验证：第二轮请求命中 `?preview=1` 1 次；生图 payload `prompt="建筑整体换成玻璃拟态"`（原始输入）、
+  `size=2160x3840`、`quality=max`，`referenceImage` 为 JPEG data URL（83,559 字符），不再是生成图相对 URL。
+- 线上实时验证（seed 使用真实生成图 `/api/images/generated/img_55d45602fbab41109194827af5b740ab.png`，生图接口 mock）：
+  真实 9.8MB PNG 经服务端 1600px 预览在浏览器压成 487,607 字符 JPEG data URL；`prompt` 仍为原始输入，
+  `size=2160x3840`，`quality=max`，无 pageerror。
+- 本次未消耗线上真实生成额度，第二次续图的真实上游结果需要用户实际再试确认。
