@@ -314,6 +314,7 @@ textarea {
   flex-direction: column;
   align-items: center;
   box-shadow: 5px 0 15px rgba(12, 153, 134, 0.719);
+  -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
 }
 
@@ -326,6 +327,7 @@ textarea {
   height: calc(var(--vh, 1vh) * 100);
   border-radius: 0 30px 30px 0;
   overflow: hidden;
+  -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   z-index: 1001;
 }
@@ -340,6 +342,32 @@ textarea {
 .sidebar.sidebar-pinned h1 {
   filter: blur(26px);
   z-index: 1;
+}
+
+/* 收缩态品牌只剩单字母 M：64×48 圆角胶囊，与移动端顶部按钮垂直居中对齐 */
+.sidebar:not(:hover):not(.sidebar-pinned) {
+  top: 12px;
+  width: 64px;
+  padding: 1.5rem 0;
+  border-radius: 24px;
+}
+
+/* 左上角品牌沿用「CIPHER LABORATORY」的霓虹发光样式，字号保持 h1 的 1rem */
+.sidebar h1 {
+  font-family: 'Orbitron', 'Segoe UI', sans-serif;
+  font-weight: 900;
+  letter-spacing: 0;
+  color: #fff;
+  text-transform: uppercase;
+  background: none;
+  -webkit-text-fill-color: #fff;
+  -webkit-text-stroke: 0;
+  text-shadow:
+    0 0 5px #fff,
+    0 0 10px #fff,
+    0 0 20px #2eccbf,
+    0 0 40px #2ec1cc,
+    0 0 80px #2eccaa;
 }
 
 .sidebar-pin-btn {
@@ -362,6 +390,7 @@ textarea {
   opacity: 0;
   pointer-events: none;
   filter: grayscale(1);
+  -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
   transition: opacity 0.2s ease, background 0.2s ease, transform 0.2s ease;
 }
@@ -439,6 +468,15 @@ textarea {
 
 .menu-item:hover {
   transform: scale(1.1);
+}
+
+/* 收起状态只露出品牌胶囊；被裁切的菜单项仍压在胶囊下缘并参与命中测试，
+   点按展开时补发的 click 会落到第一个「Agent」菜单项上，误把侧边栏展开
+   变成模块切换。收起时禁用菜单项指针事件，展开手势期间再加锁，等展开
+   动画结束后恢复；hover/置顶展开后的点按不受影响。 */
+.sidebar:not(:hover):not(.sidebar-pinned) .menu-item,
+.sidebar.sidebar-expand-guard .menu-item {
+  pointer-events: none;
 }
 
 .content-section {
@@ -525,6 +563,14 @@ textarea {
   max-height: 50px;
 }
 
+/* 收起状态下的搜索框虽然不可见，但仍会参与命中测试；点按侧边栏展开时
+   落点可能正好压在它上面，误聚焦并弹出手机键盘。收起时禁用其指针事件，
+   展开手势期间再加锁，等展开动画结束后才允许搜索框接收点按。 */
+.sidebar:not(:hover):not(.sidebar-pinned) .sidebar-search,
+.sidebar.sidebar-search-guard .sidebar-search {
+  pointer-events: none;
+}
+
 #cardSearch,
 .author-interview-search-input {
   width: 100%;
@@ -580,6 +626,7 @@ textarea {
       rgba(179, 136, 255, 0.1) 80%);
   border: 1px solid rgba(64, 224, 255, 0.4);
   border-bottom: 2px solid rgba(255, 255, 255, 0.5);
+  -webkit-backdrop-filter: blur(15px);
   backdrop-filter: blur(15px);
   border-radius: 50px;
   box-shadow:
@@ -674,6 +721,7 @@ textarea {
   border-radius: 15px;
   margin-top: 6.18rem;
   margin-bottom: -3.382rem;
+  -webkit-backdrop-filter: blur(5px);
   backdrop-filter: blur(5px);
   padding-left: 20px;
 }
@@ -818,6 +866,7 @@ textarea {
   text-transform: uppercase;
   cursor: pointer;
   transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+  -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
   clip-path: polygon(15px 0, 100% 0,
       100% calc(100% - 15px), calc(100% - 15px) 100%,
@@ -1468,6 +1517,7 @@ body {
   max-width: 1200px;
   z-index: 1003;
   border: 1px solid var(--secondary);
+  -webkit-backdrop-filter: blur(5px);
   backdrop-filter: blur(5px);
   background: transparent;
 }
@@ -1482,6 +1532,7 @@ body {
   height: 30px;
   font-size: 0.75rem;
   background: transparent;
+  -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
   left: 50%;
   transform: translateX(-50%);
@@ -1502,12 +1553,19 @@ body {
   height: 36px;
   font-size: 0.75rem;
   background: transparent;
+  -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
   top: auto;
 }
 
 .usage-guide-btn:hover {
   transform: translateY(-3px);
+}
+
+/* 欢迎卡的“使用说明”与“换一批”同为纯文字按钮：去掉经典区按钮的磨砂底 */
+.agent-welcome-actions .agent-welcome-guide-btn {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 .neon-title {
@@ -1569,6 +1627,7 @@ body {
   letter-spacing: 2px;
   text-transform: uppercase;
   transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+  -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
   clip-path: polygon(15px 0, 100% 0,
       100% calc(100% - 15px), calc(100% - 15px) 100%,
@@ -1891,9 +1950,19 @@ body {
 }
 
 @media (max-width: 768px) {
+  #jiamishiyanshi-content {
+    --cipher-lab-input-sticky-top: 72px;
+    padding-top: 3.5rem;
+  }
+
+  #jiamishiyanshi-content .quick-nav-container {
+    width: calc(100% - 56px);
+  }
+
   body {
     padding: 1rem;
     background-attachment: scroll;
+    background-image: url("./background/mmmbackground-mobile.webp");
   }
 
   .sidebar:hover .sidebar-search,
@@ -1979,6 +2048,7 @@ body {
   /* 默认隐藏 */
   justify-content: center;
   align-items: center;
+  -webkit-backdrop-filter: blur(5px);
   backdrop-filter: blur(5px);
 }
 
@@ -2304,3 +2374,95 @@ body {
     padding: 1rem;
   }
 }
+
+
+/* 触屏点击外部时收起侧边栏（与收起态 64×48 胶囊一致） */
+.sidebar.sidebar-suppressed:not(.sidebar-pinned) {
+  top: 12px !important;
+  left: 20px !important;
+  width: 64px !important;
+  height: 1vh !important;
+  padding: 1.5rem 0 !important;
+  border-radius: 24px !important;
+  -webkit-backdrop-filter: blur(4px) !important;
+  backdrop-filter: blur(4px) !important;
+}
+
+.sidebar.sidebar-suppressed:not(.sidebar-pinned) .menu-text {
+  opacity: 0;
+  max-width: 0;
+}
+
+.sidebar.sidebar-suppressed:not(.sidebar-pinned) h1 {
+  filter: none;
+}
+
+.sidebar.sidebar-suppressed:not(.sidebar-pinned) .sidebar-pin-btn {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sidebar.sidebar-suppressed:not(.sidebar-pinned) .sidebar-search {
+  opacity: 0;
+  max-height: 0;
+  pointer-events: none;
+}
+
+.sidebar.sidebar-suppressed:not(.sidebar-pinned) .menu-item {
+  pointer-events: none;
+}
+
+/* ===== 分析区增强 ===== */
+#fenxiqu .analysis-hint {
+  align-self: center;
+  color: rgba(236, 240, 241, 0.68);
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+
+#fenxiqu .result {
+  max-height: 420px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(64, 224, 255, 0.35) transparent;
+}
+
+#fenxiqu input[type="file"] {
+  padding: 0.55rem;
+  border: 1px dashed rgba(64, 224, 255, 0.28);
+  border-radius: 8px;
+  background: rgba(0, 20, 40, 0.25);
+  color: var(--text);
+  cursor: pointer;
+}
+
+#fenxiqu input[type="file"]::file-selector-button {
+  margin-right: 0.7rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid rgba(64, 224, 255, 0.35);
+  border-radius: 6px;
+  background: rgba(64, 224, 255, 0.12);
+  color: var(--text);
+  cursor: pointer;
+}
+
+#fenxiqu .result::-webkit-scrollbar {
+  width: 8px;
+}
+
+#fenxiqu .result::-webkit-scrollbar-thumb {
+  background: rgba(64, 224, 255, 0.28);
+  border-radius: 999px;
+}
+
+@media (max-width: 700px) {
+  #fenxiqu .result {
+    max-height: 360px;
+  }
+}
+
+#fenxiqu .grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
