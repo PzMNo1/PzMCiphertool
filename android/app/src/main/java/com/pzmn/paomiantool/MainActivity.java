@@ -79,12 +79,13 @@ public class MainActivity extends Activity {
     // 网页 load 完后再等两帧 + 这点时间，确保首屏真的画出来再淡入。
     private static final long PAGE_READY_GRACE_MS = 250L;
 
-    // 冷启动 M 动画：先弹射缩小 300ms 并一路减速到 0.86×，紧接着再弹射起步并持续加速
-    // 对准 M 中间 V 形凹槽钻进更深处，放大中途不减速、不停顿；最后整屏都是凹槽的暗青渐变。
+    // 冷启动 M 动画：先弹射缩小 300ms 并一路减速到 0.75×，在最小尺寸停顿 80ms，
+    // 再弹射起步并更快加速对准 M 中间 V 形凹槽钻进更深处；最后整屏都是凹槽的暗青渐变。
     private static final long SPLASH_SHRINK_MS = 300L;
-    private static final long SPLASH_ZOOM_MS = 280L;
+    private static final long SPLASH_SHRINK_HOLD_MS = 80L;
+    private static final long SPLASH_ZOOM_MS = 220L;
     private static final float SPLASH_REST_SCALE = 0.695f;
-    private static final float SPLASH_SHRINK_SCALE = 0.86f;
+    private static final float SPLASH_SHRINK_SCALE = 0.75f;
     private static final float SPLASH_ZOOM_DEEP_SCALE = 44f;
     // 凹槽中心在视图中比中心偏上 56 源像素 × 2.5 密度缩放 = 140px；缩放同时下移，镜头对准凹槽。
     private static final float SPLASH_GROOVE_OFFSET_Y = 140f;
@@ -226,8 +227,8 @@ public class MainActivity extends Activity {
             float t = input;
             return 1.8f * t - 0.8f * t * t;
         });
-        // 弹射起步 + 全程继续加速：视觉对数进度 a(t)=0.45t+0.35t²+0.20t³，
-        // 起步速度不为零（弹射），之后速度持续增大（无匀速尾巴、无末尾减速）。
+        // 弹射起步 + 更快加速：视觉对数进度 a(t)=0.35t+0.25t²+0.40t³，
+        // 起步速度不为零（弹射），之后加速度持续增大（无匀速尾巴、无末尾减速）。
         ObjectAnimator zoom = ObjectAnimator.ofPropertyValuesHolder(
                 splashLogo,
                 PropertyValuesHolder.ofFloat(View.SCALE_X, shrunk, SPLASH_ZOOM_DEEP_SCALE),
@@ -235,9 +236,10 @@ public class MainActivity extends Activity {
                 PropertyValuesHolder.ofFloat(View.TRANSLATION_Y, 0f,
                         SPLASH_GROOVE_OFFSET_Y * (SPLASH_ZOOM_DEEP_SCALE - shrunk)));
         zoom.setDuration(SPLASH_ZOOM_MS);
+        zoom.setStartDelay(SPLASH_SHRINK_HOLD_MS);
         zoom.setInterpolator(input -> {
             float t = input;
-            float logProgress = 0.45f * t + 0.35f * t * t + 0.20f * t * t * t;
+            float logProgress = 0.35f * t + 0.25f * t * t + 0.40f * t * t * t;
             float scale = shrunk * (float) Math.pow(SPLASH_ZOOM_DEEP_SCALE / shrunk, logProgress);
             return (scale - shrunk) / (SPLASH_ZOOM_DEEP_SCALE - shrunk);
         });
