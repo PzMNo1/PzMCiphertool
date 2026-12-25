@@ -1,0 +1,361 @@
+{
+  "base": "https://www.paomian233.com/index.html",
+  "checks": {
+    "collapsed": {
+      "version": "20261226-07",
+      "sidebarClass": "sidebar",
+      "pin": {
+        "rect": [
+          28,
+          20,
+          32,
+          32
+        ],
+        "bg": "rgba(0, 0, 0, 0)",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "opacity": "0",
+        "filter": "none",
+        "backdrop": "none",
+        "transform": "none",
+        "pointerEvents": "none",
+        "border": "1px solid rgba(64, 224, 255, 0.15)"
+      },
+      "extra": {
+        "rect": [
+          66,
+          20,
+          32,
+          32
+        ],
+        "bg": "rgba(0, 0, 0, 0)",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "opacity": "0",
+        "filter": "none",
+        "backdrop": "none",
+        "transform": "none",
+        "pointerEvents": "none",
+        "border": "1px solid rgba(64, 224, 255, 0.15)"
+      },
+      "icon": {
+        "opacity": "0.55",
+        "filter": "grayscale(1)"
+      },
+      "pinAriaPressed": "false",
+      "extraTag": "BUTTON",
+      "extraType": "button",
+      "extraText": ""
+    },
+    "hover": {
+      "version": "20261226-07",
+      "sidebarClass": "sidebar",
+      "pin": {
+        "rect": [
+          8,
+          8,
+          32,
+          32
+        ],
+        "bg": "rgba(0, 0, 0, 0)",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "opacity": "0.72",
+        "filter": "none",
+        "backdrop": "none",
+        "transform": "none",
+        "pointerEvents": "auto",
+        "border": "1px solid rgba(64, 224, 255, 0.15)"
+      },
+      "extra": {
+        "rect": [
+          46,
+          8,
+          32,
+          32
+        ],
+        "bg": "rgba(0, 0, 0, 0)",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "opacity": "0.72",
+        "filter": "none",
+        "backdrop": "none",
+        "transform": "none",
+        "pointerEvents": "auto",
+        "border": "1px solid rgba(64, 224, 255, 0.15)"
+      },
+      "icon": {
+        "opacity": "0.55",
+        "filter": "grayscale(1)"
+      },
+      "pinAriaPressed": "false",
+      "extraTag": "BUTTON",
+      "extraType": "button",
+      "extraText": ""
+    },
+    "after_extra_click": {
+      "version": "20261226-07",
+      "sidebarClass": "sidebar",
+      "pin": {
+        "rect": [
+          8,
+          8,
+          32,
+          32
+        ],
+        "bg": "rgba(0, 0, 0, 0)",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "opacity": "0.72",
+        "filter": "none",
+        "backdrop": "none",
+        "transform": "none",
+        "pointerEvents": "auto",
+        "border": "1px solid rgba(64, 224, 255, 0.15)"
+      },
+      "extra": {
+        "rect": [
+          46,
+          8,
+          32,
+          32
+        ],
+        "bg": "rgba(0, 0, 0, 0)",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "opacity": "0.72",
+        "filter": "none",
+        "backdrop": "none",
+        "transform": "none",
+        "pointerEvents": "auto",
+        "border": "1px solid rgba(64, 224, 255, 0.15)"
+      },
+      "icon": {
+        "opacity": "0.55",
+        "filter": "grayscale(1)"
+      },
+      "pinAriaPressed": "false",
+      "extraTag": "BUTTON",
+      "extraType": "button",
+      "extraText": "",
+      "urlUnchanged": true
+    },
+    "pinned": {
+      "version": "20261226-07",
+      "sidebarClass": "sidebar sidebar-pinned",
+      "pin": {
+        "rect": [
+          2,
+          2,
+          45,
+          45
+        ],
+        "bg": "rgba(0, 0, 0, 0)",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "opacity": "1",
+        "filter": "none",
+        "backdrop": "none",
+        "transform": "matrix(0.819152, -0.573576, 0.573576, 0.819152, 0, 0)",
+        "pointerEvents": "auto",
+        "border": "1px solid rgba(64, 224, 255, 0.15)"
+      },
+      "extra": {
+        "rect": [
+          46,
+          8,
+          32,
+          32
+        ],
+        "bg": "rgba(0, 0, 0, 0)",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "opacity": "1",
+        "filter": "none",
+        "backdrop": "none",
+        "transform": "none",
+        "pointerEvents": "auto",
+        "border": "1px solid rgba(64, 224, 255, 0.15)"
+      },
+      "icon": {
+        "opacity": "0.55",
+        "filter": "grayscale(1)"
+      },
+      "pinAriaPressed": "true",
+      "extraTag": "BUTTON",
+      "extraType": "button",
+      "extraText": ""
+    },
+    "after_extra_click_pinned": {
+      "version": "20261226-07",
+      "sidebarClass": "sidebar sidebar-pinned",
+      "pin": {
+        "rect": [
+          2,
+          2,
+          45,
+          45
+        ],
+        "bg": "rgba(0, 0, 0, 0)",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "opacity": "1",
+        "filter": "none",
+        "backdrop": "none",
+        "transform": "matrix(0.819152, -0.573576, 0.573576, 0.819152, 0, 0)",
+        "pointerEvents": "auto",
+        "border": "1px solid rgba(64, 224, 255, 0.15)"
+      },
+      "extra": {
+        "rect": [
+          46,
+          8,
+          32,
+          32
+        ],
+        "bg": "rgba(0, 0, 0, 0)",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "opacity": "1",
+        "filter": "none",
+        "backdrop": "none",
+        "transform": "none",
+        "pointerEvents": "auto",
+        "border": "1px solid rgba(64, 224, 255, 0.15)"
+      },
+      "icon": {
+        "opacity": "0.55",
+        "filter": "grayscale(1)"
+      },
+      "pinAriaPressed": "true",
+      "extraTag": "BUTTON",
+      "extraType": "button",
+      "extraText": ""
+    },
+    "unpinned": {
+      "version": "20261226-07",
+      "sidebarClass": "sidebar",
+      "pin": {
+        "rect": [
+          8,
+          8,
+          32,
+          32
+        ],
+        "bg": "rgba(0, 0, 0, 0)",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "opacity": "0.72",
+        "filter": "none",
+        "backdrop": "none",
+        "transform": "none",
+        "pointerEvents": "auto",
+        "border": "1px solid rgba(64, 224, 255, 0.15)"
+      },
+      "extra": {
+        "rect": [
+          46,
+          8,
+          32,
+          32
+        ],
+        "bg": "rgba(0, 0, 0, 0)",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "opacity": "0.72",
+        "filter": "none",
+        "backdrop": "none",
+        "transform": "none",
+        "pointerEvents": "auto",
+        "border": "1px solid rgba(64, 224, 255, 0.15)"
+      },
+      "icon": {
+        "opacity": "0.55",
+        "filter": "grayscale(1)"
+      },
+      "pinAriaPressed": "false",
+      "extraTag": "BUTTON",
+      "extraType": "button",
+      "extraText": ""
+    },
+    "collapsed_again": {
+      "version": "20261226-07",
+      "sidebarClass": "sidebar",
+      "pin": {
+        "rect": [
+          28,
+          20,
+          32,
+          32
+        ],
+        "bg": "rgba(0, 0, 0, 0)",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "opacity": "0",
+        "filter": "none",
+        "backdrop": "none",
+        "transform": "none",
+        "pointerEvents": "none",
+        "border": "1px solid rgba(64, 224, 255, 0.15)"
+      },
+      "extra": {
+        "rect": [
+          66,
+          20,
+          32,
+          32
+        ],
+        "bg": "rgba(0, 0, 0, 0)",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "opacity": "0",
+        "filter": "none",
+        "backdrop": "none",
+        "transform": "none",
+        "pointerEvents": "none",
+        "border": "1px solid rgba(64, 224, 255, 0.15)"
+      },
+      "icon": {
+        "opacity": "0.55",
+        "filter": "grayscale(1)"
+      },
+      "pinAriaPressed": "false",
+      "extraTag": "BUTTON",
+      "extraType": "button",
+      "extraText": ""
+    },
+    "mobile_forced_pinned": {
+      "version": "20261226-07",
+      "sidebarClass": "sidebar sidebar-pinned",
+      "pin": {
+        "rect": [
+          2,
+          2,
+          45,
+          45
+        ],
+        "bg": "rgba(0, 0, 0, 0)",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "opacity": "1",
+        "filter": "none",
+        "backdrop": "none",
+        "transform": "matrix(0.819152, -0.573576, 0.573576, 0.819152, 0, 0)",
+        "pointerEvents": "auto",
+        "border": "1px solid rgba(64, 224, 255, 0.15)"
+      },
+      "extra": {
+        "rect": [
+          46,
+          8,
+          32,
+          32
+        ],
+        "bg": "rgba(0, 0, 0, 0)",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "opacity": "1",
+        "filter": "none",
+        "backdrop": "none",
+        "transform": "none",
+        "pointerEvents": "auto",
+        "border": "1px solid rgba(64, 224, 255, 0.15)"
+      },
+      "icon": {
+        "opacity": "0.55",
+        "filter": "grayscale(1)"
+      },
+      "pinAriaPressed": "false",
+      "extraTag": "BUTTON",
+      "extraType": "button",
+      "extraText": ""
+    }
+  },
+  "errors": [],
+  "mobile_errors": [],
+  "failed_requests": []
+}
