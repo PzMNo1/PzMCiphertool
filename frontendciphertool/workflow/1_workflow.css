@@ -2,6 +2,7 @@
 
 #workflow-content {
     --wf-bg: #03070f;
+    --wf-bg-photo: url("../background/mmmbackground.webp");
     --wf-panel: rgba(9, 20, 34, 0.48);
     --wf-panel-2: rgba(12, 24, 39, 0.42);
     --wf-glass: rgba(255, 255, 255, 0.075);
@@ -59,7 +60,7 @@
             rgba(2, 8, 15, 0.7) 430px,
             rgba(3, 10, 18, 0.88) 100%),
         radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), transparent 42%),
-        url("../background/mmmbackground.webp") center center / cover no-repeat;
+        var(--wf-bg-photo) center center / cover no-repeat;
 }
 
 .wf-container::before,
@@ -829,6 +830,10 @@
 }
 
 @media (max-width: 768px) {
+    #workflow-content {
+        --wf-bg-photo: url("../background/mmmbackground-mobile.webp");
+    }
+
     #workflow-content .module-header {
         display: none;
     }
@@ -850,27 +855,31 @@
         min-width: 92px;
         height: 38px;
         padding: 0 0.85rem;
-        border: 1px solid rgba(99, 235, 255, 0.42);
-        border-radius: 8px;
-        background: rgba(4, 16, 28, 0.82);
-        color: #d9fbff;
+        border: 2px solid #2ecc71;
+        border-radius: 6px;
+        background: transparent;
+        color: #ecf0f1;
         font-family: 'Orbitron', 'Segoe UI', sans-serif;
-        font-size: 0.76rem;
-        font-weight: 700;
+        font-size: 0.64rem;
+        font-weight: 600;
         letter-spacing: 1px;
-        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32), inset 0 0 16px rgba(99, 235, 255, 0.08);
-        backdrop-filter: blur(8px);
+        text-shadow: none;
+        box-shadow: 0 0 8px rgba(46, 204, 113, 0.5), inset 0 0 4px rgba(46, 204, 113, 0.5);
+        padding: 0 10px;
         cursor: pointer;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease, background 0.2s ease;
+    }
+
+    .wf-toolbar-toggle:hover,
+    .wf-toolbar-toggle:active {
+        border-color: #7dffb2;
+        color: #ffffff;
+        background: rgba(46, 204, 113, 0.1);
+        box-shadow: 0 0 14px rgba(46, 204, 113, 0.65), inset 0 0 8px rgba(46, 204, 113, 0.35);
     }
 
     .wf-toolbar-toggle::before {
-        content: '';
-        width: 7px;
-        height: 7px;
-        margin-right: 0.45rem;
-        border-radius: 50%;
-        background: var(--wf-cyan);
-        box-shadow: 0 0 8px rgba(99, 235, 255, 0.8);
+        display: none;
     }
 
     .wf-toolbar-backdrop {
@@ -916,7 +925,12 @@
         z-index: 40;
     }
 
-    .wf-toolbar.open {
+    .wf-toolbar:hover {
+        transform: translateX(-104%);
+    }
+
+    .wf-toolbar.open,
+    .wf-toolbar.open:hover {
         transform: translateX(0);
     }
 
