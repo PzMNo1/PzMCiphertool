@@ -43,11 +43,17 @@ document.addEventListener('DOMContentLoaded', () => {
     let showSuggestionsOnNextOpen = true;
     let industrialIntentContextUntil = 0;
     const INDUSTRIAL_INTENT_CONTEXT_MS = 30 * 60 * 1000;
+    let worldIntentContextUntil = 0;
+    const WORLD_INTENT_CONTEXT_MS = 30 * 60 * 1000;
     let activeLoadingEl = null;
+    let activeProgressStart = 0;
     let isDocked = false;
     let wasChatActiveBeforeDock = false;
     let didDragOrb = false;
     let dockTimer = null;
+    let orbEdge = '';
+    let orbEdgeAnimTimer = null;
+    let topHandleRetryTimer = null;
 
     /* ---- 悬浮球长按径向模块切换 ---- */
     let orbRadialEl = null;
@@ -58,6 +64,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const ORB_LONG_PRESS_MS = 400;
     const ORB_LONG_PRESS_TOLERANCE = 6;
     const ORB_RADIAL_ARM_DISTANCE = 14;
+    const ORB_EDGE_SNAP_DISTANCE = 16;
+    const ORB_EDGE_HIDDEN_RATIO = 2 / 3;
+    const ORB_VIEW_MARGIN = 10;
     const ORB_MODULES = [
         { target: 'damoxing', label: 'Agent' },
         { target: 'jiamishiyanshi', label: '加密实验室' },
@@ -75,24 +84,26 @@ document.addEventListener('DOMContentLoaded', () => {
     const voiceInput = {
         pressTimer: null,
         pointerId: null,
-        suppressClickUntil: 0,
-        pressBecameVoice: false,
-        recognition: null,
+        holdStartX: 0,
+        holdStartY: 0,
+        releaseRequested: false,
+        pendingAction: null,
+        hud: null,
+        client: null,
         active: false,
+        starting: false,
         stopping: false,
         sendOnEnd: false,
-        stopOnRelease: false,
         maxTimer: null,
         initialText: '',
-        transcript: '',
-        latestTranscript: '',
-        error: ''
+        transcript: ''
     };
     let messages = [
         {
             role: 'system',
             content: [
                 'You are PzM assistant, a page-control agent embedded in this toolkit UI.',
+                'Be fast and concise. For simple circuit requests, do minimal planning, call build_circuit once (or build_circuit with a circuit_blocks id), then answer; avoid long chain-of-thought and repeated verification.',
                 'You can answer questions normally, and when the user asks you to operate the page, call the ui_action tool.',
                 'Only use tools when the latest user message explicitly asks for a UI operation such as open, switch, click, fill, search, scroll, focus, highlight, close, reload, navigate, read PCB code, or write PCB TSX code.',
                 'Do not use page-operation tools for explanation, knowledge, definition, debugging, or general Q&A requests, even when they mention module names such as 知识图谱, Agent, 插件实验室, or 联系我们.',
@@ -102,14 +113,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 'Browser boundary: a web page cannot control arbitrary external browser tabs. Coordinate only this project and windows opened by this project; be explicit when the browser blocks focus or popup operations.',
                 'If native tool calls are not available, emit exact operation blocks such as <ui_action>{"action":"navigate_section","target":"jiamishiyanshi"}</ui_action> or <browser_action>{"action":"list_windows"}</browser_action>.',
                 'Never emit DSML, </||DSML||invoke>, </||DSML||parameter>, <||DSML||calls>, or any XML invoke/parameter tool markup. DSML is not a supported tool-call format and will be treated as ordinary text. Do not wrap ui_action or browser_action blocks in Markdown code fences.',
-                'When outputting a ui_action block, its inner content must be strict JSON on one logical object. For very long industrial code, do not put it inside ui_action JSON; use the raw industrial_code block instead.',
+                'When outputting a ui_action block, its inner content must be strict JSON on one logical object. For very long industrial Three.js code or A-Frame world HTML, do not put it inside ui_action JSON; use a raw <industrial_code> or <world_code> block instead.',
                 'Prefer one or more precise tool calls over long instructions when the user asks you to manipulate the page.',
                 'For multi-step page operations, use ui_action action=batch with a steps array instead of narrating each step.',
-                'Allowed ui_action actions are exactly: navigate_section, switch_submodule, switch_contact_submodule, open_logic_puzzle, open_space_puzzle, set_value, click, search, clear_search, highlight, scroll_to, focus, select_option, press_key, snapshot, batch, generate_world, edit_pcb_code, read_pcb_code, build_circuit, read_circuit, run_circuit, stop_circuit, write_industrial_code, read_industrial_code, run_industrial_code, industrial_status, industrial_reference.',
+                'Allowed ui_action actions are exactly: navigate_section, switch_submodule, switch_contact_submodule, open_logic_puzzle, open_space_puzzle, set_value, click, search, clear_search, highlight, scroll_to, focus, select_option, press_key, snapshot, batch, generate_world, write_world_code, read_world_code, run_world_code, world_status, world_reference, edit_pcb_code, read_pcb_code, build_circuit, adjust_circuit_layout, read_circuit, run_circuit, stop_circuit, circuit_preview, circuit_blocks, list_circuit_templates, read_circuit_template, circuit_components, write_industrial_code, read_industrial_code, run_industrial_code, industrial_status, industrial_reference.',
                 'Never invent action names. Use switch_submodule for cipher tabs, switch_contact_submodule for 联系我们 subpages, open_logic_puzzle for logic puzzles such as 数独/Sudoku, open_space_puzzle for space puzzles such as Skewb, set_value for filling inputs, and click for ordinary buttons.',
-                'Use generate_world when the user asks to create or generate a 3D world / scene / environment with the world model (世界模型, Marble, 世界生成, 生成场景, 文生世界). Put the scene description in the "prompt" argument. Set "confirm" to true to only fill the description and wait for the user to press 生成世界; omit it and the generation starts immediately.',
-                'Use build_circuit to build or replace the circuit in 电子实验室 → 电路模拟. Pass a circuit object like {"title":"5V LED 指示灯","components":[{"type":"dc_source","name":"V1","from":"VCC","to":"GND","value":"5V"},{"type":"resistor","name":"R1","from":"VCC","to":"N1","value":"1k"},{"type":"led","name":"D1","from":"N1","to":"GND"}]}. Supported types: dc_source, ac_source, square_source, triangle_source, sawtooth_source, resistor, capacitor, inductor, diode, led, switch, current_source, wire, ground. For switch use state:"closed" or state:"open"; do not put closed/open into value. Values accept SI suffixes (1k, 4.7k, 100nF, 10mH, 5V, 2mA). Net names are arbitrary; for LED/diode use from=anode and to=cathode; for sources use from=positive and to=negative. The tool auto-places, routes, adds a ground when missing, starts the simulation, and returns live readings. Inspect the readings and fix reverse-biased or disconnected parts before answering.',
-                'Use read_circuit to inspect the circuit currently shown in 电路模拟, run_circuit to start it, and stop_circuit to pause it. When the user asks to design a circuit, produce the complete component list in one build_circuit call instead of narrating steps.',
+                'World model (世界模型) now renders with A-Frame, not Marble. When the user asks to create or generate a 3D world / scene / environment (世界模型、世界生成、生成场景、文生世界、A-Frame), author a complete declarative A-Frame HTML fragment and call write_world_code with the full snippet in "value" (also put the scene description in "prompt" and an optional "displayName"). Never call a World Labs/Marble generation API and never just print the code without applying it.',
+                'Use build_circuit to build or replace the circuit in 电子实验室 → 电路模拟; call the tool to apply the circuit rather than only printing code. The tool accepts either a structured spec (auto-laid out by default, or supply optional x,y center pixel coordinates on the 16px grid and orientation horizontal/vertical for your own placement; wires are auto-routed) or a complete raw CircuitJS netlist with format:"circuitjs" and netlist (or value) when you want full control of schematic placement and wiring. Choose the option that gives the best circuit for the request. Supported structured types: dc_source, ac_source, square_source, triangle_source, sawtooth_source, resistor, capacitor, inductor, diode, led, switch, current_source, wire, ground. For switch use state:"closed" or state:"open"; values accept SI suffixes (1k, 4.7k, 100nF, 10mH, 5V, 2mA); for LED/diode from=anode, to=cathode; LED accepts optional color red/green/blue/yellow/white/orange/purple/pink/cyan/default (value ignored); for sources from=positive, to=negative. The tool runs the simulation by default (pass run:false to keep it paused) and returns live readings plus layout self-check stats as feedback, not as hard requirements. Schematic style reference: source vertical on the left, ground at bottom, aligned parallel branches, mix horizontal/vertical components by branch direction, clear spacing, orthogonal wires with few crossings.',
+                'CircuitJS tools are available when needed, but be concise and action-focused. Layout is generated by the deterministic layout engine: never hand-write raw CircuitJS coordinates or long wires for standard parts; use build_circuit with a complete structured spec (common circuits use circuit_blocks + build_circuit block:"<id>"). build_circuit runs once per user request, auto-converts supported raw netlists to the standard structured layout (64px margins, uniform 96px component spacing, orthogonal wiring) and validates electrical/layout issues. After build_circuit/adjust_circuit_layout the harness attaches a rendered screenshot of the circuit canvas—inspect it visually for large empty bands, crowding, misalignment, wire crossings or imbalance. If the screenshot clearly still needs layout adjustment, call adjust_circuit_layout at most ONCE; never call build_circuit again for layout. Otherwise answer the user directly. Do not add extra read_circuit/circuit_preview checks unless asked or an error is returned. Avoid long internal deliberation and repeated validation loops.',
+                'If a tool returns a validation error, correct the spec and retry; do not narrate failure while tools remain available. After the circuit is built and running, stop and answer concisely.',
+'Use read_circuit to inspect the circuit currently shown in 电路模拟, run_circuit to start it, and stop_circuit to pause it. When the user asks to design a circuit, produce the complete component list in one build_circuit call instead of narrating steps.',
                 'For switch components use state:"closed" or state:"open" (or closed:true/false); do not use value:"closed" for switches. If a tool reports an unsupported value, correct the component fields and call build_circuit again.',
                 'Use edit_pcb_code to write or replace the TSX code in 电子实验室 → 电路板布局 left panel. Put the complete main.tsx in "value" and keep run=true (default) so the engine re-renders. The action opens the section and expands the code sidebar automatically.',
                 'Use read_pcb_code before reviewing or modifying the board currently shown in the left panel; edit_pcb_code replaces the whole file, so preserve the user changes you still need.',
@@ -118,20 +131,23 @@ document.addEventListener('DOMContentLoaded', () => {
                 'Verified PCB TSX syntax: <pinheader name="J1" pinCount={2} footprint="pinrow2" pitch="2.54mm" pinLabels={["5V","GND"]} pcbX={-16} pcbY={0} pcbRotation={90} />; <resistor name="R1" resistance="1k" footprint="0603" pcbX={-8} pcbY={5} />; <led name="D1" footprint="0603" color="green" pcbX={0} pcbY={5} />; <testpoint name="TP1" footprintVariant="pad" padShape="circle" padDiameter="1.4mm" pcbX={-13} pcbY={3} />; <hole name="H1" diameter="3.2mm" pcbX={-17} pcbY={-9.5} />; <fiducial name="FID1" padDiameter="1mm" soldermaskPullback="1mm" pcbX={-11} pcbY={9} />; <silkscreentext text="5V IN" pcbX={-18} pcbY={-4} fontSize="0.9mm" />; <trace from=".J1 > .pin1" to=".R1 > .pin1" width="0.5mm" />. Use width (not thickness) on traces, give every size a unit string, and keep component bodies at least 1mm inside the board edge.',
                 'edit_pcb_code automatically fixes common TSX syntax and small placement overflows, then waits for the PCB engine and reports any remaining render errors. If errors remain, state them clearly in your reply and give the concrete fix instead of claiming success.',
                 'If native tool calls are not available for PCB coding, emit the full TSX inside a raw <pcb_code>...</pcb_code> block (no JSON escaping and no Markdown fences inside the block). Prefer the native edit_pcb_code tool when it is available.',
-                'If native tool calls are not available for industrial modeling, emit the full Cascade Studio JavaScript inside a raw <industrial_code>...</industrial_code> block (no JSON escaping and no Markdown fences inside the block). Prefer the native write_industrial_code tool when it is available.',
-                'If native tool calls are not available for circuit building, emit the circuit spec JSON inside a raw <circuit_spec>...</circuit_spec> block (valid JSON only, no Markdown fences inside the block). Prefer the native build_circuit tool when it is available.',
-                'Use write_industrial_code to replace the complete Cascade Studio modeling script in 建模实验室 → 工业建模 and execute it immediately. Put the full runnable JavaScript source in "value"; never send a diff or a partial snippet. Inspect result.errors, logs and historySteps, then fix and retry until the model is correct.',
-                'Use read_industrial_code before modifying an existing model, run_industrial_code to re-evaluate the current code, industrial_status to inspect engine readiness and errors, and industrial_reference to obtain exact Cascade Studio API signatures and examples.',
-                'For complex geometry or unfamiliar Cascade Studio functions, call industrial_reference first, then write code that uses only documented primitives and operations.',
+                'If native tool calls are not available for industrial modeling, emit the full Three.js scene script inside a raw <industrial_code>...</industrial_code> block (no JSON escaping and no Markdown fences inside the block). Prefer the native write_industrial_code tool when it is available.',
+                'If native tool calls are not available for world modeling, emit the full A-Frame HTML fragment inside a raw <world_code>...</world_code> block (no JSON escaping and no Markdown fences inside the block). Prefer the native write_world_code tool when it is available.',
+                'If native tool calls are not available for circuit building, emit the circuit spec JSON inside a raw <circuit_spec>...</circuit_spec> block, or a complete raw CircuitJS netlist inside <circuitjs>...</circuitjs>, or use a fenced ```circuitjs code block. Prefer the native build_circuit tool when it is available; never stop at printing code without executing it.',
+                'Use write_industrial_code to replace the complete Three.js modeling script in 建模实验室 → 工业建模 and execute it immediately in the local Google Three-Live sandbox. Put the full runnable JavaScript source in "value"; never send a diff or a partial snippet. Scripts run with globals THREE (Three.js r171) and scene (THREE.Scene): build meshes/materials and add them with scene.add(...). Inspect result.errors, stats and logs, then fix and retry until the model is correct.',
+                'Use read_industrial_code before modifying an existing model, run_industrial_code to re-evaluate the current code, industrial_status to inspect sandbox readiness and errors, and industrial_reference to obtain the complete Three.js / Three-Live authoring guide, allowed primitives and examples.',
+                'For complex geometry or unfamiliar Three.js / Three-Live features, call industrial_reference first, then write code that uses only documented primitives and operations. Never use Three.js addons such as GLTFLoader, OrbitControls, EffectComposer or ShaderMaterial inside the sandbox.',
                 'Natural-language modeling requests such as 帮我建个模、建一个汽车模型、在工业建模里画一个3D齿轮、做一个支架 are explicit industrial modeling operations. Call write_industrial_code directly; the tool opens the modeling module and runs the script, so do not ask the user to open the page first.',
                 'After an industrial modeling turn, short follow-ups such as 没看到齿轮，重新画、给我文本干嘛，我要齿轮、改大一点、继续、重新执行 are also explicit modeling operations. Use read_industrial_code/write_industrial_code or run_industrial_code instead of replying with instructions or raw code.',
-                'Cascade Studio API summary: Box(x,y,z,centered?), Sphere(r), Cylinder(r,h,centered?), Cone(r1,r2,h), Circle(r,wire?), Polygon(points,wire?), new Sketch([x,y], plane?).LineTo([x,y]).Fillet(r).End(true).Face(), Extrude(face,[dx,dy,dz],keepFace?), Revolve(face,degrees,[axis]?), Loft([wires]), Pipe(shape,wirePath), Union(shapes), Difference(mainBody,[tools]), Intersection(shapes), Translate([x,y,z],shape), Rotate([ax,ay,az],degrees,shape), FilletEdges(shape,radius,edgeIndices), ChamferEdges(shape,distance,edgeIndices), Edges(shape).max([axis]).indices(), Volume(shape). Transforms return NEW shapes, so capture the return value. Difference takes an array of tool shapes.',
-                'Cascade Studio coordinates: X=right, Y=depth, Z=up; extrusion [0,0,z] is vertical; Revolve defaults around Z. A minimal example is: let base = Box(80,60,20,true); let hole = Translate([0,0,-10], Cylinder(12,40)); Difference(base, [hole]);',
+                'Three.js modeling runtime summary: scripts receive global THREE (Three.js r171) and scene (THREE.Scene). Use standard constructors: BoxGeometry, SphereGeometry, CylinderGeometry, ConeGeometry, TorusGeometry, TorusKnotGeometry, LatheGeometry, TubeGeometry, PlaneGeometry, CircleGeometry, RingGeometry, Shape/Path/ShapeGeometry/ExtrudeGeometry (with bevel and holes), BufferGeometry + BufferAttribute, MeshStandardMaterial / MeshPhysicalMaterial / MeshBasicMaterial, Group, Mesh, InstancedMesh, Vector3, Euler, Quaternion, Matrix4, Color, AmbientLight / DirectionalLight / PointLight / SpotLight. Do NOT use WebGLRenderer, window/document/DOM, fetch, TextureLoader/GLTFLoader/OrbitControls, requestAnimationFrame, setTimeout, async/await or ShaderMaterial. Do not rely on CSG or domain-kit helpers unless industrial_reference explicitly lists them.',
+                'Three.js coordinates: right-handed, Y up, units in meters, ground at y=0, model centered near the origin. A minimal example is: const mat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.85, roughness: 0.25 }); const base = new THREE.Mesh(new THREE.BoxGeometry(2, 0.4, 1.2), mat); base.name = "Base"; base.position.y = 0.2; scene.add(base);',
                 'For industrial modeling requests, do not merely describe the CAD steps. Call write_industrial_code with a complete script, read the execution result, and iterate until success. Reply to the user only after the tool result is known.',
                 'You are running inside a multi-step agent harness. After every tool call, the runtime will send you the authoritative tool result. If the result contains errors or clearly does not satisfy the request, repair it and call the tool again; do not claim success before checking the result.',
-                'For industrial modeling, first plan dimensions, axes and part hierarchy. For multi-part assemblies, wrap construction inside an IIFE so intermediate shapes are not rendered separately: const finalModel = (() => { const body = Box(...); const wheel = Rotate([1,0,0], 90, Cylinder(...)); return Union([body, ...wheels]); })(); finalModel; Do not leave multiple top-level component variables as separate scene objects.',
-                'Car modeling checklist: body, cabin, four wheels, lights, and final Union must all be present; wheels use Cylinder and Rotate around X; return one final assembled variable. Gear checklist: tooth profile, circular array, hub, bore, and final Union/Difference result; return one final variable. After execution inspect historySteps and logs; if only components appear or operations are missing, fix and rerun.',
-                'World generation is a long-running job (about 5 minutes) and consumes paid API credits, so for vague or very short requests prefer filling the prompt first instead of starting generation immediately.',
+                'For industrial modeling, first plan dimensions, axes and part hierarchy, then add every visible part to the scene (directly with scene.add(mesh) or via a THREE.Group that is added with scene.add(group)). Do not leave parts as unattached variables; set mesh.name for main parts and reuse materials.',
+                'Car modeling checklist: body, cabin, four wheels, lights, windows/wheel hubs, all grouped and added to scene; wheels use CylinderGeometry rotated so their axle lies along X or Z. Gear checklist: toothed ring profile built with Shape (teeth lineTo) + ExtrudeGeometry or sturdy box teeth, center bore via a Path hole, hub and material, then scene.add(...). After execution inspect stats, errors and warnings; if the model is empty, partial or failed, fix and rerun.',
+                'A-Frame worlds render instantly in 建模实验室 → 世界模型 and cost no API credits. Author a self-contained declarative A-Frame HTML fragment (a-box, a-sphere, a-cylinder, a-cone, a-torus, a-plane, a-text, a-entity, a-light, a-sky and animation attributes) around the origin, 4–10 meters across, with no script/style/a-camera. Call world_reference when you need exact accepted syntax and examples; always apply the world via write_world_code so the generated scene is displayed and saved.',
+                'A-Frame quick reference: <a-box position="0 0.5 0" width="1" height="1" depth="1" color="#4CC3D9" material="metalness: 0.6; roughness: 0.3"></a-box>; <a-sphere position="0 1 0" radius="0.5" color="#EF2D5E"></a-sphere>; <a-cylinder position="1 0.75 0" radius="0.3" height="1.5" color="#FFC65C"></a-cylinder>; <a-plane position="0 0 0" rotation="-90 0 0" width="12" height="12" color="#102030"></a-plane>; <a-entity light="type: point; color: #5fe4ff; intensity: 1.5; distance: 14" position="2 2 2"></a-entity>; <a-text value="TITLE" position="0 3 0" align="center" color="#fff" width="5"></a-text>; <a-sky color="#081321"></a-sky>. Animate with animation="property: rotation; to: 0 360 0; loop: true; dur: 12000; easing: linear". Never write JavaScript inside A-Frame HTML.',
+                'World generation follow-ups such as 再加一盏灯、换成雨夜、改大一点、重新生成 are world modeling edits: use read_world_code, then write_world_code with the complete updated A-Frame fragment.',
                 'Available section targets: jiamishiyanshi, electroniclab, jianmoshiyanshi, workflow, zhishitupu, damoxing, apizhongzhuanzhan, mcpskilllab, yijianfankui.',
                 'Sidebar label 建模实验室 means section target jianmoshiyanshi. Sidebar label Agent means section target damoxing. 插件实验室 means section target mcpskilllab. Do not map 建模实验室 requests to damoxing.',
                 'Available cipher submodule targets: mimaqu, xiandaiqu, luojimiti, cihuiqu, yuliu. Use yuliu for 空间类 / space puzzle.',
@@ -174,12 +190,23 @@ document.addEventListener('DOMContentLoaded', () => {
                             'snapshot',
                             'batch',
                             'generate_world',
+                            'write_world_code',
+                            'read_world_code',
+                            'run_world_code',
+                            'world_status',
+                            'world_reference',
                             'edit_pcb_code',
                             'read_pcb_code',
                             'build_circuit',
+                            'adjust_circuit_layout',
                             'read_circuit',
                             'run_circuit',
                             'stop_circuit',
+                            'circuit_preview',
+                            'circuit_blocks',
+                            'list_circuit_templates',
+                            'read_circuit_template',
+                            'circuit_components',
                             'write_industrial_code',
                             'read_industrial_code',
                             'run_industrial_code',
@@ -194,11 +221,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     },
                     value: {
                         type: 'string',
-                        description: 'Text/value for set_value or search, the full TSX source for edit_pcb_code, raw CircuitJS text when format=circuitjs, or the complete JavaScript source for write_industrial_code/run_industrial_code.'
+                        description: 'Text/value for set_value or search, the full TSX source for edit_pcb_code, raw CircuitJS text when format=circuitjs, the complete Three.js scene script for write_industrial_code/run_industrial_code, or the complete A-Frame HTML fragment for write_world_code/run_world_code.'
                     },
                     code: {
                         type: 'string',
-                        description: 'Complete Cascade Studio JavaScript source for write_industrial_code/run_industrial_code. Alias of value.'
+                        description: 'Complete Three.js scene script for write_industrial_code/run_industrial_code, or complete A-Frame HTML for write_world_code. Alias of value.'
                     },
                     timeoutMs: {
                         type: 'number',
@@ -206,7 +233,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     },
                     circuit: {
                         type: 'object',
-                        description: 'Circuit spec for build_circuit. Shape: {"title":"...","components":[{"type":"dc_source","name":"V1","from":"VCC","to":"GND","value":"5V"},{"type":"resistor","name":"R1","from":"VCC","to":"N1","value":"1k"},{"type":"led","name":"D1","from":"N1","to":"GND"}]}. Types: dc_source, ac_source, square_source, triangle_source, sawtooth_source, resistor, capacitor, inductor, diode, led, switch, current_source, wire, ground. from/to are net names; LED/diode from=anode to=cathode; sources from=positive to=negative.',
+                        description: 'Structured circuit spec for build_circuit. Shape: {"title":"...","components":[{"type":"dc_source","name":"V1","from":"VCC","to":"GND","value":"5V","x":64,"y":128,"orientation":"vertical"},{"type":"resistor","name":"R1","from":"VCC","to":"N1","value":"1k","x":192,"y":96,"orientation":"horizontal"}]}. Optional per-component x,y are center pixel coordinates on the 16px grid and orientation is horizontal/vertical; omit them for auto placement. Structured specs are auto-wired; for full control of wires use format=circuitjs with a complete CircuitJS netlist. Types: dc_source, ac_source, square_source, triangle_source, sawtooth_source, resistor, capacitor, inductor, diode, led, switch, current_source, wire, ground. from/to are net names; LED/diode from=anode to=cathode; sources from=positive to=negative.',
                         properties: {
                             title: { type: 'string', description: 'Short circuit title, max 80 characters.' },
                             components: {
@@ -220,23 +247,39 @@ document.addEventListener('DOMContentLoaded', () => {
                     format: {
                         type: 'string',
                         enum: ['spec', 'circuitjs'],
-                        description: 'For build_circuit: spec (default structured circuit) or circuitjs (raw CircuitJS netlist in value).'
+                        description: 'For build_circuit: spec (default structured circuit, auto-laid out into a mixed horizontal/vertical schematic) or circuitjs (complete raw CircuitJS netlist in netlist/value, imported as-is with your own coordinates, orientation, wires and layout; top/left blank margins and oversized gaps are normalized automatically). For adjust_circuit_layout: optional run boolean.'
+                    },
+                    netlist: {
+                        type: 'string',
+                        description: 'Complete raw CircuitJS netlist when format=circuitjs (alternative to value).'
+                    },
+                    template: {
+                        type: 'string',
+                        description: 'CircuitJS template filename or title for read_circuit_template or build_circuit (e.g. 555square.txt); build_circuit imports it as a raw CircuitJS netlist.'
+                    },
+                    block: {
+                        type: 'string',
+                        description: 'Curated standard circuit block id/name for build_circuit (from circuit_blocks), e.g. led_indicator, led_array_3, rc_low_pass, 555_astable, opamp_basics.'
+                    },
+                    html: {
+                        type: 'string',
+                        description: 'Complete A-Frame HTML fragment for write_world_code (alias of value). Only declarative A-Frame tags, no script/style.'
+                    },
+                    query: {
+                        type: 'string',
+                        description: 'Search keyword for list_circuit_templates or circuit_components, e.g. 555, opamp, counter, adc, relay, transformer, motor, resistor.'
+                    },
+                    category: {
+                        type: 'string',
+                        description: 'Optional category filter for list_circuit_templates.'
                     },
                     prompt: {
                         type: 'string',
-                        description: 'Scene description for generate_world. Write a vivid, concrete environment description (materials, lighting, layout, atmosphere).'
+                        description: 'Scene description for write_world_code (saved as the prompt). Write a concrete environment description (materials, lighting, layout, atmosphere).'
                     },
                     displayName: {
                         type: 'string',
-                        description: 'Optional title for the generated world, max 64 characters.'
-                    },
-                    worldModel: {
-                        type: 'string',
-                        description: 'Optional world model id for generate_world: marble-1.1, marble-1.1-plus, marble-1.0, marble-1.0-draft.'
-                    },
-                    confirm: {
-                        type: 'boolean',
-                        description: 'For generate_world: true fills the description only and waits for the user to confirm; false or omitted starts generation right away.'
+                        description: 'Optional title for the generated A-Frame world, max 64 characters.'
                     },
                     append: {
                         type: 'boolean',
@@ -497,9 +540,14 @@ document.addEventListener('DOMContentLoaded', () => {
         this.style.height = Math.min(this.scrollHeight, 120) + 'px';
     });
     textarea.addEventListener('keydown', e => {
+        if (voiceInput.active || voiceInput.starting) {
+            e.preventDefault();
+            return;
+        }
         if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
     });
     setupSubmitVoiceButton();
+    setupTextareaVoiceHold();
 
     collapseBtn.addEventListener('click', closeChatWindow);
     const openChatFromInput = () => {
@@ -624,9 +672,18 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function addToolMsg(text) {
-        const d = document.createElement('div');
-        d.className = 'agent-msg agent-msg-tool';
-        d.textContent = text;
+        const raw = String(text == null ? '' : text);
+        const d = document.createElement('details');
+        d.className = 'agent-msg agent-msg-tool agent-tool-details';
+        const summary = document.createElement('summary');
+        summary.className = 'agent-tool-summary';
+        const firstLine = raw.split('\n').find(line => line.trim()) || '工具结果';
+        summary.textContent = '工具结果：' + (firstLine.length > 96 ? firstLine.slice(0, 96) + '…' : firstLine);
+        const body = document.createElement('div');
+        body.className = 'agent-tool-body';
+        body.textContent = raw;
+        d.appendChild(summary);
+        d.appendChild(body);
         history.appendChild(d);
         if (activeLoadingEl && history.contains(activeLoadingEl)) {
             history.appendChild(activeLoadingEl);
@@ -679,225 +736,281 @@ document.addEventListener('DOMContentLoaded', () => {
     function setLoadingLabel(label) {
         if (!activeLoadingEl || !label) return;
         const text = activeLoadingEl.querySelector('span');
-        if (text) text.textContent = label;
+        if (!text) return;
+        let nextText = label;
+        if (label === '正在生成…' && activeProgressStart > 0) {
+            const seconds = Math.max(0, Math.floor((Date.now() - activeProgressStart) / 1000));
+            nextText = seconds > 0 ? `正在生成… ${seconds}s` : '正在生成…';
+        }
+        if (text.textContent !== nextText) text.textContent = nextText;
     }
 
     function setupSubmitVoiceButton() {
-        submitBtn.title = '点击收起；长按开始语音，开始后再点一下结束并发送';
-        submitBtn.setAttribute('aria-label', '收纳助手；长按开始语音，再点一下结束并发送');
+        submitBtn.title = '点击收起为悬浮球';
+        submitBtn.setAttribute('aria-label', '收纳助手');
+        submitBtn.addEventListener('click', () => dockAgent());
+    }
 
-        submitBtn.addEventListener('pointerdown', event => {
-            if (event.button !== undefined && event.button !== 0) return;
-            if (voiceInput.active || voiceInput.recognition) {
-                voiceInput.pointerId = event.pointerId;
-                voiceInput.pressBecameVoice = false;
-                voiceInput.stopOnRelease = true;
-                submitBtn.setPointerCapture?.(event.pointerId);
-                return;
+    function setupTextareaVoiceHold() {
+        textarea.title = '长按输入框语音输入';
+        textarea.setAttribute('aria-label', '长按输入框语音输入');
+        const releasePointer = pointerId => {
+            try {
+                textarea.releasePointerCapture?.(pointerId);
+            } catch (error) {
+                // Ignore pointer capture release failures.
             }
-            clearVoicePressTimer();
+        };
+        const clearHold = () => {
+            if (voiceInput.pressTimer) {
+                clearTimeout(voiceInput.pressTimer);
+                voiceInput.pressTimer = null;
+            }
+            if (voiceInput.pointerId !== null) {
+                releasePointer(voiceInput.pointerId);
+                voiceInput.pointerId = null;
+            }
+        };
+
+        textarea.addEventListener('pointerdown', event => {
+            if (event.button !== undefined && event.button !== 0) return;
+            if (voiceInput.active || voiceInput.starting || voiceInput.stopping) return;
+            // 输入框已有文字时不激活语音，保留正常的光标定位、选词和右键行为。
+            if (textarea.value.trim()) return;
+            clearHold();
             voiceInput.pointerId = event.pointerId;
-            voiceInput.pressBecameVoice = false;
-            voiceInput.stopOnRelease = false;
-            submitBtn.classList.add('agent-voice-arming');
-            submitBtn.setPointerCapture?.(event.pointerId);
+            voiceInput.holdStartX = event.clientX;
+            voiceInput.holdStartY = event.clientY;
+            voiceInput.releaseRequested = false;
+            voiceInput.pendingAction = null;
+            try {
+                textarea.setPointerCapture?.(event.pointerId);
+            } catch (error) {
+                // Synthetic/expired pointer ids cannot be captured; recording still works.
+            }
             voiceInput.pressTimer = setTimeout(() => {
                 voiceInput.pressTimer = null;
-                voiceInput.pressBecameVoice = true;
+                if (textarea.value.trim()) return;
                 beginVoiceInput();
             }, VOICE_LONG_PRESS_MS);
         });
 
-        submitBtn.addEventListener('pointerup', finishSubmitPointerPress);
-        submitBtn.addEventListener('pointercancel', cancelSubmitPointerPress);
-        submitBtn.addEventListener('contextmenu', event => event.preventDefault());
+        // 上滑是语音手势，不取消长按；横向拖动（选词）或明显下滑才放弃。
+        textarea.addEventListener('pointermove', event => {
+            if (!voiceInput.pressTimer) return;
+            const dx = event.clientX - voiceInput.holdStartX;
+            const dy = event.clientY - voiceInput.holdStartY;
+            if (dy > 28 || (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy))) clearHold();
+        });
 
-        submitBtn.addEventListener('click', event => {
-            if (Date.now() < voiceInput.suppressClickUntil) {
-                event.preventDefault();
-                event.stopPropagation();
+        textarea.addEventListener('pointerup', event => {
+            if (voiceInput.hud) return;
+            clearHold();
+            releasePointer(event.pointerId);
+            if (voiceInput.starting) {
+                voiceInput.releaseRequested = true;
                 return;
             }
-            if (voiceInput.active || voiceInput.recognition) {
+            if (voiceInput.active) stopVoiceInput(true);
+        });
+
+        textarea.addEventListener('pointercancel', event => {
+            if (voiceInput.hud) return;
+            clearHold();
+            releasePointer(event.pointerId);
+            if (voiceInput.active || voiceInput.starting) cancelVoiceInput();
+        });
+
+        textarea.addEventListener('contextmenu', event => {
+            if (voiceInput.pressTimer || voiceInput.active || voiceInput.starting || voiceInput.hud) {
                 event.preventDefault();
-                event.stopPropagation();
-                stopVoiceInput(true);
+            }
+        });
+
+        // 长按/录音期间禁止页面跟着手指滚动，否则浏览器会抛 pointercancel，
+        // 表现为“上滑一点就取消录音并弹出键盘”。
+        window.addEventListener('touchmove', event => {
+            if (!(voiceInput.pressTimer || voiceInput.active || voiceInput.starting || voiceInput.hud)) return;
+            if (event.cancelable) event.preventDefault();
+        }, { passive: false, capture: true });
+    }
+
+    function closeVoiceHud() {
+        if (!voiceInput.hud) return;
+        voiceInput.hud.close();
+        voiceInput.hud = null;
+    }
+
+    function handleVoiceAction(action) {
+        if (action === 'cancel') {
+            if (voiceInput.starting) {
+                voiceInput.pendingAction = 'cancel';
                 return;
             }
-            dockAgent();
+            if (voiceInput.active || voiceInput.client) cancelVoiceInput();
+            return;
+        }
+        if (voiceInput.starting) {
+            voiceInput.pendingAction = action === 'edit' ? 'edit' : 'send';
+            return;
+        }
+        if (voiceInput.active && !voiceInput.stopping) stopVoiceInput(action !== 'edit');
+    }
+
+    function createVoiceHud() {
+        if (!window.PzMVoiceGesture) return null;
+        return new window.PzMVoiceGesture({
+            defaultAction: 'send',
+            defaultHint: '松手发送',
+            onAction: handleVoiceAction,
+            onCancel: () => {
+                if (voiceInput.starting) {
+                    voiceInput.pendingAction = 'cancel';
+                    return;
+                }
+                if (voiceInput.active || voiceInput.client) cancelVoiceInput();
+            }
         });
     }
 
-    function finishSubmitPointerPress(event) {
-        const stopOnRelease = voiceInput.stopOnRelease;
-        const becameVoice = voiceInput.pressBecameVoice || voiceInput.active || voiceInput.recognition;
-        clearVoicePressTimer();
-        submitBtn.classList.remove('agent-voice-arming');
-        submitBtn.releasePointerCapture?.(event.pointerId);
-        if (becameVoice) {
-            event.preventDefault();
-            suppressSubmitClickOnce();
-            if (stopOnRelease) stopVoiceInput(true);
-        }
-        voiceInput.pointerId = null;
-        voiceInput.pressBecameVoice = false;
-        voiceInput.stopOnRelease = false;
-    }
-
-    function cancelSubmitPointerPress(event) {
-        const becameVoice = voiceInput.pressBecameVoice || voiceInput.active || voiceInput.recognition;
-        clearVoicePressTimer();
-        submitBtn.classList.remove('agent-voice-arming');
-        submitBtn.releasePointerCapture?.(event.pointerId);
-        if (becameVoice) {
-            suppressSubmitClickOnce();
-            stopVoiceInput(false);
-        }
-        voiceInput.pointerId = null;
-        voiceInput.pressBecameVoice = false;
-        voiceInput.stopOnRelease = false;
-    }
-
-    function clearVoicePressTimer() {
-        if (!voiceInput.pressTimer) return;
-        clearTimeout(voiceInput.pressTimer);
-        voiceInput.pressTimer = null;
-    }
-
-    function suppressSubmitClickOnce() {
-        voiceInput.suppressClickUntil = Date.now() + 1200;
-    }
-
-    function beginVoiceInput() {
-        const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!Recognition) {
+    async function beginVoiceInput() {
+        if (textarea.value.trim()) return false;
+        const VoiceInput = window.PzMVoiceInput;
+        if (!VoiceInput) {
             resetVoiceInputUi();
-            addToolMsg('当前浏览器不支持语音识别。请使用 Chrome/Edge，或启用 Web Speech API。');
+            addToolMsg('语音输入组件未加载，请刷新页面重试。');
             return false;
         }
-
-        if (voiceInput.recognition) {
-            stopVoiceInput(false);
-        }
-
-        const recognition = new Recognition();
-        voiceInput.recognition = recognition;
-        voiceInput.active = true;
+        const client = new VoiceInput();
+        voiceInput.client = client;
+        voiceInput.active = false;
+        voiceInput.starting = true;
         voiceInput.stopping = false;
         voiceInput.sendOnEnd = true;
+        voiceInput.pendingAction = null;
         voiceInput.initialText = textarea.value.trim();
         voiceInput.transcript = '';
-        voiceInput.latestTranscript = '';
-        voiceInput.error = '';
-
-        recognition.lang = document.documentElement.lang || navigator.language || 'zh-CN';
-        recognition.continuous = true;
-        recognition.interimResults = true;
-        recognition.maxAlternatives = 1;
-
-        recognition.onstart = () => {
-            if (voiceInput.recognition !== recognition) return;
-            submitBtn.classList.remove('agent-voice-arming');
-            submitBtn.classList.add('agent-voice-recording');
-            submitBtn.setAttribute('aria-pressed', 'true');
-            textarea.placeholder = '正在听写，再点一下按钮结束并发送';
-            addToolMsg('语音识别已开始。说完后再点一下按钮结束并发送。');
-            clearTimeout(voiceInput.maxTimer);
-            voiceInput.maxTimer = setTimeout(() => {
-                if (voiceInput.recognition === recognition && (voiceInput.active || voiceInput.recognition)) {
-                    stopVoiceInput(Boolean(normalizeVoiceTranscript(voiceInput.latestTranscript || voiceInput.transcript)));
-                }
-            }, 30000);
-        };
-
-        recognition.onresult = event => {
-            if (voiceInput.recognition !== recognition) return;
-            let finalText = voiceInput.transcript;
-            let interimText = '';
-            for (let i = event.resultIndex; i < event.results.length; i++) {
-                const chunk = event.results[i][0]?.transcript || '';
-                if (event.results[i].isFinal) finalText += chunk;
-                else interimText += chunk;
-            }
-            voiceInput.transcript = finalText;
-            voiceInput.latestTranscript = normalizeVoiceTranscript(`${finalText}${interimText}`);
-            voiceInput.error = '';
-            updateVoiceTextarea(voiceInput.latestTranscript);
-        };
-
-        recognition.onerror = event => {
-            if (voiceInput.recognition !== recognition) return;
-            const error = event.error || 'unknown';
-            if (error === 'aborted') {
-                const hasTranscript = Boolean(normalizeVoiceTranscript(voiceInput.latestTranscript || voiceInput.transcript));
-                voiceInput.sendOnEnd = hasTranscript || voiceInput.stopping;
-                voiceInput.error = '';
-                if (!hasTranscript && !voiceInput.stopping) {
-                    addToolMsg('语音识别被中断，请重新长按按钮开始。');
-                }
-                return;
-            }
-            voiceInput.error = error;
-            voiceInput.sendOnEnd = false;
-            addToolMsg(formatVoiceError(error));
-        };
-
-        recognition.onend = () => {
-            if (voiceInput.recognition !== recognition) return;
-            finishVoiceInput();
-        };
-
+        clearTimeout(voiceInput.maxTimer);
+        voiceInput.maxTimer = null;
+        voiceInput.hud = createVoiceHud();
+        const hasVoiceHud = Boolean(voiceInput.hud);
+        voiceInput.hud?.prepare({
+            pointerId: voiceInput.pointerId,
+            clientX: voiceInput.holdStartX,
+            clientY: voiceInput.holdStartY
+        });
+        textarea.readOnly = true;
+        textarea.blur();
+        textarea.placeholder = hasVoiceHud ? '' : '正在请求麦克风权限…';
+        const statusMessage = voiceInput.hud ? null : addToolMsg('正在请求麦克风权限…');
         try {
-            recognition.start();
+            await client.start();
+            if (voiceInput.client !== client) return false;
+            voiceInput.active = true;
+            voiceInput.starting = false;
+            textarea.placeholder = hasVoiceHud ? '' : '正在录音，松开结束并转文字';
+            if (statusMessage) statusMessage.textContent = '正在录音。松开输入框结束并转为文字。';
+            voiceInput.hud?.begin(client.stream);
+            if (voiceInput.pendingAction) {
+                const action = voiceInput.pendingAction;
+                voiceInput.pendingAction = null;
+                if (action === 'cancel') {
+                    cancelVoiceInput();
+                } else {
+                    stopVoiceInput(action !== 'edit');
+                }
+                return true;
+            }
+            if (voiceInput.releaseRequested) {
+                voiceInput.releaseRequested = false;
+                stopVoiceInput(true);
+                return true;
+            }
+            voiceInput.maxTimer = setTimeout(() => stopVoiceInput(true), 115000);
             return true;
-        } catch (err) {
+        } catch (error) {
+            statusMessage?.remove();
+            closeVoiceHud();
             resetVoiceInputUi();
-            addToolMsg(`语音识别启动失败：${err.message}`);
+            addToolMsg(`录音启动失败：${error.message}`);
             return false;
         }
     }
 
-    function stopVoiceInput(sendOnEnd) {
-        if (!voiceInput.recognition) {
+    async function stopVoiceInput(sendOnEnd) {
+        if (!voiceInput.client) {
             resetVoiceInputUi();
+            return;
+        }
+        if (voiceInput.starting) {
+            voiceInput.releaseRequested = true;
             return;
         }
         if (voiceInput.stopping) return;
         voiceInput.sendOnEnd = Boolean(sendOnEnd);
         voiceInput.stopping = true;
+        voiceInput.hud?.transcribing();
+        const hasVoiceHud = Boolean(voiceInput.hud);
         clearTimeout(voiceInput.maxTimer);
         voiceInput.maxTimer = null;
+        textarea.placeholder = hasVoiceHud ? '' : '正在识别…';
         try {
-            voiceInput.recognition.stop();
-        } catch {
+            const result = await voiceInput.client.stop();
+            voiceInput.transcript = normalizeVoiceTranscript(result.text);
             finishVoiceInput();
+        } catch (error) {
+            resetVoiceInputUi();
+            addToolMsg(`语音识别失败：${error.message}`);
         }
     }
 
+    function cancelVoiceInput() {
+        closeVoiceHud();
+        resetVoiceInputUi({ focus: false });
+        addToolMsg('已取消语音输入。');
+    }
+
     function finishVoiceInput() {
-        const shouldSend = voiceInput.sendOnEnd && !voiceInput.error;
-        const transcript = normalizeVoiceTranscript(voiceInput.latestTranscript || voiceInput.transcript);
+        const shouldSend = voiceInput.sendOnEnd;
+        const transcript = normalizeVoiceTranscript(voiceInput.transcript);
         resetVoiceInputUi();
-        if (!shouldSend) return;
         if (!transcript) {
             addToolMsg('没有识别到语音内容。');
             return;
         }
-
         updateVoiceTextarea(transcript);
-        send();
+        if (!getAuthUser()) {
+            addToolMsg('语音已转为文字。登录后才能发送给 Agentmaster。');
+            textarea.focus();
+            return;
+        }
+        if (shouldSend) send();
+        else textarea.focus();
     }
 
-    function resetVoiceInputUi() {
+    function resetVoiceInputUi(options) {
+        const focus = !options || options.focus !== false;
+        closeVoiceHud();
         clearTimeout(voiceInput.maxTimer);
         voiceInput.maxTimer = null;
-        submitBtn.classList.remove('agent-voice-arming', 'agent-voice-recording');
-        submitBtn.removeAttribute('aria-pressed');
-        textarea.placeholder = 'Reply...';
+        textarea.readOnly = false;
+        textarea.placeholder = '请输入你的问题…长按语音';
+        if (focus) textarea.focus();
+        else textarea.blur();
+        if (voiceInput.client) {
+            try {
+                voiceInput.client.cancel();
+            } catch (error) {
+                // Ignore recorder shutdown errors.
+            }
+        }
+        voiceInput.client = null;
         voiceInput.active = false;
+        voiceInput.starting = false;
         voiceInput.stopping = false;
         voiceInput.sendOnEnd = false;
-        voiceInput.recognition = null;
+        voiceInput.releaseRequested = false;
+        voiceInput.pendingAction = null;
     }
 
     function updateVoiceTextarea(transcript) {
@@ -909,18 +1022,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function normalizeVoiceTranscript(value) {
         return String(value || '').replace(/\s+/g, ' ').trim();
-    }
-
-    function formatVoiceError(error) {
-        const messages = {
-            'not-allowed': '语音识别权限被拒绝。请允许麦克风权限后重试。',
-            'service-not-allowed': '语音识别服务不可用或被浏览器阻止。',
-            'no-speech': '没有识别到语音内容。',
-            network: '语音识别网络服务不可用，请稍后重试。',
-            aborted: '语音识别被中断，请重试。',
-            'audio-capture': '没有检测到可用麦克风。'
-        };
-        return messages[error] || `语音识别失败：${error}`;
     }
 
     async function send() {
@@ -962,8 +1063,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
         addMsg('user', text);
         messages.push({ role: 'user', content: text });
+        window.__agentmasterTurnBuildState = { success: false };
+        window.__agentmasterTurnAdjustState = { count: 0 };
         if (isIndustrialModelingRequest(text)) {
             industrialIntentContextUntil = Date.now() + INDUSTRIAL_INTENT_CONTEXT_MS;
+        }
+        if (isWorldModelingRequest(text)) {
+            worldIntentContextUntil = Date.now() + WORLD_INTENT_CONTEXT_MS;
         }
 
         const fastResult = await tryRunFastCommand(text);
@@ -983,20 +1089,38 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        if (shouldRetrieveWorldKnowledge(text)) {
-            const handled = await runKnowledgeGraphRag(text, { requireEvidence: false });
-            if (handled) return;
-        }
-
-        const allowAgentTools = AGENT_USE_NATIVE_TOOLS ? true : shouldAllowAgentTools(text);
-        const MAX_TOOL_STEPS = 2;
+        const allowAgentTools = true;
+        const MAX_TOOL_STEPS = 10;
         const maxHarnessSteps = allowAgentTools ? MAX_TOOL_STEPS + 1 : 1;
         const workingMessages = buildRequestMessages(buildConversationMessages(), allowAgentTools);
+        if (allowAgentTools && isCircuitRelatedRequest(text)) {
+            const initialCircuitShot = await captureCircuitScreenshot();
+            if (initialCircuitShot) {
+                for (let i = workingMessages.length - 1; i >= 0; i -= 1) {
+                    if (workingMessages[i] && workingMessages[i].role === 'user') {
+                        workingMessages[i] = Object.assign({}, workingMessages[i], {
+                            content: withCircuitScreenshotContent(workingMessages[i].content, initialCircuitShot)
+                        });
+                        break;
+                    }
+                }
+            }
+        }
         let finalReply = '';
         let repairPending = false;
 
         currentUsageTurnId = `agentmaster-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-        setLoader(showLoading('正在思考…'));
+        activeProgressStart = Date.now();
+        setLoader(showLoading('正在生成…'));
+        setLoadingLabel('正在生成…');
+        const progressTimer = setInterval(() => {
+            if (!activeLoadingEl) return;
+            const labelEl = activeLoadingEl.querySelector('span');
+            if (!labelEl) return;
+            if (!/^正在生成/.test(labelEl.textContent || '')) return;
+            setLoadingLabel('正在生成…');
+        }, 1000);
+        let discoveryStreak = 0;
 
         const clipHarnessResult = (value, maxChars = 8000) => {
             const text = String(value || '');
@@ -1030,29 +1154,48 @@ document.addEventListener('DOMContentLoaded', () => {
                         role: 'user',
                         content: [
                             '[AGENT HARNESS — FINAL STEP]',
-                            'Stop calling tools now. Use the tool results already available above to answer the user in Chinese.',
-                            'If the task is complete, state the result briefly. If it is not complete, state the exact remaining error or limitation and what was produced so far.',
-                            'Do not repeat the full code or raw tool output.'
+                            'Tools are no longer available in this step. Summarize in Chinese only if the task is actually complete.',
+                            'If validation still reports errors, state the exact remaining issue and what was produced so far; never claim success.',
+                            'Do not repeat full code or raw tool output.'
                         ].join('\n')
                     });
                 }
 
-                setLoadingLabel(step === 0 ? '正在思考…' : (canUseTools ? '正在检查执行结果…' : '正在整理最终回答…'));
+                setLoadingLabel(step === 0 ? '正在生成…' : (canUseTools ? '正在处理结果…' : '正在整理回答…'));
                 const tools = [];
                 if (AGENT_USE_NATIVE_TOOLS && canUseTools) tools.push(uiActionTool, browserActionTool);
                 const payload = {
                     messages: requestMessages,
                     stream: true
                 };
+                Object.assign(payload, getAgentReasoningPayload());
                 if (AGENT_MODEL) payload.model = AGENT_MODEL;
                 if (tools.length) payload.tools = tools;
 
-                const res = await fetch(AGENT_API_URL, {
-                    method: 'POST',
-                    headers: buildUsageHeaders(),
-                    body: JSON.stringify(payload)
-                });
+                const requestTimeoutMs = getAgentRequestTimeoutMs();
+                const requestController = new AbortController();
+                const requestTimer = requestTimeoutMs > 0
+                    ? setTimeout(() => requestController.abort(), requestTimeoutMs)
+                    : null;
+                let res;
+                try {
+                    res = await fetch(AGENT_API_URL, {
+                        method: 'POST',
+                        headers: buildUsageHeaders(),
+                        body: JSON.stringify(payload),
+                        signal: requestController.signal
+                    });
+                } catch (fetchError) {
+                    if (requestTimer) clearTimeout(requestTimer);
+                    if (requestController.signal.aborted) {
+                        addMsg('ai', `**[Timeout]** 模型请求超时（${Math.round(requestTimeoutMs / 1000)} 秒），请稍后重试。`);
+                        rememberAssistant(`上一轮模型请求超时（${Math.round(requestTimeoutMs / 1000)} 秒）。`);
+                        return;
+                    }
+                    throw fetchError;
+                }
 
+                if (requestTimer) clearTimeout(requestTimer);
                 if (!res.ok) {
                     const errorText = await res.text().catch(() => '');
                     const detail = errorText ? `\n\n${errorText.slice(0, 500)}` : '';
@@ -1061,7 +1204,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     return;
                 }
 
-                const { reply, reasoning, toolCalls, inlineActions, msgEl } = await readStream(res, canUseTools);
+                const streamResult = await readStream(res, canUseTools);
+                const { reply, reasoning, toolCalls, inlineActions, msgEl } = streamResult;
                 const activeToolCalls = canUseTools ? toolCalls : [];
                 const activeInlineActions = canUseTools ? inlineActions : [];
                 const hasActions = activeToolCalls.length > 0 || activeInlineActions.length > 0;
@@ -1076,7 +1220,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         });
                         workingMessages.push({
                             role: 'user',
-                            content: '[AGENT HARNESS — REPAIR REQUIRED] 上一轮工具结果未通过校验，不能直接结束。请立即调用合适的工具修复问题；不要只给解释或最终答复。'
+                            content: '[AGENT HARNESS — REPAIR REQUIRED] 上一轮工具结果未通过校验。继续调用工具修正并实际完成电路，不要只给解释、失败总结或最终答复；除非全部步骤耗尽。'
                         });
                         continue;
                     }
@@ -1090,6 +1234,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
 
                 setLoadingLabel('正在执行操作…');
+                lastOperationContextUntil = Date.now() + OPERATION_CONTEXT_MS;
                 const nativeResults = await executeToolCalls(activeToolCalls);
                 const inlineResults = await executeInlineActions(activeInlineActions);
                 const resultObjects = [...nativeResults, ...inlineResults].filter(Boolean);
@@ -1116,30 +1261,37 @@ document.addEventListener('DOMContentLoaded', () => {
                     const label = firstLine.length > 240 ? firstLine.slice(0, 240) + '…' : firstLine;
                     setAiMessageBody(msgEl, fmt(label) + '<p>详细结果见上方工具消息。</p>');
                 }
-                if (!mustRepair) {
-                    finalReply = String(reply || '').trim() || firstLines.join('；') || `已完成：${actionText}`;
-                    rememberAssistant(finalReply);
-                    break;
-                }
+                const executedActionNames = [
+                    ...activeToolCalls.map(call => { try { return normalizeUiActionName(JSON.parse(call.arguments || '{}').action || ''); } catch { return ''; } }),
+                    ...activeInlineActions.map(action => normalizeUiActionName(action.arguments?.action || action.name || ''))
+                ].filter(Boolean);
+                const discoveryActions = new Set(['list_circuit_templates', 'read_circuit_template', 'circuit_components', 'read_circuit', 'read_pcb_code', 'read_industrial_code', 'industrial_status', 'industrial_reference', 'read_world_code', 'world_status', 'world_reference']);
+                const onlyDiscovery = executedActionNames.length > 0 && executedActionNames.every(name => discoveryActions.has(name));
+                discoveryStreak = onlyDiscovery ? discoveryStreak + 1 : 0;
 
+                const circuitActionExecuted = executedActionNames.some(name => name === 'build_circuit' || name === 'adjust_circuit_layout');
+                const circuitShot = circuitActionExecuted ? await captureCircuitScreenshot() : '';
                 workingMessages.push({
                     role: 'assistant',
                     content: reply || `[AGENT HARNESS] 已调用工具：${actionText}\n${argumentText}`
                 });
+                const harnessText = [
+                    mustRepair ? '[AGENT HARNESS — REPAIR REQUIRED]' : '[AGENT HARNESS — TOOL RESULTS]',
+                    `已执行：${actionText}`,
+                    '工具结果：',
+                    clipHarnessResult(executed.join('\n\n---\n\n') || '没有返回工具结果。'),
+                    '',
+                    mustRepair
+                        ? '校验器判定本轮结果仍不合格。必须继续调用工具修正；不要给用户最终完成答复。'
+                        : '请检查结果是否真正完成了用户目标。',
+                    circuitShot ? '当前电路画布的渲染截图已附在本条消息中。请直接观察截图里的布局：是否还有明显的大块留白、元件拥挤、对齐不齐或走线凌乱；如有且尚未调整，可调用 adjust_circuit_layout 一次；否则直接简短回答用户。' : '',
+                    '如果 success=false、errors 非空、issues 非空、数值或参数不支持、建模层级或尺寸明显不对，必须继续调用工具修正；不要声称成功。',
+                    '如果结果成功且满足目标，直接用中文给用户一个简短最终答复，不要重复完整代码。',
+                    '如果刚完成的是模板/元件查询或只搭建了中间步骤，且还没有完成用户要求，下一步必须继续调用工具完成设计，不要停在这里。'
+                ].filter(Boolean).join('\n');
                 workingMessages.push({
                     role: 'user',
-                    content: [
-                        mustRepair ? '[AGENT HARNESS — REPAIR REQUIRED]' : '[AGENT HARNESS — TOOL RESULTS]',
-                        `已执行：${actionText}`,
-                        '工具结果：',
-                        clipHarnessResult(executed.join('\n\n---\n\n') || '没有返回工具结果。'),
-                        '',
-                        mustRepair
-                            ? '校验器判定本轮结果仍不合格。必须继续调用工具修正；不要给用户最终完成答复。'
-                            : '请检查结果是否真正完成了用户目标。',
-                        '如果 success=false、errors 非空、issues 非空、数值或参数不支持、建模层级或尺寸明显不对，必须继续调用工具修正；不要声称成功。',
-                        '如果结果成功且满足目标，直接用中文给用户一个简短最终答复，不要重复完整代码。'
-                    ].join('\n')
+                    content: withCircuitScreenshotContent(harnessText, circuitShot)
                 });
 
                 if (step === MAX_TOOL_STEPS - 1) {
@@ -1153,15 +1305,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 rememberAssistant(fallback);
             }
         } catch (err) {
-            addMsg('ai', `**[Network Error]** ${err.message}`);
-            rememberAssistant(`上一轮请求网络异常：${err.message}`);
+            const timeout = err?.name === 'AbortError' || /abort|超时|timeout/i.test(String(err?.message || ''));
+            addMsg('ai', timeout ? '**[Timeout]** 模型请求超时或中断，请稍后重试。' : `**[Network Error]** ${err.message}`);
+            rememberAssistant(timeout ? '上一轮请求超时或被中断。' : `上一轮请求网络异常：${err.message}`);
+        } finally {
+            clearInterval(progressTimer);
+            activeProgressStart = 0;
         }
     }
 
     async function runKnowledgeGraphRag(userText, { requireEvidence = false } = {}) {
-        const loader = showLoading();
+        const loader = showLoading('正在检索知识库…');
         try {
-            const result = await executeKnowledgeGraphRetrieve({ query: userText, topK: 8 });
+            const result = await Promise.race([
+                executeKnowledgeGraphRetrieve({ query: userText, topK: 8 }),
+                new Promise((_, reject) => setTimeout(() => reject(new Error('知识库检索超时')), 12000))
+            ]);
             loader.remove();
             if (!result.localCount) return false;
             if (!requireEvidence && !result.seeds.length && result.coverage < 0.55) return false;
@@ -1229,6 +1388,30 @@ document.addEventListener('DOMContentLoaded', () => {
         return /^(?:继续|接着|接着写|继续写|继续往下|往下|下一步|好|好的|可以|行|开始|就这样|go\s*on|continue|next)\s*[!！。,.，；;~～]*$/i.test(raw);
     }
 
+    function isCircuitRelatedRequest(text) {
+        return /电路|电路模拟|布局|排版|元件|重排|调整|继续|复杂|简单|仿真|搭建|搭|画|LED|电阻|电容|电感|二极管|三极管|运放|555|芯片|电源|滤波|振荡|放大|整流|电路图|波形/i.test(String(text || ''));
+    }
+
+    function withCircuitScreenshotContent(content, dataUrl) {
+        if (!dataUrl || !/^data:image\//.test(dataUrl)) return content;
+        var imagePart = { type: 'image_url', image_url: { url: dataUrl, detail: 'low' } };
+        if (Array.isArray(content)) {
+            return content.concat([imagePart]);
+        }
+        return [{ type: 'text', text: String(content == null ? '' : content) }, imagePart];
+    }
+
+    async function captureCircuitScreenshot() {
+        try {
+            var capture = window.electronicLabCaptureCircuitImage;
+            if (!capture) capture = await waitForWindowFunction('electronicLabCaptureCircuitImage', 2500);
+            if (!capture) return '';
+            return capture({ maxSide: 640, quality: 0.82 }) || '';
+        } catch (error) {
+            return '';
+        }
+    }
+
     function buildRequestMessages(baseMessages, allowTools, allowKnowledgeGraphRetrieval = false) {
         if (allowKnowledgeGraphRetrieval) {
             const selected = pendingKnowledgeGraphContext || {};
@@ -1253,6 +1436,33 @@ document.addEventListener('DOMContentLoaded', () => {
             ].join('\n')
         };
         return [baseMessages[0], guard, ...baseMessages.slice(1)];
+    }
+
+    function getAgentReasoningPayload() {
+        let mode = 'max';
+        try {
+            mode = String(localStorage.getItem('AGENTMASTER_REASONING_EFFORT') || window.AGENTMASTER_REASONING_EFFORT || 'max').trim().toLowerCase();
+        } catch (error) {
+            mode = 'max';
+        }
+        if (mode === 'off' || mode === 'none' || mode === 'disabled') {
+            return { thinking: { type: 'disabled' }, reasoning_effort: 'none' };
+        }
+        if (mode === 'low' || mode === 'high' || mode === 'max') {
+            return { thinking: { type: 'enabled' }, reasoning_effort: mode };
+        }
+        return { thinking: { type: 'enabled' }, reasoning_effort: 'max' };
+    }
+
+    function getAgentRequestTimeoutMs() {
+        const custom = Number(window.AGENTMASTER_REQUEST_TIMEOUT_MS);
+        return Number.isFinite(custom) && custom >= 1000 ? custom : 0;
+    }
+
+    function getAgentIdleTimeoutMs() {
+        const custom = Number(window.AGENTMASTER_IDLE_TIMEOUT_MS);
+        if (Number.isFinite(custom) && custom >= 1000) return custom;
+        return getAgentRequestTimeoutMs();
     }
 
     async function readStream(res, allowInlineActions = true) {
@@ -1293,11 +1503,33 @@ document.addEventListener('DOMContentLoaded', () => {
             const preview = reasoning.length > 220 ? `…${reasoning.slice(-220)}` : reasoning;
             thinkingPreview.textContent = preview.replace(/\s+/g, ' ').trim();
             thinkingBody.textContent = reasoning;
-            if (done) thinkingEl.dataset.streaming = 'false';
+            if (done) {
+                thinkingEl.dataset.streaming = 'false';
+            }
         };
 
+        const idleTimeoutMs = getAgentIdleTimeoutMs();
         while (true) {
-            const { done, value } = await reader.read();
+            let readTimer = null;
+            let chunk;
+            try {
+                if (idleTimeoutMs > 0) {
+                    chunk = await Promise.race([
+                        reader.read(),
+                        new Promise((_, reject) => {
+                            readTimer = setTimeout(() => reject(new Error('模型响应超时（长时间无数据）')), idleTimeoutMs);
+                        })
+                    ]);
+                } else {
+                    chunk = await reader.read();
+                }
+            } catch (readError) {
+                try { await reader.cancel(); } catch (error) { /* ignore */ }
+                throw readError;
+            } finally {
+                if (readTimer) clearTimeout(readTimer);
+            }
+            const { done, value } = chunk;
             if (done) break;
             buf += decoder.decode(value, { stream: true });
             const lines = buf.split('\n');
@@ -1320,7 +1552,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (delta.reasoning_content) {
                         reasoning += delta.reasoning_content;
                         updateThinking(false);
-                        if (!reply) setLoadingLabel('正在推理…');
+                        if (!reply) setLoadingLabel('正在生成…');
                     }
 
                     if (delta.content) {
@@ -1467,12 +1699,34 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function extractFencedIndustrialCode(text) {
         if (Date.now() > industrialIntentContextUntil) return '';
-        const fencePattern = /```(?:javascript|js|cascade|typescript|ts)?\s*\n([\s\S]*?)```/gi;
+        const fencePattern = /```(?:javascript|js|three|threejs|three-live|typescript|ts)?\s*\n([\s\S]*?)```/gi;
         let match;
         while ((match = fencePattern.exec(text))) {
             const code = cleanIndustrialSource(match[1]);
             if (!code) continue;
-            if (/\b(Box|Sphere|Cylinder|Cone|Circle|Polygon|Sketch|Extrude|Revolve|Loft|Pipe|Union|Difference|Intersection|Translate|Rotate|Scale|Mirror|FilletEdges|ChamferEdges)\s*\(/.test(code)) {
+            if (/<a-(?:entity|box|sphere|cylinder|plane|sky)\b/i.test(code)) continue;
+            if (/new\s+THREE\.|scene\.add\s*\(|THREE\.(?:Mesh|Group|Shape|ExtrudeGeometry|BoxGeometry|MeshStandardMaterial|MeshPhysicalMaterial)/.test(code)) {
+                return code;
+            }
+        }
+        return '';
+    }
+
+    function cleanWorldSource(raw) {
+        return String(raw || '')
+            .replace(/^\s*```[a-zA-Z0-9_-]*\s*\n?/, '')
+            .replace(/\n?```\s*$/, '')
+            .trim();
+    }
+
+    function extractFencedWorldCode(text) {
+        if (Date.now() > worldIntentContextUntil && !/write_world_code/i.test(text)) return '';
+        const fencePattern = /```(?:html|aframe|a-frame|xml)?\s*\n([\s\S]*?)```/gi;
+        let match;
+        while ((match = fencePattern.exec(text))) {
+            const code = cleanWorldSource(match[1]);
+            if (!code) continue;
+            if (/<a-(?:entity|box|sphere|cylinder|cone|torus|plane|circle|ring|text|light|tube|image|sky)\b/i.test(code)) {
                 return code;
             }
         }
@@ -1525,8 +1779,29 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function stripDsmlForDisplay(text) {
         const cleaned = normalizeDsmlMarkup(text);
-        const start = cleaned.search(/<\/?\|{2}DSML\|{2}|<(?:ui_action|browser_action|industrial_code|pcb_code|circuit_spec)>/i);
+        const start = cleaned.search(/<\/?\|{2}DSML\|{2}|<(?:ui_action|browser_action|industrial_code|world_code|aframe_code|pcb_code|circuit_spec)>/i);
         return start >= 0 ? cleaned.slice(0, start) : cleaned;
+    }
+
+    function looksLikeCircuitNetlist(raw) {
+        const text = String(raw || '').trim();
+        if (!text) return false;
+        const lines = text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+        if (lines.length < 2) return false;
+        if (!/^\$\s+\d/.test(lines[0])) return false;
+        const elementRe = /^(?:w|r|c|l|v|g|d|z|t|T|a|L|M|O|R|I|s|x|f|m|j|n|[0-9]{2,3})\s+/;
+        let elements = 0;
+        for (let i = 1; i < lines.length; i++) {
+            if (elementRe.test(lines[i])) elements += 1;
+        }
+        return elements >= 2;
+    }
+
+    function cleanCodeFences(raw) {
+        return String(raw || '')
+            .replace(/^\s*```[a-zA-Z0-9_-]*\s*\n?/, '')
+            .replace(/\n?```\s*$/, '')
+            .trim();
     }
 
     function extractInlineActions(text) {
@@ -1534,6 +1809,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const rawText = String(text || '');
         let hasPcbCode = false;
         let hasIndustrialCode = false;
+        let hasWorldCode = false;
         const looseIndustrial = extractLooseIndustrialCode(rawText);
         let cleaned = extractDsmlActions(rawText, actions);
         cleaned = cleaned.replace(/<pcb_code>([\s\S]*?)<\/pcb_code>/g, (match, raw) => {
@@ -1552,6 +1828,14 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!code) return '';
             hasIndustrialCode = true;
             actions.push({ name: 'ui_action', arguments: { action: 'write_industrial_code', value: code } });
+            return '';
+        });
+
+        cleaned = cleaned.replace(/<(world_code|aframe_code)>([\s\S]*?)(?:<\/\1>|$)/gi, (match, tag, raw) => {
+            const code = cleanWorldSource(raw);
+            if (!code) return '';
+            hasWorldCode = true;
+            actions.push({ name: 'ui_action', arguments: { action: 'write_world_code', value: code } });
             return '';
         });
 
@@ -1580,8 +1864,39 @@ document.addEventListener('DOMContentLoaded', () => {
             if (name === 'ui_action' && hasIndustrialCode && normalizeUiActionName(parsed.action) === 'write_industrial_code') {
                 return '';
             }
+            if (name === 'ui_action' && hasWorldCode && normalizeUiActionName(parsed.action) === 'write_world_code') {
+                return '';
+            }
             actions.push({ name, arguments: parsed });
             return '';
+        }).trim();
+
+        // 模型有时不调用 build_circuit，而是把完整 CircuitJS 网表/结构 JSON 打印成代码块；
+        // 这里把这类代码块提取为真实工具动作，确保电路面板真的被更新。
+        cleaned = cleaned.replace(/<(circuitjs|circuit_netlist|netlist)>([\s\S]*?)(?:<\/\1>|$)/gi, (match, tag, raw) => {
+            const netlist = cleanCodeFences(raw);
+            if (!looksLikeCircuitNetlist(netlist)) return match;
+            actions.push({ name: 'ui_action', arguments: { action: 'build_circuit', format: 'circuitjs', netlist } });
+            return '';
+        }).trim();
+        cleaned = cleaned.replace(/```([a-zA-Z0-9_-]*)[ \t]*\n([\s\S]*?)```/g, (match, lang, raw) => {
+            const code = String(raw || '').trim();
+            const langLower = String(lang || '').toLowerCase();
+            if (['circuitjs', 'circuit', 'falstad', 'netlist'].includes(langLower) || looksLikeCircuitNetlist(code)) {
+                if (!looksLikeCircuitNetlist(code)) return match;
+                actions.push({ name: 'ui_action', arguments: { action: 'build_circuit', format: 'circuitjs', netlist: code } });
+                return '';
+            }
+            if (['json', 'spec', 'circuit_spec', ''].includes(langLower)) {
+                try {
+                    const parsed = JSON.parse(code);
+                    if (parsed && typeof parsed === 'object' && Array.isArray(parsed.components)) {
+                        actions.push({ name: 'ui_action', arguments: { action: 'build_circuit', circuit: parsed } });
+                        return '';
+                    }
+                } catch (error) { /* 不是电路 JSON，保留原代码块 */ }
+            }
+            return match;
         }).trim();
 
         const fencedIndustrial = actions.some(action => action.name === 'ui_action'
@@ -1591,7 +1906,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (fencedIndustrial) {
             hasIndustrialCode = true;
             actions.push({ name: 'ui_action', arguments: { action: 'write_industrial_code', value: fencedIndustrial } });
-            cleaned = cleaned.replace(/```(?:javascript|js|cascade|typescript|ts)?\s*\n[\s\S]*?```/gi, '').trim();
+            cleaned = cleaned.replace(/```(?:javascript|js|three|threejs|three-live|cascade|typescript|ts)?\s*\n[\s\S]*?```/gi, '').trim();
         }
         if (looseIndustrial && !actions.some(action => action.name === 'ui_action'
             && normalizeUiActionName(action.arguments?.action) === 'write_industrial_code')) {
@@ -1603,6 +1918,18 @@ document.addEventListener('DOMContentLoaded', () => {
             if (codeIndex >= 0) cleaned = cleaned.slice(0, codeIndex).trim();
             const marker = cleaned.search(/<\|{2}DSML\|{2}invoke|write_industrial_code|<ui_action/i);
             if (marker >= 0) cleaned = cleaned.slice(0, marker).trim();
+        }
+
+        const fencedWorld = actions.some(action => action.name === 'ui_action'
+            && normalizeUiActionName(action.arguments?.action) === 'write_world_code')
+            ? ''
+            : extractFencedWorldCode(rawText);
+        if (fencedWorld) {
+            hasWorldCode = true;
+            actions.push({ name: 'ui_action', arguments: { action: 'write_world_code', value: fencedWorld } });
+            cleaned = cleaned.replace(/```(?:html|aframe|a-frame|xml)?\s*\n([\s\S]*?)```/gi, (block, raw) => {
+                return cleanWorldSource(raw) === fencedWorld ? '' : block;
+            }).trim();
         }
 
         cleaned = cleaned
@@ -1710,9 +2037,10 @@ document.addEventListener('DOMContentLoaded', () => {
             },
             { role: 'user', content: userText }
         ];
-        const loader = showLoading();
+        const loader = showLoading('正在整理知识回答…');
         try {
             const payload = { messages: followupMessages, stream: true };
+            Object.assign(payload, getAgentReasoningPayload());
             if (AGENT_MODEL) payload.model = AGENT_MODEL;
             const res = await fetch(AGENT_API_URL, {
                 method: 'POST',
@@ -1781,12 +2109,34 @@ document.addEventListener('DOMContentLoaded', () => {
                 return readPcbCode(args);
             case 'build_circuit':
                 return buildCircuit(args);
+            case 'adjust_circuit_layout':
+                return adjustCircuitLayout(args);
             case 'read_circuit':
                 return readCircuit(args);
             case 'run_circuit':
                 return runCircuit(args);
             case 'stop_circuit':
                 return stopCircuit(args);
+            case 'circuit_preview':
+                return circuitPreview(args);
+            case 'circuit_blocks':
+                return circuitBlocks(args);
+            case 'list_circuit_templates':
+                return listCircuitTemplates(args);
+            case 'read_circuit_template':
+                return readCircuitTemplate(args);
+            case 'circuit_components':
+                return circuitComponents(args);
+            case 'write_world_code':
+                return writeWorldCode(args);
+            case 'read_world_code':
+                return readWorldCode(args);
+            case 'run_world_code':
+                return runWorldCode(args);
+            case 'world_status':
+                return worldStatus(args);
+            case 'world_reference':
+                return worldReference(args);
             case 'write_industrial_code':
                 return writeIndustrialCode(args);
             case 'read_industrial_code':
@@ -1802,30 +2152,137 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    /**
-     * 世界模型入口：切到建模实验室·世界模型页，把描述填好，
-     * 按 confirm 决定「只填表等用户点生成」还是「直接发起生成」。
-     *
-     * 实际执行发生在 worldmodel 的 iframe 里，这里只负责下发指令。
-     */
-    function generateWorld(args = {}) {
-        if (typeof window.worldModelRun !== 'function') {
-            throw new Error('世界模型未就绪：请确认建模实验室模块已加载');
+    /* --------------------------------------------------------------
+       世界模型（A-Frame）：工具入口、状态与参考
+       旧的 World Labs / Marble 生成逻辑已移除；世界由 Agentmaster 编写
+       声明式 A-Frame HTML，并由 worldmodel 页面清理、渲染、保存。
+       -------------------------------------------------------------- */
+
+    function stripWorldCodeFence(code) {
+        return cleanWorldSource(code);
+    }
+
+    async function prepareWorldLab(reason) {
+        navigateSection('jianmoshiyanshi', reason);
+        if (typeof window.ensureCipherModule === 'function') {
+            try {
+                await window.ensureCipherModule('jianmoshiyanshi');
+            } catch (error) {
+                // 模块可能已加载，继续检查桥接。
+            }
         }
-        const prompt = String(args.prompt ?? args.value ?? args.text ?? args.content ?? '').trim();
-        const confirmOnly = args.confirm === true;
-        const result = window.worldModelRun({
-            prompt,
+        if (typeof window.initModelingLab === 'function') {
+            window.initModelingLab();
+        }
+        if (typeof window.modelingLabShowView === 'function') {
+            window.modelingLabShowView('world');
+        }
+        const started = Date.now();
+        let bridge = null;
+        while (Date.now() - started < 25000) {
+            if (window.worldModelBridge
+                && typeof window.worldModelBridge.writeCode === 'function'
+                && typeof window.worldModelBridge.ensureReady === 'function') {
+                bridge = window.worldModelBridge;
+                break;
+            }
+            await new Promise(resolve => setTimeout(resolve, 200));
+        }
+        if (!bridge) throw new Error('世界模型模块未就绪：A-Frame 工作台桥接未加载');
+        const ready = await bridge.ensureReady(60000);
+        if (!ready || !ready.ready) throw new Error('世界模型（A-Frame）工作台尚未就绪');
+        return bridge;
+    }
+
+    function formatWorldResult(result, html) {
+        const errors = Array.isArray(result?.errors) ? result.errors : [];
+        const warnings = Array.isArray(result?.warnings) ? result.warnings : [];
+        const skipped = Array.isArray(result?.skipped) ? result.skipped : [];
+        const lines = [
+            `执行状态：${result?.success ? '成功' : '失败'}`,
+            `HTML 长度：${String(html || '').length} 字符`,
+            `实体数量：${result?.stats?.entities ?? 0}`,
+            `作品名称：${result?.displayName || 'A-Frame 世界'}`,
+            `作品库保存：${result?.saved ? '已保存' : '仅展示'}`
+        ];
+        if (warnings.length) lines.push(`清理提示：${warnings.slice(0, 6).join('；')}`);
+        if (skipped.length) lines.push(`已忽略标签：${skipped.join('、')}`);
+        if (errors.length) lines.push(`错误：\n${errors.slice(0, 8).join('\n')}`);
+        if (!result?.success) lines.push('请修正 A-Frame HTML 后再次调用 write_world_code。');
+        return lines.join('\n');
+    }
+
+    async function writeWorldCode(args = {}) {
+        const raw = stripWorldCodeFence(args.value ?? args.code ?? args.html ?? args.content ?? args.htmlCode ?? args.text ?? '');
+        if (!raw.trim()) throw new Error('write_world_code requires the complete A-Frame HTML fragment in value');
+        const bridge = await prepareWorldLab(args.reason);
+        addToolMsg('正在写入 A-Frame 世界并渲染...');
+        const result = await bridge.writeCode(raw, {
             displayName: args.displayName || args.name || '',
-            model: args.worldModel || args.model || '',
-            generate: !confirmOnly
+            prompt: args.prompt || args.description || ''
         });
-        if (!prompt && !confirmOnly) {
-            // 没给描述就别贸然烧额度，退回到只填表。
-            window.worldModelRun({ generate: false });
-            return ok('已打开世界模型页。没有收到场景描述，先不发起生成，等用户确认。', args.reason);
+        if (!result || typeof result !== 'object') throw new Error('A-Frame 世界工作台未返回执行结果');
+        const errors = Array.isArray(result.errors) ? result.errors : [];
+        const failed = result.success === false || errors.length > 0;
+        return ok(`A-Frame 世界已提交。\n${formatWorldResult(result, raw)}`, args.reason, {
+            success: !failed,
+            mustRepair: failed
+        });
+    }
+
+    async function readWorldCode(args = {}) {
+        const bridge = await prepareWorldLab(args.reason);
+        const code = await bridge.readCode();
+        return ok(`当前 A-Frame 世界代码（${String(code || '').length} 字符）：\n\`\`\`html\n${code}\n\`\`\``, args.reason);
+    }
+
+    async function runWorldCode(args = {}) {
+        const provided = args.value ?? args.code ?? args.html ?? args.content ?? args.htmlCode ?? args.text;
+        if (String(provided || '').trim()) return writeWorldCode(args);
+        const bridge = await prepareWorldLab(args.reason);
+        addToolMsg('正在重新渲染当前 A-Frame 世界...');
+        const result = await bridge.runCode('', {});
+        const errors = Array.isArray(result?.errors) ? result.errors : [];
+        const failed = !result || result.success === false || errors.length > 0;
+        const code = await bridge.readCode();
+        return ok(`A-Frame 世界已重新渲染。\n${formatWorldResult(result, code)}`, args.reason, {
+            success: !failed,
+            mustRepair: failed
+        });
+    }
+
+    async function worldStatus(args = {}) {
+        const bridge = await prepareWorldLab(args.reason);
+        const status = await bridge.status();
+        const active = status.active
+            ? `${status.active.displayName}（${status.active.source === 'legacy' ? '已生成模型' : 'A-Frame'}）`
+            : '未选择';
+        return ok([
+            `世界模型引擎：A-Frame（${status.engineReady ? '已就绪' : '初始化中'}）`,
+            `当前世界：${active}`,
+            `代码长度：${status.codeLength} 字符`,
+            `A-Frame 作品：${status.worlds} 个`,
+            `保留展示的已生成模型：${status.legacyCount} 个`,
+            `错误数量：${Array.isArray(status.errors) ? status.errors.length : 0}`
+        ].join('\n'), args.reason);
+    }
+
+    async function worldReference(args = {}) {
+        const bridge = await prepareWorldLab(args.reason);
+        const quickStart = await bridge.getQuickStart();
+        return ok(`A-Frame 世界作者指南：\n\`\`\`json\n${JSON.stringify(quickStart, null, 2)}\n\`\`\``, args.reason);
+    }
+
+    /** 兼容旧 generate_world：现在只接受 A-Frame HTML，不再调用旧世界模型生成接口。 */
+    async function generateWorld(args = {}) {
+        const code = args.html ?? args.value ?? args.code ?? args.content ?? '';
+        if (String(code || '').trim()) {
+            return writeWorldCode({ ...args, value: code });
         }
-        return ok(result && result.message ? result.message : '已打开世界模型页。', args.reason);
+        return ok('世界模型已切换为 A-Frame，不再调用旧世界模型生成服务。请先编写完整的 A-Frame HTML 片段，再调用 write_world_code 应用并展示。', args.reason, {
+            success: false,
+            mustRepair: true
+        });
     }
 
     function waitForWindowFunction(name, timeoutMs) {
@@ -2008,50 +2465,55 @@ document.addEventListener('DOMContentLoaded', () => {
         if (typeof window.initModelingLab === 'function') {
             window.initModelingLab();
         }
+        if (typeof window.modelingLabShowView === 'function') {
+            window.modelingLabShowView('industrial');
+        }
         const started = Date.now();
-        while (Date.now() - started < 20000) {
-            if (typeof window.modelingLabShowView === 'function') {
-                window.modelingLabShowView('industrial');
-            }
+        while (Date.now() - started < 25000) {
             if (window.industrialCadBridge && typeof window.industrialCadBridge.runCode === 'function') {
-                return window.industrialCadBridge;
+                try {
+                    const ready = await window.industrialCadBridge.ensureReady(60000);
+                    if (ready && ready.ready) return window.industrialCadBridge;
+                } catch (error) {
+                    throw new Error('工业建模（Three.js）未就绪：' + error.message);
+                }
             }
             await new Promise(resolve => setTimeout(resolve, 200));
         }
-        throw new Error('工业建模模块未就绪：Cascade Studio 桥接未加载');
+        throw new Error('工业建模模块未就绪：Three.js 工作台桥接未加载');
     }
 
     function formatIndustrialExecution(result, code) {
         const errors = Array.isArray(result?.errors) ? result.errors : [];
         const logs = Array.isArray(result?.logs) ? result.logs : [];
-        const steps = Array.isArray(result?.historySteps) ? result.historySteps : [];
-        const recent = steps.slice(-10).map(step => {
-            const index = Number.isFinite(step.index) ? `${step.index + 1}. ` : '';
-            const shapeCount = step.shapeCount == null ? '' : ` · shapeCount=${step.shapeCount}`;
-            return `${index}${step.fnName || 'operation'}${shapeCount}`;
-        });
+        const warnings = Array.isArray(result?.warnings) ? result.warnings : [];
+        const stats = result?.stats || null;
         const formatLine = item => typeof item === 'string' ? item : JSON.stringify(item);
         const lines = [
             `执行状态：${result?.success ? '成功' : '存在错误'}`,
             `代码长度：${String(code || '').length} 字符`,
             `错误数量：${errors.length}`
         ];
-        if (recent.length) lines.push(`最近操作：${recent.join('；')}`);
-        if (logs.length) lines.push(`日志：${logs.slice(-12).map(formatLine).join(' | ')}`);
+        if (stats) {
+            lines.push(`场景统计：${stats.meshCount ?? 0} 个网格 / ${stats.nodeCount ?? 0} 个节点 / ${stats.vertexCount ?? 0} 个顶点 / ${stats.triangleCount ?? 0} 个三角面`);
+        }
+        if (Number.isFinite(result?.compileMs)) lines.push(`编译耗时：${Math.round(result.compileMs)} ms`);
+        if (warnings.length) lines.push(`警告：${warnings.slice(0, 8).map(formatLine).join(' | ')}`);
+        if (logs.length) lines.push(`日志：${logs.slice(-8).map(formatLine).join(' | ')}`);
         if (errors.length) lines.push(`错误：\n${errors.slice(0, 12).map(formatLine).join('\n')}`);
-        if (!result?.success) lines.push('请修正代码后再次调用 write_industrial_code。');
+        if (!result?.success) lines.push('请修正 Three.js 代码后再次调用 write_industrial_code；可用 industrial_reference 查看受限的 Three.js 写法和示例。');
         return lines.join('\n');
     }
 
     async function writeIndustrialCode(args = {}) {
         const code = stripIndustrialCodeFence(args.value ?? args.code ?? args.content ?? args.script ?? args.text ?? '');
-        if (!code.trim()) throw new Error('write_industrial_code requires the full Cascade Studio JavaScript source in value');
+        if (!code.trim()) throw new Error('write_industrial_code requires the full Three.js scene script in value');
         const bridge = await prepareIndustrialLab(args.reason);
-        addToolMsg('正在写入 Cascade Studio 建模代码并执行...');
+        addToolMsg('正在写入 Three.js 建模代码并在 Three-Live 沙箱中执行...');
         const result = await bridge.runCode(code, args.timeoutMs || 120000);
-        if (!result || typeof result !== 'object') throw new Error('Cascade Studio 未返回执行结果');
+        if (!result || typeof result !== 'object') throw new Error('Three.js 工业建模工作台未返回执行结果');
         const executionErrors = Array.isArray(result.errors) ? result.errors : [];
-        return ok(`Cascade Studio 已执行建模代码。\n${formatIndustrialExecution(result, code)}`, args.reason, {
+        return ok(`Three.js 工业建模已执行。\n${formatIndustrialExecution(result, code)}`, args.reason, {
             success: result.success !== false,
             mustRepair: result.success === false || executionErrors.length > 0
         });
@@ -2060,7 +2522,7 @@ document.addEventListener('DOMContentLoaded', () => {
     async function readIndustrialCode(args = {}) {
         const bridge = await prepareIndustrialLab(args.reason);
         const code = await bridge.readCode();
-        return ok(`当前 Cascade Studio 建模代码（${String(code || '').length} 字符）：\n\`\`\`javascript\n${code}\n\`\`\``, args.reason);
+        return ok(`当前 Three.js 工业建模代码（${String(code || '').length} 字符）：\n\`\`\`javascript\n${code}\n\`\`\``, args.reason);
     }
 
     async function runIndustrialCode(args = {}) {
@@ -2069,18 +2531,23 @@ document.addEventListener('DOMContentLoaded', () => {
             return writeIndustrialCode(args);
         }
         const bridge = await prepareIndustrialLab(args.reason);
-        addToolMsg('正在执行当前 Cascade Studio 建模代码...');
+        addToolMsg('正在重新执行当前 Three.js 工业建模代码...');
         const result = await bridge.evaluate();
-        return ok(`Cascade Studio 已重新执行当前代码。\n${formatIndustrialExecution(result, await bridge.readCode())}`, args.reason);
+        return ok(`Three.js 工业建模已重新执行当前代码。\n${formatIndustrialExecution(result, await bridge.readCode())}`, args.reason, {
+            success: result?.success !== false,
+            mustRepair: result?.success === false
+        });
     }
 
     async function industrialStatus(args = {}) {
         const bridge = await prepareIndustrialLab(args.reason);
         const status = await bridge.status();
+        const stats = status.stats;
         return ok([
-            `Cascade Studio 状态：${status.engineReady ? '内核就绪' : '内核加载中'}`,
+            `工业建模引擎：Three.js + Three-Live 沙箱（${status.engineReady ? '已就绪' : '加载中'}）`,
+            `编译中：${status.workerWorking ? '是' : '否'}`,
             `代码长度：${status.codeLength} 字符`,
-            `历史步骤：${status.historySteps}`,
+            `场景网格：${stats ? (stats.meshCount ?? 0) : 0} 个`,
             `错误数量：${Array.isArray(status.errors) ? status.errors.length : 0}`
         ].join('\n'), args.reason);
     }
@@ -2088,16 +2555,7 @@ document.addEventListener('DOMContentLoaded', () => {
     async function industrialReference(args = {}) {
         const bridge = await prepareIndustrialLab(args.reason);
         const quickStart = await bridge.getQuickStart();
-        const reference = {
-            workflow: quickStart?.workflow || [],
-            coordinates: quickStart?.coordinates || '',
-            functions: quickStart?.functions || {},
-            strategy: quickStart?.strategy || [],
-            tips: quickStart?.tips || [],
-            pitfalls: quickStart?.pitfalls || [],
-            examples: quickStart?.examples || {}
-        };
-        return ok(`Cascade Studio API 参考：\n${JSON.stringify(reference, null, 2)}`, args.reason);
+        return ok(`Three.js / Three-Live 工业建模作者指南：\n\`\`\`json\n${JSON.stringify(quickStart, null, 2)}\n\`\`\``, args.reason);
     }
 
     async function prepareCircuitLab(reason) {
@@ -2120,7 +2578,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function parseCircuitSpec(args = {}) {
-        let spec = args.circuit ?? args.spec ?? args.plan ?? args.value ?? args.text ?? args.netlist;
+        let spec = args.format === 'circuitjs'
+            ? (args.netlist ?? args.value ?? args.text ?? args.circuit ?? args.spec ?? args.plan)
+            : (args.circuit ?? args.spec ?? args.plan ?? args.value ?? args.text ?? args.netlist);
+        if (args.format === 'circuitjs' && spec && typeof spec === 'object') {
+            spec = spec.netlist ?? spec.code ?? spec.value ?? spec;
+        }
         if (!spec && args.components !== undefined) {
             let components = args.components;
             if (typeof components === 'string') {
@@ -2135,6 +2598,114 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
         return spec;
+    }
+
+    function summarizeCircuitLayout(result) {
+        const netlist = typeof result?.netlist === 'string' ? result.netlist : '';
+        const issues = [];
+        const tags = new Set(['v', 'r', 'c', 'l', 'd', '162', '159', 'i']);
+        let hCount = 0;
+        let vCount = 0;
+        let wireSegments = 0;
+        let wireLength = 0;
+        let minX = Infinity;
+        let minY = Infinity;
+        let maxX = -Infinity;
+        let maxY = -Infinity;
+        const boxes = [];
+        const compXs = [];
+        const compYs = [];
+        const wireSegs = [];
+        netlist.split('\n').forEach(line => {
+            const parts = String(line || '').trim().split(/\s+/);
+            const tag = parts[0];
+            if (!tag || tag === '$') return;
+            const x1 = Number(parts[1]);
+            const y1 = Number(parts[2]);
+            const x2 = Number(parts[3]);
+            const y2 = Number(parts[4]);
+            if ([x1, y1].every(Number.isFinite)) {
+                minX = Math.min(minX, x1); minY = Math.min(minY, y1);
+                maxX = Math.max(maxX, x1); maxY = Math.max(maxY, y1);
+            }
+            if ([x2, y2].every(Number.isFinite)) {
+                minX = Math.min(minX, x2); minY = Math.min(minY, y2);
+                maxX = Math.max(maxX, x2); maxY = Math.max(maxY, y2);
+            }
+            if (tag === 'w') {
+                wireSegments += 1;
+                wireLength += Math.abs(x2 - x1) + Math.abs(y2 - y1);
+                if ([x1, y1, x2, y2].every(Number.isFinite)) wireSegs.push({ x1, y1, x2, y2 });
+                return;
+            }
+            if (!tags.has(tag)) return;
+            if (![x1, y1, x2, y2].every(Number.isFinite)) return;
+            if (y1 === y2 && x1 !== x2) hCount += 1;
+            else if (x1 === x2 && y1 !== y2) vCount += 1;
+            compXs.push(x1, x2);
+            compYs.push(y1, y2);
+            boxes.push({
+                x1: Math.min(x1, x2) - 8, y1: Math.min(y1, y2) - 8,
+                x2: Math.max(x1, x2) + 8, y2: Math.max(y1, y2) + 8
+            });
+        });
+        let overlapCount = 0;
+        for (let i = 0; i < boxes.length; i++) {
+            for (let j = i + 1; j < boxes.length; j++) {
+                const a = boxes[i];
+                const b = boxes[j];
+                if (a.x1 < b.x2 && a.x2 > b.x1 && a.y1 < b.y2 && a.y2 > b.y1) overlapCount += 1;
+            }
+        }
+        const width = Number.isFinite(maxX - minX) && maxX >= minX ? Math.round(maxX - minX) : 0;
+        const height = Number.isFinite(maxY - minY) && maxY >= minY ? Math.round(maxY - minY) : 0;
+        const componentCount = hCount + vCount;
+        let maxXGap = 0, maxXGapFrom = null, maxXGapTo = null;
+        let maxYGap = 0, maxYGapFrom = null, maxYGapTo = null;
+        const sortedXs = Array.from(new Set(compXs)).sort((a, b) => a - b);
+        const sortedYs = Array.from(new Set(compYs)).sort((a, b) => a - b);
+        for (let i = 1; i < sortedXs.length; i++) {
+            const gap = sortedXs[i] - sortedXs[i - 1];
+            if (gap > maxXGap) { maxXGap = gap; maxXGapFrom = sortedXs[i - 1]; maxXGapTo = sortedXs[i]; }
+        }
+        for (let i = 1; i < sortedYs.length; i++) {
+            const gap = sortedYs[i] - sortedYs[i - 1];
+            if (gap > maxYGap) { maxYGap = gap; maxYGapFrom = sortedYs[i - 1]; maxYGapTo = sortedYs[i]; }
+        }
+        let wireCrossings = 0;
+        for (let i = 0; i < wireSegs.length; i++) {
+            const h = wireSegs[i];
+            if (h.y1 !== h.y2) continue;
+            for (let j = 0; j < wireSegs.length; j++) {
+                const v = wireSegs[j];
+                if (v.x1 !== v.x2) continue;
+                const hx1 = Math.min(h.x1, h.x2), hx2 = Math.max(h.x1, h.x2);
+                const vy1 = Math.min(v.y1, v.y2), vy2 = Math.max(v.y1, v.y2);
+                if (v.x1 > hx1 && v.x1 < hx2 && h.y1 > vy1 && h.y1 < vy2) wireCrossings += 1;
+            }
+        }
+        if (componentCount >= 4 && overlapCount > 0) {
+            issues.push(`布局问题：检测到 ${overlapCount} 处元件位置重叠，请调整坐标或朝向`);
+        }
+        if (componentCount >= 4 && vCount === 0) {
+            issues.push('布局问题：所有元件都是横向排列，没有竖向元件，请按支路方向混合使用竖向和横向元件');
+        }
+        if (componentCount >= 4 && maxXGap > 224) {
+            issues.push(`布局过于松散：元件之间最大横向空白带约 ${maxXGap}px（x=${maxXGapFrom}→${maxXGapTo}），请收紧列间距避免大面积空白`);
+        }
+        if (componentCount >= 4 && maxYGap > 224) {
+            issues.push(`布局过于松散：元件之间最大纵向空白带约 ${maxYGap}px（y=${maxYGapFrom}→${maxYGapTo}），请收紧行间距避免大面积空白`);
+        }
+        if (componentCount >= 6 && width > 0 && height > 0 && (width / height > 5 || height / width > 5)) {
+            issues.push(`布局警告：画布过于狭长（约 ${width}×${height}），建议重排元件让比例更均衡`);
+        }
+        return {
+            hCount, vCount, overlapCount, width, height,
+            maxXGap, maxYGap, wireCrossings,
+            wireSegments, wireLength: Math.round(wireLength),
+            summary: `横向元件 ${hCount} / 竖向元件 ${vCount}，画布约 ${width}×${height}，元件重叠 ${overlapCount} 处，导线 ${wireSegments} 段、交叉 ${wireCrossings} 处，最大横向空白带 ${maxXGap}px、纵向空白带 ${maxYGap}px`,
+            issues
+        };
     }
 
     function auditCircuitResult(result) {
@@ -2163,28 +2734,107 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function buildCircuit(args = {}) {
-        const spec = parseCircuitSpec(args);
-        if (!spec) throw new Error('build_circuit requires a circuit spec in circuit');
+        let spec;
+        let format = args.format;
+        if (args.block) {
+            const block = await resolveCircuitBlock(args.block);
+            if (block.kind === 'spec' && block.spec) {
+                spec = Object.assign({ title: args.title || block.name }, block.spec);
+                format = 'spec';
+            } else {
+                const tpl = await resolveCircuitTemplate(block.file || block.id);
+                spec = { netlist: tpl.text, title: args.title || block.name || tpl.title };
+                format = 'circuitjs';
+            }
+        } else if (args.template) {
+            const tpl = await resolveCircuitTemplate(args.template);
+            spec = { netlist: tpl.text, title: args.title || tpl.title };
+            format = 'circuitjs';
+        } else {
+            spec = parseCircuitSpec(args);
+        }
+        if (!spec) throw new Error('build_circuit requires a complete CircuitJS netlist in netlist (or value) with format circuitjs');
+        if (!format && typeof spec === 'string' && /^\s*\$/.test(spec)) {
+            format = 'circuitjs';
+        }
+        let buildSignature = '';
+        try { buildSignature = JSON.stringify({ format: format || '', spec: typeof spec === 'string' ? spec : spec, block: args.block || '', template: args.template || '' }); } catch (error) { buildSignature = ''; }
+        const turnBuildState = window.__agentmasterTurnBuildState || (window.__agentmasterTurnBuildState = { success: false });
+        if (turnBuildState.success) {
+            try {
+                await prepareCircuitLab(args.reason);
+                const adjust = await waitForWindowFunction('electronicLabAdjustCircuitLayout', 15000);
+                if (adjust) {
+                    const adjusted = await adjust({ run: args.run !== false, timeoutMs: 20000 });
+                    if (adjusted && adjusted.ok !== false) {
+                        const warnings = (adjusted.warnings || []).filter(Boolean).join('；');
+                        const readings = formatCircuitReadings(adjusted.readings);
+                        const text = adjusted.changed === false
+                            ? '本轮已成功搭建电路，第二次请求已转为布局检查：当前布局已紧凑，无需重复搭建。'
+                            : '本轮已成功搭建电路，第二次请求已转为流式布局移动调整（未重复搭建）。';
+                        return ok([text, warnings, readings].filter(Boolean).join('\n'), args.reason, { skippedBuild: true, adjustedLayout: adjusted.changed !== false });
+                    }
+                }
+            } catch (error) { /* 回退为直接拒绝重复搭建 */ }
+            return ok('本轮电路已成功搭建完成，按工程规则不会重复 build_circuit。请直接回答用户。', args.reason, { skipped: true });
+        }
+        const cachedBuild = window.__agentmasterLastCircuitBuild;
+        if (buildSignature && cachedBuild && cachedBuild.signature === buildSignature && cachedBuild.result && Date.now() - cachedBuild.at < 60000) {
+            return Object.assign({}, cachedBuild.result, { message: '当前电路已是最新搭建结果，已跳过重复搭建，无需再重建。\n' + cachedBuild.result.message });
+        }
         await prepareCircuitLab(args.reason);
         const build = await waitForWindowFunction('electronicLabBuildCircuit', 15000);
         if (!build) throw new Error('电子实验室模块未就绪，无法搭建电路');
         const result = await build(spec, {
-            format: args.format,
+            format: format,
             run: args.run !== false,
-            reason: args.reason || ''
+            reason: args.reason || '',
+            progressive: args.progressive !== false && format !== 'circuitjs'
         });
         if (!result || result.ok === false) throw new Error(result?.message || '电路搭建失败');
         const readings = formatCircuitReadings(result.readings);
         const warnings = (result.warnings || []).filter(Boolean).join('；');
         const componentCount = Number.isFinite(result.componentCount) ? result.componentCount : (result.readings || []).length;
         const netCount = Number.isFinite(result.netCount) ? result.netCount : 0;
-        const summary = `已搭建「${result.title || 'Agentmaster 电路'}」：${componentCount} 个元件 / ${netCount} 个网络，仿真已运行。`;
-        const issues = auditCircuitResult(result);
-        const issueText = issues.length ? `电路校验问题：\n${issues.map(item => `- ${item}`).join('\n')}` : '';
-        return ok([summary, warnings ? `提示：${warnings}` : '', issueText, readings].filter(Boolean).join('\n'), args.reason, {
-            success: issues.length === 0,
-            mustRepair: issues.length > 0
+        const layoutInfo = summarizeCircuitLayout(result);
+        const summary = `已搭建「${result.title || 'Agentmaster 电路'}」：${componentCount} 个元件 / ${netCount} 个网络，${result.running === false ? '仿真未能运行' : '仿真已运行'}。`;
+        const electricalIssues = auditCircuitResult(result);
+        if (result.running === false) {
+            electricalIssues.push('仿真未能自动运行：电路可能存在短路、导线环路或未连接端点，请检查网络连接并重试。');
+        }
+        const layoutIssues = layoutInfo.issues || [];
+        const issueText = electricalIssues.length ? `电路校验问题：\n${electricalIssues.map(item => `- ${item}`).join('\n')}` : '';
+        const layoutText = layoutIssues.length ? `布局建议（非阻塞，可按需优化）：\n${layoutIssues.map(item => `- ${item}`).join('\n')}` : '';
+        const buildResult = ok([summary, `布局自检：${layoutInfo.summary}。`, layoutText, warnings ? `提示：${warnings}` : '', issueText, readings].filter(Boolean).join('\n'), args.reason, {
+            success: electricalIssues.length === 0,
+            mustRepair: electricalIssues.length > 0
         });
+        if (buildSignature) {
+            window.__agentmasterLastCircuitBuild = { signature: buildSignature, at: Date.now(), result: buildResult };
+        }
+        if (electricalIssues.length === 0) {
+            turnBuildState.success = true;
+        }
+        return buildResult;
+    }
+
+    async function adjustCircuitLayout(args = {}) {
+        const turnAdjustState = window.__agentmasterTurnAdjustState || (window.__agentmasterTurnAdjustState = { count: 0 });
+        if (turnAdjustState.count >= 1) {
+            return ok('本轮已执行过一次布局调整，请直接查看当前电路截图并回答用户，不要继续重复调整。', args.reason, { skipped: true });
+        }
+        turnAdjustState.count += 1;
+        await prepareCircuitLab(args.reason);
+        const adjust = await waitForWindowFunction('electronicLabAdjustCircuitLayout', 15000);
+        if (!adjust) throw new Error('电子实验室模块未就绪，无法调整电路布局');
+        const result = await adjust({ run: args.run !== false, timeoutMs: 20000 });
+        if (!result || result.ok === false) throw new Error(result?.message || '电路布局调整失败');
+        const readings = formatCircuitReadings(result.readings);
+        const warnings = (result.warnings || []).filter(Boolean).join('；');
+        const summary = result.changed === false
+            ? '电路布局已经紧凑，无需移动调整。'
+            : '已流式移动调整电路布局：压缩空白并对齐边距（未重建电路）。';
+        return ok([summary, warnings, readings].filter(Boolean).join('\n'), args.reason);
     }
 
     async function readCircuit(args = {}) {
@@ -2195,8 +2845,235 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!result || result.ok === false) throw new Error(result?.message || '电路读取失败');
         const netlist = String(result.netlist || '');
         const readings = formatCircuitReadings(result.readings);
-        const header = `当前电路「${result.title || '未命名'}」${result.running ? '，仿真运行中' : '，仿真已暂停'}（${netlist.split('\n').filter(Boolean).length} 行网表）：`;
+        const layoutInfo = summarizeCircuitLayout(result);
+        const header = `当前电路「${result.title || '未命名'}」${result.running ? '，仿真运行中' : '，仿真已暂停'}（${netlist.split('\n').filter(Boolean).length} 行网表）：\n布局自检：${layoutInfo.summary}。`;
         return ok(`${header}\n\`\`\`circuitjs\n${netlist.slice(0, 8000)}\n\`\`\`\n${readings}`, args.reason);
+    }
+
+    function circuitPreviewSymbol(tag) {
+        const map = {
+            r: 'R', c: 'C', l: 'L', v: 'V', i: 'I', d: 'D', z: 'Z', '162': 'O', '159': 'S', '160': 'S',
+            a: 'A', '165': '5', t: 'T', T: 'M', '178': 'K', '174': 'P', '156': 'C', '150': 'G', '151': 'G',
+            L: 'I', M: 'O', g: 'G', w: '·'
+        };
+        return map[String(tag || '')] || (String(tag || '?').slice(0, 1).toUpperCase());
+    }
+
+    function buildCircuitAsciiPreview(netlist) {
+        const lines = String(netlist || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+        const wires = [];
+        const grounds = [];
+        const elements = [];
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        const skip = new Set(['$', 'o', 'h', '38', '&', '?']);
+        lines.forEach(line => {
+            const parts = line.split(/\s+/);
+            const tag = parts[0];
+            if (!tag || skip.has(tag) || parts.length < 5) return;
+            const x1 = Number(parts[1]), y1 = Number(parts[2]), x2 = Number(parts[3]), y2 = Number(parts[4]);
+            if (![x1, y1, x2, y2].every(Number.isFinite)) return;
+            minX = Math.min(minX, x1, x2); maxX = Math.max(maxX, x1, x2);
+            minY = Math.min(minY, y1, y2); maxY = Math.max(maxY, y1, y2);
+            if (tag === 'w') wires.push({ x1, y1, x2, y2 });
+            else if (tag === 'g') grounds.push({ x1, y1, x2, y2 });
+            else elements.push({ tag, x1, y1, x2, y2, line });
+        });
+        if (!Number.isFinite(minX) || !Number.isFinite(minY)) return '（当前没有可预览的电路元素）';
+        const W = 78, H = 30;
+        const spanX = Math.max(64, maxX - minX), spanY = Math.max(64, maxY - minY);
+        const grid = Array.from({ length: H }, () => Array(W).fill(' '));
+        const gx = x => Math.max(0, Math.min(W - 1, Math.round((x - minX) / spanX * (W - 1))));
+        const gy = y => Math.max(0, Math.min(H - 1, Math.round((y - minY) / spanY * (H - 1))));
+        function put(x, y, ch) {
+            if (x < 0 || x >= W || y < 0 || y >= H) return;
+            const cur = grid[y][x];
+            if (ch === '+' || (cur !== ' ' && cur !== ch)) grid[y][x] = '+';
+            else grid[y][x] = ch;
+        }
+        wires.forEach(wire => {
+            const xa = gx(wire.x1), ya = gy(wire.y1), xb = gx(wire.x2), yb = gy(wire.y2);
+            if (ya === yb) {
+                for (let x = Math.min(xa, xb); x <= Math.max(xa, xb); x++) put(x, ya, '-');
+            } else if (xa === xb) {
+                for (let y = Math.min(ya, yb); y <= Math.max(ya, yb); y++) put(xa, y, '|');
+            }
+        });
+        elements.forEach(el => {
+            const x = gx((el.x1 + el.x2) / 2), y = gy((el.y1 + el.y2) / 2);
+            grid[y][x] = circuitPreviewSymbol(el.tag);
+        });
+        grounds.forEach(g => {
+            const x = gx(g.x1), y = gy(g.y1);
+            grid[y][x] = 'G';
+        });
+        const ascii = grid.map(row => row.join('').replace(/\s+$/, '')).join('\n').replace(/^\n+|\n+$/g, '');
+        const counts = {};
+        elements.forEach(el => { counts[el.tag] = (counts[el.tag] || 0) + 1; });
+        const legend = Object.keys(counts).map(tag => `${circuitPreviewSymbol(tag)}=${tag}(${counts[tag]})`).join(' ');
+        const sample = elements.slice(0, 24).map(el => {
+            const mx = Math.round((el.x1 + el.x2) / 2), my = Math.round((el.y1 + el.y2) / 2);
+            return `${circuitPreviewSymbol(el.tag)}[${el.tag}]@(${mx},${my})`;
+        }).join(' ');
+        return [
+            `ASCII 电路预览（非按比例，帮助理解相对位置/空白区域/布线；实际画布模型看不到）：画布 ${Math.round(maxX - minX)}×${Math.round(maxY - minY)}px`,
+            '```',
+            ascii,
+            '```',
+            `图例：${legend || '无元件'}${grounds.length ? ' G=ground' : ''}`,
+            sample ? `元件位置：${sample}${elements.length > 24 ? ' …' : ''}` : ''
+        ].filter(Boolean).join('\n');
+    }
+
+    async function circuitPreview(args = {}) {
+        await prepareCircuitLab(args.reason);
+        const read = await waitForWindowFunction('electronicLabReadCircuit', 15000);
+        if (!read) throw new Error('电子实验室模块未就绪，无法预览电路');
+        const result = await read({ timeoutMs: 20000 });
+        if (!result || result.ok === false) throw new Error(result?.message || '电路读取失败');
+        const netlist = String(result.netlist || '');
+        const layoutInfo = summarizeCircuitLayout(result);
+        const preview = buildCircuitAsciiPreview(netlist);
+        return ok(`当前电路「${result.title || '未命名'}」${result.running ? '，仿真运行中' : '，仿真已暂停'}。\n布局自检：${layoutInfo.summary}。\n${preview}\n若布局松散/布线混乱，调用 adjust_circuit_layout 一次即可流式移动收紧布局，不要重复 build_circuit。`, args.reason);
+    }
+
+    async function resolveCircuitBlock(idOrName) {
+        const library = await loadCircuitLibrary();
+        const blocks = library.blocks || [];
+        const key = String(idOrName ?? '').trim().toLowerCase();
+        if (!key) throw new Error('build_circuit block 需要电路块 id（先用 circuit_blocks 查看）');
+        let found = blocks.find(block => String(block.id || '').toLowerCase() === key || String(block.name || '').toLowerCase() === key);
+        if (!found) {
+            found = blocks.find(block => String(block.id || '').toLowerCase().includes(key)
+                || String(block.name || '').toLowerCase().includes(key)
+                || (block.keywords || []).some(word => String(word || '').toLowerCase() === key));
+        }
+        if (!found) {
+            throw new Error('未找到标准电路块 "' + idOrName + '"，可用 id：' + blocks.map(block => block.id).join(', '));
+        }
+        return found;
+    }
+
+    async function circuitBlocks(args = {}) {
+        const library = await loadCircuitLibrary();
+        const blocks = library.blocks || [];
+        const query = String(args.query ?? args.value ?? args.target ?? '').trim().toLowerCase();
+        const tokens = query ? query.split(/[\s,，、/;；|]+/).filter(Boolean) : [];
+        const matches = tokens.length ? blocks.filter(block => {
+            const haystack = [block.id, block.name, block.description, ...(block.keywords || [])].join(' ').toLowerCase();
+            return tokens.some(token => haystack.includes(token));
+        }) : blocks;
+        const lines = matches.map(block => `- ${block.id} — ${block.name}${block.kind === 'template' ? '（CircuitJS 模板 ' + block.file + '）' : '（结构化）'}：${block.description || ''}`).join('\n');
+        return ok(`精选标准电路块${query ? `（匹配 ${tokens.join(' / ')}）` : ''}，共 ${matches.length} 个：\n${lines || '（无匹配）'}\n用 build_circuit 传 block:"<id>" 可直接搭建（如 block:"led_indicator" 或 block:"555_astable"）；也可用 list_circuit_templates/read_circuit_template 查看模板后再修改。`, args.reason);
+    }
+
+    let circuitLibraryPromise = null;
+
+    function loadCircuitLibrary() {
+        if (!circuitLibraryPromise) {
+            circuitLibraryPromise = fetch('./electronic/war/circuitjs1/circuit-library.json', { cache: 'no-store' }).then(response => {
+                if (!response.ok) throw new Error('CircuitJS 模板目录加载失败（HTTP ' + response.status + '）');
+                return response.json();
+            }).catch(error => {
+                circuitLibraryPromise = null;
+                throw error;
+            });
+        }
+        return circuitLibraryPromise;
+    }
+
+    async function listCircuitTemplates(args = {}) {
+        const library = await loadCircuitLibrary();
+        const query = String(args.query ?? args.value ?? args.keyword ?? args.search ?? args.target ?? '').trim().toLowerCase();
+        const category = String(args.category ?? '').trim().toLowerCase();
+        let matches = library.templates || [];
+        if (category) matches = matches.filter(item => String(item.category || '').toLowerCase().includes(category));
+        if (query) {
+            const tokens = query.split(/[\s,，、/;；|]+/).filter(Boolean);
+            const scored = [];
+            matches.forEach((item, order) => {
+                const haystack = [item.title, item.file, item.category].join(' ').toLowerCase();
+                const score = tokens.filter(token => haystack.includes(token)).length;
+                if (score > 0) scored.push({ item, score, order });
+            });
+            scored.sort((a, b) => (b.score - a.score) || (a.order - b.order));
+            matches = scored.map(entry => entry.item);
+        }
+        if (!query && !category) {
+            const categories = (library.categories || []).map(cat => {
+                const examples = (cat.templates || []).slice(0, 3).join(', ');
+                return `- ${cat.name}（${cat.count} 个，例：${examples}）`;
+            }).join('\n');
+            return ok(`CircuitJS 内置模板库共 ${library.templateCount} 个电路模板、${library.categoryCount} 个分类：\n${categories}\n\n用 list_circuit_templates 传 query（如 555、opamp、counter、adc、relay、transformer、motor、filter）搜索模板；用 read_circuit_template 传 template 读取完整网表；模板可被 build_circuit format:"circuitjs" 直接导入或改绘。`, args.reason);
+        }
+        if (!matches.length) {
+            return ok(`没有找到匹配「${query || category}」的 CircuitJS 模板。可不带参数查看全部分类，或换关键词搜索。`, args.reason);
+        }
+        const limit = Math.max(1, Math.min(80, Number(args.limit) || 40));
+        const shown = matches.slice(0, limit);
+        const lines = shown.map(item => `- ${item.title} [${item.category}] → ${item.file}`).join('\n');
+        return ok(`找到 ${matches.length} 个 CircuitJS 模板（显示 ${shown.length} 个）：\n${lines}${matches.length > shown.length ? `\n…还有 ${matches.length - shown.length} 个，可加更具体关键词或 category` : ''}\n用 read_circuit_template 传 template（例如 "${shown[0].file}"）读取完整网表；可直接用 build_circuit format:"circuitjs" 导入，或作为结构/语法/布局参考。`, args.reason);
+    }
+
+    async function resolveCircuitTemplate(nameOrTitle) {
+        const library = await loadCircuitLibrary();
+        let name = String(nameOrTitle ?? '').trim();
+        if (!name) throw new Error('需要 template 参数（如 555square.txt 或模板标题）');
+        if (!/\.txt$/i.test(name)) name += '.txt';
+        if (!/^[A-Za-z0-9._-]+\.txt$/.test(name)) {
+            const lower = name.toLowerCase();
+            const matches = (library.templates || []).filter(item =>
+                item.file.toLowerCase() === lower || String(item.title || '').toLowerCase().includes(lower.replace(/\.txt$/i, ''))
+            );
+            if (matches.length === 1) name = matches[0].file;
+            else if (matches.length > 1) {
+                throw new Error('找到多个匹配模板，请用列表中的文件名：' + matches.slice(0, 8).map(item => item.file).join(', '));
+            } else {
+                throw new Error('未找到模板 "' + name + '"，请先用 list_circuit_templates 搜索');
+            }
+        }
+        const known = (library.templates || []).find(item => item.file === name);
+        let response;
+        try {
+            response = await fetch('./electronic/war/circuitjs1/circuits/' + encodeURIComponent(name), { cache: 'no-store' });
+        } catch (error) {
+            throw new Error('读取模板失败：' + (error?.message || error));
+        }
+        if (!response.ok) throw new Error('未找到模板 ' + name + '（HTTP ' + response.status + '），请先用 list_circuit_templates 搜索');
+        const text = await response.text();
+        return { name, title: known ? known.title : name, category: known ? known.category : '模板', text };
+    }
+
+    async function readCircuitTemplate(args = {}) {
+        const tpl = await resolveCircuitTemplate(args.template ?? args.file ?? args.name ?? args.value ?? args.target ?? '');
+        const lineCount = tpl.text.split(/\r?\n/).filter(line => line.trim()).length;
+        const body = tpl.text.length > 4000 ? tpl.text.slice(0, 4000) + '\n…（模板较长，仅展示前 4000 字符；可直接传 template:"' + tpl.name + '" 给 build_circuit 导入完整模板）' : tpl.text;
+        return ok(`CircuitJS 模板「${tpl.title}」［${tpl.category}］（${tpl.name}，${lineCount} 行）：\n\`\`\`circuitjs\n${body}\n\`\`\`\n可原样用 build_circuit（format:"circuitjs"，netlist 或 value 传入；也可直接传 template:"${tpl.name}"）导入，保留其元件、参数和布线；也可以基于它改参数或增减元件。`, args.reason);
+    }
+
+    async function circuitComponents(args = {}) {
+        const library = await loadCircuitLibrary();
+        const query = String(args.query ?? args.value ?? args.target ?? '').trim().toLowerCase();
+        const tokens = query ? query.split(/[\s,，、/;；|]+/).filter(Boolean) : [];
+        let elements = library.elements || [];
+        if (tokens.length) {
+            elements = elements.filter(item => {
+                const haystack = [item.tag, item.label || '', item.example?.line || ''].join(' ').toLowerCase();
+                return tokens.some(token => haystack.includes(token));
+            });
+        } else {
+            elements = elements.slice(0, 70);
+        }
+        const shown = elements.slice(0, 80);
+        const lines = shown.map(item => `- ${item.tag}${item.label ? `（${item.label}）` : ''} ×${item.count}：例 ${item.example.line}（${item.example.file}）`).join('\n');
+        let templateMatches = [];
+        if (tokens.length) {
+            templateMatches = (library.templates || []).filter(item => {
+                const haystack = [item.title, item.file, item.category].join(' ').toLowerCase();
+                return tokens.some(token => haystack.includes(token));
+            }).slice(0, 12);
+        }
+        const templateLines = templateMatches.map(item => `- ${item.title} [${item.category}] → ${item.file}`).join('\n');
+        return ok(`结构化 build_circuit 支持类型：${(library.structuredTypes || []).join(', ')}。\nCircuitJS 原始网表元件标签（从 ${library.templateCount} 个内置模板统计，共 ${(library.elements || []).length} 个标签）${query ? `，按关键词 ${tokens.join(' / ')} 匹配` : ''}：\n${lines || '（无匹配标签）'}${templateLines ? `\n\n相关 CircuitJS 模板（可直接 read_circuit_template 查看或 build_circuit template 导入）：\n${templateLines}` : ''}\n原始网表可使用 CircuitJS 的全部元件/芯片/子电路标签；查看具体芯片接法请用 list_circuit_templates 搜索并 read_circuit_template，然后用 build_circuit format:"circuitjs" 或 template 导入。`, args.reason);
     }
 
     async function runCircuit(args = {}) {
@@ -2220,8 +3097,9 @@ document.addEventListener('DOMContentLoaded', () => {
     function resolveActionTarget(args, action) {
         if (!args || typeof args !== 'object') return '';
         // 世界生成 / PCB 编码没有元素目标，别让 prompt 或代码被当成 CSS 选择器去 normalize
-        if (action === 'generate_world' || action === 'edit_pcb_code' || action === 'read_pcb_code'
-            || action === 'build_circuit' || action === 'read_circuit' || action === 'run_circuit' || action === 'stop_circuit'
+        if (action === 'generate_world' || action === 'write_world_code' || action === 'read_world_code' || action === 'run_world_code' || action === 'world_status' || action === 'world_reference' || action === 'edit_pcb_code' || action === 'read_pcb_code'
+            || action === 'build_circuit' || action === 'adjust_circuit_layout' || action === 'read_circuit' || action === 'run_circuit' || action === 'stop_circuit' || action === 'circuit_preview'
+            || action === 'circuit_blocks' || action === 'list_circuit_templates' || action === 'read_circuit_template' || action === 'circuit_components'
             || action === 'write_industrial_code' || action === 'read_industrial_code' || action === 'run_industrial_code'
             || action === 'industrial_status' || action === 'industrial_reference') return '';
         const direct = args.target ?? args.selector ?? args.element ?? args.id ?? args.name;
@@ -2296,6 +3174,11 @@ document.addEventListener('DOMContentLoaded', () => {
             read_pcb_tsx: 'read_pcb_code',
             get_pcb_tsx: 'read_pcb_code',
             build_circuit: 'build_circuit',
+            adjust_circuit_layout: 'adjust_circuit_layout',
+            layout_circuit: 'adjust_circuit_layout',
+            adjust_layout: 'adjust_circuit_layout',
+            compact_layout: 'adjust_circuit_layout',
+            auto_layout_circuit: 'adjust_circuit_layout',
             create_circuit: 'build_circuit',
             make_circuit: 'build_circuit',
             generate_circuit: 'build_circuit',
@@ -2316,7 +3199,59 @@ document.addEventListener('DOMContentLoaded', () => {
             resume_circuit: 'run_circuit',
             stop_circuit: 'stop_circuit',
             pause_circuit: 'stop_circuit',
+            circuit_preview: 'circuit_preview',
+            preview_circuit: 'circuit_preview',
+            circuit_blocks: 'circuit_blocks',
+            list_circuit_blocks: 'circuit_blocks',
+            standard_circuit_blocks: 'circuit_blocks',
+            circuit_modules: 'circuit_blocks',
+            circuit_map: 'circuit_preview',
+            circuit_layout_preview: 'circuit_preview',
+            layout_preview: 'circuit_preview',
+            list_circuit_templates: 'list_circuit_templates',
+            search_circuit_templates: 'list_circuit_templates',
+            circuit_templates: 'list_circuit_templates',
+            find_circuit_templates: 'list_circuit_templates',
+            list_templates: 'list_circuit_templates',
+            read_circuit_template: 'read_circuit_template',
+            get_circuit_template: 'read_circuit_template',
+            circuit_template: 'read_circuit_template',
+            show_circuit_template: 'read_circuit_template',
+            circuit_components: 'circuit_components',
+            list_circuit_components: 'circuit_components',
+            circuit_component_help: 'circuit_components',
+            circuit_component_reference: 'circuit_components',
+            circuit_elements: 'circuit_components',
+            write_world_code: 'write_world_code',
+            write_aframe_code: 'write_world_code',
+            write_aframe: 'write_world_code',
+            set_world_code: 'write_world_code',
+            edit_world_code: 'write_world_code',
+            update_world_code: 'write_world_code',
+            apply_world: 'write_world_code',
+            apply_aframe: 'write_world_code',
+            aframe_world: 'write_world_code',
+            world_code: 'write_world_code',
+            read_world_code: 'read_world_code',
+            get_world_code: 'read_world_code',
+            show_world_code: 'read_world_code',
+            read_aframe_code: 'read_world_code',
+            get_aframe_code: 'read_world_code',
+            run_world_code: 'run_world_code',
+            rerun_world_code: 'run_world_code',
+            rerun_aframe_code: 'run_world_code',
+            world_status: 'world_status',
+            aframe_status: 'world_status',
+            world_reference: 'world_reference',
+            aframe_reference: 'world_reference',
+            world_guide: 'world_reference',
+            aframe_guide: 'world_reference',
             write_industrial_code: 'write_industrial_code',
+            write_threejs_code: 'write_industrial_code',
+            write_three_code: 'write_industrial_code',
+            write_three_live_code: 'write_industrial_code',
+            threejs_model: 'write_industrial_code',
+            three_model: 'write_industrial_code',
             write_cascade_code: 'write_industrial_code',
             set_cascade_code: 'write_industrial_code',
             edit_cascade_code: 'write_industrial_code',
@@ -2325,18 +3260,27 @@ document.addEventListener('DOMContentLoaded', () => {
             model_industrial: 'write_industrial_code',
             cascade_model: 'write_industrial_code',
             read_industrial_code: 'read_industrial_code',
+            read_threejs_code: 'read_industrial_code',
+            read_three_code: 'read_industrial_code',
             read_cascade_code: 'read_industrial_code',
             get_cascade_code: 'read_industrial_code',
             show_cascade_code: 'read_industrial_code',
             run_industrial_code: 'run_industrial_code',
             execute_industrial_code: 'run_industrial_code',
+            run_threejs_code: 'run_industrial_code',
+            rerun_threejs_code: 'run_industrial_code',
             run_cascade_code: 'run_industrial_code',
             evaluate_cascade_code: 'run_industrial_code',
             run_modeling_code: 'run_industrial_code',
             industrial_status: 'industrial_status',
+            threejs_status: 'industrial_status',
+            three_status: 'industrial_status',
             cascade_status: 'industrial_status',
             modeling_status: 'industrial_status',
             industrial_reference: 'industrial_reference',
+            threejs_reference: 'industrial_reference',
+            three_reference: 'industrial_reference',
+            three_live_reference: 'industrial_reference',
             cascade_reference: 'industrial_reference',
             cascade_docs: 'industrial_reference',
             industrial_api: 'industrial_reference'
@@ -3036,6 +3980,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 didDragOrb = false;
                 return;
             }
+            if (orbEdge) {
+                restoreOrbFromEdge();
+                return;
+            }
             restoreAgent();
         });
         createOrbRadialMenu();
@@ -3051,9 +3999,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const finishDock = () => {
             dockTimer = null;
             isDocked = true;
-            applyOrbPosition();
             orb.parentElement.classList.remove('agent-docking');
             orb.parentElement.classList.add('agent-docked');
+            applyOrbPosition();
         };
         if (immediate) {
             finishDock();
@@ -3068,6 +4016,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function restoreAgent() {
+        clearOrbEdgeState();
         if (dockTimer) {
             clearTimeout(dockTimer);
             dockTimer = null;
@@ -3082,12 +4031,26 @@ document.addEventListener('DOMContentLoaded', () => {
         orb.parentElement.style.bottom = '';
         orb.parentElement.style.transform = '';
         activateChat({ showSuggestions: showSuggestionsOnNextOpen && !isSending });
-        textarea.focus();
+        // On touch/mobile the soft keyboard should not pop open the moment the orb expands.
+        const coarsePointer = window.matchMedia?.('(pointer: coarse)')?.matches;
+        if (!isMobileAgentViewport() && !coarsePointer) textarea.focus();
     }
 
     function applyOrbPosition() {
         const saved = readOrbPosition();
         const pos = saved || getDefaultOrbPosition();
+        orbEdge = saved?.edge || '';
+        orb.parentElement.classList.toggle('agent-edge-peek', Boolean(orbEdge));
+        orb.setAttribute('aria-label', orbEdge ? '点击恢复悬浮球；长按切换模块' : '展开助手；长按切换模块');
+        if (orbEdge) {
+            const docked = resolveOrbEdgePosition(orbEdge, pos.left, pos.top);
+            if (docked.left !== pos.left || docked.top !== pos.top) {
+                saveOrbPosition(docked.left, docked.top, orbEdge);
+            }
+            positionOrbAtEdge(orbEdge, docked.left, docked.top, false);
+            ensureTopHandleAvoidance();
+            return;
+        }
         moveOrbTo(pos.left, pos.top);
     }
 
@@ -3139,6 +4102,7 @@ document.addEventListener('DOMContentLoaded', () => {
             activePointerId = event.pointerId;
             dragging = false;
             didDragOrb = false;
+            stopOrbEdgeAnimation();
             startX = event.clientX;
             startY = event.clientY;
             const rect = button.parentElement.getBoundingClientRect();
@@ -3178,6 +4142,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 clearLongPress();
                 dragging = true;
                 didDragOrb = true;
+                if (orbEdge) {
+                    // Dragging a tucked orb pops it fully into view before it follows the pointer.
+                    const rect = button.parentElement.getBoundingClientRect();
+                    const visible = getOrbVisiblePosition(rect.left, rect.top);
+                    startLeft = visible.left;
+                    startTop = visible.top;
+                    orbEdge = '';
+                    button.parentElement.classList.remove('agent-edge-peek');
+                    button.setAttribute('aria-label', '展开助手；长按切换模块');
+                    saveOrbPosition(visible.left, visible.top);
+                }
             }
             moveOrbTo(startLeft + dx, startTop + dy);
         });
@@ -3211,7 +4186,7 @@ document.addEventListener('DOMContentLoaded', () => {
             dragging = false;
             if (!cancelled) {
                 const rect = button.parentElement.getBoundingClientRect();
-                saveOrbPosition(rect.left, rect.top);
+                settleOrbAfterDrag(rect.left, rect.top);
             }
         };
 
@@ -3385,24 +4360,218 @@ document.addEventListener('DOMContentLoaded', () => {
         wrapper.style.transform = 'none';
     }
 
+    function getOrbVisiblePosition(left, top) {
+        const wrapper = orb.parentElement;
+        const width = wrapper.offsetWidth || 58;
+        const height = wrapper.offsetHeight || 58;
+        const maxLeft = Math.max(ORB_VIEW_MARGIN, window.innerWidth - width - ORB_VIEW_MARGIN);
+        const maxTop = Math.max(ORB_VIEW_MARGIN, window.innerHeight - height - ORB_VIEW_MARGIN);
+        return {
+            left: Math.min(Math.max(ORB_VIEW_MARGIN, left), maxLeft),
+            top: Math.min(Math.max(ORB_VIEW_MARGIN, top), maxTop)
+        };
+    }
+
+    function startOrbEdgeAnimation() {
+        const wrapper = orb.parentElement;
+        if (orbEdgeAnimTimer) clearTimeout(orbEdgeAnimTimer);
+        wrapper.style.transition = 'left .22s cubic-bezier(.16, 1, .3, 1), top .22s cubic-bezier(.16, 1, .3, 1)';
+        orbEdgeAnimTimer = setTimeout(() => {
+            orbEdgeAnimTimer = null;
+            wrapper.style.transition = '';
+        }, 260);
+    }
+
+    function stopOrbEdgeAnimation() {
+        if (orbEdgeAnimTimer) {
+            clearTimeout(orbEdgeAnimTimer);
+            orbEdgeAnimTimer = null;
+        }
+        orb.parentElement.style.transition = '';
+    }
+
+    function placeOrbAt(left, top, animate) {
+        if (animate) startOrbEdgeAnimation();
+        const wrapper = orb.parentElement;
+        wrapper.style.left = `${left}px`;
+        wrapper.style.top = `${top}px`;
+        wrapper.style.right = 'auto';
+        wrapper.style.bottom = 'auto';
+        wrapper.style.transform = 'none';
+    }
+
+    function resolveOrbEdgePosition(edge, left, top) {
+        // The engineering-mode handle sits at the top center above the orb's z-index,
+        // so a top-docked orb would be covered and unclickable. Shift it beside the handle.
+        if (edge !== 'top') return { left, top };
+        const handle = document.getElementById('hcp-handle');
+        if (!handle) return { left, top };
+        const handleRect = handle.getBoundingClientRect();
+        if (!handleRect.width || !handleRect.height) return { left, top };
+        const width = orb.parentElement.offsetWidth || 58;
+        const gap = ORB_VIEW_MARGIN;
+        if (left + width <= handleRect.left - gap || left >= handleRect.right + gap) {
+            return { left, top };
+        }
+        const maxLeft = Math.max(ORB_VIEW_MARGIN, window.innerWidth - width - ORB_VIEW_MARGIN);
+        const leftCandidate = handleRect.left - gap - width;
+        const rightCandidate = handleRect.right + gap;
+        const preferLeft = left + width / 2 <= handleRect.left + handleRect.width / 2;
+        const candidates = preferLeft
+            ? [leftCandidate, rightCandidate]
+            : [rightCandidate, leftCandidate];
+        const candidate = candidates.find(value => value >= ORB_VIEW_MARGIN && value <= maxLeft);
+        return candidate === undefined ? { left, top } : { left: candidate, top };
+    }
+
+    function ensureTopHandleAvoidance() {
+        if (orbEdge !== 'top' || !isDocked) return;
+        const handle = document.getElementById('hcp-handle');
+        if (handle && handle.getBoundingClientRect().width) return;
+        if (topHandleRetryTimer) return;
+        // The Agent module mounts the engineering-mode handle asynchronously; re-apply once it exists.
+        let attempts = 0;
+        topHandleRetryTimer = setInterval(() => {
+            attempts += 1;
+            const mounted = document.getElementById('hcp-handle');
+            const ready = Boolean(mounted && mounted.getBoundingClientRect().width);
+            if (ready || attempts >= 50 || !isDocked || orbEdge !== 'top') {
+                clearInterval(topHandleRetryTimer);
+                topHandleRetryTimer = null;
+                if (ready && isDocked && orbEdge === 'top') applyOrbPosition();
+            }
+        }, 200);
+    }
+
+    function positionOrbAtEdge(edge, left, top, animate) {
+        const wrapper = orb.parentElement;
+        const width = wrapper.offsetWidth || 58;
+        const height = wrapper.offsetHeight || 58;
+        const visible = getOrbVisiblePosition(left, top);
+        const hiddenWidth = Math.min(width - 1, Math.round(width * ORB_EDGE_HIDDEN_RATIO));
+        const hiddenHeight = Math.min(height - 1, Math.round(height * ORB_EDGE_HIDDEN_RATIO));
+        if (edge === 'left') {
+            placeOrbAt(-hiddenWidth, visible.top, animate);
+        } else if (edge === 'right') {
+            placeOrbAt(window.innerWidth - (width - hiddenWidth), visible.top, animate);
+        } else if (edge === 'top') {
+            placeOrbAt(visible.left, -hiddenHeight, animate);
+        } else if (edge === 'bottom') {
+            placeOrbAt(visible.left, window.innerHeight - (height - hiddenHeight), animate);
+        }
+    }
+
+    function setOrbEdge(edge, left, top) {
+        const docked = resolveOrbEdgePosition(edge, left, top);
+        left = docked.left;
+        top = docked.top;
+        orbEdge = edge;
+        const wrapper = orb.parentElement;
+        wrapper.classList.toggle('agent-edge-peek', Boolean(edge));
+        orb.setAttribute('aria-label', edge ? '点击恢复悬浮球；长按切换模块' : '展开助手；长按切换模块');
+        saveOrbPosition(left, top, edge);
+        if (!edge) {
+            moveOrbTo(left, top);
+            return;
+        }
+        positionOrbAtEdge(edge, left, top, true);
+    }
+
+    function settleOrbAfterDrag(left, top) {
+        const wrapper = orb.parentElement;
+        const width = wrapper.offsetWidth || 58;
+        const height = wrapper.offsetHeight || 58;
+        const distances = [
+            { edge: 'left', distance: left },
+            { edge: 'right', distance: window.innerWidth - left - width },
+            { edge: 'top', distance: top },
+            { edge: 'bottom', distance: window.innerHeight - top - height }
+        ];
+        let nearest = distances[0];
+        distances.forEach(candidate => {
+            if (candidate.distance < nearest.distance - 0.5) nearest = candidate;
+        });
+        if (nearest.distance <= ORB_EDGE_SNAP_DISTANCE) {
+            setOrbEdge(nearest.edge, left, top);
+            return;
+        }
+        setOrbEdge('', left, top);
+    }
+
+    function restoreOrbFromEdge() {
+        if (!orbEdge) return;
+        const saved = readOrbPosition();
+        const fallback = getDefaultOrbPosition();
+        const visible = getOrbVisiblePosition(
+            Number.isFinite(saved?.left) ? saved.left : fallback.left,
+            Number.isFinite(saved?.top) ? saved.top : fallback.top
+        );
+        orbEdge = '';
+        const wrapper = orb.parentElement;
+        wrapper.classList.remove('agent-edge-peek');
+        orb.setAttribute('aria-label', '展开助手；长按切换模块');
+        saveOrbPosition(visible.left, visible.top);
+        startOrbEdgeAnimation();
+        moveOrbTo(visible.left, visible.top);
+    }
+
+    function clearOrbEdgeState() {
+        stopOrbEdgeAnimation();
+        if (!orbEdge) return;
+        orbEdge = '';
+        orb.parentElement.classList.remove('agent-edge-peek');
+        orb.setAttribute('aria-label', '展开助手；长按切换模块');
+        const saved = readOrbPosition();
+        if (saved?.edge) saveOrbPosition(saved.left, saved.top);
+    }
+
     function readOrbPosition() {
         try {
             const raw = localStorage.getItem('AGENTMASTER_ORB_POSITION');
             if (!raw) return null;
             const parsed = JSON.parse(raw);
-            if (Number.isFinite(parsed.left) && Number.isFinite(parsed.top)) return parsed;
+            if (Number.isFinite(parsed.left) && Number.isFinite(parsed.top)) {
+                const edge = ['left', 'right', 'top', 'bottom'].includes(parsed.edge) ? parsed.edge : '';
+                return { left: parsed.left, top: parsed.top, edge };
+            }
         } catch {
             return null;
         }
         return null;
     }
 
-    function saveOrbPosition(left, top) {
-        localStorage.setItem('AGENTMASTER_ORB_POSITION', JSON.stringify({ left, top }));
+    function saveOrbPosition(left, top, edge = '') {
+        const payload = { left, top };
+        if (edge) payload.edge = edge;
+        localStorage.setItem('AGENTMASTER_ORB_POSITION', JSON.stringify(payload));
     }
 
     function isMobileAgentViewport() {
         return mobileAgentMedia.matches;
+    }
+
+    let lastOperationContextUntil = 0;
+    const OPERATION_CONTEXT_MS = 15 * 60 * 1000;
+
+    function recentOperationContext() {
+        if (Date.now() < lastOperationContextUntil) return true;
+        const recent = messages
+            .filter(message => message.role !== 'system')
+            .slice(-6)
+            .map(message => String(message.content || ''))
+            .join('\n');
+        return /(电子实验室|电路模拟|电路板|原理图|元件|仿真|芯片|模板|PCB|建模实验室|世界模型|工作流|逻辑拼图|数独|魔方|已搭建|已生成|已写入|已修改|已运行|已暂停)/.test(recent);
+    }
+
+    function isContextualOperationFollowup(raw, normalized) {
+        if (!raw) return false;
+        if (!recentOperationContext()) return false;
+        if (raw.length > 120) return false;
+        const knowledgeQuestion = /(解释|是什么|什么意思|含义|定义|用途|原理|为什么|为何|区别|谁|哪|何时|多少|科普|what|why|how|explain)/.test(normalized)
+            && !/(改|加|换|用|优化|美化|复杂|简单|详细|丰富|完善|布局|排版|芯片|模板|再|继续|接着|重|搭|画|生成|运行|停止|调整|补|删|去掉)/.test(normalized);
+        if (knowledgeQuestion) return false;
+        const followupPattern = /(再|更|还|继续|接着|重|改|换|用|加|增加|多|少|删|去掉|补|优化|美化|复杂|简单|详细|丰富|完善|布局|排版|芯片|模板|元件|电路|仿真|运行|停止|搭|画|生成|设计|调整|好看|试试|可以|行|好)/;
+        return raw.length <= 30 || followupPattern.test(raw);
     }
 
     function shouldAllowAgentTools(text) {
@@ -3410,6 +4579,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const normalized = normalizeText(raw);
         if (!normalized) return false;
 
+        if (isContextualOperationFollowup(raw, normalized)) return true;
         if (isLikelyAnswerOnlyRequest(raw, normalized)) return false;
         return hasExplicitOperationIntent(raw, normalized);
     }
@@ -3431,11 +4601,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const normalized = normalizeText(raw);
         if (!normalized || raw.length < 4) return false;
         if (isConversationFollowup(raw)) return false;
+        if (isContextualOperationFollowup(raw, normalized)) return false;
         if (hasExplicitOperationIntent(raw, normalized)) return false;
         if (/^(?:你好|您好|hi|hello|hey|谢谢|多谢|再见|晚安|早上好|晚上好)[!！。,.，\s]*$/i.test(raw)) return false;
         if (/^(?:写|帮我写|生成|画|翻译|润色|续写|总结一下这|把这段)/.test(raw)) return false;
-        if (isLikelyAnswerOnlyRequest(raw, normalized)) return true;
-        return /^[\u4e00-\u9fffA-Za-z0-9][\u4e00-\u9fffA-Za-z0-9 .·+\-]{1,40}$/.test(raw);
+        return isLikelyAnswerOnlyRequest(raw, normalized);
     }
 
     function isLikelyAnswerOnlyRequest(raw, normalized) {
@@ -3461,8 +4631,24 @@ document.addEventListener('DOMContentLoaded', () => {
         return target && action;
     }
 
+    function isWorldModelingRequest(raw) {
+        const target = /(世界模型|世界生成|生成世界|生成场景|文生世界|aframe|a-frame|虚拟世界|3d世界|三维世界|三维场景|3d场景)/i.test(raw);
+        const action = /(生成|创建|搭|做|画|写|修改|重做|打开|展示|渲染|保存|删除|读取|加|换)/.test(raw);
+        const explanation = /(解释|说明|是什么|为什么|原理|介绍|区别|怎么|如何|教程|流程|源码|文档)/.test(raw);
+        return target && action && !explanation;
+    }
+
+    function isWorldFollowupIntent(raw) {
+        if (Date.now() > worldIntentContextUntil) return false;
+        const explanation = /(解释|说明|是什么|为什么|原理|介绍|区别|怎么|如何|教程|流程)/.test(raw);
+        if (explanation) return false;
+        const continuity = /(世界|场景|aframe|a-frame|模型|环境|小屋|房间|城市|天空|灯光|颜色|重新生成|重做|再生成|加一盏|删掉|改成|换成)/i.test(raw);
+        const imperative = /^\s*(重新|再|继续|接着|改|修|加|删|换|做|生成|创建)/.test(raw);
+        return continuity || imperative;
+    }
+
     function isIndustrialModelingRequest(raw) {
-        const target = /(工业建模|cascade|cad|三维|3d|模型|建个模|建模|零件|汽车|齿轮|支架|壳体|外壳|机械)/i.test(raw);
+        const target = /(工业建模|three\.?js|three-live|cascade|cad|三维|3d|模型|建个模|建模|零件|汽车|齿轮|支架|壳体|外壳|机械)/i.test(raw);
         const action = /(建|做|画|生成|设计|创建|编写|写|修改|重做|导出|运行|优化|完善|改进|升级)/.test(raw);
         const explanation = /(解释|说明|是什么|为什么|原理|介绍|区别|怎么|如何|教程|流程)/.test(raw);
         return target && action && !explanation;
@@ -3472,19 +4658,24 @@ document.addEventListener('DOMContentLoaded', () => {
         if (Date.now() > industrialIntentContextUntil) return false;
         const explanation = /(解释|说明|是什么|为什么|原理|介绍|区别|怎么|如何|教程|流程)/.test(raw);
         if (explanation) return false;
-        const continuity = /(齿轮|模型|零件|建模|cascade|3d|三维|汽车|支架|壳体|重新画|重画|再做|再画|继续|接着|改大|改小|改成|修改|优化|完善|改进|升级|没看到|看不到|文本|动作|执行|工具|输出)/i.test(raw);
+        const continuity = /(齿轮|模型|零件|建模|three|threejs|three-live|网格|cascade|3d|三维|汽车|支架|壳体|重新画|重画|再做|再画|继续|接着|改大|改小|改成|修改|优化|完善|改进|升级|没看到|看不到|文本|动作|执行|工具|输出)/i.test(raw);
         const imperative = /^\s*(重新|再|继续|接着|改|修|画|建|做)/.test(raw);
         return continuity || imperative;
     }
 
     function hasExplicitOperationIntent(raw, normalized) {
-        if (isPcbCodingIntent(raw, normalized)) return true;
-        if (isCircuitBuildIntent(raw, normalized)) return true;
+        if (isPcbCodingIntent(raw, normalized)) { lastOperationContextUntil = Date.now() + OPERATION_CONTEXT_MS; return true; }
+        if (isCircuitBuildIntent(raw, normalized)) { lastOperationContextUntil = Date.now() + OPERATION_CONTEXT_MS; return true; }
         if (isIndustrialModelingRequest(raw)) {
             industrialIntentContextUntil = Date.now() + INDUSTRIAL_INTENT_CONTEXT_MS;
             return true;
         }
         if (isIndustrialFollowupIntent(raw)) return true;
+        if (isWorldModelingRequest(raw)) {
+            worldIntentContextUntil = Date.now() + WORLD_INTENT_CONTEXT_MS;
+            return true;
+        }
+        if (isWorldFollowupIntent(raw)) return true;
         const operationStarts = [
             '打开', '开启', '进入', '切换', '切到', '跳转', '转到', '导航到', '去', '点击', '点开', '选择',
             '输入', '填入', '填充', '设置', '搜索', '查找', '清空', '高亮', '滚动', '滚到', '聚焦',
@@ -3950,4 +5141,98 @@ document.addEventListener('DOMContentLoaded', () => {
         })();
         return `${base}/api/chat/completions`;
     }
+
+    // 使用说明第一步演示长按展开效果：由说明脚本控制开关径向模块菜单。
+    window.addEventListener('pzm:orb-radial-demo', event => {
+        const open = Boolean(event.detail && event.detail.open);
+        if (open) {
+            if (!isDocked || orbRadialOpen) return;
+            openOrbRadialMenu();
+        } else if (orbRadialOpen) {
+            closeOrbRadialMenu();
+        }
+    });
 });
+
+/* 前端构建更新检测
+ * 安卓 App 是 WebView 壳，页面可能长时间不重新加载；前端修好上线后，App 里仍在跑旧脚本
+ * （长按语音就是一个典型：网页已恢复，App 里还是旧版）。页面重新可见时对比线上 index.html
+ * 引用的带版本号资源，发现新构建就刷新一次，让壳里的页面跟上网页。
+ */
+(function () {
+    'use strict';
+    if (window.__pzmBuildWatchInstalled) return;
+    window.__pzmBuildWatchInstalled = true;
+
+    var CHECK_DELAY_MS = 400;
+    var checking = false;
+
+    function collectVersioned(entries) {
+        var assets = Object.create(null);
+        for (var i = 0; i < entries.length; i += 1) {
+            var match = String(entries[i] || '').match(/^(.*?)\?v=([\w.\-]+)$/);
+            if (!match) continue;
+            try {
+                var url = new URL(match[1], location.href);
+                if (url.origin !== location.origin) continue;
+                assets[url.pathname] = match[2];
+            } catch (error) {
+                // 非法 URL 忽略。
+            }
+        }
+        return assets;
+    }
+
+    function loadedAssets() {
+        var nodes = document.querySelectorAll('script[src],link[href]');
+        var entries = [];
+        for (var i = 0; i < nodes.length; i += 1) {
+            entries.push(nodes[i].getAttribute('src') || nodes[i].getAttribute('href'));
+        }
+        return collectVersioned(entries);
+    }
+
+    function indexAssets(html) {
+        var entries = [];
+        var pattern = /(?:src|href)\s*=\s*["']([^"']+\?v=[\w.\-]+)["']/gi;
+        var match;
+        while ((match = pattern.exec(html))) entries.push(match[1]);
+        return collectVersioned(entries);
+    }
+
+    function hasNewBuild(loaded, latest) {
+        for (var path in latest) {
+            // 只比较两边都有的构建资源；index.html 里的图片等非脚本资源不参与判断。
+            if (!Object.prototype.hasOwnProperty.call(loaded, path)) continue;
+            if (loaded[path] !== latest[path]) return true;
+        }
+        return false;
+    }
+
+    function checkForBuild() {
+        if (checking || document.visibilityState !== 'visible') return;
+        checking = true;
+        var loaded = loadedAssets();
+        fetch(new URL('index.html', location.href).href + '?_build_check=' + Date.now(), {
+            cache: 'no-store',
+            credentials: 'same-origin'
+        }).then(function (response) {
+            return response.ok ? response.text() : '';
+        }).then(function (html) {
+            if (html && hasNewBuild(loaded, indexAssets(html))) {
+                location.reload();
+            }
+        }).catch(function () {
+            // 网络异常时保留当前页面，下次回到前台再检查。
+        }).then(function () {
+            checking = false;
+        });
+    }
+
+    document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') setTimeout(checkForBuild, CHECK_DELAY_MS);
+    });
+    window.addEventListener('pageshow', function (event) {
+        if (event.persisted) setTimeout(checkForBuild, CHECK_DELAY_MS);
+    });
+})();
