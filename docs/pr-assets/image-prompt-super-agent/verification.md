@@ -72,3 +72,10 @@
   - 为保证速度：Worker 先预检索 5 条候选模板（每条截取 700 字符）直接放进任务指令，要求 super-agent 不再调用工具/命令；避免多轮工具检索导致超时。
 - 实测（同一党政风海报请求）：super-agent 耗时 **92s**，exit 0，输出 **4960 bytes（约 1600 字）** 的完整商业主视觉提示词，包含党徽、主标题逐字（毛体行草+金箔）、副标题/导语/印章、前景人物/高铁/稻穗/红绸、光影材质与印刷级完成度要求，并明确拒绝草图/示意图/大片无意义留白。
 - 说明：提示词中心 1,694 条中 1,407 条带参考图；当前站点仅以纯文字模板送入生图模型（用户上传图才作为参考图），这是与部分“别人”的成品在全度上仍可能有差距的结构性原因；如需要可后续接入模板参考图。
+
+## 2026-12-27 05:31 更新：提示词库只保留 gpt-image 渠道
+
+- 按用户要求过滤提示词库：只保留来源 id/name 含 `gpt-image` / `gpt image` 的渠道；排除 Banana Prompt Quicker（290 条）、Nano Banana Pro（129 条）、Awesome GPT-4o（76 条）。
+- 过滤后：**1,199 条提示词 / 4 个来源**（Freestylefly GPT Image 2 537、DavidWu GPT Image 2 488、YouMind GPT Image 2 121、Awesome GPT Image 53），库文件约 2.04MB。
+- 同步脚本 `scripts/sync_image_prompt_library.py` 已加入 `is_gpt_image_source()` 过滤，后续同步自动只保留 gpt-image 渠道。
+- 生产运行时库 backendcipher/image-prompt-library.json 已原子替换（0644）；Node Worker 每次生图读取最新库，立即生效，无需重启后端。检索验证：`萧瑟秋风今又是 换了人间 新时代 党政风 海报` 返回结果全部来自上述 4 个 gpt-image 来源。

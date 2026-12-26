@@ -18,6 +18,11 @@ DEFAULT_URL = "https://aisenyu.com/api/prompts"
 DEFAULT_OUT = os.path.join("backendcipher", "image-prompt-library.json")
 
 
+def is_gpt_image_source(source_id, source_name):
+    text = f"{source_id or ''} {source_name or ''}".lower()
+    return ("gpt-image" in text or "gpt image" in text) and "gpt4o" not in text and "banana" not in text
+
+
 def compact_item(item):
     return {
         "id": item.get("id") or "",
@@ -38,10 +43,17 @@ def main():
     with urllib.request.urlopen(req, timeout=60) as resp:
         payload = json.loads(resp.read().decode("utf-8"))
     raw_items = payload.get("items") or []
-    items = [compact_item(it) for it in raw_items if (it.get("prompt") or "").strip()]
+    # 只保留 gpt-image 系列来源（排除 Banana / Nano Banana / GPT-4o 等其他渠道）
+    items = [
+        compact_item(it)
+        for it in raw_items
+        if (it.get("prompt") or "").strip()
+        and is_gpt_image_source(it.get("sourceId"), it.get("sourceName"))
+    ]
     sources = [
         {"id": s.get("id"), "name": s.get("name"), "homepage": s.get("homepage")}
         for s in (payload.get("sources") or [])
+        if is_gpt_image_source(s.get("id"), s.get("name"))
     ]
     out = {
         "version": 1,
