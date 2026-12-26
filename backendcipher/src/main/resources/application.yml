@@ -24,6 +24,10 @@ spring:
     driver-class-name: ${CIPHERTOOL_DB_DRIVER:org.h2.Driver}
     username: ${CIPHERTOOL_DB_USERNAME:sa}
     password: ${CIPHERTOOL_DB_PASSWORD:}
+  servlet:
+    multipart:
+      max-file-size: 96MB
+      max-request-size: 100MB
   sql:
     init:
       mode: ${CIPHERTOOL_SQL_INIT_MODE:always}
@@ -72,9 +76,13 @@ auth:
 # Daily usage limits for the Agent and Agentmaster surfaces (0 disables the limit)
 usage:
   agent:
-    daily-limit: ${USAGE_AGENT_DAILY_LIMIT:3}
+    daily-limit: ${USAGE_AGENT_DAILY_LIMIT:2}
   agentmaster:
-    daily-limit: ${USAGE_AGENTMASTER_DAILY_LIMIT:10}
+    daily-limit: ${USAGE_AGENTMASTER_DAILY_LIMIT:5}
+  image:
+    daily-limit: ${USAGE_IMAGE_DAILY_LIMIT:10}
+  video:
+    daily-limit: ${USAGE_VIDEO_DAILY_LIMIT:5}
 
 feedback:
   author-account: ${FEEDBACK_AUTHOR_ACCOUNT:}
@@ -92,18 +100,70 @@ llm:
 image:
   api-key: ${IMAGE_API_KEY:${OPENAI_API_KEY:}}
   base-url: ${IMAGE_BASE_URL:https://api.aisenyu.com/v1}
-  model: ${IMAGE_MODEL:gpt-image-2.5-sunburst}
+  model: ${IMAGE_MODEL:gpt-image-2.6-sunburst}
   size: ${IMAGE_SIZE:1024x1024}
+  # 渲染质量档位：auto/low/medium/high/xhigh/max；上游默认 auto 会自行降档，这里显式锁高档位保证细节
+  quality: ${IMAGE_QUALITY:xhigh}
+  # 输出分辨率档位：1k/2k/4k；只在 size 为比例（如 3:4）时生效，精确像素尺寸时上游忽略
+  resolution: ${IMAGE_RESOLUTION:1k}
   timeout-seconds: ${IMAGE_TIMEOUT_SECONDS:240}
+  # 提示词扩写：文生图前用 LLM 把用户输入扩写成完整画面提示词（与微信群生图同一份系统提示词）
+  prompt-enhance: ${IMAGE_PROMPT_ENHANCE:true}
+  # 自定义扩写系统提示词（留空用内置同款；可用 \n 表示换行）
+  prompt-enhance-system: ${IMAGE_PROMPT_ENHANCE_SYSTEM:}
+  # 扩写模型（留空跟随 llm.model）；只影响扩写，不改变生图模型
+  prompt-enhance-model: ${IMAGE_PROMPT_ENHANCE_MODEL:}
+  # 扩写结果最大字符数；超长自动截断，避免生图提示词过长
+  prompt-enhance-max-chars: ${IMAGE_PROMPT_ENHANCE_MAX_CHARS:2000}
+  # 扩写 LLM 超时秒数（5-90）；超时回退原提示词，不阻塞生图
+  prompt-enhance-timeout-seconds: ${IMAGE_PROMPT_ENHANCE_TIMEOUT_SECONDS:30}
+  # 扩写创造性 temperature（0-2）
+  prompt-enhance-temperature: ${IMAGE_PROMPT_ENHANCE_TEMPERATURE:0.7}
+  # 改图（带参考图）是否也扩写；默认关闭，避免改图指令被改写成整图重画
+  prompt-enhance-edits: ${IMAGE_PROMPT_ENHANCE_EDITS:false}
+  # 生成图片落盘目录：历史只保存 /api/images/generated/<name> URL，不再塞 base64
+  storage-dir: ${IMAGE_STORAGE_DIR:generated-images}
+  storage-retention-days: ${IMAGE_STORAGE_RETENTION_DAYS:365}
+  storage-max-files: ${IMAGE_STORAGE_MAX_FILES:4000}
 
 # Muse 视频创作配置（OpenAI Sora 风格异步接口，Key 只在后端读取）
 video:
   api-key: ${VIDEO_API_KEY:${IMAGE_API_KEY:${OPENAI_API_KEY:}}}
   base-url: ${VIDEO_BASE_URL:https://api.aisenyu.com/v1}
-  model: ${VIDEO_MODEL:muse-video}
+  model: ${VIDEO_MODEL:muse-video-2}
   aspect-ratio: "${VIDEO_ASPECT_RATIO:16:9}"
   timeout-seconds: ${VIDEO_TIMEOUT_SECONDS:180}
   storage-dir: ${VIDEO_STORAGE_DIR:generated-videos}
+
+# 后台任务：研报/深度研究（Node 进程复用前端 AgentRuntime）、作图、视频创作。
+# 任务目录是唯一事实来源，进程重启后仍可恢复状态；页面关闭不影响执行。
+agent:
+  jobs:
+    dir: ${AGENT_JOBS_DIR:agent-jobs}
+    retention-days: ${AGENT_JOBS_RETENTION_DAYS:7}
+    max: ${AGENT_JOBS_MAX:300}
+    stale-seconds: ${AGENT_JOBS_STALE_SECONDS:900}
+  worker:
+    script: ${AGENT_WORKER_SCRIPT:agentworker/run-job.js}
+    frontend-root: ${AGENT_WORKER_FRONTEND_ROOT:../frontendciphertool}
+    node: ${AGENT_WORKER_NODE:}
+    model: ${AGENT_WORKER_MODEL:}
+    timeout-ms: ${AGENT_WORKER_TIMEOUT_MS:2700000}
+  engineering:
+    script: ${AGENT_ENGINEERING_SCRIPT:agentworker/run-engineering-job.js}
+    dsh-bin: ${AGENT_ENGINEERING_DSH_BIN:agentworker/runtime/dsh/lib/node_modules/@deepseek-ai/dsh/lib/bin.js}
+    dsh-home: ${AGENT_ENGINEERING_DSH_HOME:agentworker/runtime/dsh-home}
+    venv-bin: ${AGENT_ENGINEERING_VENV_BIN:agentworker/runtime/venv/bin}
+    sandbox: ${AGENT_ENGINEERING_SANDBOX:true}
+    sandbox-script: ${AGENT_ENGINEERING_SANDBOX_SCRIPT:agentworker/sandbox-run.sh}
+    profile-patch: ${AGENT_ENGINEERING_PROFILE_PATCH:}
+    model: ${AGENT_ENGINEERING_MODEL:deepseek-flash}
+    base-url: ${AGENT_ENGINEERING_BASE_URL:}
+    # 工程模式 super-agent 主控评估（决定这条消息延续旧工单、新建工单还是忽略）
+    orchestrator:
+      enabled: ${AGENT_ENGINEERING_ORCHESTRATOR_ENABLED:true}
+      model: ${AGENT_ENGINEERING_ORCHESTRATOR_MODEL:}
+      timeout-ms: ${AGENT_ENGINEERING_ORCHESTRATOR_TIMEOUT_MS:20000}
 
 # World Labs / Marble 世界模型（李飞飞团队 World API）
 # Key 只在后端读取，前端一律通过 /api/world/** 代理，避免密钥泄漏。
