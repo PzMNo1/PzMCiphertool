@@ -123,6 +123,12 @@ image:
   prompt-enhance-edits: ${IMAGE_PROMPT_ENHANCE_EDITS:false}
   # 扩写请求是否开启 DeepSeek 思考（thinking）；开启后不传 temperature 并放宽 max_tokens
   prompt-enhance-thinking: ${IMAGE_PROMPT_ENHANCE_THINKING:true}
+  # 提示词 super-agent：复用工程模式 headless DSH + 本地提示词库生成扩写；失败回退 LLM
+  prompt-super-agent: ${IMAGE_PROMPT_SUPER_AGENT:false}
+  prompt-super-agent-timeout-seconds: ${IMAGE_PROMPT_SUPER_AGENT_TIMEOUT_SECONDS:120}
+  prompt-super-agent-script: ${IMAGE_PROMPT_SUPER_AGENT_SCRIPT:agentworker/run-image-prompt-agent.js}
+  prompt-super-agent-library-file: ${IMAGE_PROMPT_LIBRARY_FILE:image-prompt-library.json}
+  prompt-super-agent-work-dir: ${IMAGE_PROMPT_AGENT_WORK_DIR:image-prompt-agent-runs}
   # 生成图片落盘目录：历史只保存 /api/images/generated/<name> URL，不再塞 base64
   storage-dir: ${IMAGE_STORAGE_DIR:generated-images}
   storage-retention-days: ${IMAGE_STORAGE_RETENTION_DAYS:365}

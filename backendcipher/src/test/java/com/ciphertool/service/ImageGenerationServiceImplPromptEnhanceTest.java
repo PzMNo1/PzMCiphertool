@@ -136,7 +136,8 @@ class ImageGenerationServiceImplPromptEnhanceTest {
                 "5",
                 "0.7",
                 "false",
-                "false"
+                "false",
+                null
         );
         return new ImageGenerationServiceImpl(
                 "test-image-key",

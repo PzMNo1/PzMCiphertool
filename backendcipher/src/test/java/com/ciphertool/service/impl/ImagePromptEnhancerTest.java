@@ -137,7 +137,8 @@ class ImagePromptEnhancerTest {
                 "5",
                 "0.3",
                 "false",
-                "false"
+                "false",
+                null
         );
 
         assertThat(enhancer.enhance("一只猫", false)).isEqualTo("自定义扩写");
@@ -162,7 +163,8 @@ class ImagePromptEnhancerTest {
                 "5",
                 "1.4",
                 "false",
-                "true"
+                "true",
+                null
         );
 
         assertThat(enhancer.enhance("一只猫", false)).isEqualTo("思考后的扩写");
@@ -185,7 +187,8 @@ class ImagePromptEnhancerTest {
                 "5",
                 "0.7",
                 enhanceEdits,
-                "false"
+                "false",
+                null
         );
     }
 

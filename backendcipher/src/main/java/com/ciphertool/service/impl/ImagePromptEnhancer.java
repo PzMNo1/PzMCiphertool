@@ -39,6 +39,7 @@ public class ImagePromptEnhancer {
     private static final int MAX_THINKING_OUTPUT_TOKENS = 4096;
 
     private final HttpClient httpClient;
+    private final ImagePromptSuperAgent superAgent;
     private final String apiKey;
     private final String apiUrl;
     private final String model;
@@ -61,7 +62,8 @@ public class ImagePromptEnhancer {
             @Value("${image.prompt-enhance-timeout-seconds:30}") String timeoutSeconds,
             @Value("${image.prompt-enhance-temperature:0.7}") String temperature,
             @Value("${image.prompt-enhance-edits:false}") String enhanceEdits,
-            @Value("${image.prompt-enhance-thinking:true}") String thinkingEnabled) {
+            @Value("${image.prompt-enhance-thinking:true}") String thinkingEnabled,
+            ImagePromptSuperAgent superAgent) {
         String key = llmApiKey == null ? "" : llmApiKey.trim();
         String base = llmBaseUrl == null ? "" : llmBaseUrl.trim();
         this.apiKey = key;
@@ -72,6 +74,7 @@ public class ImagePromptEnhancer {
         this.enabled = parseBoolean(enabled, true);
         this.enhanceEdits = parseBoolean(enhanceEdits, false);
         this.thinkingEnabled = parseBoolean(thinkingEnabled, true);
+        this.superAgent = superAgent;
         this.systemPrompt = normalizeSystemPrompt(systemPrompt);
         this.maxChars = clampInt(parseInt(maxChars, 2000), 200, 20000);
         this.timeoutSeconds = clampLong(parseLong(timeoutSeconds, 30), 5, 90);
@@ -106,13 +109,23 @@ public class ImagePromptEnhancer {
         if (core.isBlank()) return original;
 
         try {
-            String enhanced = requestExpansion(core);
+            // 优先由工程模式同款 super-agent 识别用户输入、检索提示词库并生成最终提示词；
+            // super-agent 未启用、失败或超时时回退到原来的 LLM 扩写。
+            String enhanced = null;
+            if (superAgent != null && superAgent.isEnabled()) {
+                enhanced = superAgent.expand(core);
+            }
+            boolean viaSuperAgent = enhanced != null && !enhanced.isBlank();
+            if (!viaSuperAgent) {
+                enhanced = requestExpansion(core);
+            }
             if (enhanced == null || enhanced.isBlank()) {
                 log.warn("image prompt enhance returned empty output; keeping original prompt");
                 return original;
             }
             enhanced = truncate(enhanced.trim(), maxChars);
-            log.info("image prompt enhanced chars={}->{} model={} thinking={}", core.length(), enhanced.length(), model, thinkingEnabled);
+            log.info("image prompt enhanced chars={}->{} via={} model={} thinking={}",
+                    core.length(), enhanced.length(), viaSuperAgent ? "super-agent" : "llm", model, thinkingEnabled);
             return enhanced + suffix;
         } catch (Exception e) {
             log.warn("image prompt enhance failed ({}), keeping original prompt", e.getMessage());
