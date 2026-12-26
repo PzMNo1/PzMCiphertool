@@ -1,0 +1,136 @@
+{
+  "viewport": [
+    390,
+    844
+  ],
+  "version": "20261226-09",
+  "cssHref": "./model/2_damoxing.css?v=20261227-01",
+  "users": [
+    {
+      "rect": [
+        192,
+        65,
+        186,
+        45
+      ],
+      "bg": "rgba(52, 152, 219, 0.2)",
+      "bgImage": "none",
+      "border": "1px solid rgba(255, 255, 255, 0.05)",
+      "radius": "12px 2px 12px 12px",
+      "shadow": "rgba(0, 0, 0, 0.1) 0px 2px 8px 0px",
+      "padding": "10px 12px",
+      "color": "rgb(236, 240, 241)",
+      "maxWidth": "90%",
+      "text": "Agent 模块现在能做什么？"
+    },
+    {
+      "rect": [
+        218,
+        320,
+        160,
+        45
+      ],
+      "bg": "rgba(52, 152, 219, 0.2)",
+      "bgImage": "none",
+      "border": "1px solid rgba(255, 255, 255, 0.05)",
+      "radius": "12px 2px 12px 12px",
+      "shadow": "rgba(0, 0, 0, 0.1) 0px 2px 8px 0px",
+      "padding": "10px 12px",
+      "color": "rgb(236, 240, 241)",
+      "maxWidth": "90%",
+      "text": "那回答会保存在哪里？"
+    }
+  ],
+  "assistants": [
+    {
+      "rect": [
+        12,
+        122,
+        329,
+        186
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "border": "0px none rgb(236, 240, 241)",
+      "radius": "0px",
+      "shadow": "none",
+      "padding": "0px",
+      "color": "rgb(236, 240, 241)",
+      "maxWidth": "90%",
+      "text": "运行完成0 min 2 s当然可以。Agent 模块可以帮你检索资料、整理分析，并在需要时调用工具完成任务。支持多轮对话与上下文衔接可以切换角色、插件与工作模式生成的内容会保存在左侧历史记录中"
+    },
+    {
+      "rect": [
+        12,
+        376,
+        329,
+        45
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "border": "0px none rgb(236, 240, 241)",
+      "radius": "0px",
+      "shadow": "none",
+      "padding": "0px",
+      "color": "rgb(236, 240, 241)",
+      "maxWidth": "90%",
+      "text": "回答会自动保存在左侧的历史记录里，下次打开还能接着继续问。"
+    }
+  ],
+  "assistantStatuses": [
+    {
+      "rect": [
+        12,
+        132,
+        329,
+        39
+      ],
+      "bg": "rgba(12, 24, 36, 0.46)",
+      "bgImage": "none",
+      "border": "1px solid rgba(120, 220, 255, 0.18)",
+      "radius": "8px",
+      "shadow": "rgba(255, 255, 255, 0.08) 0px 1px 0px 0px inset",
+      "padding": "8px 12px",
+      "color": "rgba(224, 247, 255, 0.88)",
+      "maxWidth": "none",
+      "text": "运行完成0 min 2 s"
+    }
+  ],
+  "assistantContents": [
+    {
+      "rect": [
+        12,
+        179,
+        329,
+        127
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "border": "0px none rgba(235, 252, 255, 0.94)",
+      "radius": "0px",
+      "shadow": "none",
+      "padding": "0px",
+      "color": "rgba(235, 252, 255, 0.94)",
+      "maxWidth": "none",
+      "text": "当然可以。Agent 模块可以帮你检索资料、整理分析，并在需要时调用工具完成任务。支持多轮对话与上下文衔接可以切换角色、插件与工作模式生成的内容会保存在左侧历史记录中"
+    },
+    {
+      "rect": [
+        12,
+        376,
+        329,
+        45
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "border": "0px none rgba(235, 252, 255, 0.94)",
+      "radius": "0px",
+      "shadow": "none",
+      "padding": "0px",
+      "color": "rgba(235, 252, 255, 0.94)",
+      "maxWidth": "none",
+      "text": "回答会自动保存在左侧的历史记录里，下次打开还能接着继续问。"
+    }
+  ],
+  "errors": []
+}

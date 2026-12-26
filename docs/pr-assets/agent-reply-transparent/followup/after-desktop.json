@@ -1,0 +1,122 @@
+{
+  "welcome": {
+    "viewport": [
+      1280,
+      800
+    ],
+    "cssHref": "./model/2_damoxing.css?v=20261227-02",
+    "version": "20261226-09",
+    "status": null,
+    "progress": null,
+    "welcomeInner": {
+      "rect": [
+        125,
+        201,
+        680,
+        274
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "border": "0px none rgb(236, 240, 241)",
+      "radius": "0px",
+      "shadow": "none",
+      "padding": "20px 22px 16px",
+      "color": "rgb(236, 240, 241)",
+      "text": "M Agent能为你做什么研究？\n                \n            \n                论文\n                法医物证鉴定最近"
+    },
+    "welcomeGuide": {
+      "rect": [
+        147,
+        266,
+        636,
+        47
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "border": "1px solid rgba(64, 224, 255, 0.38)",
+      "radius": "9px",
+      "shadow": "rgba(64, 224, 255, 0.16) 0px 0px 12px 0px, rgba(64, 224, 255, 0.05) 0px 0px 12px 0px inset",
+      "padding": "12px 14px",
+      "color": "rgba(226, 245, 255, 0.9)",
+      "text": "论文\n                法医物证鉴定最近的技术进展，以及微量检材的检出率"
+    },
+    "welcomeTag": {
+      "rect": [
+        162,
+        280,
+        38,
+        19
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "border": "1px solid rgba(64, 224, 255, 0.55)",
+      "radius": "999px",
+      "shadow": "rgba(64, 224, 255, 0.26) 0px 0px 8px 0px, rgba(64, 224, 255, 0.08) 0px 0px 6px 0px inset",
+      "padding": "1px 7px",
+      "color": "rgba(142, 231, 255, 0.95)",
+      "text": "论文"
+    },
+    "user": null,
+    "errors": []
+  },
+  "status": {
+    "viewport": [
+      1280,
+      800
+    ],
+    "cssHref": "./model/2_damoxing.css?v=20261227-02",
+    "version": "20261226-09",
+    "status": {
+      "rect": [
+        21,
+        96,
+        343,
+        21
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "border": "0px none rgba(224, 247, 255, 0.88)",
+      "radius": "0px",
+      "shadow": "none",
+      "padding": "0px",
+      "color": "rgba(224, 247, 255, 0.88)",
+      "text": "模型正在绘制画面，请稍候\n                \n                \n                \n            0 min 22 s"
+    },
+    "progress": {
+      "rect": [
+        21,
+        125,
+        343,
+        125
+      ],
+      "bg": "rgba(8, 18, 27, 0.62)",
+      "bgImage": "radial-gradient(circle at 100% 0px, rgba(64, 224, 255, 0.13), rgba(0, 0, 0, 0) 46%), none",
+      "border": "1px solid rgba(64, 224, 255, 0.22)",
+      "radius": "12px",
+      "shadow": "rgba(255, 255, 255, 0.06) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.16) 0px 10px 28px 0px",
+      "padding": "15px 17px 14px",
+      "color": "rgba(235, 252, 255, 0.94)",
+      "text": "IMAGE GENERATION\n                    22 秒\n                \n                模型正在绘制画面，请稍候\n  "
+    },
+    "welcomeInner": null,
+    "welcomeGuide": null,
+    "welcomeTag": null,
+    "user": {
+      "rect": [
+        464,
+        21,
+        445,
+        50
+      ],
+      "bg": "rgba(52, 152, 219, 0.2)",
+      "bgImage": "none",
+      "border": "1px solid rgba(255, 255, 255, 0.05)",
+      "radius": "12px 2px 12px 12px",
+      "shadow": "rgba(0, 0, 0, 0.1) 0px 2px 8px 0px",
+      "padding": "12px 16px",
+      "color": "rgb(236, 240, 241)",
+      "text": "生图 萧瑟秋风今又是，换了人间 风格：新时代党政风、震撼感"
+    },
+    "errors": []
+  }
+}
