@@ -8,6 +8,7 @@ Default output: backendcipher/image-prompt-library.json (runtime data, gitignore
 Only stdlib is required. The endpoint is public; no account credentials are used.
 """
 import json
+import re
 import os
 import sys
 import tempfile
@@ -16,6 +17,29 @@ import urllib.request
 
 DEFAULT_URL = "https://aisenyu.com/api/prompts"
 DEFAULT_OUT = os.path.join("backendcipher", "image-prompt-library.json")
+
+
+CLICHE_PROMPT_PATTERNS = (
+    r"复古宣传",
+    r"(八十年代|80\s*年代|1980\s*年代).{0,30}宣传(画|海报)|宣传画.{0,20}(八十年代|80\s*年代)",
+    r"红色丝绸|红绸",
+    r"红色(的)?竖排艺术家印章|风格像水印一样|印章落款.{0,40}小字标语",
+    r"极简国潮鎏金广州塔|鎏金广州塔|新中式极简风格高端城市海报.{0,120}(广州|广州塔)|Flat illustration, high-end oriental fantasy style city poster|平面插画，东方幻想风格高端城市海报",
+)
+
+
+def is_cliche_prompt(item):
+    """过滤老套/过时的红色宣传画、红绸+印章城市海报、红印章水印、鎏金国潮广州塔模板。"""
+    text = "\n".join(
+        str(x or "")
+        for x in (
+            item.get("title"),
+            item.get("prompt"),
+            item.get("description"),
+            " ".join(item.get("tags") or []),
+        )
+    )
+    return any(re.search(pattern, text, re.S | re.I) for pattern in CLICHE_PROMPT_PATTERNS)
 
 
 def is_gpt_image_source(source_id, source_name):
@@ -49,6 +73,7 @@ def main():
         for it in raw_items
         if (it.get("prompt") or "").strip()
         and is_gpt_image_source(it.get("sourceId"), it.get("sourceName"))
+        and not is_cliche_prompt(it)
     ]
     sources = [
         {"id": s.get("id"), "name": s.get("name"), "homepage": s.get("homepage")}
