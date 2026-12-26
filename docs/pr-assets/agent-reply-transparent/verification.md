@@ -51,3 +51,50 @@
 ## 限制
 
 - 线上 `main` 落后于实际部署版本；本次分支仅包含 `2_damoxing.css` 与 `index.html` 中该 CSS 版本引用两处变更，部署时直接更新线上文件并保留线上其他未合并改动。后续若用旧副本覆盖部署，可能回退线上其他内容。
+
+---
+
+# 后续更新（2026-12-27 05:18）：状态提示气泡与欢迎面板透明化
+
+用户补充要求：
+
+1. 隐藏「模型正在绘制画面，请稍候…」状态提示气泡的底层遮罩和边框，改为全透明。
+2. 欢迎面板的遮罩和边框也隐藏、改为全透明；选项边框换成未来主义发光样式。
+
+## 基线与变更
+
+| 项 | Before | After |
+| --- | --- | --- |
+| 线上 Agent 样式引用 | `./model/2_damoxing.css?v=20261227-01` | `./model/2_damoxing.css?v=20261227-02` |
+| `.agent-run-status` | 半透明深底 + 1px 边框 + 圆角 8px + inset 阴影 + `8px 12px` 内边距 | 背景透明、`border: none`、圆角 0、无阴影、无内边距、`min-height: 0` |
+| `.agent-welcome-inner` | 深色渐变遮罩 + 1px 边框 + 圆角 14px + 阴影 | 背景透明、无背景图/边框/阴影，圆角 0（保留布局内边距） |
+| `.agent-welcome-guide` | 深色蒙版 + 淡边框，无阴影 | 透明底；边框改为青色霓虹发光（`rgba(64, 224, 255, 0.38)` + 外发光/内发光），悬停时发光增强 |
+| `.agent-welcome-tag` | 淡边框、无发光 | 透明底；青色发光边框 + 外发光/内发光 |
+| `.user-message` | 蓝色气泡 | 不变 |
+
+代码改动（同一 PR #85，第二个提交）：
+
+- `frontendciphertool/model/2_damoxing.css`
+  - `.agent-run-status` 改为全透明无边框无阴影无内边距。
+  - `.agent-welcome-inner` 去掉遮罩、边框、圆角和阴影。
+  - `.agent-welcome-guide` / `.agent-welcome-tag` 去掉深色底，保留圆角并改为未来主义青色霓虹发光边框，悬停加强发光。
+- `frontendciphertool/index.html`：Agent 样式引用版本 `20261227-01` → `20261227-02`。
+
+## 真实线上采集与验证
+
+- 场景一（状态提示）：`Agent` 模块，用户发送生图指令，助手消息处于图片生成中状态（状态文案「模型正在绘制画面，请稍候」，运行时间 `0 min 22 s`），桌面 `1280×800` 与手机 `390×844`。
+- 场景二（欢迎面板）：新会话空状态（M Agent 欢迎面板 + 3 个推荐选项 + 操作行），桌面 `1280×800` 与手机 `390×844`。
+- 同一套脚本在部署前（`20261227-01`）和部署后（`20261227-02`）分别采集真实线上页面；`/api/*` 仍为固定 mock，避免真实账号数据。
+- 计算样式确认：
+  - `.agent-run-status`：背景 `rgba(0,0,0,0)`、`border: 0px none`、`box-shadow: none`、`padding: 0px`、`border-radius: 0px`；文案、3 个加载点、运行时间、状态点仍正常显示。
+  - `.agent-welcome-inner`：`background-image: none`、`background-color: rgba(0,0,0,0)`、`border: 0px none`、`box-shadow: none`；面板无遮罩。
+  - `.agent-welcome-guide`：透明底；`border: 1px solid rgba(64,224,255,0.38)`；`box-shadow: 0 0 12px rgba(64,224,255,0.16), inset 0 0 12px rgba(64,224,255,0.05)`；悬停变为 `rgba(64,224,255,0.85)` + 更大外发光。点击选项仍能正常填入输入框。
+  - `.agent-welcome-tag`：透明底，发光边框与阴影正常。
+- 用户消息气泡属性与 Before 完全一致。
+- 页面无 `pageerror`；`curl` 确认线上已引用 `2_damoxing.css?v=20261227-02`。
+- 证据目录：`docs/pr-assets/agent-reply-transparent/followup/`（`before-after-status-*.jpg`、`before-after-welcome-*.jpg`、原始 PNG/JSON、`verify-live.json`）。
+
+## 说明
+
+- 本次只处理用户指出的状态提示气泡和欢迎面板；图片生成进度卡 `.image-generation-progress`、运行/思维链面板等其它组件样式未改。
+- 已更新线上 `/home/ubuntu/10_Leochad/08_Ciphertool/frontendciphertool`，旧文件备份于 `.deploy-backups/agent-reply-transparent-followup-20261227-051827/`。
