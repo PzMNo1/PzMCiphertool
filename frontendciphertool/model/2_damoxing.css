@@ -90,10 +90,13 @@
   align-self: flex-end;
 }
 
-.assistant-message {
-  background-color: rgba(46, 204, 113, 0.1);
+.message.assistant-message {
+  background-color: transparent;
   margin-right: auto;
-  border-top-left-radius: 2px;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
   align-self: flex-start;
 }
 
