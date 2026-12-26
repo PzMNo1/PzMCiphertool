@@ -6,7 +6,7 @@
     const DEFAULT_MODEL = 'gpt-image-2.6-sunburst';
     // 上游 quality 默认 auto 会自行降档；显式锁到最高档 max，保证质感与细节。
     const DEFAULT_QUALITY = 'max';
-    const DEFAULT_TIMEOUT_MS = 270000;
+    const DEFAULT_TIMEOUT_MS = 600000;
 
     // 构图比例预设：上游支持任意 WIDTHxHEIGHT，这里统一按 16 的倍数取像素。
     // 使用官方文档给出的档位尺寸，避免长边偏小导致细节不足。

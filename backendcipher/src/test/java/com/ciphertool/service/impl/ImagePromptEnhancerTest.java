@@ -136,6 +136,7 @@ class ImagePromptEnhancerTest {
                 "2000",
                 "5",
                 "0.3",
+                "false",
                 "false"
         );
 
@@ -145,6 +146,30 @@ class ImagePromptEnhancerTest {
         assertThat(payload.getDoubleValue("temperature")).isEqualTo(0.3);
         assertThat(payload.getJSONArray("messages").getJSONObject(0).getString("content"))
                 .isEqualTo("自定义系统提示词\n主题：");
+    }
+
+    @Test
+    void enablesThinkingForDeepSeekAndOmitsTemperature() {
+        responseContent = "思考后的扩写";
+        ImagePromptEnhancer enhancer = new ImagePromptEnhancer(
+                "test-key",
+                "http://127.0.0.1:" + llm.getAddress().getPort() + "/v1",
+                "deepseek-flash",
+                "true",
+                "",
+                "",
+                "2000",
+                "5",
+                "1.4",
+                "false",
+                "true"
+        );
+
+        assertThat(enhancer.enhance("一只猫", false)).isEqualTo("思考后的扩写");
+        JSONObject payload = JSON.parseObject(requestBodies.get(0));
+        assertThat(payload.getJSONObject("thinking").getString("type")).isEqualTo("enabled");
+        assertThat(payload.getIntValue("max_tokens")).isEqualTo(4096);
+        assertThat(payload.containsKey("temperature")).isFalse();
     }
 
     private ImagePromptEnhancer enhancer(String enabled, String systemPrompt, String model,
@@ -159,7 +184,8 @@ class ImagePromptEnhancerTest {
                 maxChars,
                 "5",
                 "0.7",
-                enhanceEdits
+                enhanceEdits,
+                "false"
         );
     }
 

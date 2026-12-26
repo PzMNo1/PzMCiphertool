@@ -36,6 +36,7 @@ public class ImagePromptEnhancer {
     private static final String ASPECT_MARKER = "\n\n【画幅】";
     private static final String[] CONTINUATION_MARKERS = {"【前序图片记录】", "【本轮精调要求】", "【连续性规则】"};
     private static final int MAX_OUTPUT_TOKENS = 1200;
+    private static final int MAX_THINKING_OUTPUT_TOKENS = 4096;
 
     private final HttpClient httpClient;
     private final String apiKey;
@@ -44,6 +45,7 @@ public class ImagePromptEnhancer {
     private final String systemPrompt;
     private final boolean enabled;
     private final boolean enhanceEdits;
+    private final boolean thinkingEnabled;
     private final int maxChars;
     private final double temperature;
     private final long timeoutSeconds;
@@ -58,7 +60,8 @@ public class ImagePromptEnhancer {
             @Value("${image.prompt-enhance-max-chars:2000}") String maxChars,
             @Value("${image.prompt-enhance-timeout-seconds:30}") String timeoutSeconds,
             @Value("${image.prompt-enhance-temperature:0.7}") String temperature,
-            @Value("${image.prompt-enhance-edits:false}") String enhanceEdits) {
+            @Value("${image.prompt-enhance-edits:false}") String enhanceEdits,
+            @Value("${image.prompt-enhance-thinking:true}") String thinkingEnabled) {
         String key = llmApiKey == null ? "" : llmApiKey.trim();
         String base = llmBaseUrl == null ? "" : llmBaseUrl.trim();
         this.apiKey = key;
@@ -68,6 +71,7 @@ public class ImagePromptEnhancer {
         this.model = customModel.isBlank() ? fallbackModel : customModel;
         this.enabled = parseBoolean(enabled, true);
         this.enhanceEdits = parseBoolean(enhanceEdits, false);
+        this.thinkingEnabled = parseBoolean(thinkingEnabled, true);
         this.systemPrompt = normalizeSystemPrompt(systemPrompt);
         this.maxChars = clampInt(parseInt(maxChars, 2000), 200, 20000);
         this.timeoutSeconds = clampLong(parseLong(timeoutSeconds, 30), 5, 90);
@@ -108,7 +112,7 @@ public class ImagePromptEnhancer {
                 return original;
             }
             enhanced = truncate(enhanced.trim(), maxChars);
-            log.info("image prompt enhanced chars={}->{} model={}", core.length(), enhanced.length(), model);
+            log.info("image prompt enhanced chars={}->{} model={} thinking={}", core.length(), enhanced.length(), model, thinkingEnabled);
             return enhanced + suffix;
         } catch (Exception e) {
             log.warn("image prompt enhance failed ({}), keeping original prompt", e.getMessage());
@@ -132,15 +136,20 @@ public class ImagePromptEnhancer {
         payload.put("model", model);
         payload.put("messages", messages);
         payload.put("stream", false);
-        payload.put("max_tokens", MAX_OUTPUT_TOKENS);
-        payload.put("temperature", temperature);
-        // 与 DeepSeek 官方/网页端一致：扩写是轻量改写任务，关闭思考以降低延迟；
-        // 仅 DeepSeek 渠道下发该字段，避免其他 OpenAI 兼容渠道不认识。
+        // 仅 DeepSeek 渠道下发 thinking 字段，避免其他 OpenAI 兼容渠道不认识。
         String lowerModel = model.toLowerCase(Locale.ROOT);
         String lowerUrl = apiUrl.toLowerCase(Locale.ROOT);
-        if (lowerModel.contains("deepseek") || lowerUrl.contains("deepseek")) {
+        boolean deepSeek = lowerModel.contains("deepseek") || lowerUrl.contains("deepseek");
+        boolean reasoning = deepSeek && thinkingEnabled;
+        payload.put("max_tokens", reasoning ? MAX_THINKING_OUTPUT_TOKENS : MAX_OUTPUT_TOKENS);
+        // DeepSeek 思考模式不传 temperature（与官方客户端一致）；思考会占用 token，
+        // 因此思考模式下放宽 max_tokens，避免还没写出扩写结果就被截断导致回退原文。
+        if (!reasoning) {
+            payload.put("temperature", temperature);
+        }
+        if (deepSeek) {
             JSONObject thinking = new JSONObject();
-            thinking.put("type", "disabled");
+            thinking.put("type", thinkingEnabled ? "enabled" : "disabled");
             payload.put("thinking", thinking);
         }
 

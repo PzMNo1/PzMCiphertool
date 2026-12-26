@@ -135,6 +135,7 @@ class ImageGenerationServiceImplPromptEnhanceTest {
                 "2000",
                 "5",
                 "0.7",
+                "false",
                 "false"
         );
         return new ImageGenerationServiceImpl(
