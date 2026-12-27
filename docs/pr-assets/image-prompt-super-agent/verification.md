@@ -150,3 +150,12 @@
 - 本地党政风模板 prompt 补充参考图特征（毛体书法红金大字、小字层级、中国红+鎏金+朝霞金橙、红绸/长城/山河/城市/高铁/红旗/人物群像/晨光逆光），并要求最终提示词具体写清如何融合这些元素，不能只写“结合参考图”。
 - Worker 参考图优先级：只要选中含 `local:` 用户参考图的模板，用户参考图必定优先随请求发送（最多 5 张），再补其他模板 refs；要求 super-agent 具体描述参考图的书法/构图/配色/光影/人物场景如何融入。
 - 提示词长度：Worker 目标 2000–3500 字符；线上 `.env` 设置 `IMAGE_PROMPT_ENHANCE_MAX_CHARS=3500` 并重启，放宽 Java 2000 字符截断。
+
+### 2026-12-27 23:09 去约束/强制融合复测（Node Worker structured）
+
+- 请求：「生萧瑟秋风今又是，换了人间 风格：新时代党政风、震撼感」，structured=true，超时 240s。结果 exit 0，耗时 167s，输出 JSON 7,318 bytes。
+- `templateIds` 4 条：`local-dangzheng:1`、`davidwu...459535...`、`davidwu...454f63...`、`freestylefly...8d1ede...`。
+- `referenceImageUrls` 5 张且全部为 `local:user-dangzheng-01..05.jpg`（用户自己的参考图优先固定，其余模板 refs 被挤出）。
+- 最终提示词明确写“五张本地参考图的视觉基因按主题重新熔铸……毛体标题的起笔收锋、枯笔飞白和金红浮雕肌理……红金大字占画面三分之一……”，并包含毛体主标题逐字、副标题“山河巨变 气象万千”、导语、落款、朱红篆刻印章等完整文字层级；不再有“辅助文字简洁/禁用红金/现代宋体/2000字”等约束。
+- 配置：`.env` 设置 `IMAGE_PROMPT_ENHANCE_MAX_CHARS=3500`、`IMAGE_PROMPT_SUPER_AGENT_TIMEOUT_SECONDS=240`；后端重启 PID 2285643，health 200。
+- 说明：更完整提示词使 super-agent 耗时上升到约 167s（此前 109s）；已把超时从 180s 提到 240s（前端 600s、后端生图 300s 内）。
