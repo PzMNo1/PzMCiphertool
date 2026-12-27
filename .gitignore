@@ -54,3 +54,6 @@ generated-videos/
 # Image prompt library (runtime data, rebuilt by scripts/sync_image_prompt_library.py)
 backendcipher/image-prompt-library.json
 backendcipher/image-prompt-agent-runs/
+
+# 用户提供的本地参考图（运行时资源，不提交）
+backendcipher/image-prompt-reference-assets/

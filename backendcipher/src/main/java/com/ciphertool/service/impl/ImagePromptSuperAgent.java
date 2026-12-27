@@ -247,6 +247,9 @@ public class ImagePromptSuperAgent {
     }
 
     private boolean isAllowedReferenceUrl(String value) {
+        if (value.startsWith("local:")) {
+            return value.substring(6).matches("[A-Za-z0-9._-]{1,160}") && !value.contains("..");
+        }
         try {
             URI uri = URI.create(value);
             if (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null) return false;

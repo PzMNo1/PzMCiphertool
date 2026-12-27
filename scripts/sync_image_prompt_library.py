@@ -24,6 +24,21 @@ def is_gpt_image_source(source_id, source_name):
     return ("gpt-image" in text or "gpt image" in text) and "gpt4o" not in text and "banana" not in text
 
 
+LOCAL_PROMPT_TEMPLATES = [
+    {
+        "id": "local-dangzheng:1",
+        "title": "新时代党政风主视觉海报（用户参考图）",
+        "prompt": "新时代党政风/主旋律史诗级商业主视觉海报：以用户指定的主题与文案为核心，将中国红、鎏金、暖橙与深邃青蓝做出高级电影级配色；充分参考多张参考图的书法大字、金箔质感、山河/长城/江海/城市天际线/高铁/航天等时代意象、朝霞与晨雾光影、群像与人物叙事、宏大纵深构图与版式层级；主标题用苍劲书法/毛体或现代高对比宋体，逐字准确、清晰大气，副标题/导语信息层级分明；细节密度高、材质真实、光影层次丰富、构图完整，呈现可直接商用的顶尖艺术级成品主视觉；文字清晰无乱码，不要老套红色印章、水印或角标。",
+        "description": "用户提供的党政风海报参考图集合；包含书法标题、山河江海、城市发展、群像与红金主视觉等风格。",
+        "tags": ["党政风", "新时代", "主旋律", "海报", "书法", "震撼", "红色", "商业主视觉", "山河", "城市", "群像"],
+        "sourceId": "local-user-references",
+        "sourceName": "本地用户参考图（党政风）",
+        "imageMode": "generate",
+        "referenceImageUrls": [f"local:user-dangzheng-{i:02d}.jpg" for i in range(1, 11)],
+    }
+]
+
+
 def compact_item(item, reference_image_urls=None):
     return {
         "id": item.get("id") or "",
@@ -101,6 +116,14 @@ def main():
         for s in raw_sources
         if is_gpt_image_source(s.get("id"), s.get("name"))
     ]
+    for local_item in LOCAL_PROMPT_TEMPLATES:
+        items.append(dict(local_item))
+        if not any(s.get("id") == local_item["sourceId"] for s in sources):
+            sources.append({
+                "id": local_item["sourceId"],
+                "name": local_item["sourceName"],
+                "homepage": "",
+            })
     out = {
         "version": 1,
         "syncedAt": int(time.time() * 1000),

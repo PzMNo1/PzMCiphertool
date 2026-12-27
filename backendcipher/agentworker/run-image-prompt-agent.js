@@ -117,8 +117,6 @@ function prefetchCandidates(query, workspace, env) {
     return [];
 }
 
-const REFERENCE_INSTRUCTION = '参考图仅用于构图、版式、光影、材质与风格参考，不要照搬参考图中的原有主体、人物身份、品牌标志、文字或水印，按以下描述重新创作。';
-
 function buildTaskPrompt(userPrompt, candidates) {
     return [
         '你是网站作图模式的提示词 super-agent。请基于下方提示词库候选与用户请求，直接产出最终生图提示词。本轮检索已完成，不要调用任何工具、命令或读写文件。',
@@ -126,10 +124,10 @@ function buildTaskPrompt(userPrompt, candidates) {
         '要求：',
         '1. 选 1 条主模板 + 1–2 条辅助模板融合，不照搬无关主体/文字；候选都不匹配时基于用户请求自行扩写。',
         '2. 目标：可直接商用的顶尖艺术级成品主视觉（非草稿、非 demo）：构图完整、元素齐全、细节密度高、材质真实、光影层次丰富、排版专业。',
-        '3. 必须覆盖：主体/动作/服饰/材质；前景/中景/远景；构图/视角/焦点；光影/氛围/天气；色彩/纹理；文字（逐字准确、字体、位置、层级、清晰无乱码；无文字则写明）；风格/完成度。海报/宣传/标题类采用现代商业主视觉版式：用户文案必须作为主标题逐字准确呈现；辅助文字只用简洁克制的副标题/说明；不要自动添加红色印章、印章水印、竖排水印/角标、二维码或老套标语；模板中的印章/水印元素必须去掉。整体审美现代、克制、国际化，避免老套红色宣传画/红金大字报/红绸+印章式排版；补齐前中远景。模板中与质量/构图/光影/材质/风格相关的内容尽量保留，不因压缩字数删要素，并去掉模板里的占位符。',
+        '3. 必须覆盖：主体/动作/服饰/材质；前景/中景/远景；构图/视角/焦点；光影/氛围/天气；色彩/纹理；文字（逐字准确、字体、位置、层级、清晰无乱码；无文字则写明）；风格/完成度。海报/宣传/标题类采用现代商业主视觉版式：用户文案必须作为主标题逐字准确呈现；辅助文字只用简洁克制的副标题/说明；不要自动添加红色印章、印章水印、竖排水印/角标、二维码或老套标语；模板中的印章/水印元素必须去掉。整体审美现代、克制、国际化，避免老套红色宣传画/红金大字报/红绸+印章式排版；补齐前中远景。模板中与质量/构图/光影/材质/风格相关的内容尽量保留，不因压缩字数删要素，并去掉模板里的占位符。若用户输入以“生/生图/生成/画/做”等动词开头，那只是指令，不要把这些动词当成画面文字或主标题的一部分。',
         '4. 配色高级统一、商业调色：主题色可饱满但受控、不脏、不荧光、不过曝；非主题色协调、饱和度适中；保留用户指定颜色。',
-        '5. 参考图：从候选 refs 中最多选 2 张真正有助于风格/构图/版式/光影/材质的参考图；若参考图与本次主题无关，或明显是要求用户上传照片/换脸/特定人物的示例，则不要选，referenceUrls 留空。使用参考图时，最终提示词开头必须写：' + REFERENCE_INSTRUCTION,
-        '6. 不写画幅比例/像素尺寸；不使用任何历史记忆或往期图片；不要写“上传图/基于用户上传图”。',
+        '5. 参考图：所选用模板带 refs 时，尽量带上 1–2 张参考图（主模板优先，辅助模板可补充）；最终提示词按模板/用户请求自然使用参考图，不要额外写“仅作参考/不要照搬/不要复制主体、文字、水印”等限制句，也不要在提示词里否定参考图的作用。',
+        '6. 不写画幅比例/像素尺寸；不使用任何历史记忆或往期图片。',
         '7. 输出前快速自检完整性并补全。',
         '8. 最终只输出以下三个区块，不要 Markdown 代码块或额外解释：',
         '===PROMPT===',
@@ -199,8 +197,20 @@ function parseAgentOutput(raw, candidates) {
     } else {
         prompt = cleaned.trim();
     }
-    if (referenceImageUrls.length && !prompt.includes('参考图')) {
-        prompt = REFERENCE_INSTRUCTION + '\n\n' + prompt;
+    // 模板自带参考图时，若模型只给了模板 id 没给 refs，自动补上该模板的参考图，保证参考图一定随请求发送。
+    if (!referenceImageUrls.length && templateIds.length) {
+        for (const id of templateIds) {
+            const item = (candidates || []).find(candidate => candidate && candidate.id === id);
+            if (!item) continue;
+            for (const url of (Array.isArray(item.referenceImageUrls) ? item.referenceImageUrls : [])) {
+                const value = String(url || '').trim();
+                if (value && candidateRefs.has(value) && !referenceImageUrls.includes(value)) {
+                    referenceImageUrls.push(value);
+                }
+                if (referenceImageUrls.length >= 2) break;
+            }
+            if (referenceImageUrls.length >= 2) break;
+        }
     }
     return { prompt, templateIds, referenceImageUrls };
 }

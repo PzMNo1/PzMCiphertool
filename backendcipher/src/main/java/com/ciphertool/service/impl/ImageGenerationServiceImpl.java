@@ -192,7 +192,11 @@ public class ImageGenerationServiceImpl implements ImageGenerationService {
      */
     protected String fetchTemplateReferenceImage(String url) {
         try {
-            URI uri = URI.create(url == null ? "" : url.trim());
+            String value = url == null ? "" : url.trim();
+            if (value.startsWith("local:")) {
+                return loadLocalTemplateReference(value.substring(6));
+            }
+            URI uri = URI.create(value);
             if (!isAllowedTemplateReferenceUri(uri)) {
                 log.warn("template reference URL rejected (host/scheme not allowed): {}", preview(url, 160));
                 return null;
@@ -229,6 +233,40 @@ public class ImageGenerationServiceImpl implements ImageGenerationService {
             return dataUrl;
         } catch (Exception e) {
             log.warn("template reference fetch failed url={}: {}", preview(url, 160), e.getMessage());
+            return null;
+        }
+    }
+
+    private String loadLocalTemplateReference(String name) {
+        try {
+            String fileName = name == null ? "" : name.trim();
+            if (!fileName.matches("[A-Za-z0-9._-]{1,160}") || fileName.contains("..")) {
+                log.warn("local template reference rejected: {}", preview(fileName, 120));
+                return null;
+            }
+            Path root = Path.of("image-prompt-reference-assets").toAbsolutePath().normalize();
+            Path file = root.resolve(fileName).normalize();
+            if (!file.startsWith(root) || !Files.isRegularFile(file)) {
+                log.warn("local template reference not found: {}", fileName);
+                return null;
+            }
+            long size = Files.size(file);
+            if (size <= 0 || size > MAX_TEMPLATE_REFERENCE_BYTES) {
+                log.warn("local template reference size invalid: {} bytes file={}", size, fileName);
+                return null;
+            }
+            byte[] bytes = Files.readAllBytes(file);
+            String lower = fileName.toLowerCase(Locale.ROOT);
+            String mime = lower.endsWith(".png") ? "image/png"
+                    : lower.endsWith(".webp") ? "image/webp" : "image/jpeg";
+            String dataUrl = "data:" + mime + ";base64," + Base64.getEncoder().encodeToString(bytes);
+            if (dataUrl.length() > MAX_REFERENCE_DATA_URL_CHARS) {
+                log.warn("local template reference data URL too large: {} chars file={}", dataUrl.length(), fileName);
+                return null;
+            }
+            return dataUrl;
+        } catch (Exception e) {
+            log.warn("local template reference load failed ({}): {}", name, e.getMessage());
             return null;
         }
     }

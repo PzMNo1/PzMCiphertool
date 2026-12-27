@@ -35,7 +35,6 @@ public class ImagePromptEnhancer {
 
     private static final String USER_INPUT_PLACEHOLDER = "【用户输入主要信息】";
     private static final String ASPECT_MARKER = "\n\n【画幅】";
-    public static final String REFERENCE_INSTRUCTION = "参考图仅用于构图、版式、光影、材质与风格参考，不要照搬参考图中的原有主体、人物身份、品牌标志、文字或水印，按以下描述重新创作。";
     private static final String[] CONTINUATION_MARKERS = {"【前序图片记录】", "【本轮精调要求】", "【连续性规则】"};
     private static final int MAX_OUTPUT_TOKENS = 1200;
     private static final int MAX_THINKING_OUTPUT_TOKENS = 4096;
@@ -143,9 +142,6 @@ public class ImagePromptEnhancer {
             if (enhanced == null || enhanced.isBlank()) {
                 log.warn("image prompt enhance returned empty output; keeping original prompt");
                 return ImagePromptEnhancement.textOnly(original);
-            }
-            if (!referenceUrls.isEmpty() && !enhanced.contains("参考图")) {
-                enhanced = REFERENCE_INSTRUCTION + "\n\n" + enhanced;
             }
             enhanced = truncate(enhanced.trim(), maxChars);
             log.info("image prompt enhanced chars={}->{} via={} model={} thinking={} refs={} templates={}",

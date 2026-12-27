@@ -112,3 +112,11 @@
   - `ImageGenerationServiceImpl : image template references attached=2 requested=2`
 - 上游 `revisedPrompt` 以参考图约束开头（仅作构图/版式/光影/材质/风格参考，不照搬主体/人物/文字/水印）；生成海报见 [after-template-reference.jpg](after-template-reference.jpg)。
 - 部署：后端 jar 重启 PID 1781560，健康检查 200；`IMAGE_PROMPT_SUPER_AGENT_TIMEOUT_SECONDS=180`；前端未改动。
+
+## 2026-12-27 22:50 更新：去掉参考图限制、补党政风用户参考图
+
+- 22:42–22:43 用户两次党政风生图实际没有用到参考图/扩写：日志显示 super-agent 调用 DeepSeek 报 `QUOTA: Insufficient Balance`，LLM 回退也失败，最终直接使用用户原文文生图；22:46 核对 DeepSeek 余额已恢复（19.89 元，is_available=true）。
+- 参考图规则：不再在最终提示词里附加“参考图仅用于构图/版式/光影/材质与风格参考，不要照搬主体/人物/文字/水印”等限制句；参考图按模板/用户请求自然使用，由上游模型直接参考。Worker 增加兜底：选中模板但没给 referenceUrls 时自动带上该模板参考图。若用户输入以“生/生成/画/做”等动词开头，明确不算画面文字，避免主标题出现“生”字。
+- 党政风参考图：新建本地模板 `local-dangzheng:1`（新时代党政风主视觉海报（用户参考图）），加入用户发送的 10 张党政风海报图片（2026-12-27 22:48–22:49 新发 9 张 + 之前 05:18 的萧瑟秋风海报），保存在 `backendcipher/image-prompt-reference-assets/`，不提交仓库；模板 refs 为 `local:user-dangzheng-01..10.jpg`，同步脚本自动附加该模板；检索「生萧瑟秋风今又是，换了人间 风格：新时代党政风、震撼感」时该模板排第 1（score 134.951）。
+- 后端支持 `local:` 参考图：ImagePromptSuperAgent 允许本地安全文件名；ImageGenerationServiceImpl 从 `image-prompt-reference-assets/` 读取（防目录穿越、单张 ≤10MB）转 data URL，与远程参考图一样走 `/images/edits`。
+- 其余：库共 1,200 条 / 5 个来源（含本地党政风模板）；Java 14 项单测通过、`mvn test-compile` 通过；Node 检查通过；超时保持 180s。
