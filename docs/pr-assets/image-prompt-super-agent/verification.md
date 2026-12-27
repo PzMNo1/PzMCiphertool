@@ -92,3 +92,23 @@
 - 用户要求“把这些提示词恢复吧”，恢复刚才删除的 21 条老套模板；提示词库回到 **1,199 条 / 4 个 gpt-image 来源**（Freestylefly 537、DavidWu 488、YouMind GPT Image 2 121、Awesome GPT Image 53）。
 - `scripts/sync_image_prompt_library.py` 移除了 CLICHE_PROMPT_PATTERNS 老套过滤，仍保留只同步 gpt-image 渠道的过滤；生产运行时库已原子替换（0644），下一张生图即时生效，无需重启。
 - super-agent 生成规则保持：不自动添加红色印章、印章水印、竖排水印/角标、老套标语，模板中的印章/水印元素仍会被去掉；仅恢复模板库条目。
+
+## 2026-12-27 08:55 更新：接入提示词模板参考图
+
+- 提示词库同步：`scripts/sync_image_prompt_library.py` 追加读取 4 个 gpt-image 来源的原始 JSON，把 API 返回的站内相对路径替换为可访问的原始参考图 URL（raw.githubusercontent.com / github.com / cms-assets.youmind.com / pbs.twimg.com）；库 1,199 条全部带 referenceImageUrls（1–6 张/条），约 2.19MB。`search_prompts.py` 检索结果也带出 referenceImageUrls。
+- super-agent：候选模板中带出参考图 URL；要求最多选 2 张真正帮助风格/构图/版式/光影/材质的参考图（主题不符或需上传照片的模板不选）；使用参考图时最终提示词开头必须写“参考图仅用于构图、版式、光影、材质与风格参考，不要照搬参考图中的原有主体、人物身份、品牌标志、文字或水印，按以下描述重新创作”。super-agent 改为输出三区块（PROMPT / TEMPLATES / REFERENCE_URLS），Worker 解析后以 JSON 返回 Java（旧 Java 无 structured 标志时仍输出纯提示词，兼容部署）。
+- 后端：`ImagePromptSuperAgent` 解析 JSON；`ImagePromptEnhancer` 返回 `ImagePromptEnhancement`（提示词 + 参考图 URL + 模板 id）；`ImageGenerationServiceImpl` 仅文生图时下载模板参考图（仅允许上述 https 主机、最多 2 张、单张 ≤10MB、跟随重定向并校验最终主机），转 data URL 连同多图 `images[]` 走 `/images/edits`；下载失败自动退回纯文生图；用户上传参考图原流程不变。日志输出模板 id、refs 数量与挂载数量。
+- 超时：super-agent 超时从 120s 调到 180s（实测单次约 86s）；前端/生图超时未变。
+- 单测：新增 `templateReferenceImageIsAttachedToEditsRequest`；Java 14 项测试全部通过，`mvn test-compile` 通过；Node `node --check`、Python `py_compile` 通过。
+- Node Worker 实测（structured=true，请求“做一张珠江新城剪纸璀璨夜景海报”）：86s，输出 JSON：prompt 1,666 字、templateIds 2 条、referenceImageUrls 2 条（Freestylefly case286/case230），提示词开头包含参考图约束并明确不出现红印章/水印。
+
+### 线上真实出图验证（2026-12-27 08:57–08:59 HKT）
+
+- 请求：`POST /api/images/generations`，prompt「做一张珠江新城剪纸璀璨夜景海报」，model `gpt-image-2.6-sunburst`、quality `max`、size `2160x3840`、n=1。
+- 结果：HTTP 200，总耗时 **74.6s**；返回 2160×3840 PNG（`/api/images/generated/img_57a02a17b993413a86d83de41f8d3298.png`）。
+- 日志：
+  - `ImagePromptSuperAgent : image prompt super-agent expanded chars=15->1673 templates=2 refs=2 in 47348ms`
+  - `ImagePromptEnhancer : image prompt enhanced chars=15->1673 via=super-agent ... refs=2 templates=[freestylefly-gpt-image-2:00328ce57bbc14b3, freestylefly-gpt-image-2:a0eaec5a55dc2f5b]`
+  - `ImageGenerationServiceImpl : image template references attached=2 requested=2`
+- 上游 `revisedPrompt` 以参考图约束开头（仅作构图/版式/光影/材质/风格参考，不照搬主体/人物/文字/水印）；生成海报见 [after-template-reference.jpg](after-template-reference.jpg)。
+- 部署：后端 jar 重启 PID 1781560，健康检查 200；`IMAGE_PROMPT_SUPER_AGENT_TIMEOUT_SECONDS=180`；前端未改动。

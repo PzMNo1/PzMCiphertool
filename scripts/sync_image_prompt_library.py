@@ -13,6 +13,7 @@ import sys
 import tempfile
 import time
 import urllib.request
+import urllib.parse
 
 DEFAULT_URL = "https://aisenyu.com/api/prompts"
 DEFAULT_OUT = os.path.join("backendcipher", "image-prompt-library.json")
@@ -23,7 +24,7 @@ def is_gpt_image_source(source_id, source_name):
     return ("gpt-image" in text or "gpt image" in text) and "gpt4o" not in text and "banana" not in text
 
 
-def compact_item(item):
+def compact_item(item, reference_image_urls=None):
     return {
         "id": item.get("id") or "",
         "title": item.get("title") or "",
@@ -33,7 +34,50 @@ def compact_item(item):
         "sourceId": item.get("sourceId") or "",
         "sourceName": item.get("sourceName") or "",
         "imageMode": item.get("imageMode") or "",
+        "referenceImageUrls": list(reference_image_urls or []),
     }
+
+
+def fetch_json(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (PzMCiphertool prompt-library sync)"})
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def load_source_reference_images(source_list):
+    """API 返回的 referenceImageUrls 是站内相对缓存路径；原始来源 JSON 里是可直接下载的绝对 URL。"""
+    mapping = {}
+    for source in source_list:
+        source_id = source.get("id") or ""
+        if not is_gpt_image_source(source_id, source.get("name")):
+            continue
+        source_url = source.get("url") or ""
+        if not source_url:
+            continue
+        try:
+            raw_items = fetch_json(source_url)
+        except Exception as error:
+            print(f"warn: failed to load source images for {source_id}: {error}", file=sys.stderr)
+            continue
+        if not isinstance(raw_items, list):
+            continue
+        for raw_item in raw_items:
+            if not isinstance(raw_item, dict):
+                continue
+            urls = []
+            for value in raw_item.get("referenceImageUrls") or []:
+                url = str(value or "").strip()
+                if not url:
+                    continue
+                if url.startswith("//"):
+                    url = "https:" + url
+                elif not url.startswith(("http://", "https://")):
+                    url = urllib.parse.urljoin(source_url, url)
+                if url.startswith(("http://", "https://")):
+                    urls.append(url)
+            if urls:
+                mapping[raw_item.get("id")] = urls[:6]
+    return mapping
 
 
 def main():
@@ -43,16 +87,18 @@ def main():
     with urllib.request.urlopen(req, timeout=60) as resp:
         payload = json.loads(resp.read().decode("utf-8"))
     raw_items = payload.get("items") or []
+    raw_sources = payload.get("sources") or []
+    reference_images = load_source_reference_images(raw_sources)
     # 只保留 gpt-image 系列来源（排除 Banana / Nano Banana / GPT-4o 等其他渠道）
     items = [
-        compact_item(it)
+        compact_item(it, reference_images.get(it.get("id")))
         for it in raw_items
         if (it.get("prompt") or "").strip()
         and is_gpt_image_source(it.get("sourceId"), it.get("sourceName"))
     ]
     sources = [
         {"id": s.get("id"), "name": s.get("name"), "homepage": s.get("homepage")}
-        for s in (payload.get("sources") or [])
+        for s in raw_sources
         if is_gpt_image_source(s.get("id"), s.get("name"))
     ]
     out = {

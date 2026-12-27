@@ -13,6 +13,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -34,6 +35,7 @@ public class ImagePromptEnhancer {
 
     private static final String USER_INPUT_PLACEHOLDER = "【用户输入主要信息】";
     private static final String ASPECT_MARKER = "\n\n【画幅】";
+    public static final String REFERENCE_INSTRUCTION = "参考图仅用于构图、版式、光影、材质与风格参考，不要照搬参考图中的原有主体、人物身份、品牌标志、文字或水印，按以下描述重新创作。";
     private static final String[] CONTINUATION_MARKERS = {"【前序图片记录】", "【本轮精调要求】", "【连续性规则】"};
     private static final int MAX_OUTPUT_TOKENS = 1200;
     private static final int MAX_THINKING_OUTPUT_TOKENS = 4096;
@@ -89,14 +91,24 @@ public class ImagePromptEnhancer {
     }
 
     /**
-     * 扩写提示词。任何失败都返回原提示词；带参考图的改图默认不扩写；续图模板不扩写。
-     * 前端追加在末尾的【画幅】指令会保留在扩写结果之后，避免扩写丢掉画幅约束。
+     * 扩写提示词（只返回提示词文本，保留旧调用方兼容）。
      */
     public String enhance(String prompt, boolean edit) {
+        return enhanceDetail(prompt, edit).getPrompt();
+    }
+
+    /**
+     * 扩写提示词并返回详情：最终提示词、super-agent 选中的模板参考图与模板 id。
+     * 任何失败都返回原提示词且不带参考图；带参考图的改图默认不扩写；续图模板不扩写。
+     * 前端追加在末尾的【画幅】指令会保留在扩写结果之后，避免扩写丢掉画幅约束。
+     */
+    public ImagePromptEnhancement enhanceDetail(String prompt, boolean edit) {
         String original = prompt == null ? "" : prompt;
-        if (!enabled || original.isBlank() || apiKey.isBlank()) return original;
-        if (edit && !enhanceEdits) return original;
-        if (isContinuationPrompt(original)) return original;
+        if (!enabled || original.isBlank() || apiKey.isBlank()) {
+            return ImagePromptEnhancement.textOnly(original);
+        }
+        if (edit && !enhanceEdits) return ImagePromptEnhancement.textOnly(original);
+        if (isContinuationPrompt(original)) return ImagePromptEnhancement.textOnly(original);
 
         String suffix = "";
         String core = original;
@@ -106,30 +118,43 @@ public class ImagePromptEnhancer {
             suffix = original.substring(markerIndex);
         }
         core = core.trim();
-        if (core.isBlank()) return original;
+        if (core.isBlank()) return ImagePromptEnhancement.textOnly(original);
 
         try {
             // 优先由工程模式同款 super-agent 识别用户输入、检索提示词库并生成最终提示词；
             // super-agent 未启用、失败或超时时回退到原来的 LLM 扩写。
             String enhanced = null;
+            List<String> referenceUrls = List.of();
+            List<String> templateIds = List.of();
             if (superAgent != null && superAgent.isEnabled()) {
-                enhanced = superAgent.expand(core);
+                ImagePromptSuperAgent.Expansion expansion = superAgent.expand(core);
+                if (expansion != null) {
+                    enhanced = expansion.getPrompt();
+                    referenceUrls = expansion.getReferenceImageUrls();
+                    templateIds = expansion.getTemplateIds();
+                }
             }
             boolean viaSuperAgent = enhanced != null && !enhanced.isBlank();
             if (!viaSuperAgent) {
                 enhanced = requestExpansion(core);
+                referenceUrls = List.of();
+                templateIds = List.of();
             }
             if (enhanced == null || enhanced.isBlank()) {
                 log.warn("image prompt enhance returned empty output; keeping original prompt");
-                return original;
+                return ImagePromptEnhancement.textOnly(original);
+            }
+            if (!referenceUrls.isEmpty() && !enhanced.contains("参考图")) {
+                enhanced = REFERENCE_INSTRUCTION + "\n\n" + enhanced;
             }
             enhanced = truncate(enhanced.trim(), maxChars);
-            log.info("image prompt enhanced chars={}->{} via={} model={} thinking={}",
-                    core.length(), enhanced.length(), viaSuperAgent ? "super-agent" : "llm", model, thinkingEnabled);
-            return enhanced + suffix;
+            log.info("image prompt enhanced chars={}->{} via={} model={} thinking={} refs={} templates={}",
+                    core.length(), enhanced.length(), viaSuperAgent ? "super-agent" : "llm", model, thinkingEnabled,
+                    referenceUrls.size(), templateIds);
+            return new ImagePromptEnhancement(enhanced + suffix, referenceUrls, templateIds);
         } catch (Exception e) {
             log.warn("image prompt enhance failed ({}), keeping original prompt", e.getMessage());
-            return original;
+            return ImagePromptEnhancement.textOnly(original);
         }
     }
 

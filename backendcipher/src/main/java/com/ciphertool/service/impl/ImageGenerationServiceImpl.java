@@ -33,6 +33,8 @@ public class ImageGenerationServiceImpl implements ImageGenerationService {
 
     private static final int MAX_INLINE_IMAGE_BYTES = 20 * 1024 * 1024;
     private static final int MAX_REFERENCE_DATA_URL_CHARS = 20_971_520;
+    private static final int MAX_TEMPLATE_REFERENCE_IMAGES = 2;
+    private static final int MAX_TEMPLATE_REFERENCE_BYTES = 10 * 1024 * 1024;
     private static final Set<String> VALID_QUALITIES = Set.of("auto", "low", "medium", "high", "xhigh", "max");
     private static final Set<String> VALID_RESOLUTIONS = Set.of("1k", "2k", "4k");
 
@@ -62,6 +64,7 @@ public class ImageGenerationServiceImpl implements ImageGenerationService {
         this.promptEnhancer = promptEnhancer;
         this.httpClient = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(Math.max(5, Math.min(timeoutSeconds, 300))))
+                .followRedirects(HttpClient.Redirect.NORMAL)
                 .build();
         this.apiKey = apiKey == null ? "" : apiKey.trim();
         this.generationsUrl = resolveGenerationsUrl(baseUrl);
@@ -87,15 +90,40 @@ public class ImageGenerationServiceImpl implements ImageGenerationService {
         String referenceImage = normalizeReferenceImage(request.getReferenceImage());
         boolean edit = referenceImage != null;
 
-        // 文生图前先做提示词扩写（与微信群生图同一份系统提示词）；改图默认不扩写。
+        // 文生图前先做提示词扩写（优先 super-agent，失败回退 LLM）；改图默认不扩写。
         // 扩写内部已兜底失败回退原文，这里再做一层保护，确保扩写异常不影响生图。
+        List<String> templateReferenceUrls = List.of();
         if (promptEnhancer != null) {
             try {
-                prompt = promptEnhancer.enhance(prompt, edit);
+                ImagePromptEnhancement enhancement = promptEnhancer.enhanceDetail(prompt, edit);
+                if (enhancement != null) {
+                    prompt = enhancement.getPrompt();
+                    if (!edit) {
+                        templateReferenceUrls = enhancement.getReferenceImageUrls();
+                    }
+                }
             } catch (Exception e) {
                 log.warn("Image prompt enhancement skipped: {}", e.getMessage());
             }
         }
+
+        // 提示词模板的参考图仅在文生图时附加；用户自己上传的参考图优先且保持原有语义。
+        List<String> referenceImages = new ArrayList<>();
+        if (referenceImage != null) {
+            referenceImages.add(referenceImage);
+        } else if (templateReferenceUrls != null && !templateReferenceUrls.isEmpty()) {
+            for (String url : templateReferenceUrls) {
+                if (referenceImages.size() >= MAX_TEMPLATE_REFERENCE_IMAGES) break;
+                String dataUrl = fetchTemplateReferenceImage(url);
+                if (dataUrl != null) {
+                    referenceImages.add(dataUrl);
+                }
+            }
+            if (!referenceImages.isEmpty()) {
+                log.info("image template references attached={} requested={}", referenceImages.size(), templateReferenceUrls.size());
+            }
+        }
+        boolean withReferences = !referenceImages.isEmpty();
 
         String size = normalizeDefault(request.getSize(), defaultSize);
         JSONObject payload = new JSONObject();
@@ -110,18 +138,20 @@ public class ImageGenerationServiceImpl implements ImageGenerationService {
         if (!resolution.isBlank() && size.contains(":")) {
             payload.put("resolution", resolution);
         }
-        if (edit) {
-            // 上游编辑接口使用 JSON images[].image_url；有参考图时改走 /images/edits。
+        if (withReferences) {
+            // 上游编辑接口使用 JSON images[].image_url；有参考图（用户上传或模板参考图）时改走 /images/edits。
             JSONArray images = new JSONArray();
-            JSONObject image = new JSONObject();
-            image.put("image_url", referenceImage);
-            images.add(image);
+            for (String reference : referenceImages) {
+                JSONObject image = new JSONObject();
+                image.put("image_url", reference);
+                images.add(image);
+            }
             payload.put("images", images);
         } else if (supportsResponseFormat(payload.getString("model"))) {
             payload.put("response_format", "b64_json");
         }
 
-        String endpoint = edit ? editsUrl : generationsUrl;
+        String endpoint = withReferences ? editsUrl : generationsUrl;
         HttpRequest httpRequest = HttpRequest.newBuilder()
                 .uri(URI.create(endpoint))
                 .timeout(Duration.ofSeconds(timeoutSeconds))
@@ -134,7 +164,7 @@ public class ImageGenerationServiceImpl implements ImageGenerationService {
             HttpResponse<String> response = httpClient.send(httpRequest, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
             if (response.statusCode() < 200 || response.statusCode() >= 300) {
                 log.warn("Image API error {}: {}", response.statusCode(), preview(response.body(), 800));
-                String action = edit ? "图片编辑接口" : "图片生成接口";
+                String action = withReferences ? "图片编辑接口" : "图片生成接口";
                 throw new ImageGenerationException(action + "返回错误: " + response.statusCode() + imageApiErrorMessage(response.body()));
             }
 
@@ -154,6 +184,63 @@ public class ImageGenerationServiceImpl implements ImageGenerationService {
             log.error("Image generation request failed", e);
             throw new ImageGenerationException("图片生成失败，请稍后重试", e);
         }
+    }
+
+    /**
+     * 下载提示词库模板的参考图并转成 data URL 交给上游，避免上游取不到 GitHub/Twitter/YouMind 的图片。
+     * 只允许提示词库中 gpt-image 来源实际使用的主机，防止 SSRF。
+     */
+    protected String fetchTemplateReferenceImage(String url) {
+        try {
+            URI uri = URI.create(url == null ? "" : url.trim());
+            if (!isAllowedTemplateReferenceUri(uri)) {
+                log.warn("template reference URL rejected (host/scheme not allowed): {}", preview(url, 160));
+                return null;
+            }
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(uri)
+                    .timeout(Duration.ofSeconds(20))
+                    .header("User-Agent", "Mozilla/5.0 (PzMCiphertool template-reference)")
+                    .GET()
+                    .build();
+            HttpResponse<byte[]> response = httpClient.send(request, HttpResponse.BodyHandlers.ofByteArray());
+            if (response.statusCode() < 200 || response.statusCode() >= 300) {
+                log.warn("template reference fetch failed status={} url={}", response.statusCode(), preview(url, 160));
+                return null;
+            }
+            if (!isAllowedTemplateReferenceUri(response.uri())) {
+                log.warn("template reference redirect rejected: {}", preview(String.valueOf(response.uri()), 160));
+                return null;
+            }
+            byte[] bytes = response.body();
+            if (bytes == null || bytes.length == 0) return null;
+            if (bytes.length > MAX_TEMPLATE_REFERENCE_BYTES) {
+                log.warn("template reference too large: {} bytes url={}", bytes.length, preview(url, 160));
+                return null;
+            }
+            String contentType = response.headers().firstValue("Content-Type").orElse("image/png");
+            String mime = contentType.split(";")[0].trim().toLowerCase(Locale.ROOT);
+            if (!mime.startsWith("image/")) mime = "image/png";
+            String dataUrl = "data:" + mime + ";base64," + Base64.getEncoder().encodeToString(bytes);
+            if (dataUrl.length() > MAX_REFERENCE_DATA_URL_CHARS) {
+                log.warn("template reference data URL too large: {} chars url={}", dataUrl.length(), preview(url, 160));
+                return null;
+            }
+            return dataUrl;
+        } catch (Exception e) {
+            log.warn("template reference fetch failed url={}: {}", preview(url, 160), e.getMessage());
+            return null;
+        }
+    }
+
+    private boolean isAllowedTemplateReferenceUri(URI uri) {
+        if (uri == null || uri.getHost() == null || !"https".equalsIgnoreCase(uri.getScheme())) return false;
+        String host = uri.getHost().toLowerCase(Locale.ROOT);
+        return host.equals("github.com")
+                || host.endsWith(".githubusercontent.com")
+                || host.equals("cms-assets.youmind.com")
+                || host.equals("pbs.twimg.com")
+                || host.endsWith(".twimg.com");
     }
 
     private String resolveGenerationsUrl(String baseUrl) {

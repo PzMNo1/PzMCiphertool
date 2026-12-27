@@ -1,11 +1,13 @@
 package com.ciphertool.service.impl;
 
+import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -98,9 +100,9 @@ public class ImagePromptSuperAgent {
     }
 
     /**
-     * 调用 super-agent 生成最终提示词。失败返回 null，由调用方回退 LLM 扩写。
+     * 调用 super-agent 生成最终提示词、选中的模板 id 与模板参考图。失败返回 null，由调用方回退 LLM 扩写。
      */
-    public String expand(String userPrompt) {
+    public Expansion expand(String userPrompt) {
         String prompt = userPrompt == null ? "" : userPrompt.trim();
         if (!isEnabled() || prompt.isBlank()) return null;
         if (!acquirePermit()) {
@@ -117,6 +119,7 @@ public class ImagePromptSuperAgent {
             JSONObject request = new JSONObject();
             request.put("prompt", prompt);
             request.put("timeoutMs", timeoutSeconds * 1000L);
+            request.put("structured", true);
             Files.writeString(requestFile, request.toJSONString(), StandardCharsets.UTF_8);
 
             List<String> command = new ArrayList<>();
@@ -162,20 +165,99 @@ public class ImagePromptSuperAgent {
                 log.warn("image prompt super-agent failed (exit={}): {}", exit, preview(sanitize(readText(stderrFile)), 400));
                 return null;
             }
-            String expanded = readText(stdoutFile).trim();
-            if (expanded.isBlank()) {
+            String output = readText(stdoutFile).trim();
+            Expansion expansion = parseExpansion(output);
+            if (expansion == null || expansion.getPrompt().isBlank()) {
                 log.warn("image prompt super-agent returned empty output; falling back to LLM enhancement");
                 return null;
             }
-            expanded = stripCodeFence(expanded);
-            log.info("image prompt super-agent expanded chars={}->{} in {}ms", prompt.length(), expanded.length(), System.currentTimeMillis() - startedAt);
-            return expanded;
+            log.info("image prompt super-agent expanded chars={}->{} templates={} refs={} in {}ms",
+                    prompt.length(), expansion.getPrompt().length(), expansion.getTemplateIds().size(),
+                    expansion.getReferenceImageUrls().size(), System.currentTimeMillis() - startedAt);
+            return expansion;
         } catch (Exception e) {
             log.warn("image prompt super-agent failed ({}), falling back to LLM enhancement", rootMessage(e));
             return null;
         } finally {
             permits.release();
             deleteQuietly(tempDir);
+        }
+    }
+
+    private Expansion parseExpansion(String raw) {
+        String text = stripCodeFence(raw);
+        if (text.isBlank()) return null;
+        String promptText = text;
+        List<String> templateIds = new ArrayList<>();
+        List<String> referenceUrls = new ArrayList<>();
+        if (text.startsWith("{")) {
+            try {
+                JSONObject object = JSONObject.parseObject(text);
+                if (object != null && object.getString("prompt") != null) {
+                    promptText = object.getString("prompt").trim();
+                    JSONArray ids = object.getJSONArray("templateIds");
+                    if (ids != null) {
+                        for (int i = 0; i < ids.size() && templateIds.size() < 5; i++) {
+                            String id = ids.getString(i);
+                            if (id != null && !id.isBlank() && !templateIds.contains(id.trim())) {
+                                templateIds.add(id.trim());
+                            }
+                        }
+                    }
+                    JSONArray urls = object.getJSONArray("referenceImageUrls");
+                    if (urls != null) {
+                        for (int i = 0; i < urls.size() && referenceUrls.size() < 2; i++) {
+                            String url = urls.getString(i);
+                            if (url != null && isAllowedReferenceUrl(url.trim()) && !referenceUrls.contains(url.trim())) {
+                                referenceUrls.add(url.trim());
+                            }
+                        }
+                    }
+                }
+            } catch (Exception ignored) {
+                // 兼容旧版纯文本输出：解析失败时把整段输出当作提示词。
+            }
+        }
+        if (promptText == null || promptText.isBlank()) return null;
+        return new Expansion(promptText, referenceUrls, templateIds);
+    }
+
+    public static class Expansion {
+        private final String prompt;
+        private final List<String> referenceImageUrls;
+        private final List<String> templateIds;
+
+        public Expansion(String prompt, List<String> referenceImageUrls, List<String> templateIds) {
+            this.prompt = prompt == null ? "" : prompt;
+            this.referenceImageUrls = referenceImageUrls == null ? List.of() : List.copyOf(referenceImageUrls);
+            this.templateIds = templateIds == null ? List.of() : List.copyOf(templateIds);
+        }
+
+        public String getPrompt() {
+            return prompt;
+        }
+
+        public List<String> getReferenceImageUrls() {
+            return referenceImageUrls;
+        }
+
+        public List<String> getTemplateIds() {
+            return templateIds;
+        }
+    }
+
+    private boolean isAllowedReferenceUrl(String value) {
+        try {
+            URI uri = URI.create(value);
+            if (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null) return false;
+            String host = uri.getHost().toLowerCase(Locale.ROOT);
+            return host.equals("github.com")
+                    || host.endsWith(".githubusercontent.com")
+                    || host.equals("cms-assets.youmind.com")
+                    || host.equals("pbs.twimg.com")
+                    || host.endsWith(".twimg.com");
+        } catch (Exception ignored) {
+            return false;
         }
     }
 

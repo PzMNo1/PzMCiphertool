@@ -106,6 +106,7 @@ def main():
             "tags": it.get("tags"),
             "sourceName": it.get("sourceName"),
             "imageMode": it.get("imageMode"),
+            "referenceImageUrls": it.get("referenceImageUrls") or [],
             "prompt": (it.get("prompt") or "")[:2500],
         })
     print(json.dumps(out, ensure_ascii=False, indent=1))

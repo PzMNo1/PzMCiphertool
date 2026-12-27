@@ -5,6 +5,7 @@ import com.alibaba.fastjson2.JSONObject;
 import com.ciphertool.dto.ImageGenerationRequest;
 import com.ciphertool.dto.ImageGenerationResponse;
 import com.ciphertool.service.impl.ImageGenerationServiceImpl;
+import com.ciphertool.service.impl.ImagePromptEnhancement;
 import com.ciphertool.service.impl.ImagePromptEnhancer;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
@@ -37,6 +38,7 @@ class ImageGenerationServiceImplPromptEnhanceTest {
     private GeneratedImageStore store;
     private final List<String> llmRequests = new CopyOnWriteArrayList<>();
     private final List<String> imageRequests = new CopyOnWriteArrayList<>();
+    private final List<String> imageRequestPaths = new CopyOnWriteArrayList<>();
     private volatile String enhancedContent = "扩写后的完整画面提示词";
 
     @BeforeEach
@@ -58,10 +60,12 @@ class ImageGenerationServiceImplPromptEnhanceTest {
         imageUpstream = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         imageUpstream.createContext("/v1/images/generations", exchange -> {
             imageRequests.add(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+            imageRequestPaths.add(exchange.getRequestURI().getPath());
             respond(exchange, 200, "{\"created\":1,\"data\":[{\"b64_json\":\"" + PNG_BASE64 + "\"}]}");
         });
         imageUpstream.createContext("/v1/images/edits", exchange -> {
             imageRequests.add(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+            imageRequestPaths.add(exchange.getRequestURI().getPath());
             respond(exchange, 200, "{\"created\":1,\"data\":[{\"b64_json\":\"" + PNG_BASE64 + "\"}]}");
         });
         imageUpstream.start();
@@ -109,6 +113,63 @@ class ImageGenerationServiceImplPromptEnhanceTest {
         assertThat(imageRequests).hasSize(1);
         assertThat(JSON.parseObject(imageRequests.get(0)).getString("prompt"))
                 .isEqualTo("把背景换成雪山，建筑保持不变");
+    }
+
+    @Test
+    void templateReferenceImageIsAttachedToEditsRequest() {
+        ImagePromptEnhancer enhancer = new ImagePromptEnhancer(
+                "test-llm-key",
+                "http://127.0.0.1:" + llm.getAddress().getPort() + "/v1",
+                "deepseek-flash",
+                "true",
+                "",
+                "",
+                "2000",
+                "5",
+                "0.7",
+                "false",
+                "false",
+                null
+        ) {
+            @Override
+            public ImagePromptEnhancement enhanceDetail(String prompt, boolean edit) {
+                return new ImagePromptEnhancement(
+                        "扩写后的完整画面提示词",
+                        List.of("https://raw.githubusercontent.com/example/ref.png"),
+                        List.of("template-1"));
+            }
+        };
+        ImageGenerationServiceImpl service = new ImageGenerationServiceImpl(
+                "test-image-key",
+                "http://127.0.0.1:" + imageUpstream.getAddress().getPort() + "/v1",
+                "gpt-image-test",
+                "1024x1024",
+                "max",
+                "4k",
+                60,
+                store,
+                enhancer
+        ) {
+            @Override
+            protected String fetchTemplateReferenceImage(String url) {
+                return "data:image/png;base64," + PNG_BASE64;
+            }
+        };
+        ImageGenerationRequest request = new ImageGenerationRequest();
+        request.setPrompt("一只猫");
+
+        ImageGenerationResponse response = service.generate(request);
+
+        assertThat(response.getImages()).hasSize(1);
+        assertThat(llmRequests).isEmpty();
+        assertThat(imageRequests).hasSize(1);
+        assertThat(imageRequestPaths).containsExactly("/v1/images/edits");
+        JSONObject imagePayload = JSON.parseObject(imageRequests.get(0));
+        assertThat(imagePayload.getString("prompt")).isEqualTo("扩写后的完整画面提示词");
+        assertThat(imagePayload.getJSONArray("images")).hasSize(1);
+        assertThat(imagePayload.getJSONArray("images").getJSONObject(0).getString("image_url"))
+                .isEqualTo("data:image/png;base64," + PNG_BASE64);
+        assertThat(imagePayload.containsKey("response_format")).isFalse();
     }
 
     @Test
