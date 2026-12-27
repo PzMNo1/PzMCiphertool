@@ -184,17 +184,25 @@
   .skewb-control-panel {
     min-width: 0;
     width: 100%;
-    padding: 1.25rem;
+    padding: 0.7rem;
   }
 
   .skewb-action-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 0.6rem;
+  }
+
+  .skewb-panel {
+    min-width: 0;
+    width: 100%;
+    padding: 0.8rem 0.65rem;
   }
 
   .skewb-scene {
-    width: 250px;
+    width: min(250px, 100%);
     height: 250px;
-    margin-bottom: 1.6rem;
+    margin-bottom: 1.2rem;
   }
 
   .skewb-3d {

@@ -178,11 +178,30 @@
   .pentomino-control-panel {
     min-width: 0;
     width: 100%;
-    padding: 1.25rem;
+    padding: 0.7rem;
   }
 
   .pentomino-action-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 0.6rem;
+  }
+
+  .pentomino-panel {
+    min-width: 0;
+    width: 100%;
+    padding: 0.8rem 0.65rem;
+  }
+
+  .pentomino-preview {
+    min-height: 84px;
+    margin-bottom: 0.6rem;
+  }
+
+  .pentomino-preview-grid {
+    width: 68px;
+    height: 68px;
+    gap: 3px;
   }
 
   .pentomino-board {

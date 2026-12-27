@@ -176,7 +176,23 @@
 @media (max-width: 760px) {
   .tangram-template-row,
   .tangram-action-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .tangram-template-row {
+    margin-bottom: 0.6rem;
+  }
+
+  .tangram-template-row > .cyber-button:last-child:nth-child(odd),
+  .tangram-action-grid > .cyber-button:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .space-tangram-panel {
+    min-width: 0;
+    width: 100%;
+    padding: 0.8rem 0.65rem;
   }
 
   .tangram-piece-label {

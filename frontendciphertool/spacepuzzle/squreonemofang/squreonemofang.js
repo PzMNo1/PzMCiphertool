@@ -208,17 +208,25 @@
   .squareone-control-panel {
     min-width: 0;
     width: 100%;
-    padding: 1.25rem;
+    padding: 0.7rem;
   }
 
   .squareone-action-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 0.6rem;
+  }
+
+  .squareone-panel {
+    min-width: 0;
+    width: 100%;
+    padding: 0.8rem 0.65rem;
   }
 
   .squareone-scene {
-    width: 320px;
-    height: 340px;
-    margin-bottom: 1.6rem;
+    width: min(300px, 100%);
+    height: 300px;
+    margin-bottom: 1.2rem;
   }
 
   .squareone-move-spatial {
