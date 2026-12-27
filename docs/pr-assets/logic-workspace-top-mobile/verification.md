@@ -21,7 +21,10 @@
 
 ## 视觉证据
 
-基线为 2026-12-27 生产站点实际页面（`0_zhuyeyangshi.css?v=20261226-09`，逻辑 UI 为当前线上合并态）；After 为同一生产页面加载本分支 `0_zhuyeyangshi.css` 中新增规则（资源版本 `20261227-03`）后的实际截图。
+本修复已直接更新线上（`index.html` 引用 `0_zhuyeyangshi.css?v=20261227-03`）。
+
+- Before：2026-12-27 修复前的生产站点实际页面（`0_zhuyeyangshi.css?v=20261226-09`，逻辑 UI 为当前线上合并态）。
+- After：修复部署到线上后的生产站点实际页面（`0_zhuyeyangshi.css?v=20261227-03`，无任何本地样式注入）。
 
 - 视口：390 × 844 CSS 像素，DPR 2，深色主题，页面滚动到顶部（`scrollY = 0`）。
 - 状态：各谜题刚打开时的初始空盘面。
@@ -38,6 +41,10 @@
 |---|---|
 | ![Before Sudoku mobile](before-sudoku-mobile.jpg) | ![After Sudoku mobile](after-sudoku-mobile.jpg) |
 
+### AQRE 求解器（线上部署后实测）
+
+![After AQRE mobile](after-aqre-mobile.jpg)
+
 ### 几何数据（390 × 844，Chocobanana / Sudoku 相同）
 
 | 指标 | Before | After |
@@ -53,4 +60,5 @@
 - 使用 `main` + 线上逻辑 UI 组合的本地模拟页，在 390 × 844 下遍历全部 61 个逻辑谜题：修复前 61/61 出现操作行上边缘被容器裁切；修复后 0/61 失败，全部按钮完整可见且位于标题上方。
 - 在 320、360、390、412、430、500、600、768、769、800、1024、1440 宽度下检查 Chocobanana：操作行均位于标题区下方、按钮完整可见、无横向溢出；桌面端（≥769px）布局与修改前一致。
 - `main` 分支原有单按钮结构在 390 × 844 下：返回列表按钮由 `margin-top: -55px` 上拉状态恢复为面板内正常文档流（按钮 y=147.3px，容器上边缘 y=96.3px），40px 高完整可见。
+- 线上部署后使用无缓存 Playwright 实际访问 `https://www.paomian233.com/`，依次打开 AQRE、Chocobanana、Sudoku（390×844，DPR 2）：页面加载到 `0_zhuyeyangshi.css?v=20261227-03`；操作行 top=158.9px（容器 top=129.9px），按钮高 40px，全部位于容器内且标题在操作行下方，所有检查通过。
 - 浏览器控制台与页面 JS 错误：0。
