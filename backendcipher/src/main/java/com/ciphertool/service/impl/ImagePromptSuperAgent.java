@@ -206,7 +206,7 @@ public class ImagePromptSuperAgent {
                     }
                     JSONArray urls = object.getJSONArray("referenceImageUrls");
                     if (urls != null) {
-                        for (int i = 0; i < urls.size() && referenceUrls.size() < 2; i++) {
+                        for (int i = 0; i < urls.size() && referenceUrls.size() < 5; i++) {
                             String url = urls.getString(i);
                             if (url != null && isAllowedReferenceUrl(url.trim()) && !referenceUrls.contains(url.trim())) {
                                 referenceUrls.add(url.trim());

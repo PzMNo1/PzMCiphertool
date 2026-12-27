@@ -129,3 +129,17 @@
 - 上游 `revisedPrompt` 明确写“充分参考两张参考图的宏大纵深、金秋冷暖光影……”，主标题为「萧瑟秋风今又是，换了人间」（已去掉输入开头“生”），无红印章/水印；成品为 2160×3840 现代党政风主视觉。
 - 另：22:42–22:43 用户两次党政风请求因 DeepSeek `QUOTA: Insufficient Balance` 失败，super-agent 和 LLM 均失败后直接使用原文（因此当晚那张图无参考、无扩写）；22:46 核对余额 19.89 元可用，之后恢复。
 - 配置：`IMAGE_PROMPT_ENHANCE=1` 保持开启；`IMAGE_PROMPT_ENHANCE_TEMPERATURE` 由 1.0 调为 **0.7**（thinking=1 时按 DeepSeek 规则不传 temperature）；`IMAGE_PROMPT_SUPER_AGENT=1`、超时 180s；后端重启 PID 2266287，健康检查 200。
+
+## 2026-12-27 22:56 更新：参考图最多 5 张、模板选 3–5 条
+
+- 按用户要求：参考图从最多 2 张提高到 **5 张**；模板从 1 主 + 1–2 辅提高到 **1 主 + 2–4 辅（共 3–5 条）**；候选模板预检索从 5 条扩到 **10 条**。
+- Worker：候选 refs 展示前 5 张；解析 JSON/区块时 referenceUrls 上限 5；选中模板但 refs 不足 5 张时按模板顺序自动补足到 5 张。
+- Java：`MAX_TEMPLATE_REFERENCE_IMAGES=5`；ImagePromptSuperAgent 解析 referenceUrls 上限 5。
+- 模板库、本地党政风模板（10 张本地参考图）、同步脚本和检索逻辑不变；前端不变。
+- 2026-12-27 22:57 补充：按用户要求取消主/辅模板区分，选中的 3–5 条模板全部作为主模板同等融合；参考图从这些模板中同等选取最多 5 张。
+
+### 5 张参考图 + 3–5 条模板实测（2026-12-27 22:57–23:00 HKT）
+
+- 配置：参考图上限 2→5；模板 1 主+1–2 辅→3–5 条且全部按主模板同等融合；候选预检索 5→10 条。
+- 实测请求同上（「生萧瑟秋风今又是，换了人间 风格：新时代党政风、震撼感」）：super-agent 109.4s，`expanded chars=27->1741 templates=3 refs=5`，模板 `[local-dangzheng:1, davidwu-gpt-image2-prompts:454f63ac30c83229, freestylefly-gpt-image-2:6d976934be74941f]`，`image template references attached=5 requested=5`；上游 HTTP 200，总耗时 186.8s，返回 2160×3840 PNG（`/api/images/generated/img_ac00094e40194ee695d58725ef448621.png`）。
+- 上游 `revisedPrompt` 开头“结合所给五张参考图的宏大叙事版式……”，主标题逐字准确；5 张参考图被上游接受。耗时随参考图/模板增多上升（186.8s，前端 600s 超时内）。

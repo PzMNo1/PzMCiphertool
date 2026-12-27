@@ -33,7 +33,7 @@ public class ImageGenerationServiceImpl implements ImageGenerationService {
 
     private static final int MAX_INLINE_IMAGE_BYTES = 20 * 1024 * 1024;
     private static final int MAX_REFERENCE_DATA_URL_CHARS = 20_971_520;
-    private static final int MAX_TEMPLATE_REFERENCE_IMAGES = 2;
+    private static final int MAX_TEMPLATE_REFERENCE_IMAGES = 5;
     private static final int MAX_TEMPLATE_REFERENCE_BYTES = 10 * 1024 * 1024;
     private static final Set<String> VALID_QUALITIES = Set.of("auto", "low", "medium", "high", "xhigh", "max");
     private static final Set<String> VALID_RESOLUTIONS = Set.of("1k", "2k", "4k");
