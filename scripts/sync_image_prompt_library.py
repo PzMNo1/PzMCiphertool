@@ -24,19 +24,6 @@ def is_gpt_image_source(source_id, source_name):
     return ("gpt-image" in text or "gpt image" in text) and "gpt4o" not in text and "banana" not in text
 
 
-LOCAL_PROMPT_TEMPLATES = [
-    {
-        "id": "local-dangzheng:1",
-        "title": "新时代党政风主视觉海报（用户参考图）",
-        "prompt": "",
-        "description": "",
-        "tags": ["党政风", "新时代", "主旋律", "海报", "书法", "震撼", "红色", "商业主视觉", "山河", "城市", "群像"],
-        "sourceId": "local-user-references",
-        "sourceName": "本地用户参考图（党政风）",
-        "imageMode": "generate",
-        "referenceImageUrls": [f"local:user-dangzheng-{i:02d}.jpg" for i in range(1, 11)],
-    }
-]
 
 
 def compact_item(item, reference_image_urls=None):
@@ -116,14 +103,6 @@ def main():
         for s in raw_sources
         if is_gpt_image_source(s.get("id"), s.get("name"))
     ]
-    for local_item in LOCAL_PROMPT_TEMPLATES:
-        items.append(dict(local_item))
-        if not any(s.get("id") == local_item["sourceId"] for s in sources):
-            sources.append({
-                "id": local_item["sourceId"],
-                "name": local_item["sourceName"],
-                "homepage": "",
-            })
     out = {
         "version": 1,
         "syncedAt": int(time.time() * 1000),
