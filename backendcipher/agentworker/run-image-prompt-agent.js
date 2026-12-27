@@ -76,7 +76,7 @@ function formatCandidates(candidates) {
         const prompt = rawPrompt.length > 700 ? rawPrompt.slice(0, 700) + '…' : rawPrompt;
         const tags = Array.isArray(item.tags) ? item.tags.join(' / ') : '';
         const refs = Array.isArray(item.referenceImageUrls)
-            ? item.referenceImageUrls.filter(Boolean).slice(0, 5)
+            ? item.referenceImageUrls.filter(Boolean).slice(0, 3)
             : [];
         return [
             `[候选 ${index + 1}] id=${item.id || ''} score=${item.score ?? ''} title=${item.title || ''} tags=${tags} source=${item.sourceName || ''}`,
@@ -100,7 +100,7 @@ function prefetchCandidates(query, workspace, env) {
                 break;
             }
         }
-        const result = spawnSync(python, ['search_prompts.py', String(query || '').slice(0, 600), '--limit', '10'], {
+        const result = spawnSync(python, ['search_prompts.py', String(query || '').slice(0, 600), '--limit', '5'], {
             cwd: workspace,
             env,
             encoding: 'utf8',
@@ -159,12 +159,12 @@ function parseAgentOutput(raw, candidates) {
     if (parsedJson && typeof parsedJson.prompt === 'string') {
         prompt = parsedJson.prompt.trim();
         const ids = Array.isArray(parsedJson.templateIds) ? parsedJson.templateIds : [];
-        templateIds = ids.map(value => String(value).trim()).filter(id => candidateIds.has(id)).slice(0, 5);
+        templateIds = ids.map(value => String(value).trim()).filter(id => candidateIds.has(id)).slice(0, 3);
         const urls = Array.isArray(parsedJson.referenceImageUrls)
             ? parsedJson.referenceImageUrls
             : (Array.isArray(parsedJson.referenceUrls) ? parsedJson.referenceUrls : []);
         referenceImageUrls = urls.map(value => String(value).trim())
-            .filter(url => candidateRefs.has(url)).slice(0, 5);
+            .filter(url => candidateRefs.has(url)).slice(0, 3);
     } else if (cleaned.includes('===PROMPT===')) {
         const rest = cleaned.slice(cleaned.indexOf('===PROMPT===') + '===PROMPT==='.length);
         const templatesMatch = rest.match(/===TEMPLATES===\s*([\s\S]*?)(?====REFERENCE_URLS===|$)/i);
@@ -176,13 +176,13 @@ function parseAgentOutput(raw, candidates) {
         if (templatesMatch) {
             templateIds = templatesMatch[1]
                 .split(/[\s,，;；]+/).map(value => value.trim())
-                .filter(id => candidateIds.has(id)).slice(0, 5);
+                .filter(id => candidateIds.has(id)).slice(0, 3);
         }
         if (refsMatch) {
             const value = refsMatch[1].trim();
             if (value && !/^NONE$/i.test(value)) {
                 referenceImageUrls = value.split(/[\s,，;；]+/).map(item => item.trim())
-                    .filter(url => candidateRefs.has(url)).slice(0, 5);
+                    .filter(url => candidateRefs.has(url)).slice(0, 3);
             }
         }
     } else {
@@ -199,14 +199,14 @@ function parseAgentOutput(raw, candidates) {
             if (value.startsWith('local:') && candidateRefs.has(value) && !localRefs.includes(value)) {
                 localRefs.push(value);
             }
-            if (localRefs.length >= 5) break;
+            if (localRefs.length >= 3) break;
         }
-        if (localRefs.length >= 5) break;
+        if (localRefs.length >= 3) break;
     }
     if (localRefs.length) {
-        referenceImageUrls = [...localRefs, ...referenceImageUrls.filter(url => !localRefs.includes(url))].slice(0, 5);
+        referenceImageUrls = [...localRefs, ...referenceImageUrls.filter(url => !localRefs.includes(url))].slice(0, 3);
     }
-    if (referenceImageUrls.length < 5 && templateIds.length) {
+    if (referenceImageUrls.length < 3 && templateIds.length) {
         for (const id of templateIds) {
             const item = (candidates || []).find(candidate => candidate && candidate.id === id);
             if (!item) continue;
@@ -215,9 +215,9 @@ function parseAgentOutput(raw, candidates) {
                 if (value && candidateRefs.has(value) && !referenceImageUrls.includes(value)) {
                     referenceImageUrls.push(value);
                 }
-                if (referenceImageUrls.length >= 5) break;
+                if (referenceImageUrls.length >= 3) break;
             }
-            if (referenceImageUrls.length >= 5) break;
+            if (referenceImageUrls.length >= 3) break;
         }
     }
     return { prompt, templateIds, referenceImageUrls };

@@ -197,7 +197,7 @@ public class ImagePromptSuperAgent {
                     promptText = object.getString("prompt").trim();
                     JSONArray ids = object.getJSONArray("templateIds");
                     if (ids != null) {
-                        for (int i = 0; i < ids.size() && templateIds.size() < 5; i++) {
+                        for (int i = 0; i < ids.size() && templateIds.size() < 3; i++) {
                             String id = ids.getString(i);
                             if (id != null && !id.isBlank() && !templateIds.contains(id.trim())) {
                                 templateIds.add(id.trim());
@@ -206,7 +206,7 @@ public class ImagePromptSuperAgent {
                     }
                     JSONArray urls = object.getJSONArray("referenceImageUrls");
                     if (urls != null) {
-                        for (int i = 0; i < urls.size() && referenceUrls.size() < 5; i++) {
+                        for (int i = 0; i < urls.size() && referenceUrls.size() < 3; i++) {
                             String url = urls.getString(i);
                             if (url != null && isAllowedReferenceUrl(url.trim()) && !referenceUrls.contains(url.trim())) {
                                 referenceUrls.add(url.trim());

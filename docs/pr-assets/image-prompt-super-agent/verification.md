@@ -173,3 +173,10 @@
 - 代码层仅保留技术限制：候选预取 10 条、解析最多 5 模板/5 参考图、local 参考图优先、Java maxChars 3500、超时 240s、固定返回格式解析；LLM 扩写仅失败/超时回退（内置默认系统提示词）。
 - 2026-12-28 00:35 补充：super-agent 任务提示中 9 条要求已全部删除，仅保留候选模板 + 用户请求 + PROMPT/TEMPLATES/REFERENCE_URLS 输出格式（`grep 要求/1200/1800` 无结果）；`.env` 的 `IMAGE_PROMPT_ENHANCE_MAX_CHARS` 从 3500 调到 20000（不再有实际字数截断）；后端重启 PID 2336273，health 200。系统提示词仍未恢复（保持清空）。
 - 2026-12-28 00:35 补充：用户指出“特意开党政风模板提示词是作弊”，已从同步脚本和提示词库彻底删除本地模板 `local-dangzheng:1` 及其 10 张本地参考图（本地资源目录移出后端到工单备份），库恢复为 1,199 条通用 gpt-image 模板 / 4 个来源；党政风请求检索不再有专属模板（当前前排为通用海报/人像模板）。
+
+## 2026-12-28 00:42 更新：LLM 回退与候选/解析数量调整
+
+- LLM 回退系统提示词：不再使用代码内置默认提示词；`IMAGE_PROMPT_ENHANCE_SYSTEM` 未设置时，回退 LLM 请求不再携带 system message（只发用户输入）。
+- LLM 回退参数：`IMAGE_PROMPT_ENHANCE_TEMPERATURE=1.4`、`IMAGE_PROMPT_ENHANCE_THINKING=0`（关闭思考，temperature 生效）、`IMAGE_PROMPT_ENHANCE=1`、`IMAGE_PROMPT_ENHANCE_MAX_CHARS=20000`（不要求字数）。
+- 数量：候选检索 10→5 条；Worker/Java 解析模板最多 3 条、参考图最多 3 张（formatCandidates 每候选展示 refs 前 3）。
+- 单测已更新并通过 14 项；`mvn test-compile`/package 通过；后端重启（见 .env 生效日志）。

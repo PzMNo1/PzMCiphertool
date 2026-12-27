@@ -54,13 +54,9 @@ class ImagePromptEnhancerTest {
         assertThat(payload.getDoubleValue("temperature")).isEqualTo(0.7);
         assertThat(payload.getJSONObject("thinking").getString("type")).isEqualTo("disabled");
         JSONArray messages = payload.getJSONArray("messages");
-        assertThat(messages).hasSize(2);
-        assertThat(messages.getJSONObject(0).getString("role")).isEqualTo("system");
-        assertThat(messages.getJSONObject(0).getString("content"))
-                .startsWith("以一只猫为主题")
-                .contains("版式固定：主标题+副标题+导语")
-                .doesNotContain("【用户输入主要信息】");
-        assertThat(messages.getJSONObject(1).getString("content")).isEqualTo("一只猫");
+        assertThat(messages).hasSize(1);
+        assertThat(messages.getJSONObject(0).getString("role")).isEqualTo("user");
+        assertThat(messages.getJSONObject(0).getString("content")).isEqualTo("一只猫");
     }
 
     @Test

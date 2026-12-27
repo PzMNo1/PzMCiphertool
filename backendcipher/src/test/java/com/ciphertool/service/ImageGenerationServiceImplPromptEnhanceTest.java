@@ -93,7 +93,7 @@ class ImageGenerationServiceImplPromptEnhanceTest {
         assertThat(response.getImages()).hasSize(1);
         assertThat(llmRequests).hasSize(1);
         JSONObject llmPayload = JSON.parseObject(llmRequests.get(0));
-        assertThat(llmPayload.getJSONArray("messages").getJSONObject(1).getString("content")).isEqualTo("一只猫");
+        assertThat(llmPayload.getJSONArray("messages").getJSONObject(0).getString("content")).isEqualTo("一只猫");
         assertThat(imageRequests).hasSize(1);
         JSONObject imagePayload = JSON.parseObject(imageRequests.get(0));
         assertThat(imagePayload.getString("prompt")).isEqualTo("扩写后的完整画面提示词" + suffix);

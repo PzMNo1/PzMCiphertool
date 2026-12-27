@@ -155,12 +155,14 @@ public class ImagePromptEnhancer {
     }
 
     private String requestExpansion(String core) throws Exception {
-        String system = systemPrompt.replace(USER_INPUT_PLACEHOLDER, core);
+        String system = systemPrompt == null ? "" : systemPrompt.replace(USER_INPUT_PLACEHOLDER, core);
         JSONArray messages = new JSONArray();
-        JSONObject systemMessage = new JSONObject();
-        systemMessage.put("role", "system");
-        systemMessage.put("content", system);
-        messages.add(systemMessage);
+        if (!system.isBlank()) {
+            JSONObject systemMessage = new JSONObject();
+            systemMessage.put("role", "system");
+            systemMessage.put("content", system);
+            messages.add(systemMessage);
+        }
         JSONObject userMessage = new JSONObject();
         userMessage.put("role", "user");
         userMessage.put("content", core);
@@ -231,8 +233,7 @@ public class ImagePromptEnhancer {
     }
 
     private String normalizeSystemPrompt(String value) {
-        String custom = value == null ? "" : value.trim().replace("\\n", "\n");
-        return custom.isBlank() ? DEFAULT_SYSTEM_PROMPT : custom;
+        return value == null ? "" : value.trim().replace("\\n", "\n");
     }
 
     private String resolveChatCompletionsUrl(String baseUrl) {
