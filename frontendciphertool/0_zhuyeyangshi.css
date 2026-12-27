@@ -2304,3 +2304,187 @@ body {
     padding: 1rem;
   }
 }
+
+/* 逻辑谜题工作区：手机端紧凑布局与按钮尺寸（桌面端保持不变） */
+@media (max-width: 768px) {
+  #jiamishiyanshi-content #logic-workspace-container {
+    padding-top: .25rem !important;
+    margin-top: 0 !important;
+    padding-bottom: 7rem !important;
+    overflow-x: hidden;
+  }
+
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] {
+    flex-direction: column !important;
+    flex-wrap: nowrap !important;
+    align-items: stretch !important;
+    gap: .75rem !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel,
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .grid-container {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel {
+    padding: .65rem !important;
+  }
+
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .grid-container {
+    padding: .8rem .65rem !important;
+    overflow: visible !important;
+  }
+
+  /* 顶部返回列表 / 图片导入操作行 */
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel > .logic-left-actions {
+    margin: 0 0 .5rem !important;
+    gap: 6px !important;
+  }
+
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel > .logic-left-actions > .cyber-button {
+    min-height: 30px !important;
+    padding: 3px 10px !important;
+    font-size: .78rem !important;
+    margin: 0 !important;
+  }
+
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel > button.cyber-button:first-child {
+    min-height: 30px !important;
+    padding: 3px 10px !important;
+    font-size: .78rem !important;
+    margin: 0 0 .5rem !important;
+  }
+
+  /* 谜题标题 */
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel > h2.neon-title {
+    display: block !important;
+    width: auto !important;
+    max-width: 100% !important;
+    margin: 0 0 .5rem !important;
+    padding: 0 !important;
+    font-size: clamp(1.05rem, 4.8vw, 1.35rem) !important;
+    line-height: 1.25 !important;
+    letter-spacing: 1.5px !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    text-align: left;
+  }
+
+  /* 面板内按钮统一缩小 */
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] .cyber-button {
+    min-height: 34px !important;
+    padding: 4px 8px !important;
+    font-size: .76rem !important;
+    letter-spacing: .5px !important;
+    top: 0 !important;
+  }
+
+  /* 输入框 */
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel input[type="number"],
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel input[type="text"],
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel input:not([type]),
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel textarea {
+    padding: .45rem .6rem !important;
+    min-height: 36px !important;
+    font-size: 16px !important;
+  }
+
+  /* 输入 / 按钮组：收紧外边距与间距 */
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel > div[style*="margin-bottom:1.5rem"] {
+    margin-bottom: .55rem !important;
+  }
+
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel > div[style*="display:grid"][style*="grid-template-columns:1fr 1fr"] {
+    gap: 6px !important;
+  }
+
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel > div[style*="padding:1rem"] {
+    padding: .55rem .6rem !important;
+  }
+
+  /* 海战棋工具按钮：7 个按钮排成一行 */
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel .tool-selector {
+    display: grid !important;
+    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+    margin-bottom: .55rem !important;
+  }
+
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel .tool-selector .cyber-button {
+    min-width: 0 !important;
+    min-height: 30px !important;
+    padding: 2px !important;
+    font-size: .68rem !important;
+    letter-spacing: 0 !important;
+  }
+
+  /* 统计面板：两项并排 */
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel .stats {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .15rem .75rem;
+    padding: .5rem .6rem !important;
+  }
+
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel .stats > div {
+    margin-bottom: 0 !important;
+    font-size: .8rem !important;
+  }
+
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel .stats > div > span {
+    font-size: .95rem !important;
+  }
+
+  /* 解法翻页 */
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel [id$="-solution-nav"] {
+    padding: 6px !important;
+    margin-top: .5rem !important;
+  }
+
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel [id$="-solution-nav"] .cyber-button {
+    min-width: 52px !important;
+    padding: 4px 6px !important;
+  }
+
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel [id$="-solution-nav"] > span {
+    font-size: 1rem !important;
+  }
+
+  /* 说明面板 */
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel .instructions,
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel .logic-instructions {
+    margin-top: .6rem !important;
+    padding: .5rem .6rem !important;
+    font-size: .78em !important;
+    opacity: 1;
+  }
+
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel .instructions > h3,
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel .logic-instructions > h3 {
+    margin-bottom: .35rem !important;
+    font-size: .82rem !important;
+  }
+
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel .logic-instructions > h3 {
+    margin-bottom: 0 !important;
+  }
+
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel .logic-instructions.is-expanded > h3 {
+    margin-bottom: .45rem !important;
+  }
+
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel .instructions p,
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel .logic-instructions p {
+    margin-bottom: .2rem !important;
+  }
+}

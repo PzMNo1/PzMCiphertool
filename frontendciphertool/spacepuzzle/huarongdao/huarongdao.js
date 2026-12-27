@@ -133,7 +133,15 @@
 
 @media (max-width: 760px) {
   .space-size-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 0.6rem;
+  }
+
+  .space-sliding-panel {
+    min-width: 0;
+    width: 100%;
+    padding: 0.8rem 0.65rem;
   }
 
   .sliding-board {

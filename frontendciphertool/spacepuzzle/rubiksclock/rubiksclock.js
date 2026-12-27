@@ -268,11 +268,19 @@
   .rubiks-clock-control {
     min-width: 0;
     width: 100%;
-    padding: 1.25rem;
+    padding: 0.7rem;
   }
 
   .clock-action-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 0.6rem;
+  }
+
+  .rubiks-clock-panel {
+    min-width: 0;
+    width: 100%;
+    padding: 0.8rem 0.65rem;
   }
 
   .rubiks-clock-grid {

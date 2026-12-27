@@ -146,6 +146,12 @@
 }
 
 @media (max-width: 760px) {
+  .space-pyraminx-panel {
+    min-width: 0;
+    width: 100%;
+    padding: 0.8rem 0.65rem;
+  }
+
   .pyraminx-scene {
     height: 280px;
   }

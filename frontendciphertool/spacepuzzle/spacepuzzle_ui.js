@@ -16,7 +16,7 @@
         if (el) el.textContent = text;
     }
 
-    function loadScripts(list, version = window.CIPHERTOOL_ASSET_VERSION || '20261030-23') {
+    function loadScripts(list, version = window.CIPHERTOOL_ASSET_VERSION || '20261228-01') {
         return Promise.all(list.map(src => new Promise(resolve => {
             const s = document.createElement('script');
             s.src = src + '?v=' + version;
@@ -338,10 +338,11 @@
   .space-workspace-container {
     padding-top: 0.25rem;
     margin-top: 0.5rem;
+    padding-bottom: 7rem;
   }
 
   .space-workspace {
-    gap: 1rem;
+    gap: 0.75rem;
   }
 
   .space-control-panel,
@@ -349,51 +350,150 @@
     flex: 0 0 auto;
     min-width: 0;
     width: 100%;
-    padding: 1rem;
+    padding: 0.7rem;
   }
 
   .space-display-panel {
-    padding: 1.1rem 0.85rem;
+    padding: 0.8rem 0.65rem;
+  }
+
+  .space-back-btn {
+    padding: 3px 10px;
+    font-size: 0.78rem;
+    min-height: 30px;
+    margin: 0 0 0.5rem;
   }
 
   .space-title {
-    font-size: 1.25rem;
+    width: auto;
+    margin: 0 0 0.15rem;
+    font-size: 1.1rem;
+    line-height: 1.25;
+    letter-spacing: 1.5px;
     white-space: normal;
+    text-align: left;
+  }
+
+  .space-subtitle {
+    font-size: 0.76rem;
+    line-height: 1.4;
+    letter-spacing: 1px;
+    margin-bottom: 0.5rem;
   }
 
   .space-formula-input {
-    min-height: 68px;
-    margin-bottom: 0.9rem;
+    min-height: 46px;
+    padding: 0.5rem 0.6rem;
+    margin-bottom: 0.5rem;
+    font-size: 16px;
   }
 
   .space-action-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.55rem;
-    margin-bottom: 1rem;
+    gap: 6px;
+    margin-bottom: 0.6rem;
   }
 
-  .space-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.45rem 0.6rem;
-    font-size: 0.82rem;
+  .space-workspace .cyber-button {
+    min-height: 34px;
+    padding: 4px 8px;
+    font-size: 0.76rem;
+    letter-spacing: 0.5px;
+    top: 0;
+  }
+
+  .space-workspace .space-back-btn {
+    min-height: 30px;
+    padding: 3px 10px;
+    font-size: 0.78rem;
+    margin: 0 0 0.5rem;
   }
 
   .space-solution-card,
   .space-stats,
   .space-instructions {
-    padding: 0.8rem;
+    padding: 0.55rem 0.6rem;
+  }
+
+  .space-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.3rem 0.5rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.76rem;
+  }
+
+  .space-solution-card {
+    gap: 0.4rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .space-solution-card .result {
+    min-height: 32px;
+    max-height: 72px;
+    padding: 0.45rem 0.5rem;
+    font-size: 0.78rem;
   }
 
   .space-instructions {
+    margin-top: 0.5rem;
     font-size: 0.78em;
   }
 
+  .space-workspace .space-instructions > h3 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0;
+    font-size: 0.86rem;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .space-workspace .space-instructions > h3::after {
+    content: '展开';
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.72);
+    flex-shrink: 0;
+  }
+
+  .space-workspace .space-instructions.is-expanded > h3 {
+    margin-bottom: 0.45rem;
+  }
+
+  .space-workspace .space-instructions.is-expanded > h3::after {
+    content: '收起';
+  }
+
+  .space-workspace .space-instructions > p {
+    display: none;
+  }
+
+  .space-workspace .space-instructions.is-expanded > p {
+    display: block;
+  }
+
+  .cube-step-panel {
+    padding: 0.5rem;
+    gap: 0.45rem;
+  }
+
   .cube-step-reader {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(62px, 0.8fr) minmax(92px, 1.3fr) minmax(62px, 0.8fr);
+    gap: 0.4rem;
   }
 
   .cube-step-reader .cyber-button {
-    min-height: 34px;
+    min-height: 32px;
+    padding: 4px 6px;
+    font-size: 0.72rem;
+  }
+
+  .cube-step-current {
+    min-height: 38px;
+    font-size: 0.78rem;
   }
 
   .cube-move-spatial {
@@ -415,6 +515,84 @@
   }
 }
 `;
+
+    const MOBILE_MEDIA = '(max-width: 760px)';
+
+    function isMobileLayout() {
+        return typeof window !== 'undefined' &&
+            typeof window.matchMedia === 'function' &&
+            window.matchMedia(MOBILE_MEDIA).matches;
+    }
+
+    function syncInstructionHeadings(root = document) {
+        const mobile = isMobileLayout();
+        root.querySelectorAll('.space-instructions > h3').forEach(h3 => {
+            if (!mobile) {
+                h3.removeAttribute('role');
+                h3.removeAttribute('tabindex');
+                h3.removeAttribute('aria-expanded');
+                return;
+            }
+            const box = h3.parentElement;
+            h3.setAttribute('role', 'button');
+            h3.setAttribute('tabindex', '0');
+            h3.setAttribute('aria-expanded', String(Boolean(box && box.classList.contains('is-expanded'))));
+        });
+    }
+
+    function toggleInstructionHeading(h3) {
+        if (!isMobileLayout()) return;
+        const box = h3 && h3.closest ? h3.closest('.space-instructions') : null;
+        if (!box) return;
+        const expanded = box.classList.toggle('is-expanded');
+        h3.setAttribute('aria-expanded', String(expanded));
+    }
+
+    function initSpaceResponsiveUI() {
+        if (typeof document === 'undefined' || initSpaceResponsiveUI.started) return;
+        initSpaceResponsiveUI.started = true;
+        document.addEventListener('click', event => {
+            const h3 = event.target && event.target.closest ? event.target.closest('.space-instructions > h3') : null;
+            if (h3) toggleInstructionHeading(h3);
+        });
+        document.addEventListener('keydown', event => {
+            if ((event.key !== 'Enter' && event.key !== ' ') || !isMobileLayout()) return;
+            const h3 = event.target && event.target.closest ? event.target.closest('.space-instructions > h3') : null;
+            if (!h3) return;
+            event.preventDefault();
+            toggleInstructionHeading(h3);
+        });
+        const syncAll = () => syncInstructionHeadings(document);
+        syncAll();
+        if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+            const media = window.matchMedia(MOBILE_MEDIA);
+            if (typeof media.addEventListener === 'function') media.addEventListener('change', syncAll);
+            else if (typeof media.addListener === 'function') media.addListener(syncAll);
+        }
+        if (typeof MutationObserver !== 'undefined' && document.body) {
+            const observer = new MutationObserver(mutations => {
+                let found = false;
+                for (const mutation of mutations) {
+                    for (const node of mutation.addedNodes) {
+                        if (node.nodeType !== 1) continue;
+                        if ((node.matches && node.matches('.space-instructions')) ||
+                            (node.querySelector && node.querySelector('.space-instructions'))) {
+                            found = true;
+                            break;
+                        }
+                    }
+                    if (found) break;
+                }
+                if (found) syncInstructionHeadings(document);
+            });
+            observer.observe(document.body, { childList: true, subtree: true });
+        }
+    }
+
+    if (typeof document !== 'undefined') {
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initSpaceResponsiveUI, { once: true });
+        else initSpaceResponsiveUI();
+    }
 
     window.SpacePuzzleUI = {
         injectStyles,

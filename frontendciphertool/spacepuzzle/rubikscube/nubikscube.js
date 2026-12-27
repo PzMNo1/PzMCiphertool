@@ -450,9 +450,9 @@ const STANDARD_CUBE_STYLES = `
   }
 
   #standard-cube-workspace .space-mobile-actions .cyber-button {
-    min-height: 36px;
-    padding: 0.35rem 0.2rem;
-    font-size: 0.78rem;
+    min-height: 32px;
+    padding: 0.3rem 0.2rem;
+    font-size: 0.76rem;
   }
 
   #standard-cube-workspace > .space-display-panel {
@@ -461,6 +461,8 @@ const STANDARD_CUBE_STYLES = `
 
   .space-cube-panel {
     min-width: 0;
+    width: 100%;
+    padding: 0.8rem 0.65rem;
   }
 
   .cube-toolbar {
@@ -468,17 +470,17 @@ const STANDARD_CUBE_STYLES = `
   }
 
   .cube-toolbar .cyber-button {
-    min-height: 46px;
-    font-size: 0.8rem;
+    min-height: 38px;
+    font-size: 0.78rem;
   }
 
   .cube-pad-toggle {
-    min-height: 44px;
+    min-height: 38px;
   }
 
   #standard-cube-workspace .cube-move-chip {
-    min-height: 42px;
-    font-size: 0.85rem;
+    min-height: 36px;
+    font-size: 0.82rem;
   }
 
   #standard-cube-workspace .cube-move-spatial {
