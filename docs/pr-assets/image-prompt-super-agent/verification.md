@@ -171,3 +171,4 @@
 - super-agent 任务提示词从 9 条规则精简为最小技术说明：只保留“根据候选模板/参考图/用户请求生成提示词 + 三轮出格式（PROMPT/TEMPLATES/REFERENCE_URLS）+ 已预检索不要调工具”。不再有风格/文字/字数/模板数量/参考图用途等规则。
 - 本地党政风模板 `local-dangzheng:1` 的手写 prompt/description 清空，只保留标题、标签和用户 10 张参考图；检索仍排第 1（128.169）。
 - 代码层仅保留技术限制：候选预取 10 条、解析最多 5 模板/5 参考图、local 参考图优先、Java maxChars 3500、超时 240s、固定返回格式解析；LLM 扩写仅失败/超时回退（内置默认系统提示词）。
+- 2026-12-28 00:35 补充：super-agent 任务提示中 9 条要求已全部删除，仅保留候选模板 + 用户请求 + PROMPT/TEMPLATES/REFERENCE_URLS 输出格式（`grep 要求/1200/1800` 无结果）；`.env` 的 `IMAGE_PROMPT_ENHANCE_MAX_CHARS` 从 3500 调到 20000（不再有实际字数截断）；后端重启 PID 2336273，health 200。系统提示词仍未恢复（保持清空）。
