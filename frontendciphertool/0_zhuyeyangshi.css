@@ -1548,6 +1548,28 @@ body {
   padding-bottom: 18rem !important;
 }
 
+/* 逻辑谜题工作区：移动端顶部操作行保持正常文档流，避免被工作区上边缘裁切 */
+@media (max-width: 768px) {
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel > .logic-left-actions {
+    margin-top: 0 !important;
+    margin-bottom: .75rem !important;
+  }
+
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel > .logic-left-actions > .cyber-button {
+    min-height: 40px !important;
+    padding: 4px 14px !important;
+    font-size: .85rem !important;
+  }
+
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel > button.cyber-button:first-child {
+    margin-top: 0 !important;
+    margin-bottom: .75rem !important;
+    min-height: 40px !important;
+    padding: 4px 14px !important;
+    font-size: .85rem !important;
+  }
+}
+
 /* 逻辑按钮 */
 #luojimiti .logic-btn,
 #yuliu .logic-btn {
