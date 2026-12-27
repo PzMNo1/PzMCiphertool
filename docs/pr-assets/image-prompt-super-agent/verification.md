@@ -120,3 +120,12 @@
 - 党政风参考图：新建本地模板 `local-dangzheng:1`（新时代党政风主视觉海报（用户参考图）），加入用户发送的 10 张党政风海报图片（2026-12-27 22:48–22:49 新发 9 张 + 之前 05:18 的萧瑟秋风海报），保存在 `backendcipher/image-prompt-reference-assets/`，不提交仓库；模板 refs 为 `local:user-dangzheng-01..10.jpg`，同步脚本自动附加该模板；检索「生萧瑟秋风今又是，换了人间 风格：新时代党政风、震撼感」时该模板排第 1（score 134.951）。
 - 后端支持 `local:` 参考图：ImagePromptSuperAgent 允许本地安全文件名；ImageGenerationServiceImpl 从 `image-prompt-reference-assets/` 读取（防目录穿越、单张 ≤10MB）转 data URL，与远程参考图一样走 `/images/edits`。
 - 其余：库共 1,200 条 / 5 个来源（含本地党政风模板）；Java 14 项单测通过、`mvn test-compile` 通过；Node 检查通过；超时保持 180s。
+
+### 线上党政风参考图实测（2026-12-27 22:51–22:52 HKT）
+
+- 请求：`POST /api/images/generations`，prompt「生萧瑟秋风今又是，换了人间 风格：新时代党政风、震撼感」，model `gpt-image-2.6-sunburst`、quality `max`、size `2160x3840`、n=1。
+- 结果：HTTP 200，总耗时 **98.06s**；2160×3840 PNG（`/api/images/generated/img_f7800228c6b04825b4b8fb19922ec7dd.png`）。
+- 日志：`image prompt super-agent expanded chars=27->1549 templates=2 refs=2 in 66898ms`；`image prompt enhanced ... via=super-agent ... refs=2 templates=[local-dangzheng:1, davidwu-gpt-image2-prompts:454f63ac30c83229]`；`image template references attached=2 requested=2`。
+- 上游 `revisedPrompt` 明确写“充分参考两张参考图的宏大纵深、金秋冷暖光影……”，主标题为「萧瑟秋风今又是，换了人间」（已去掉输入开头“生”），无红印章/水印；成品为 2160×3840 现代党政风主视觉。
+- 另：22:42–22:43 用户两次党政风请求因 DeepSeek `QUOTA: Insufficient Balance` 失败，super-agent 和 LLM 均失败后直接使用原文（因此当晚那张图无参考、无扩写）；22:46 核对余额 19.89 元可用，之后恢复。
+- 配置：`IMAGE_PROMPT_ENHANCE=1` 保持开启；`IMAGE_PROMPT_ENHANCE_TEMPERATURE` 由 1.0 调为 **0.7**（thinking=1 时按 DeepSeek 规则不传 temperature）；`IMAGE_PROMPT_SUPER_AGENT=1`、超时 180s；后端重启 PID 2266287，健康检查 200。
