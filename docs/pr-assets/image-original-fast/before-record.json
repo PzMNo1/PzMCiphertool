@@ -1,0 +1,34 @@
+{
+  "mode": "before",
+  "throttle_bytes_per_sec": 1000000,
+  "status": "loaded",
+  "seconds_to_load": 8.88,
+  "lightbox_ready": {
+    "src": "https://www.paomian233.com/api/images/generated/img_7d6c51d67e1e462ab0659c77d7d53951.png?preview=1",
+    "nw": 900,
+    "nh": 1600,
+    "originalSrc": "",
+    "btn": "显示原图"
+  },
+  "at_3s": {
+    "src": "https://www.paomian233.com/api/images/generated/img_7d6c51d67e1e462ab0659c77d7d53951.png",
+    "nw": 2160,
+    "nh": 3840,
+    "complete": false,
+    "btn": "正在加载原图…"
+  },
+  "final": {
+    "src": "https://www.paomian233.com/api/images/generated/img_7d6c51d67e1e462ab0659c77d7d53951.png",
+    "nw": 2160,
+    "nh": 3840,
+    "complete": true
+  },
+  "image_responses": [
+    {
+      "url": "https://www.paomian233.com/api/images/generated/img_7d6c51d67e1e462ab0659c77d7d53951.png",
+      "status": 200,
+      "content_type": "image/png",
+      "content_length": "8709975"
+    }
+  ]
+}
