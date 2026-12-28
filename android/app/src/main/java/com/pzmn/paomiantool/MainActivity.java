@@ -480,15 +480,10 @@ public class MainActivity extends Activity {
 
             @Override
             public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, Message resultMsg) {
-                WebView.HitTestResult hitTestResult = view.getHitTestResult();
-                String hitUrl = hitTestResult == null ? null : hitTestResult.getExtra();
-                if (hitUrl != null && (hitUrl.startsWith("http://") || hitUrl.startsWith("https://"))) {
-                    if (openInWebViewOrBrowser(Uri.parse(hitUrl))) {
-                        return false;
-                    }
-                }
-
-                // window.open()/target=_blank：用一个临时 WebView 接住首次导航，转交主 WebView。
+                // window.open()/target=_blank：用一个临时 WebView 接住首次导航，再按真实目标地址分流。
+                // 不要用 view.getHitTestResult().getExtra() 取链接地址：图片链接（如「关于作者」里的
+                // <a target="_blank"><img></a>）命中类型是 SRC_IMAGE_ANCHOR_TYPE，getExtra() 返回的是
+                // <img> 的图片地址而不是 <a> 的 href，会把 B站/公众号/知乎 联系方式打开成一张放大图片。
                 final WebView popupWebView = new WebView(view.getContext());
                 final FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(1, 1);
                 popupWebView.setLayoutParams(params);

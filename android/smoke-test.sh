@@ -45,6 +45,17 @@ sys.exit(1)
 PY
 }
 
+# Forward the app's WebView DevTools socket to tcp:9222 on the runner.
+forward_devtools() {
+  local pid
+  pid=$(timeout 20 adb shell pidof com.pzmn.paomiantool | tr -d '\r' || true)
+  if [ -z "$pid" ]; then
+    return 1
+  fi
+  timeout 10 adb forward --remove tcp:9222 >/dev/null 2>&1 || true
+  timeout 10 adb forward tcp:9222 "localabstract:webview_devtools_remote_$pid" >/dev/null 2>&1
+}
+
 # Baseline: the same live site in a system browser on the same emulator, if one exists.
 # This is evidence only; it does not affect the pass/fail result.
 BROWSER_PKG=""
@@ -197,6 +208,86 @@ if [ "$PAGE_LOADED" -eq 1 ]; then
 fi
 echo "knowledge_graph=$KG_RESULT" | tee "$OUT/knowledge-graph.txt"
 
+
+# Regression: 联系我们 → 关于作者 的图片链接（<a target="_blank"><img></a>）必须
+# 按 <a> 的真实 href 打开外部页面，而不是把 <img> 的图片地址塞进 WebView 放大显示。
+CONTACT_LINKS_RESULT="skipped"
+if [ "$PAGE_LOADED" -eq 1 ]; then
+  if try_load_app_page; then
+    # The WebView title can be available while the native M splash is still
+    # covering the page; wait past the splash timeout before tapping the page.
+    sleep 16
+    timeout 30 adb logcat -c || true
+    python3 android/contact-link-probe.py bilibili --screenshot "$OUT/contact-page.png" \
+      > "$OUT/contact-probe.json" 2> "$OUT/contact-probe.err" || true
+    sleep 6
+    timeout 30 adb exec-out screencap -p > "$OUT/contact-after-tap.png" || true
+    timeout 30 adb logcat -d -t 2000 > "$OUT/contact-logcat.txt" || true
+    timeout 20 adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' > "$OUT/contact-focus.txt" || true
+    if forward_devtools; then
+      timeout 10 curl -sf http://127.0.0.1:9222/json/list > "$OUT/contact-devtools.json" || true
+    fi
+    CONTACT_LINKS_RESULT=$(python3 - "$OUT" <<'PY'
+import json
+import os
+import sys
+
+out = sys.argv[1]
+result = "failed-unknown"
+detail = {}
+try:
+    probe = json.load(open(os.path.join(out, "contact-probe.json"), encoding="utf-8"))
+    if not probe.get("ok"):
+        result = "failed-probe"
+        detail = {"result": result, "probe": probe}
+    else:
+        href = probe.get("href", "")
+        image_src = probe.get("imageSrc") or ""
+        urls = []
+        try:
+            pages = json.load(open(os.path.join(out, "contact-devtools.json"), encoding="utf-8"))
+            urls = [p.get("url", "") for p in pages if p.get("type") == "page"]
+        except Exception:
+            pass
+        log = open(os.path.join(out, "contact-logcat.txt"), encoding="utf-8", errors="replace").read()
+        focus = open(os.path.join(out, "contact-focus.txt"), encoding="utf-8", errors="replace").read()
+        intent_lines = [
+            line.strip() for line in log.splitlines()
+            if "space.bilibili.com" in line and "android.intent.action.VIEW" in line
+        ]
+        opened_image = any("zuozhetupian" in url for url in urls)
+        external_focus = "com.android.chrome" in focus or "org.chromium.webview_shell" in focus
+        if not href.startswith("https://space.bilibili.com/") or "zuozhetupian" not in image_src:
+            result = "failed-unexpected-link"
+        elif opened_image:
+            result = "failed-opened-image"
+        elif not intent_lines and not external_focus:
+            result = "failed-link-not-opened"
+        else:
+            result = "passed"
+        detail = {
+            "result": result,
+            "href": href,
+            "imageSrc": image_src,
+            "tap": probe.get("tap"),
+            "webview_urls_after_tap": urls,
+            "intent_lines": intent_lines[:5],
+            "focus_after": focus.strip().splitlines(),
+        }
+except Exception as exc:
+    result = "failed-error"
+    detail = {"result": result, "error": repr(exc)}
+json.dump(detail, open(os.path.join(out, "contact-links.json"), "w", encoding="utf-8"),
+          ensure_ascii=False, indent=2)
+print(result)
+PY
+)
+  else
+    CONTACT_LINKS_RESULT="page-reload-failed"
+  fi
+fi
+echo "contact_links=$CONTACT_LINKS_RESULT" | tee "$OUT/contact-links.txt"
+
 # Pass when the app opened a WebView page for the site. Network-less runners are
 # reported through network_ok=0 and the app's retry screen, not treated as a crash.
 APP_OK=0
@@ -217,5 +308,11 @@ fi
 # A visible graph load failure is a regression of the user-reported issue.
 if [ "$KG_RESULT" = "failed" ]; then
   echo "knowledge graph reported a load failure" >&2
+  exit 1
+fi
+
+# Author contact image links must open the anchor href, not the image URL.
+if [ "$CONTACT_LINKS_RESULT" != "passed" ] && [ "$CONTACT_LINKS_RESULT" != "skipped" ]; then
+  echo "author contact link check did not pass: $CONTACT_LINKS_RESULT" >&2
   exit 1
 fi
