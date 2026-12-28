@@ -38,6 +38,9 @@
   height: 100%;
   display: block;
   overflow: visible;
+  filter:
+    drop-shadow(0 0 6px rgba(64, 224, 255, 0.14))
+    drop-shadow(0 0 3px rgba(255, 255, 255, 0.18));
 }
 
 .pyraminx-projection-sticker {
@@ -45,9 +48,6 @@
   stroke: rgba(6, 16, 22, 0.82);
   stroke-width: 2.6;
   stroke-linejoin: round;
-  filter:
-    drop-shadow(0 0 6px rgba(64, 224, 255, 0.14))
-    drop-shadow(0 0 3px rgba(255, 255, 255, 0.18));
 }
 
 .pyraminx-projection-label {
@@ -213,6 +213,7 @@
     };
     const PYRAMINX_VIEWBOX = { width: 360, height: 310, perspective: 660 };
     const PYRAMINX_ZOOM = 1.35;
+    const PYRAMINX_TILT_LIMIT = 85;
     const TRIANGLE_POINTS = [
         [[90, 0], [60, TRIANGLE_HEIGHT / 3], [120, TRIANGLE_HEIGHT / 3]],
         [[60, TRIANGLE_HEIGHT / 3], [30, TRIANGLE_HEIGHT * 2 / 3], [90, TRIANGLE_HEIGHT * 2 / 3]],
@@ -255,6 +256,8 @@
     let solutionElapsed = 0;
     let pyraminxRotX = -35;
     let pyraminxRotY = -125;
+    let pyraminxView = null;
+    let pyraminxDragFrame = 0;
 
     function createSolvedPyraminx() {
         return Object.fromEntries(FACE_NAMES.map(face => [face, Array(9).fill(FACE_COLORS[face])]));
@@ -422,22 +425,27 @@
         };
     }
 
-    function rotate3D(point) {
+    function createPyraminxRotationBasis() {
         const rx = pyraminxRotX * Math.PI / 180;
         const ry = pyraminxRotY * Math.PI / 180;
-        const cosX = Math.cos(rx);
-        const sinX = Math.sin(rx);
-        const cosY = Math.cos(ry);
-        const sinY = Math.sin(ry);
-        const y1 = point.y * cosX - point.z * sinX;
-        const z1 = point.y * sinX + point.z * cosX;
-        const x2 = point.x * cosY + z1 * sinY;
-        const z2 = -point.x * sinY + z1 * cosY;
+        return {
+            cosX: Math.cos(rx),
+            sinX: Math.sin(rx),
+            cosY: Math.cos(ry),
+            sinY: Math.sin(ry)
+        };
+    }
+
+    function rotate3DWithBasis(point, basis) {
+        const y1 = point.y * basis.cosX - point.z * basis.sinX;
+        const z1 = point.y * basis.sinX + point.z * basis.cosX;
+        const x2 = point.x * basis.cosY + z1 * basis.sinY;
+        const z2 = -point.x * basis.sinY + z1 * basis.cosY;
         return { x: x2, y: y1, z: z2 };
     }
 
-    function project3D(point) {
-        const rotated = rotate3D(point);
+    function project3DWithBasis(point, basis) {
+        const rotated = rotate3DWithBasis(point, basis);
         const scale = PYRAMINX_VIEWBOX.perspective / (PYRAMINX_VIEWBOX.perspective - rotated.z);
         return {
             x: PYRAMINX_VIEWBOX.width / 2 + rotated.x * scale * PYRAMINX_ZOOM,
@@ -459,61 +467,116 @@
         };
     }
 
-    function cornerLabels() {
-        return Object.entries(CORNER_VERTEX).map(([label, vertexKey]) => {
-            const vertex = TETRA_VERTICES[vertexKey];
-            const adjacent = FACE_NAMES
-                .filter(face => FACE_VERTEX_KEYS[face].includes(vertexKey))
-                .sort((a, b) => rotate3D(faceOutwardNormal(b)).z - rotate3D(faceOutwardNormal(a)).z);
-            const face = adjacent[0];
-            if (rotate3D(faceOutwardNormal(face)).z <= 0.001) return null;
+    const PYRAMINX_FACE_GEOMETRY = Object.fromEntries(FACE_NAMES.map(face => {
+        const polygons = TRIANGLE_POINTS.map(points => points.map(point => localFacePointTo3D(face, point)));
+        return [face, {
+            polygons,
+            normal: faceOutwardNormal(face)
+        }];
+    }));
+
+    const PYRAMINX_LABEL_CANDIDATES = Object.entries(CORNER_VERTEX).map(([label, vertexKey]) => {
+        const vertex = TETRA_VERTICES[vertexKey];
+        const faces = FACE_NAMES.filter(face => FACE_VERTEX_KEYS[face].includes(vertexKey));
+        const anchors = {};
+        faces.forEach(face => {
             const centroid = faceCentroid3D(face);
-            const anchor = {
+            anchors[face] = {
                 x: vertex.x + (centroid.x - vertex.x) * 0.34,
                 y: vertex.y + (centroid.y - vertex.y) * 0.34,
                 z: vertex.z + (centroid.z - vertex.z) * 0.34
             };
-            return { label, face, center: project3D(anchor) };
-        }).filter(Boolean).sort((a, b) => a.center.z - b.center.z);
+        });
+        return { label, faces, anchors };
+    });
+
+    function ensurePyraminxView() {
+        const solid = document.getElementById('pyraminx-solid');
+        if (!solid) return null;
+        if (!pyraminxView || pyraminxView.solid !== solid || !solid.contains(pyraminxView.svg)) {
+            const polygonHtml = FACE_NAMES.map(face => TRIANGLE_POINTS.map((_, index) => `
+                <polygon class="pyraminx-projection-sticker"
+                    data-face="${face}" data-index="${index}"
+                    style="--face-tint:${FACE_COLORS[face]}"></polygon>
+            `).join('')).join('');
+            const labelHtml = FACE_NAMES.map(label => `
+                <text class="pyraminx-projection-label" data-label="${label}">${label}</text>
+            `).join('');
+            solid.innerHTML = `
+                <svg class="pyraminx-projection" viewBox="0 0 ${PYRAMINX_VIEWBOX.width} ${PYRAMINX_VIEWBOX.height}" aria-label="金字塔魔方" data-pyraminx-ready="true">
+                    ${polygonHtml}
+                    ${labelHtml}
+                </svg>
+            `;
+            const svg = solid.querySelector('svg.pyraminx-projection');
+            const polygons = {};
+            const labels = {};
+            svg.querySelectorAll('polygon.pyraminx-projection-sticker').forEach(polygon => {
+                polygons[`${polygon.getAttribute('data-face')}${polygon.getAttribute('data-index')}`] = polygon;
+            });
+            svg.querySelectorAll('text.pyraminx-projection-label').forEach(label => {
+                labels[label.getAttribute('data-label')] = label;
+            });
+            pyraminxView = { solid, svg, polygons, labels, colors: {}, labelFaces: {} };
+        }
+        return pyraminxView;
     }
 
     function renderPyraminxView() {
-        const solid = document.getElementById('pyraminx-solid');
-        if (!solid) return;
+        const view = ensurePyraminxView();
+        if (!view) return;
 
-        const polygons = [];
-        const visibleFaces = FACE_NAMES.filter(face => rotate3D(faceOutwardNormal(face)).z > 0.001);
-        visibleFaces.forEach(face => {
-            TRIANGLE_POINTS.forEach((points, index) => {
-                const projected = points.map(point => project3D(localFacePointTo3D(face, point)));
-                polygons.push({
-                    face,
-                    index,
-                    color: faces[face][index],
-                    depth: projected.reduce((sum, point) => sum + point.z, 0) / projected.length,
-                    points: projected
-                });
+        const basis = createPyraminxRotationBasis();
+        const rotatedNormals = {};
+        FACE_NAMES.forEach(face => {
+            const geometry = PYRAMINX_FACE_GEOMETRY[face];
+            const rotatedNormal = rotate3DWithBasis(geometry.normal, basis);
+            rotatedNormals[face] = rotatedNormal;
+            const visible = rotatedNormal.z > 0.001;
+            geometry.polygons.forEach((points, index) => {
+                const polygon = view.polygons[`${face}${index}`];
+                if (!polygon) return;
+                if (!visible) {
+                    if (polygon.style.display !== 'none') polygon.style.display = 'none';
+                    return;
+                }
+                if (polygon.style.display === 'none') polygon.style.display = '';
+                const projected = points.map(point => project3DWithBasis(point, basis));
+                polygon.setAttribute('points', projectedPolygonAttr(projected));
+                const color = faces[face][index];
+                const colorKey = `${face}${index}`;
+                if (view.colors[colorKey] !== color) {
+                    polygon.style.setProperty('--sticker-color', color);
+                    view.colors[colorKey] = color;
+                }
             });
         });
-        polygons.sort((a, b) => a.depth - b.depth);
 
-        const labels = cornerLabels();
-
-        solid.innerHTML = `
-            <svg class="pyraminx-projection" viewBox="0 0 ${PYRAMINX_VIEWBOX.width} ${PYRAMINX_VIEWBOX.height}" aria-label="金字塔魔方">
-                ${polygons.map(item => `
-                    <polygon class="pyraminx-projection-sticker"
-                        points="${projectedPolygonAttr(item.points)}"
-                        style="--sticker-color:${item.color};--face-tint:${FACE_COLORS[item.face]}"></polygon>
-                `).join('')}
-                ${labels.map(item => `
-                    <text class="pyraminx-projection-label"
-                        x="${item.center.x.toFixed(2)}"
-                        y="${item.center.y.toFixed(2)}"
-                        style="--face-tint:${FACE_COLORS[item.face]}">${item.label}</text>
-                `).join('')}
-            </svg>
-        `;
+        PYRAMINX_LABEL_CANDIDATES.forEach(candidate => {
+            const label = view.labels[candidate.label];
+            if (!label) return;
+            let face = null;
+            let bestZ = 0.001;
+            candidate.faces.forEach(candidateFace => {
+                const z = rotatedNormals[candidateFace].z;
+                if (z > bestZ) {
+                    bestZ = z;
+                    face = candidateFace;
+                }
+            });
+            if (!face) {
+                if (label.style.display !== 'none') label.style.display = 'none';
+                return;
+            }
+            const center = project3DWithBasis(candidate.anchors[face], basis);
+            if (label.style.display === 'none') label.style.display = '';
+            label.setAttribute('x', center.x.toFixed(2));
+            label.setAttribute('y', center.y.toFixed(2));
+            if (view.labelFaces[candidate.label] !== face) {
+                label.style.setProperty('--face-tint', FACE_COLORS[face]);
+                view.labelFaces[candidate.label] = face;
+            }
+        });
     }
 
     function renderFace(face) {
@@ -602,7 +665,14 @@
     }
 
     function applyPyraminxRotation() {
-        renderPyraminxView();
+        if (pyraminxDragFrame) return;
+        const requestFrame = typeof window.requestAnimationFrame === 'function'
+            ? window.requestAnimationFrame.bind(window)
+            : callback => window.setTimeout(callback, 16);
+        pyraminxDragFrame = requestFrame(() => {
+            pyraminxDragFrame = 0;
+            renderPyraminxView();
+        });
     }
 
     function bindPyraminxDrag() {
@@ -611,40 +681,49 @@
         scene.dataset.dragReady = 'true';
 
         let dragging = false;
+        let pointerId = null;
         let startX = 0;
         let startY = 0;
         let startRotX = pyraminxRotX;
         let startRotY = pyraminxRotY;
 
         scene.addEventListener('pointerdown', event => {
+            if (dragging) return;
+            if (event.pointerType === 'mouse' && event.button !== 0) return;
             dragging = true;
+            pointerId = event.pointerId;
             startX = event.clientX;
             startY = event.clientY;
             startRotX = pyraminxRotX;
             startRotY = pyraminxRotY;
             scene.classList.add('dragging');
-            if (scene.setPointerCapture) scene.setPointerCapture(event.pointerId);
+            if (scene.setPointerCapture) {
+                try { scene.setPointerCapture(event.pointerId); } catch (error) {}
+            }
         });
 
         scene.addEventListener('pointermove', event => {
-            if (!dragging) return;
+            if (!dragging || event.pointerId !== pointerId) return;
             const dx = event.clientX - startX;
             const dy = event.clientY - startY;
-            pyraminxRotY = startRotY - dx * 0.45;
-            pyraminxRotX = Math.max(-170, Math.min(170, startRotX + dy * 0.45));
+            pyraminxRotY = startRotY + dx * 0.45;
+            pyraminxRotX = Math.max(-PYRAMINX_TILT_LIMIT, Math.min(PYRAMINX_TILT_LIMIT, startRotX - dy * 0.45));
             applyPyraminxRotation();
         });
 
         const stopDragging = event => {
-            if (!dragging) return;
+            if (!dragging || event.pointerId !== pointerId) return;
             dragging = false;
+            pointerId = null;
             scene.classList.remove('dragging');
-            if (scene.releasePointerCapture) scene.releasePointerCapture(event.pointerId);
+            if (scene.releasePointerCapture) {
+                try { scene.releasePointerCapture(event.pointerId); } catch (error) {}
+            }
         };
 
         scene.addEventListener('pointerup', stopDragging);
         scene.addEventListener('pointercancel', stopDragging);
-        scene.addEventListener('pointerleave', stopDragging);
+        scene.addEventListener('lostpointercapture', stopDragging);
     }
 
     function renderPyraminx() {

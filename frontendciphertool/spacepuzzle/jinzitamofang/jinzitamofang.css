@@ -42,6 +42,9 @@
   height: 100%;
   display: block;
   overflow: visible;
+  filter:
+    drop-shadow(0 0 6px rgba(64, 224, 255, 0.14))
+    drop-shadow(0 0 3px rgba(255, 255, 255, 0.18));
 }
 
 .pyraminx-projection-sticker {
@@ -49,9 +52,6 @@
   stroke: rgba(6, 16, 22, 0.82);
   stroke-width: 2.6;
   stroke-linejoin: round;
-  filter:
-    drop-shadow(0 0 6px rgba(64, 224, 255, 0.14))
-    drop-shadow(0 0 3px rgba(255, 255, 255, 0.18));
 }
 
 .pyraminx-projection-label {
