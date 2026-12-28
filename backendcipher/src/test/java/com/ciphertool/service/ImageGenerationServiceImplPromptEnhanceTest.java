@@ -40,6 +40,7 @@ class ImageGenerationServiceImplPromptEnhanceTest {
     private final List<String> imageRequests = new CopyOnWriteArrayList<>();
     private final List<String> imageRequestPaths = new CopyOnWriteArrayList<>();
     private volatile String enhancedContent = "扩写后的完整画面提示词";
+    private volatile boolean includeBrokenUrlWithB64 = false;
 
     @BeforeEach
     void setUp() throws IOException {
@@ -61,12 +62,12 @@ class ImageGenerationServiceImplPromptEnhanceTest {
         imageUpstream.createContext("/v1/images/generations", exchange -> {
             imageRequests.add(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
             imageRequestPaths.add(exchange.getRequestURI().getPath());
-            respond(exchange, 200, "{\"created\":1,\"data\":[{\"b64_json\":\"" + PNG_BASE64 + "\"}]}");
+            respond(exchange, 200, imageResponseBody());
         });
         imageUpstream.createContext("/v1/images/edits", exchange -> {
             imageRequests.add(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
             imageRequestPaths.add(exchange.getRequestURI().getPath());
-            respond(exchange, 200, "{\"created\":1,\"data\":[{\"b64_json\":\"" + PNG_BASE64 + "\"}]}");
+            respond(exchange, 200, imageResponseBody());
         });
         imageUpstream.start();
 
@@ -97,6 +98,7 @@ class ImageGenerationServiceImplPromptEnhanceTest {
         assertThat(imageRequests).hasSize(1);
         JSONObject imagePayload = JSON.parseObject(imageRequests.get(0));
         assertThat(imagePayload.getString("prompt")).isEqualTo("扩写后的完整画面提示词" + suffix);
+        assertThat(imagePayload.getString("response_format")).isEqualTo("b64_json");
     }
 
     @Test
@@ -111,8 +113,25 @@ class ImageGenerationServiceImplPromptEnhanceTest {
         assertThat(response.getImages()).hasSize(1);
         assertThat(llmRequests).isEmpty();
         assertThat(imageRequests).hasSize(1);
-        assertThat(JSON.parseObject(imageRequests.get(0)).getString("prompt"))
+        JSONObject imagePayload = JSON.parseObject(imageRequests.get(0));
+        assertThat(imagePayload.getString("prompt"))
                 .isEqualTo("把背景换成雪山，建筑保持不变");
+        // 回归：编辑接口不传 response_format 时上游只返回失效的外部 url，必须显式要求 b64_json。
+        assertThat(imagePayload.getString("response_format")).isEqualTo("b64_json");
+    }
+
+    @Test
+    void prefersB64JsonOverExternalUrlWhenBothAreReturned() {
+        includeBrokenUrlWithB64 = true;
+        ImageGenerationServiceImpl service = service();
+        ImageGenerationRequest request = new ImageGenerationRequest();
+        request.setPrompt("一只猫");
+
+        ImageGenerationResponse response = service.generate(request);
+
+        assertThat(response.getImages()).hasSize(1);
+        assertThat(response.getImages().get(0).getUrl())
+                .startsWith("/api/images/generated/");
     }
 
     @Test
@@ -169,7 +188,7 @@ class ImageGenerationServiceImplPromptEnhanceTest {
         assertThat(imagePayload.getJSONArray("images")).hasSize(1);
         assertThat(imagePayload.getJSONArray("images").getJSONObject(0).getString("image_url"))
                 .isEqualTo("data:image/png;base64," + PNG_BASE64);
-        assertThat(imagePayload.containsKey("response_format")).isFalse();
+        assertThat(imagePayload.getString("response_format")).isEqualTo("b64_json");
     }
 
     @Test
@@ -211,6 +230,11 @@ class ImageGenerationServiceImplPromptEnhanceTest {
                 store,
                 enhancer
         );
+    }
+
+    private String imageResponseBody() {
+        String extra = includeBrokenUrlWithB64 ? ",\"url\":\"http://127.0.0.1:1/missing.png\"" : "";
+        return "{\"created\":1,\"data\":[{\"b64_json\":\"" + PNG_BASE64 + "\"" + extra + "}]}";
     }
 
     private void respond(HttpExchange exchange, int status, String body) throws IOException {

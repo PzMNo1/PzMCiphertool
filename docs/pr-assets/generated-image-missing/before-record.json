@@ -1,0 +1,26 @@
+{
+  "mode": "before",
+  "jobId": "job_ce3b1a8013a041dda3b6",
+  "jobStatus": "completed",
+  "jobError": "",
+  "resultImages": [
+    {
+      "url": "https://api.aisenyu.com/generated-images/1798425146947-d5a402cf-4c95-4129-9982-60ec30c27c7e.png",
+      "mimeType": "image/png",
+      "revisedPrompt": "根据图片中的基本色，生成震撼的银河星空摄影图"
+    }
+  ],
+  "dom": {
+    "imgCount": 1,
+    "imgs": [
+      {
+        "src": "https://api.aisenyu.com/generated-images/1798425146947-d5a402cf-4c95-4129-9982-60ec30c27c7e.png",
+        "naturalWidth": 0,
+        "naturalHeight": 0,
+        "complete": true,
+        "alt": "根据图片中的基本色，生成震撼的银河星空摄影图"
+      }
+    ],
+    "text": "根据图片中的基本色，生成震撼的银河星空摄影图\nimage · wechat-media-test.png · 23.2 KB\n运行完成\n0 min 27 s\n\n已基于参考图完成编辑。"
+  }
+}
