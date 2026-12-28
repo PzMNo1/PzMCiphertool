@@ -107,4 +107,13 @@ jobs:
             artifact/font-scale-1.3.png
             artifact/knowledge-graph.txt
             artifact/font-scale.txt
+            artifact/contact-page.png
+            artifact/contact-after-tap.png
+            artifact/contact-probe.json
+            artifact/contact-probe.err
+            artifact/contact-links.json
+            artifact/contact-links.txt
+            artifact/contact-logcat.txt
+            artifact/contact-focus.txt
+            artifact/contact-devtools.json
           if-no-files-found: warn
