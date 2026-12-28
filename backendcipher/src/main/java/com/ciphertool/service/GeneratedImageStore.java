@@ -55,6 +55,10 @@ public class GeneratedImageStore {
     /** 预览图长边上限：手机上放大也够看，体积通常只有原图的 1/10。 */
     private static final int PREVIEW_MAX_SIDE = 1600;
     private static final float PREVIEW_JPEG_QUALITY = 0.82f;
+    /** 「显示原图」用的全分辨率 JPEG 质量：4K 生成图约 1.3MB，比原始 PNG 小约 7 倍。 */
+    private static final float FULL_JPEG_QUALITY = 0.90f;
+    /** 原始文件不超过该大小时，「显示原图」直接返回原文件，不再转码。 */
+    private static final long FULL_JPEG_MIN_BYTES = 1_800_000L;
 
     private final Path dir;
     private final Path previewDir;
@@ -169,8 +173,50 @@ public class GeneratedImageStore {
         }
     }
 
+    /**
+     * 返回「显示原图」用的全分辨率图像。
+     *
+     * <p>原始生成图多为 2160×3840 的 PNG（约 9MB），手机点「显示原图」要下载很久。
+     * 超过 {@value #FULL_JPEG_MIN_BYTES} 字节的图片按需转成全分辨率高质量 JPEG 并缓存，
+     * 小图或无法解码的格式直接回原始文件，保证功能可用。</p>
+     */
+    public Path full(String name) {
+        Path original = resolve(name);
+        if (original == null) {
+            return null;
+        }
+        try {
+            if (Files.size(original) <= FULL_JPEG_MIN_BYTES) {
+                return original;
+            }
+        } catch (IOException e) {
+            return original;
+        }
+        Path target = fullPath(name);
+        if (isUsableFile(target)) {
+            return target;
+        }
+        synchronized (previewLock) {
+            if (isUsableFile(target)) {
+                return target;
+            }
+            try {
+                Path generated = renderJpeg(original, target, 0, FULL_JPEG_QUALITY);
+                return generated == null ? original : generated;
+            } catch (Exception e) {
+                log.warn("Failed to build full image for {}", name, e);
+                return original;
+            }
+        }
+    }
+
     private Path previewPath(String name) {
         Path path = previewDir.resolve(name + ".jpg").normalize();
+        return path.startsWith(previewDir) ? path : null;
+    }
+
+    private Path fullPath(String name) {
+        Path path = previewDir.resolve(name + ".full.jpg").normalize();
         return path.startsWith(previewDir) ? path : null;
     }
 
@@ -183,6 +229,10 @@ public class GeneratedImageStore {
     }
 
     private Path renderPreview(Path original, Path target) throws IOException {
+        return renderJpeg(original, target, PREVIEW_MAX_SIDE, PREVIEW_JPEG_QUALITY);
+    }
+
+    private Path renderJpeg(Path original, Path target, int maxSide, float quality) throws IOException {
         if (target == null) return null;
         BufferedImage source;
         try {
@@ -195,7 +245,9 @@ public class GeneratedImageStore {
         int width = source.getWidth();
         int height = source.getHeight();
         if (width <= 0 || height <= 0) return null;
-        double scale = Math.min(1.0d, (double) PREVIEW_MAX_SIDE / Math.max(width, height));
+        double scale = maxSide > 0
+                ? Math.min(1.0d, (double) maxSide / Math.max(width, height))
+                : 1.0d;
         int targetWidth = Math.max(1, (int) Math.round(width * scale));
         int targetHeight = Math.max(1, (int) Math.round(height * scale));
         BufferedImage canvas = new BufferedImage(targetWidth, targetHeight, BufferedImage.TYPE_INT_RGB);
@@ -214,7 +266,7 @@ public class GeneratedImageStore {
         Files.createDirectories(previewDir);
         Path temp = Files.createTempFile(previewDir, "preview-", ".jpg");
         try {
-            if (!writeJpeg(canvas, temp)) {
+            if (!writeJpeg(canvas, temp, quality)) {
                 return null;
             }
             try {
@@ -228,14 +280,14 @@ public class GeneratedImageStore {
         }
     }
 
-    private boolean writeJpeg(BufferedImage image, Path target) throws IOException {
+    private boolean writeJpeg(BufferedImage image, Path target, float quality) throws IOException {
         ImageWriter writer = ImageIO.getImageWritersByFormatName("jpeg").next();
         try (ImageOutputStream output = ImageIO.createImageOutputStream(target.toFile())) {
             writer.setOutput(output);
             ImageWriteParam param = writer.getDefaultWriteParam();
             if (param.canWriteCompressed()) {
                 param.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
-                param.setCompressionQuality(PREVIEW_JPEG_QUALITY);
+                param.setCompressionQuality(quality);
             }
             writer.write(null, new IIOImage(image, null, null), param);
         } finally {
@@ -325,9 +377,11 @@ public class GeneratedImageStore {
             for (Path path : stream) {
                 if (Files.isRegularFile(path)) {
                     String previewName = path.getFileName().toString();
-                    String originalName = previewName.endsWith(".jpg")
-                            ? previewName.substring(0, previewName.length() - 4)
-                            : previewName;
+                    String originalName = previewName.endsWith(".full.jpg")
+                            ? previewName.substring(0, previewName.length() - ".full.jpg".length())
+                            : (previewName.endsWith(".jpg")
+                                    ? previewName.substring(0, previewName.length() - 4)
+                                    : previewName);
                     Path original = dir.resolve(originalName);
                     boolean expired = modifiedMillis(path) < cutoff;
                     if (!Files.isRegularFile(original) || expired) {
@@ -346,6 +400,10 @@ public class GeneratedImageStore {
         Path preview = previewPath(name);
         if (preview != null) {
             Files.deleteIfExists(preview);
+        }
+        Path full = fullPath(name);
+        if (full != null) {
+            Files.deleteIfExists(full);
         }
     }
 

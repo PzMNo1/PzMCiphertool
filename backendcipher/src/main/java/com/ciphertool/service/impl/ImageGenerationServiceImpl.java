@@ -147,9 +147,10 @@ public class ImageGenerationServiceImpl implements ImageGenerationService {
                 images.add(image);
             }
             payload.put("images", images);
-        } else if (supportsResponseFormat(payload.getString("model"))) {
-            payload.put("response_format", "b64_json");
         }
+        // 上游 /images/edits 默认只返回外部 url（api.aisenyu.com/generated-images/...），
+        // 该地址可能 404；统一要求 b64_json，由服务端落盘后以 /api/images/generated/ 回放。
+        payload.put("response_format", "b64_json");
 
         String endpoint = withReferences ? editsUrl : generationsUrl;
         HttpRequest httpRequest = HttpRequest.newBuilder()
@@ -435,11 +436,6 @@ public class ImageGenerationServiceImpl implements ImageGenerationService {
         return Math.max(1, Math.min(4, count));
     }
 
-    private boolean supportsResponseFormat(String model) {
-        String value = model == null ? "" : model.trim().toLowerCase();
-        return value.startsWith("dall-e-") || value.startsWith("dalle-");
-    }
-
     private List<ImageGenerationResponse.ImageItem> parseImages(JSONObject body) {
         if (body == null) {
             return List.of();
@@ -488,7 +484,8 @@ public class ImageGenerationServiceImpl implements ImageGenerationService {
                 item.getString("image_base64"),
                 item.getString("imageBase64"));
         String mimeType = normalizeDefault(firstNonBlank(item.getString("mime_type"), item.getString("mimeType")), "image/png");
-        if ((url == null || url.isBlank()) && b64 != null && !b64.isBlank()) {
+        // 同时返回 b64_json 与 url 时优先用 b64_json，避免依赖可能失效的外部图片地址。
+        if (b64 != null && !b64.isBlank()) {
             url = b64.startsWith("data:") ? b64 : "data:" + mimeType + ";base64," + b64;
         }
         if (url == null || url.isBlank()) {

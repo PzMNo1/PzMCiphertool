@@ -1,0 +1,98 @@
+{
+  "mode": "after",
+  "steps": [
+    {
+      "name": "lightbox-open",
+      "state": {
+        "overlay": true,
+        "imgSrc": "https://www.paomian233.com/api/images/generated/img_7d6c51d67e1e462ab0659c77d7d53951.png?preview=1",
+        "naturalWidth": 900,
+        "naturalHeight": 1600,
+        "complete": true,
+        "originalButton": "显示原图",
+        "sheetVisible": false,
+        "sheetButtons": [],
+        "bridgeCalls": []
+      }
+    },
+    {
+      "name": "original-loaded",
+      "state": {
+        "overlay": true,
+        "imgSrc": "https://www.paomian233.com/api/images/generated/img_7d6c51d67e1e462ab0659c77d7d53951.png?full=1",
+        "naturalWidth": 2160,
+        "naturalHeight": 3840,
+        "complete": true,
+        "originalButton": null,
+        "sheetVisible": false,
+        "sheetButtons": [],
+        "bridgeCalls": []
+      }
+    },
+    {
+      "name": "save-normal",
+      "state": {
+        "overlay": true,
+        "imgSrc": "https://www.paomian233.com/api/images/generated/img_7d6c51d67e1e462ab0659c77d7d53951.png?full=1",
+        "naturalWidth": 2160,
+        "naturalHeight": 3840,
+        "complete": true,
+        "originalButton": null,
+        "sheetVisible": false,
+        "sheetButtons": [],
+        "bridgeCalls": [
+          {
+            "method": "saveBlob",
+            "name": "M-Agent-20261228T030804.jpg",
+            "mime": "image/jpeg",
+            "chars": 1639731,
+            "head": "data:image/jpeg;base64,/9j/4AAQS",
+            "tail": "yeppC+KQvheahL/McmgZ/9k="
+          }
+        ]
+      },
+      "dialogs": []
+    },
+    {
+      "name": "save-fetch-aborted",
+      "state": {
+        "overlay": true,
+        "imgSrc": "https://www.paomian233.com/api/images/generated/img_7d6c51d67e1e462ab0659c77d7d53951.png?full=1",
+        "naturalWidth": 2160,
+        "naturalHeight": 3840,
+        "complete": true,
+        "originalButton": null,
+        "sheetVisible": false,
+        "sheetButtons": [],
+        "bridgeCalls": [
+          {
+            "method": "saveBlob",
+            "name": "M-Agent-20261228T030804.jpg",
+            "mime": "image/jpeg",
+            "chars": 1639731,
+            "head": "data:image/jpeg;base64,/9j/4AAQS",
+            "tail": "yeppC+KQvheahL/McmgZ/9k="
+          },
+          {
+            "method": "saveBlob",
+            "name": "M-Agent-20261228T030807.jpg",
+            "mime": "image/jpeg",
+            "chars": 1697327,
+            "head": "data:image/jpeg;base64,/9j/4AAQS",
+            "tail": "9lu7VBfFQXwvupJf3HcaAP/Z"
+          }
+        ]
+      },
+      "dialogs": []
+    }
+  ],
+  "dialogs": [],
+  "thumbnail": {
+    "src": "https://www.paomian233.com/api/images/generated/img_7d6c51d67e1e462ab0659c77d7d53951.png?preview=1",
+    "originalSrc": "https://www.paomian233.com/api/images/generated/img_7d6c51d67e1e462ab0659c77d7d53951.png?full=1",
+    "nw": 900,
+    "nh": 1600
+  },
+  "new_bridge_calls": 1,
+  "pageErrors": []
+}
