@@ -314,6 +314,7 @@ textarea {
   flex-direction: column;
   align-items: center;
   box-shadow: 5px 0 15px rgba(12, 153, 134, 0.719);
+  -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
 }
 
@@ -326,6 +327,7 @@ textarea {
   height: calc(var(--vh, 1vh) * 100);
   border-radius: 0 30px 30px 0;
   overflow: hidden;
+  -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   z-index: 1001;
 }
@@ -342,15 +344,41 @@ textarea {
   z-index: 1;
 }
 
+/* 收缩态品牌只剩单字母 M：64×48 圆角胶囊，与移动端顶部按钮垂直居中对齐 */
+.sidebar:not(:hover):not(.sidebar-pinned) {
+  top: 12px;
+  width: 64px;
+  padding: 1.5rem 0;
+  border-radius: 24px;
+}
+
+/* 左上角品牌沿用「CIPHER LABORATORY」的霓虹发光样式，字号保持 h1 的 1rem */
+.sidebar h1 {
+  font-family: 'Orbitron', 'Segoe UI', sans-serif;
+  font-weight: 900;
+  letter-spacing: 0;
+  color: #fff;
+  text-transform: uppercase;
+  background: none;
+  -webkit-text-fill-color: #fff;
+  -webkit-text-stroke: 0;
+  text-shadow:
+    0 0 5px #fff,
+    0 0 10px #fff,
+    0 0 20px #2eccbf,
+    0 0 40px #2ec1cc,
+    0 0 80px #2eccaa;
+}
+
 .sidebar-pin-btn {
   position: absolute;
   top: 8px;
   left: 8px;
   width: 32px;
   height: 32px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(64, 224, 255, 0.15);
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.08);
+  background: transparent;
   color: rgba(255, 255, 255, 0.72);
   cursor: pointer;
   z-index: 1002;
@@ -361,9 +389,18 @@ textarea {
   line-height: 1;
   opacity: 0;
   pointer-events: none;
+  box-shadow: 0 0 16px rgba(12, 153, 134, 0.72), 0 0 32px rgba(12, 153, 134, 0.35);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.sidebar-pin-icon {
   filter: grayscale(1);
-  backdrop-filter: blur(4px);
-  transition: opacity 0.2s ease, background 0.2s ease, transform 0.2s ease;
+  opacity: 0.55;
+  line-height: 1;
+}
+
+.sidebar-extra-btn {
+  left: 46px;
 }
 
 .sidebar:hover .sidebar-pin-btn,
@@ -376,11 +413,11 @@ textarea {
 .sidebar-pin-btn:focus-visible,
 .sidebar.sidebar-pinned .sidebar-pin-btn {
   opacity: 1;
-  background: rgba(255, 255, 255, 0.14);
+  background: transparent;
   outline: none;
 }
 
-.sidebar.sidebar-pinned .sidebar-pin-btn {
+.sidebar.sidebar-pinned #sidebar-pin-btn {
   transform: rotate(-35deg);
 }
 
@@ -439,6 +476,15 @@ textarea {
 
 .menu-item:hover {
   transform: scale(1.1);
+}
+
+/* 收起状态只露出品牌胶囊；被裁切的菜单项仍压在胶囊下缘并参与命中测试，
+   点按展开时补发的 click 会落到第一个「Agent」菜单项上，误把侧边栏展开
+   变成模块切换。收起时禁用菜单项指针事件，展开手势期间再加锁，等展开
+   动画结束后恢复；hover/置顶展开后的点按不受影响。 */
+.sidebar:not(:hover):not(.sidebar-pinned) .menu-item,
+.sidebar.sidebar-expand-guard .menu-item {
+  pointer-events: none;
 }
 
 .content-section {
@@ -525,6 +571,14 @@ textarea {
   max-height: 50px;
 }
 
+/* 收起状态下的搜索框虽然不可见，但仍会参与命中测试；点按侧边栏展开时
+   落点可能正好压在它上面，误聚焦并弹出手机键盘。收起时禁用其指针事件，
+   展开手势期间再加锁，等展开动画结束后才允许搜索框接收点按。 */
+.sidebar:not(:hover):not(.sidebar-pinned) .sidebar-search,
+.sidebar.sidebar-search-guard .sidebar-search {
+  pointer-events: none;
+}
+
 #cardSearch,
 .author-interview-search-input {
   width: 100%;
@@ -580,6 +634,7 @@ textarea {
       rgba(179, 136, 255, 0.1) 80%);
   border: 1px solid rgba(64, 224, 255, 0.4);
   border-bottom: 2px solid rgba(255, 255, 255, 0.5);
+  -webkit-backdrop-filter: blur(15px);
   backdrop-filter: blur(15px);
   border-radius: 50px;
   box-shadow:
@@ -674,6 +729,7 @@ textarea {
   border-radius: 15px;
   margin-top: 6.18rem;
   margin-bottom: -3.382rem;
+  -webkit-backdrop-filter: blur(5px);
   backdrop-filter: blur(5px);
   padding-left: 20px;
 }
@@ -818,6 +874,7 @@ textarea {
   text-transform: uppercase;
   cursor: pointer;
   transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+  -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
   clip-path: polygon(15px 0, 100% 0,
       100% calc(100% - 15px), calc(100% - 15px) 100%,
@@ -1468,6 +1525,7 @@ body {
   max-width: 1200px;
   z-index: 1003;
   border: 1px solid var(--secondary);
+  -webkit-backdrop-filter: blur(5px);
   backdrop-filter: blur(5px);
   background: transparent;
 }
@@ -1482,6 +1540,7 @@ body {
   height: 30px;
   font-size: 0.75rem;
   background: transparent;
+  -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
   left: 50%;
   transform: translateX(-50%);
@@ -1502,12 +1561,19 @@ body {
   height: 36px;
   font-size: 0.75rem;
   background: transparent;
+  -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
   top: auto;
 }
 
 .usage-guide-btn:hover {
   transform: translateY(-3px);
+}
+
+/* 欢迎卡的“使用说明”与“换一批”同为纯文字按钮：去掉经典区按钮的磨砂底 */
+.agent-welcome-actions .agent-welcome-guide-btn {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 .neon-title {
@@ -1548,6 +1614,28 @@ body {
   padding-bottom: 18rem !important;
 }
 
+/* 逻辑谜题工作区：移动端顶部操作行保持正常文档流，避免被工作区上边缘裁切 */
+@media (max-width: 768px) {
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel > .logic-left-actions {
+    margin-top: 0 !important;
+    margin-bottom: .75rem !important;
+  }
+
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel > .logic-left-actions > .cyber-button {
+    min-height: 40px !important;
+    padding: 4px 14px !important;
+    font-size: .85rem !important;
+  }
+
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel > button.cyber-button:first-child {
+    margin-top: 0 !important;
+    margin-bottom: .75rem !important;
+    min-height: 40px !important;
+    padding: 4px 14px !important;
+    font-size: .85rem !important;
+  }
+}
+
 /* 逻辑按钮 */
 #luojimiti .logic-btn,
 #yuliu .logic-btn {
@@ -1569,6 +1657,7 @@ body {
   letter-spacing: 2px;
   text-transform: uppercase;
   transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+  -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
   clip-path: polygon(15px 0, 100% 0,
       100% calc(100% - 15px), calc(100% - 15px) 100%,
@@ -1891,9 +1980,32 @@ body {
 }
 
 @media (max-width: 768px) {
+  #jiamishiyanshi-content {
+    --cipher-lab-input-sticky-top: 72px;
+    padding-top: 3.5rem;
+  }
+
+  #jiamishiyanshi-content .quick-nav-container {
+    width: calc(100% - 56px);
+  }
+
   body {
     padding: 1rem;
-    background-attachment: scroll;
+    background-image: none;
+  }
+
+  /* 固定视口背景层：加密实验室、联系我们、API 中转站等长页面滚动时，
+     背景图始终按视口完整展示，不再被 body 高度拉伸裁切。 */
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -2;
+    pointer-events: none;
+    background: #000 url("./background/mmmbackground-mobile.webp?v=20261228-08") center center / cover no-repeat;
   }
 
   .sidebar:hover .sidebar-search,
@@ -1979,6 +2091,7 @@ body {
   /* 默认隐藏 */
   justify-content: center;
   align-items: center;
+  -webkit-backdrop-filter: blur(5px);
   backdrop-filter: blur(5px);
 }
 
@@ -2302,5 +2415,280 @@ body {
 
   .devlog-card {
     padding: 1rem;
+  }
+}
+
+
+/* 触屏点击外部时收起侧边栏（与收起态 64×48 胶囊一致） */
+.sidebar.sidebar-suppressed:not(.sidebar-pinned) {
+  top: 12px !important;
+  left: 20px !important;
+  width: 64px !important;
+  height: 1vh !important;
+  padding: 1.5rem 0 !important;
+  border-radius: 24px !important;
+  -webkit-backdrop-filter: blur(4px) !important;
+  backdrop-filter: blur(4px) !important;
+}
+
+.sidebar.sidebar-suppressed:not(.sidebar-pinned) .menu-text {
+  opacity: 0;
+  max-width: 0;
+}
+
+.sidebar.sidebar-suppressed:not(.sidebar-pinned) h1 {
+  filter: none;
+}
+
+.sidebar.sidebar-suppressed:not(.sidebar-pinned) .sidebar-pin-btn {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sidebar.sidebar-suppressed:not(.sidebar-pinned) .sidebar-search {
+  opacity: 0;
+  max-height: 0;
+  pointer-events: none;
+}
+
+.sidebar.sidebar-suppressed:not(.sidebar-pinned) .menu-item {
+  pointer-events: none;
+}
+
+/* ===== 分析区增强 ===== */
+#fenxiqu .analysis-hint {
+  align-self: center;
+  color: rgba(236, 240, 241, 0.68);
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+
+#fenxiqu .result {
+  max-height: 420px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(64, 224, 255, 0.35) transparent;
+}
+
+#fenxiqu input[type="file"] {
+  padding: 0.55rem;
+  border: 1px dashed rgba(64, 224, 255, 0.28);
+  border-radius: 8px;
+  background: rgba(0, 20, 40, 0.25);
+  color: var(--text);
+  cursor: pointer;
+}
+
+#fenxiqu input[type="file"]::file-selector-button {
+  margin-right: 0.7rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid rgba(64, 224, 255, 0.35);
+  border-radius: 6px;
+  background: rgba(64, 224, 255, 0.12);
+  color: var(--text);
+  cursor: pointer;
+}
+
+#fenxiqu .result::-webkit-scrollbar {
+  width: 8px;
+}
+
+#fenxiqu .result::-webkit-scrollbar-thumb {
+  background: rgba(64, 224, 255, 0.28);
+  border-radius: 999px;
+}
+
+@media (max-width: 700px) {
+  #fenxiqu .result {
+    max-height: 360px;
+  }
+}
+
+#fenxiqu .grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* 逻辑谜题工作区：手机端紧凑布局与按钮尺寸（桌面端保持不变） */
+@media (max-width: 768px) {
+  #jiamishiyanshi-content #logic-workspace-container {
+    padding-top: .25rem !important;
+    margin-top: 0 !important;
+    padding-bottom: 7rem !important;
+    overflow-x: hidden;
+  }
+
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] {
+    flex-direction: column !important;
+    flex-wrap: nowrap !important;
+    align-items: stretch !important;
+    gap: .75rem !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel,
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .grid-container {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel {
+    padding: .65rem !important;
+  }
+
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .grid-container {
+    padding: .8rem .65rem !important;
+    overflow: visible !important;
+  }
+
+  /* 顶部返回列表 / 图片导入操作行 */
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel > .logic-left-actions {
+    margin: 0 0 .5rem !important;
+    gap: 6px !important;
+  }
+
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel > .logic-left-actions > .cyber-button {
+    min-height: 30px !important;
+    padding: 3px 10px !important;
+    font-size: .78rem !important;
+    margin: 0 !important;
+  }
+
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel > button.cyber-button:first-child {
+    min-height: 30px !important;
+    padding: 3px 10px !important;
+    font-size: .78rem !important;
+    margin: 0 0 .5rem !important;
+  }
+
+  /* 谜题标题 */
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel > h2.neon-title {
+    display: block !important;
+    width: auto !important;
+    max-width: 100% !important;
+    margin: 0 0 .5rem !important;
+    padding: 0 !important;
+    font-size: clamp(1.05rem, 4.8vw, 1.35rem) !important;
+    line-height: 1.25 !important;
+    letter-spacing: 1.5px !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    text-align: left;
+  }
+
+  /* 面板内按钮统一缩小 */
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] .cyber-button {
+    min-height: 34px !important;
+    padding: 4px 8px !important;
+    font-size: .76rem !important;
+    letter-spacing: .5px !important;
+    top: 0 !important;
+  }
+
+  /* 输入框 */
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel input[type="number"],
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel input[type="text"],
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel input:not([type]),
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel textarea {
+    padding: .45rem .6rem !important;
+    min-height: 36px !important;
+    font-size: 16px !important;
+  }
+
+  /* 输入 / 按钮组：收紧外边距与间距 */
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel > div[style*="margin-bottom:1.5rem"] {
+    margin-bottom: .55rem !important;
+  }
+
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel > div[style*="display:grid"][style*="grid-template-columns:1fr 1fr"] {
+    gap: 6px !important;
+  }
+
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel > div[style*="padding:1rem"] {
+    padding: .55rem .6rem !important;
+  }
+
+  /* 海战棋工具按钮：7 个按钮排成一行 */
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel .tool-selector {
+    display: grid !important;
+    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+    margin-bottom: .55rem !important;
+  }
+
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel .tool-selector .cyber-button {
+    min-width: 0 !important;
+    min-height: 30px !important;
+    padding: 2px !important;
+    font-size: .68rem !important;
+    letter-spacing: 0 !important;
+  }
+
+  /* 统计面板：两项并排 */
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel .stats {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .15rem .75rem;
+    padding: .5rem .6rem !important;
+  }
+
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel .stats > div {
+    margin-bottom: 0 !important;
+    font-size: .8rem !important;
+  }
+
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel .stats > div > span {
+    font-size: .95rem !important;
+  }
+
+  /* 解法翻页 */
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel [id$="-solution-nav"] {
+    padding: 6px !important;
+    margin-top: .5rem !important;
+  }
+
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel [id$="-solution-nav"] .cyber-button {
+    min-width: 52px !important;
+    padding: 4px 6px !important;
+  }
+
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel [id$="-solution-nav"] > span {
+    font-size: 1rem !important;
+  }
+
+  /* 说明面板 */
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel .instructions,
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel .logic-instructions {
+    margin-top: .6rem !important;
+    padding: .5rem .6rem !important;
+    font-size: .78em !important;
+    opacity: 1;
+  }
+
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel .instructions > h3,
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel .logic-instructions > h3 {
+    margin-bottom: .35rem !important;
+    font-size: .82rem !important;
+  }
+
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel .logic-instructions > h3 {
+    margin-bottom: 0 !important;
+  }
+
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel .logic-instructions.is-expanded > h3 {
+    margin-bottom: .45rem !important;
+  }
+
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel .instructions p,
+  #jiamishiyanshi-content #logic-workspace-container > div[id$="-workspace"] > .control-panel .logic-instructions p {
+    margin-bottom: .2rem !important;
   }
 }
