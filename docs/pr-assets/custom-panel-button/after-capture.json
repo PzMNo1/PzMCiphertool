@@ -1,12 +1,12 @@
 {
   "base": "https://www.paomian233.com/index.html",
-  "out": "evidence/after-live",
-  "timestamp": "2026-12-29 00:06:51 +0800",
+  "out": "evidence/after-live-v2",
+  "timestamp": "2026-12-29 01:19:50 +0800",
   "pageErrors": [],
   "failedRequests": [],
   "desktop": {
     "collapsed": {
-      "version": "20261229-01",
+      "version": "20261229-02",
       "sidebarClass": "sidebar",
       "pin": {
         "rect": [
@@ -79,7 +79,7 @@
       "errorsSeen": []
     },
     "hover": {
-      "version": "20261229-01",
+      "version": "20261229-02",
       "sidebarClass": "sidebar",
       "pin": {
         "rect": [
@@ -152,7 +152,7 @@
       "errorsSeen": []
     },
     "pinned": {
-      "version": "20261229-01",
+      "version": "20261229-02",
       "sidebarClass": "sidebar sidebar-pinned",
       "pin": {
         "rect": [
@@ -225,7 +225,7 @@
       "errorsSeen": []
     },
     "panel_open": {
-      "version": "20261229-01",
+      "version": "20261229-02",
       "sidebarClass": "sidebar sidebar-pinned sidebar-custom-open",
       "pin": {
         "rect": [
@@ -298,7 +298,7 @@
       "errorsSeen": []
     },
     "mask_off": {
-      "version": "20261229-01",
+      "version": "20261229-02",
       "sidebarClass": "sidebar sidebar-pinned sidebar-custom-open",
       "pin": {
         "rect": [
@@ -371,7 +371,7 @@
       "errorsSeen": []
     },
     "mask_restored": {
-      "version": "20261229-01",
+      "version": "20261229-02",
       "sidebarClass": "sidebar sidebar-pinned",
       "pin": {
         "rect": [
@@ -444,7 +444,7 @@
       "errorsSeen": []
     },
     "unpinned": {
-      "version": "20261229-01",
+      "version": "20261229-02",
       "sidebarClass": "sidebar",
       "pin": {
         "rect": [
@@ -519,7 +519,7 @@
   },
   "mobile": {
     "collapsed": {
-      "version": "20261229-01",
+      "version": "20261229-02",
       "sidebarClass": "sidebar",
       "pin": {
         "rect": [
@@ -592,7 +592,7 @@
       "errorsSeen": []
     },
     "expanded": {
-      "version": "20261229-01",
+      "version": "20261229-02",
       "sidebarClass": "sidebar",
       "pin": {
         "rect": [
@@ -665,7 +665,7 @@
       "errorsSeen": []
     },
     "panel_open": {
-      "version": "20261229-01",
+      "version": "20261229-02",
       "sidebarClass": "sidebar sidebar-custom-open",
       "pin": {
         "rect": [
@@ -738,7 +738,7 @@
       "errorsSeen": []
     },
     "closed_again": {
-      "version": "20261229-01",
+      "version": "20261229-02",
       "sidebarClass": "sidebar sidebar-suppressed",
       "pin": {
         "rect": [

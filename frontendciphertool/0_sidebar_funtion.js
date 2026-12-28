@@ -99,7 +99,7 @@ if (sidebar) {
     if (sidebarExtraBtn && customPanel) {
         const customPanelCloseBtn = document.getElementById('custom-panel-close');
         const bgMaskToggle = document.getElementById('custom-bg-mask-toggle');
-        const BG_MASK_STORAGE_KEY = 'CIPHERTOOL_BG_MASK';
+        const BG_MASK_STORAGE_KEY = 'CIPHERTOOL_BG_MASK_V2';
 
         // 与置顶按钮相同：手机上点按收起状态的侧边栏展开后，浏览器补发的
         // click 可能落到新出现的圆形按钮上，忽略不是从按钮上开始的手势。

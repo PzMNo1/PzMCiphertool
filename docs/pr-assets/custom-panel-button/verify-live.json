@@ -1,9 +1,9 @@
 {
   "base": "https://www.paomian233.com/index.html",
-  "timestamp": "2026-12-29 00:06:51 +0800",
+  "timestamp": "2026-12-29 01:19:50 +0800",
   "checks": {
     "collapsed": {
-      "version": "20261229-01",
+      "version": "20261229-02",
       "sidebarClass": "sidebar",
       "sidebar": {
         "rect": [
@@ -103,7 +103,7 @@
       "innerWidth": 1440
     },
     "hover": {
-      "version": "20261229-01",
+      "version": "20261229-02",
       "sidebarClass": "sidebar",
       "sidebar": {
         "rect": [
@@ -203,7 +203,7 @@
       "innerWidth": 1440
     },
     "panel_open": {
-      "version": "20261229-01",
+      "version": "20261229-02",
       "sidebarClass": "sidebar sidebar-custom-open",
       "sidebar": {
         "rect": [
@@ -303,7 +303,7 @@
       "innerWidth": 1440
     },
     "panel_open_mouse_away": {
-      "version": "20261229-01",
+      "version": "20261229-02",
       "sidebarClass": "sidebar sidebar-custom-open",
       "sidebar": {
         "rect": [
@@ -403,7 +403,7 @@
       "innerWidth": 1440
     },
     "mask_off": {
-      "version": "20261229-01",
+      "version": "20261229-02",
       "sidebarClass": "sidebar sidebar-custom-open",
       "sidebar": {
         "rect": [
@@ -503,7 +503,7 @@
       "innerWidth": 1440
     },
     "reload_mask_off": {
-      "version": "20261229-01",
+      "version": "20261229-02",
       "sidebarClass": "sidebar",
       "sidebar": {
         "rect": [
@@ -603,7 +603,7 @@
       "innerWidth": 1440
     },
     "reopen_after_reload": {
-      "version": "20261229-01",
+      "version": "20261229-02",
       "sidebarClass": "sidebar sidebar-custom-open",
       "sidebar": {
         "rect": [
@@ -703,7 +703,7 @@
       "innerWidth": 1440
     },
     "mask_restored": {
-      "version": "20261229-01",
+      "version": "20261229-02",
       "sidebarClass": "sidebar sidebar-custom-open",
       "sidebar": {
         "rect": [
@@ -803,23 +803,23 @@
       "innerWidth": 1440
     },
     "escape_closed": {
-      "version": "20261229-01",
+      "version": "20261229-02",
       "sidebarClass": "sidebar",
       "sidebar": {
         "rect": [
-          19,
-          12,
-          69,
-          48
+          18,
+          11,
+          76,
+          76
         ],
         "opacity": "1",
         "visibility": "visible",
         "pointerEvents": "auto",
         "bgImage": "none",
         "bgColor": "rgba(0, 0, 0, 0)",
-        "backdrop": "blur(4.06104px)",
+        "backdrop": "blur(4.15018px)",
         "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px",
-        "borderRadius": "23.2675px 24.1831px 24.1831px 23.2675px",
+        "borderRadius": "22.1978px 24.4505px 24.4505px 22.1978px",
         "borderColor": "rgb(236, 240, 241)",
         "color": "rgb(236, 240, 241)",
         "transform": "none",
@@ -849,8 +849,8 @@
       "panelAriaHidden": "true",
       "extra": {
         "rect": [
-          65,
-          20,
+          64,
+          19,
           32,
           32
         ],
@@ -903,7 +903,7 @@
       "innerWidth": 1440
     },
     "keyboard_open": {
-      "version": "20261229-01",
+      "version": "20261229-02",
       "sidebarClass": "sidebar sidebar-custom-open",
       "sidebar": {
         "rect": [
@@ -1003,7 +1003,7 @@
       "innerWidth": 1440
     },
     "outside_click_closed": {
-      "version": "20261229-01",
+      "version": "20261229-02",
       "sidebarClass": "sidebar",
       "sidebar": {
         "rect": [
@@ -1103,7 +1103,7 @@
       "innerWidth": 1440
     },
     "close_btn_closed": {
-      "version": "20261229-01",
+      "version": "20261229-02",
       "sidebarClass": "sidebar",
       "sidebar": {
         "rect": [
@@ -1203,7 +1203,7 @@
       "innerWidth": 1440
     },
     "pinned": {
-      "version": "20261229-01",
+      "version": "20261229-02",
       "sidebarClass": "sidebar sidebar-pinned",
       "sidebar": {
         "rect": [
@@ -1303,7 +1303,7 @@
       "innerWidth": 1440
     },
     "pinned_panel_open": {
-      "version": "20261229-01",
+      "version": "20261229-02",
       "sidebarClass": "sidebar sidebar-pinned sidebar-custom-open",
       "sidebar": {
         "rect": [
@@ -1403,7 +1403,7 @@
       "innerWidth": 1440
     },
     "pinned_mask_off": {
-      "version": "20261229-01",
+      "version": "20261229-02",
       "sidebarClass": "sidebar sidebar-pinned sidebar-custom-open",
       "sidebar": {
         "rect": [
@@ -1503,7 +1503,7 @@
       "innerWidth": 1440
     },
     "pinned_panel_closed": {
-      "version": "20261229-01",
+      "version": "20261229-02",
       "sidebarClass": "sidebar sidebar-pinned",
       "sidebar": {
         "rect": [
@@ -1603,7 +1603,7 @@
       "innerWidth": 1440
     },
     "unpinned": {
-      "version": "20261229-01",
+      "version": "20261229-02",
       "sidebarClass": "sidebar",
       "sidebar": {
         "rect": [
@@ -1703,7 +1703,7 @@
       "innerWidth": 1440
     },
     "module_switch_closes_panel": {
-      "version": "20261229-01",
+      "version": "20261229-02",
       "sidebarClass": "sidebar",
       "sidebar": {
         "rect": [
@@ -1804,7 +1804,7 @@
     },
     "mobile": {
       "collapsed": {
-        "version": "20261229-01",
+        "version": "20261229-02",
         "sidebarClass": "sidebar",
         "sidebar": {
           "rect": [
@@ -1904,7 +1904,7 @@
         "innerWidth": 390
       },
       "expanded": {
-        "version": "20261229-01",
+        "version": "20261229-02",
         "sidebarClass": "sidebar",
         "sidebar": {
           "rect": [
@@ -2004,7 +2004,7 @@
         "innerWidth": 390
       },
       "panel_open": {
-        "version": "20261229-01",
+        "version": "20261229-02",
         "sidebarClass": "sidebar sidebar-custom-open",
         "sidebar": {
           "rect": [
@@ -2104,7 +2104,7 @@
         "innerWidth": 390
       },
       "mask_off": {
-        "version": "20261229-01",
+        "version": "20261229-02",
         "sidebarClass": "sidebar sidebar-custom-open",
         "sidebar": {
           "rect": [
@@ -2204,7 +2204,7 @@
         "innerWidth": 390
       },
       "outside_tap_closed": {
-        "version": "20261229-01",
+        "version": "20261229-02",
         "sidebarClass": "sidebar sidebar-suppressed",
         "sidebar": {
           "rect": [
@@ -2308,12 +2308,21 @@
   },
   "errors": [],
   "mobile_errors": [],
-  "failed_requests": [],
+  "failed_requests": [
+    [
+      "https://www.paomian233.com/electronic/war/lz-string.min.js",
+      "net::ERR_ABORTED"
+    ],
+    [
+      "https://www.paomian233.com/electronic/war/circuitjs1/circuitjs1.nocache.js",
+      "net::ERR_ABORTED"
+    ]
+  ],
   "responses": {
     "https://www.paomian233.com/index.html": 200,
-    "https://www.paomian233.com/0_zhuyeyangshi.css?v=20261229-01": 304,
-    "https://www.paomian233.com/modules.js?v=20261229-01": 304,
-    "https://www.paomian233.com/background/background-effects.js?v=20261229-01": 304,
-    "https://www.paomian233.com/0_sidebar_funtion.js?v=20261229-01": 304
+    "https://www.paomian233.com/0_zhuyeyangshi.css?v=20261229-02": 200,
+    "https://www.paomian233.com/modules.js?v=20261229-02": 304,
+    "https://www.paomian233.com/background/background-effects.js?v=20261229-02": 304,
+    "https://www.paomian233.com/0_sidebar_funtion.js?v=20261229-02": 304
   }
 }
