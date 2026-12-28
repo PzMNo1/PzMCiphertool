@@ -1,0 +1,85 @@
+{
+  "base": "https://www.paomian233.com/index.html",
+  "time": "2026-12-29 03:54:21 +0800",
+  "desktop": {
+    "version": "20261229-04",
+    "sidebarClass": "sidebar sidebar-custom-open",
+    "panel": {
+      "rect": [
+        232,
+        64,
+        280,
+        123
+      ],
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "pointerEvents": "auto",
+      "zIndex": "1003"
+    },
+    "panelOpen": true,
+    "closeBtnCount": 0,
+    "title": "自定义面板",
+    "desc": "通过遮罩层切换白天/夜间模式",
+    "optionTitle": "背景遮罩",
+    "extra": {
+      "rect": [
+        46,
+        8,
+        32,
+        32
+      ],
+      "display": "grid",
+      "visibility": "visible",
+      "opacity": "0.72",
+      "pointerEvents": "auto",
+      "zIndex": "1002"
+    },
+    "checkbox": true,
+    "maskDisplay": "block",
+    "scrollWidth": 1440,
+    "innerWidth": 1440,
+    "activeId": "sidebar-extra-btn"
+  },
+  "mobile": {
+    "version": "20261229-04",
+    "sidebarClass": "sidebar sidebar-custom-open",
+    "panel": {
+      "rect": [
+        12,
+        64,
+        300,
+        123
+      ],
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "pointerEvents": "auto",
+      "zIndex": "1003"
+    },
+    "panelOpen": true,
+    "closeBtnCount": 0,
+    "title": "自定义面板",
+    "desc": "通过遮罩层切换白天/夜间模式",
+    "optionTitle": "背景遮罩",
+    "extra": {
+      "rect": [
+        46,
+        8,
+        32,
+        32
+      ],
+      "display": "grid",
+      "visibility": "visible",
+      "opacity": "0.72",
+      "pointerEvents": "auto",
+      "zIndex": "1002"
+    },
+    "checkbox": true,
+    "maskDisplay": "block",
+    "scrollWidth": 390,
+    "innerWidth": 390,
+    "activeId": "sidebar-extra-btn"
+  },
+  "errors": []
+}

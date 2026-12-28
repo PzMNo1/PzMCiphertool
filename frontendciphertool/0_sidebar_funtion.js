@@ -97,7 +97,6 @@ if (sidebar) {
     const sidebarExtraBtn = document.getElementById('sidebar-extra-btn');
     const customPanel = document.getElementById('custom-panel');
     if (sidebarExtraBtn && customPanel) {
-        const customPanelCloseBtn = document.getElementById('custom-panel-close');
         const bgMaskToggle = document.getElementById('custom-bg-mask-toggle');
         const BG_MASK_STORAGE_KEY = 'CIPHERTOOL_BG_MASK_V2';
 
@@ -166,17 +165,7 @@ if (sidebar) {
             if (ignoreClick) return;
             const open = !customPanel.classList.contains('open');
             setCustomPanelOpen(open);
-            if (open && event.detail === 0 && customPanelCloseBtn) customPanelCloseBtn.focus();
         });
-
-        if (customPanelCloseBtn) {
-            customPanelCloseBtn.addEventListener('click', function (event) {
-                event.preventDefault();
-                event.stopPropagation();
-                setCustomPanelOpen(false);
-                sidebarExtraBtn.focus();
-            });
-        }
 
         if (bgMaskToggle) {
             bgMaskToggle.addEventListener('change', function () {
