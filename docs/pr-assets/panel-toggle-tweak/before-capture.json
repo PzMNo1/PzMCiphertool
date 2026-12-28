@@ -1,0 +1,85 @@
+{
+  "base": "https://www.paomian233.com/index.html",
+  "time": "2026-12-29 03:52:52 +0800",
+  "desktop": {
+    "version": "20261229-03",
+    "sidebarClass": "sidebar sidebar-custom-open",
+    "panel": {
+      "rect": [
+        232,
+        12,
+        280,
+        124
+      ],
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "pointerEvents": "auto",
+      "zIndex": "1003"
+    },
+    "panelOpen": true,
+    "closeBtnCount": 1,
+    "title": "自定义面板",
+    "desc": "控制页面背景上的暗色遮罩层",
+    "optionTitle": "背景遮罩",
+    "extra": {
+      "rect": [
+        46,
+        8,
+        32,
+        32
+      ],
+      "display": "grid",
+      "visibility": "visible",
+      "opacity": "0.72",
+      "pointerEvents": "auto",
+      "zIndex": "1002"
+    },
+    "checkbox": true,
+    "maskDisplay": "block",
+    "scrollWidth": 1440,
+    "innerWidth": 1440,
+    "activeId": "sidebar-extra-btn"
+  },
+  "mobile": {
+    "version": "20261229-03",
+    "sidebarClass": "sidebar sidebar-custom-open",
+    "panel": {
+      "rect": [
+        12,
+        12,
+        300,
+        124
+      ],
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "pointerEvents": "auto",
+      "zIndex": "1003"
+    },
+    "panelOpen": true,
+    "closeBtnCount": 1,
+    "title": "自定义面板",
+    "desc": "控制页面背景上的暗色遮罩层",
+    "optionTitle": "背景遮罩",
+    "extra": {
+      "rect": [
+        46,
+        8,
+        32,
+        32
+      ],
+      "display": "grid",
+      "visibility": "visible",
+      "opacity": "0.72",
+      "pointerEvents": "auto",
+      "zIndex": "1002"
+    },
+    "checkbox": true,
+    "maskDisplay": "block",
+    "scrollWidth": 390,
+    "innerWidth": 390,
+    "activeId": "sidebar-extra-btn"
+  },
+  "errors": []
+}

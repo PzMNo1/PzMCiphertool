@@ -2711,7 +2711,7 @@ body {
 /* ===== 自定义面板（沿用侧边栏的绿色发光 + 模糊遮罩样式） ===== */
 .custom-panel {
   position: fixed;
-  top: 12px;
+  top: 64px;
   left: 232px;
   width: min(280px, calc(100vw - 24px));
   z-index: 1003;
@@ -2741,8 +2741,6 @@ body {
 .custom-panel-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
   padding: 0 2px 10px;
   margin-bottom: 8px;
   border-bottom: 1px solid rgba(64, 224, 255, 0.16);
@@ -2754,28 +2752,6 @@ body {
   font-weight: 700;
   letter-spacing: 0.06em;
   text-shadow: 0 0 8px rgba(46, 204, 191, 0.65), 0 0 18px rgba(12, 153, 134, 0.45);
-}
-
-.custom-panel-close {
-  width: 24px;
-  height: 24px;
-  display: grid;
-  place-items: center;
-  border: 1px solid rgba(64, 224, 255, 0.18);
-  border-radius: 50%;
-  background: transparent;
-  color: rgba(226, 250, 255, 0.72);
-  cursor: pointer;
-  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
-}
-
-.custom-panel-close:hover,
-.custom-panel-close:focus-visible {
-  color: #ffffff;
-  border-color: rgba(46, 204, 113, 0.7);
-  background: rgba(46, 204, 113, 0.12);
-  box-shadow: 0 0 10px rgba(46, 204, 113, 0.45);
-  outline: none;
 }
 
 .custom-panel-option {
@@ -2866,7 +2842,7 @@ body {
 
 @media (max-width: 768px) {
   .custom-panel {
-    top: 12px;
+    top: 64px;
     left: 12px;
     width: min(300px, calc(100vw - 24px));
   }

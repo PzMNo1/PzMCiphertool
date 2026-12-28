@@ -1,0 +1,1009 @@
+{
+  "base": "https://www.paomian233.com/index.html",
+  "timestamp": "2026-12-29 03:54:21 +0800",
+  "checks": {
+    "initial": {
+      "version": "20261229-04",
+      "sidebarClass": "sidebar",
+      "panel": {
+        "rect": [
+          224,
+          64,
+          280,
+          123
+        ],
+        "display": "block",
+        "visibility": "hidden",
+        "opacity": "0",
+        "pointerEvents": "none",
+        "zIndex": "1003"
+      },
+      "panelOpen": false,
+      "panelAriaHidden": "true",
+      "closeBtnCount": 0,
+      "title": "自定义面板",
+      "desc": "通过遮罩层切换白天/夜间模式",
+      "optionTitle": "背景遮罩",
+      "extra": {
+        "rect": [
+          66,
+          20,
+          32,
+          32
+        ],
+        "display": "grid",
+        "visibility": "visible",
+        "opacity": "0",
+        "pointerEvents": "none",
+        "zIndex": "1002"
+      },
+      "extraAriaExpanded": "false",
+      "hitAtExtraCenter": "sidebar",
+      "checkbox": true,
+      "maskDisplay": "block",
+      "pref": true,
+      "stored": null,
+      "activeId": "user-input",
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "panel_open": {
+      "version": "20261229-04",
+      "sidebarClass": "sidebar sidebar-custom-open",
+      "panel": {
+        "rect": [
+          232,
+          64,
+          280,
+          123
+        ],
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "pointerEvents": "auto",
+        "zIndex": "1003"
+      },
+      "panelOpen": true,
+      "panelAriaHidden": "false",
+      "closeBtnCount": 0,
+      "title": "自定义面板",
+      "desc": "通过遮罩层切换白天/夜间模式",
+      "optionTitle": "背景遮罩",
+      "extra": {
+        "rect": [
+          46,
+          8,
+          32,
+          32
+        ],
+        "display": "grid",
+        "visibility": "visible",
+        "opacity": "0.72",
+        "pointerEvents": "auto",
+        "zIndex": "1002"
+      },
+      "extraAriaExpanded": "true",
+      "hitAtExtraCenter": "path.[object SVGAnimatedString]",
+      "checkbox": true,
+      "maskDisplay": "block",
+      "pref": true,
+      "stored": null,
+      "activeId": "sidebar-extra-btn",
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "toggle_close_by_button": {
+      "version": "20261229-04",
+      "sidebarClass": "sidebar",
+      "panel": {
+        "rect": [
+          224,
+          64,
+          280,
+          123
+        ],
+        "display": "block",
+        "visibility": "hidden",
+        "opacity": "0",
+        "pointerEvents": "none",
+        "zIndex": "1003"
+      },
+      "panelOpen": false,
+      "panelAriaHidden": "true",
+      "closeBtnCount": 0,
+      "title": "自定义面板",
+      "desc": "通过遮罩层切换白天/夜间模式",
+      "optionTitle": "背景遮罩",
+      "extra": {
+        "rect": [
+          46,
+          8,
+          32,
+          32
+        ],
+        "display": "grid",
+        "visibility": "visible",
+        "opacity": "0.72",
+        "pointerEvents": "auto",
+        "zIndex": "1002"
+      },
+      "extraAriaExpanded": "false",
+      "hitAtExtraCenter": "path.[object SVGAnimatedString]",
+      "checkbox": true,
+      "maskDisplay": "block",
+      "pref": true,
+      "stored": null,
+      "activeId": "sidebar-extra-btn",
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "toggle_reopen_by_button": {
+      "version": "20261229-04",
+      "sidebarClass": "sidebar sidebar-custom-open",
+      "panel": {
+        "rect": [
+          232,
+          64,
+          280,
+          123
+        ],
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "pointerEvents": "auto",
+        "zIndex": "1003"
+      },
+      "panelOpen": true,
+      "panelAriaHidden": "false",
+      "closeBtnCount": 0,
+      "title": "自定义面板",
+      "desc": "通过遮罩层切换白天/夜间模式",
+      "optionTitle": "背景遮罩",
+      "extra": {
+        "rect": [
+          46,
+          8,
+          32,
+          32
+        ],
+        "display": "grid",
+        "visibility": "visible",
+        "opacity": "0.72",
+        "pointerEvents": "auto",
+        "zIndex": "1002"
+      },
+      "extraAriaExpanded": "true",
+      "hitAtExtraCenter": "path.[object SVGAnimatedString]",
+      "checkbox": true,
+      "maskDisplay": "block",
+      "pref": true,
+      "stored": null,
+      "activeId": "sidebar-extra-btn",
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "mask_off": {
+      "version": "20261229-04",
+      "sidebarClass": "sidebar sidebar-custom-open",
+      "panel": {
+        "rect": [
+          232,
+          64,
+          280,
+          123
+        ],
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "pointerEvents": "auto",
+        "zIndex": "1003"
+      },
+      "panelOpen": true,
+      "panelAriaHidden": "false",
+      "closeBtnCount": 0,
+      "title": "自定义面板",
+      "desc": "通过遮罩层切换白天/夜间模式",
+      "optionTitle": "背景遮罩",
+      "extra": {
+        "rect": [
+          46,
+          8,
+          32,
+          32
+        ],
+        "display": "grid",
+        "visibility": "visible",
+        "opacity": "0.72",
+        "pointerEvents": "auto",
+        "zIndex": "1002"
+      },
+      "extraAriaExpanded": "true",
+      "hitAtExtraCenter": "path.[object SVGAnimatedString]",
+      "checkbox": false,
+      "maskDisplay": "none",
+      "pref": false,
+      "stored": "off",
+      "activeId": "custom-bg-mask-toggle",
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "mask_on_again": {
+      "version": "20261229-04",
+      "sidebarClass": "sidebar sidebar-custom-open",
+      "panel": {
+        "rect": [
+          232,
+          64,
+          280,
+          123
+        ],
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "pointerEvents": "auto",
+        "zIndex": "1003"
+      },
+      "panelOpen": true,
+      "panelAriaHidden": "false",
+      "closeBtnCount": 0,
+      "title": "自定义面板",
+      "desc": "通过遮罩层切换白天/夜间模式",
+      "optionTitle": "背景遮罩",
+      "extra": {
+        "rect": [
+          46,
+          8,
+          32,
+          32
+        ],
+        "display": "grid",
+        "visibility": "visible",
+        "opacity": "0.72",
+        "pointerEvents": "auto",
+        "zIndex": "1002"
+      },
+      "extraAriaExpanded": "true",
+      "hitAtExtraCenter": "path.[object SVGAnimatedString]",
+      "checkbox": true,
+      "maskDisplay": "block",
+      "pref": true,
+      "stored": "on",
+      "activeId": "custom-bg-mask-toggle",
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "escape_closed": {
+      "version": "20261229-04",
+      "sidebarClass": "sidebar",
+      "panel": {
+        "rect": [
+          224,
+          64,
+          280,
+          123
+        ],
+        "display": "block",
+        "visibility": "hidden",
+        "opacity": "0",
+        "pointerEvents": "none",
+        "zIndex": "1003"
+      },
+      "panelOpen": false,
+      "panelAriaHidden": "true",
+      "closeBtnCount": 0,
+      "title": "自定义面板",
+      "desc": "通过遮罩层切换白天/夜间模式",
+      "optionTitle": "背景遮罩",
+      "extra": {
+        "rect": [
+          66,
+          20,
+          32,
+          32
+        ],
+        "display": "grid",
+        "visibility": "visible",
+        "opacity": "1",
+        "pointerEvents": "none",
+        "zIndex": "1002"
+      },
+      "extraAriaExpanded": "false",
+      "hitAtExtraCenter": "sidebar",
+      "checkbox": true,
+      "maskDisplay": "block",
+      "pref": true,
+      "stored": "on",
+      "activeId": "sidebar-extra-btn",
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "keyboard_open": {
+      "version": "20261229-04",
+      "sidebarClass": "sidebar sidebar-custom-open",
+      "panel": {
+        "rect": [
+          232,
+          64,
+          280,
+          123
+        ],
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "pointerEvents": "auto",
+        "zIndex": "1003"
+      },
+      "panelOpen": true,
+      "panelAriaHidden": "false",
+      "closeBtnCount": 0,
+      "title": "自定义面板",
+      "desc": "通过遮罩层切换白天/夜间模式",
+      "optionTitle": "背景遮罩",
+      "extra": {
+        "rect": [
+          46,
+          8,
+          32,
+          32
+        ],
+        "display": "grid",
+        "visibility": "visible",
+        "opacity": "0.72",
+        "pointerEvents": "auto",
+        "zIndex": "1002"
+      },
+      "extraAriaExpanded": "true",
+      "hitAtExtraCenter": "path.[object SVGAnimatedString]",
+      "checkbox": true,
+      "maskDisplay": "block",
+      "pref": true,
+      "stored": "on",
+      "activeId": "sidebar-extra-btn",
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "keyboard_toggle_close": {
+      "version": "20261229-04",
+      "sidebarClass": "sidebar",
+      "panel": {
+        "rect": [
+          224,
+          64,
+          280,
+          123
+        ],
+        "display": "block",
+        "visibility": "hidden",
+        "opacity": "0",
+        "pointerEvents": "none",
+        "zIndex": "1003"
+      },
+      "panelOpen": false,
+      "panelAriaHidden": "true",
+      "closeBtnCount": 0,
+      "title": "自定义面板",
+      "desc": "通过遮罩层切换白天/夜间模式",
+      "optionTitle": "背景遮罩",
+      "extra": {
+        "rect": [
+          46,
+          8,
+          32,
+          32
+        ],
+        "display": "grid",
+        "visibility": "visible",
+        "opacity": "0.72",
+        "pointerEvents": "auto",
+        "zIndex": "1002"
+      },
+      "extraAriaExpanded": "false",
+      "hitAtExtraCenter": "path.[object SVGAnimatedString]",
+      "checkbox": true,
+      "maskDisplay": "block",
+      "pref": true,
+      "stored": "on",
+      "activeId": "sidebar-extra-btn",
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "outside_click_closed": {
+      "version": "20261229-04",
+      "sidebarClass": "sidebar",
+      "panel": {
+        "rect": [
+          224,
+          64,
+          280,
+          123
+        ],
+        "display": "block",
+        "visibility": "hidden",
+        "opacity": "0",
+        "pointerEvents": "none",
+        "zIndex": "1003"
+      },
+      "panelOpen": false,
+      "panelAriaHidden": "true",
+      "closeBtnCount": 0,
+      "title": "自定义面板",
+      "desc": "通过遮罩层切换白天/夜间模式",
+      "optionTitle": "背景遮罩",
+      "extra": {
+        "rect": [
+          66,
+          20,
+          32,
+          32
+        ],
+        "display": "grid",
+        "visibility": "visible",
+        "opacity": "0",
+        "pointerEvents": "none",
+        "zIndex": "1002"
+      },
+      "extraAriaExpanded": "false",
+      "hitAtExtraCenter": "sidebar",
+      "checkbox": true,
+      "maskDisplay": "block",
+      "pref": true,
+      "stored": "on",
+      "activeId": "",
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "pinned_panel_open": {
+      "version": "20261229-04",
+      "sidebarClass": "sidebar sidebar-pinned sidebar-custom-open",
+      "panel": {
+        "rect": [
+          232,
+          64,
+          280,
+          123
+        ],
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1",
+        "pointerEvents": "auto",
+        "zIndex": "1003"
+      },
+      "panelOpen": true,
+      "panelAriaHidden": "false",
+      "closeBtnCount": 0,
+      "title": "自定义面板",
+      "desc": "通过遮罩层切换白天/夜间模式",
+      "optionTitle": "背景遮罩",
+      "extra": {
+        "rect": [
+          46,
+          8,
+          32,
+          32
+        ],
+        "display": "grid",
+        "visibility": "visible",
+        "opacity": "1",
+        "pointerEvents": "auto",
+        "zIndex": "1002"
+      },
+      "extraAriaExpanded": "true",
+      "hitAtExtraCenter": "path.[object SVGAnimatedString]",
+      "checkbox": true,
+      "maskDisplay": "block",
+      "pref": true,
+      "stored": "on",
+      "activeId": "sidebar-extra-btn",
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "pinned_button_closed": {
+      "version": "20261229-04",
+      "sidebarClass": "sidebar sidebar-pinned",
+      "panel": {
+        "rect": [
+          224,
+          64,
+          280,
+          123
+        ],
+        "display": "block",
+        "visibility": "hidden",
+        "opacity": "0",
+        "pointerEvents": "none",
+        "zIndex": "1003"
+      },
+      "panelOpen": false,
+      "panelAriaHidden": "true",
+      "closeBtnCount": 0,
+      "title": "自定义面板",
+      "desc": "通过遮罩层切换白天/夜间模式",
+      "optionTitle": "背景遮罩",
+      "extra": {
+        "rect": [
+          46,
+          8,
+          32,
+          32
+        ],
+        "display": "grid",
+        "visibility": "visible",
+        "opacity": "1",
+        "pointerEvents": "auto",
+        "zIndex": "1002"
+      },
+      "extraAriaExpanded": "false",
+      "hitAtExtraCenter": "path.[object SVGAnimatedString]",
+      "checkbox": true,
+      "maskDisplay": "block",
+      "pref": true,
+      "stored": "on",
+      "activeId": "sidebar-extra-btn",
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "module_switch_closes_panel": {
+      "version": "20261229-04",
+      "sidebarClass": "sidebar",
+      "panel": {
+        "rect": [
+          224,
+          64,
+          280,
+          123
+        ],
+        "display": "block",
+        "visibility": "hidden",
+        "opacity": "0",
+        "pointerEvents": "none",
+        "zIndex": "1003"
+      },
+      "panelOpen": false,
+      "panelAriaHidden": "true",
+      "closeBtnCount": 0,
+      "title": "自定义面板",
+      "desc": "通过遮罩层切换白天/夜间模式",
+      "optionTitle": "背景遮罩",
+      "extra": {
+        "rect": [
+          46,
+          8,
+          32,
+          32
+        ],
+        "display": "grid",
+        "visibility": "visible",
+        "opacity": "0.72",
+        "pointerEvents": "auto",
+        "zIndex": "1002"
+      },
+      "extraAriaExpanded": "false",
+      "hitAtExtraCenter": "path.[object SVGAnimatedString]",
+      "checkbox": true,
+      "maskDisplay": "block",
+      "pref": true,
+      "stored": "on",
+      "activeId": "",
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "mobile": {
+      "collapsed": {
+        "version": "20261229-04",
+        "sidebarClass": "sidebar",
+        "panel": {
+          "rect": [
+            4,
+            64,
+            300,
+            123
+          ],
+          "display": "block",
+          "visibility": "hidden",
+          "opacity": "0",
+          "pointerEvents": "none",
+          "zIndex": "1003"
+        },
+        "panelOpen": false,
+        "panelAriaHidden": "true",
+        "closeBtnCount": 0,
+        "title": "自定义面板",
+        "desc": "通过遮罩层切换白天/夜间模式",
+        "optionTitle": "背景遮罩",
+        "extra": {
+          "rect": [
+            66,
+            20,
+            32,
+            32
+          ],
+          "display": "grid",
+          "visibility": "visible",
+          "opacity": "0",
+          "pointerEvents": "none",
+          "zIndex": "1002"
+        },
+        "extraAriaExpanded": "false",
+        "hitAtExtraCenter": "sidebar",
+        "checkbox": true,
+        "maskDisplay": "block",
+        "pref": true,
+        "stored": null,
+        "activeId": "user-input",
+        "scrollWidth": 390,
+        "innerWidth": 390
+      },
+      "expanded": {
+        "version": "20261229-04",
+        "sidebarClass": "sidebar",
+        "panel": {
+          "rect": [
+            4,
+            64,
+            300,
+            123
+          ],
+          "display": "block",
+          "visibility": "hidden",
+          "opacity": "0",
+          "pointerEvents": "none",
+          "zIndex": "1003"
+        },
+        "panelOpen": false,
+        "panelAriaHidden": "true",
+        "closeBtnCount": 0,
+        "title": "自定义面板",
+        "desc": "通过遮罩层切换白天/夜间模式",
+        "optionTitle": "背景遮罩",
+        "extra": {
+          "rect": [
+            46,
+            8,
+            32,
+            32
+          ],
+          "display": "grid",
+          "visibility": "visible",
+          "opacity": "0.72",
+          "pointerEvents": "auto",
+          "zIndex": "1002"
+        },
+        "extraAriaExpanded": "false",
+        "hitAtExtraCenter": "path.[object SVGAnimatedString]",
+        "checkbox": true,
+        "maskDisplay": "block",
+        "pref": true,
+        "stored": null,
+        "activeId": "user-input",
+        "scrollWidth": 390,
+        "innerWidth": 390
+      },
+      "panel_open": {
+        "version": "20261229-04",
+        "sidebarClass": "sidebar sidebar-custom-open",
+        "panel": {
+          "rect": [
+            12,
+            64,
+            300,
+            123
+          ],
+          "display": "block",
+          "visibility": "visible",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "zIndex": "1003"
+        },
+        "panelOpen": true,
+        "panelAriaHidden": "false",
+        "closeBtnCount": 0,
+        "title": "自定义面板",
+        "desc": "通过遮罩层切换白天/夜间模式",
+        "optionTitle": "背景遮罩",
+        "extra": {
+          "rect": [
+            46,
+            8,
+            32,
+            32
+          ],
+          "display": "grid",
+          "visibility": "visible",
+          "opacity": "0.72",
+          "pointerEvents": "auto",
+          "zIndex": "1002"
+        },
+        "extraAriaExpanded": "true",
+        "hitAtExtraCenter": "path.[object SVGAnimatedString]",
+        "checkbox": true,
+        "maskDisplay": "block",
+        "pref": true,
+        "stored": null,
+        "activeId": "sidebar-extra-btn",
+        "scrollWidth": 390,
+        "innerWidth": 390
+      },
+      "panel_open_pointer_away": {
+        "version": "20261229-04",
+        "sidebarClass": "sidebar sidebar-custom-open",
+        "panel": {
+          "rect": [
+            12,
+            64,
+            300,
+            123
+          ],
+          "display": "block",
+          "visibility": "visible",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "zIndex": "1003"
+        },
+        "panelOpen": true,
+        "panelAriaHidden": "false",
+        "closeBtnCount": 0,
+        "title": "自定义面板",
+        "desc": "通过遮罩层切换白天/夜间模式",
+        "optionTitle": "背景遮罩",
+        "extra": {
+          "rect": [
+            46,
+            8,
+            32,
+            32
+          ],
+          "display": "grid",
+          "visibility": "visible",
+          "opacity": "0.72",
+          "pointerEvents": "auto",
+          "zIndex": "1002"
+        },
+        "extraAriaExpanded": "true",
+        "hitAtExtraCenter": "path.[object SVGAnimatedString]",
+        "checkbox": true,
+        "maskDisplay": "block",
+        "pref": true,
+        "stored": null,
+        "activeId": "sidebar-extra-btn",
+        "scrollWidth": 390,
+        "innerWidth": 390
+      },
+      "closed_by_button": {
+        "version": "20261229-04",
+        "sidebarClass": "sidebar",
+        "panel": {
+          "rect": [
+            4,
+            64,
+            300,
+            123
+          ],
+          "display": "block",
+          "visibility": "hidden",
+          "opacity": "0",
+          "pointerEvents": "none",
+          "zIndex": "1003"
+        },
+        "panelOpen": false,
+        "panelAriaHidden": "true",
+        "closeBtnCount": 0,
+        "title": "自定义面板",
+        "desc": "通过遮罩层切换白天/夜间模式",
+        "optionTitle": "背景遮罩",
+        "extra": {
+          "rect": [
+            66,
+            20,
+            32,
+            32
+          ],
+          "display": "grid",
+          "visibility": "visible",
+          "opacity": "0",
+          "pointerEvents": "none",
+          "zIndex": "1002"
+        },
+        "extraAriaExpanded": "false",
+        "hitAtExtraCenter": "sidebar",
+        "checkbox": true,
+        "maskDisplay": "block",
+        "pref": true,
+        "stored": null,
+        "activeId": "sidebar-extra-btn",
+        "scrollWidth": 390,
+        "innerWidth": 390
+      },
+      "reopened_panel": {
+        "version": "20261229-04",
+        "sidebarClass": "sidebar sidebar-custom-open",
+        "panel": {
+          "rect": [
+            12,
+            64,
+            300,
+            123
+          ],
+          "display": "block",
+          "visibility": "visible",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "zIndex": "1003"
+        },
+        "panelOpen": true,
+        "panelAriaHidden": "false",
+        "closeBtnCount": 0,
+        "title": "自定义面板",
+        "desc": "通过遮罩层切换白天/夜间模式",
+        "optionTitle": "背景遮罩",
+        "extra": {
+          "rect": [
+            46,
+            8,
+            32,
+            32
+          ],
+          "display": "grid",
+          "visibility": "visible",
+          "opacity": "0.72",
+          "pointerEvents": "auto",
+          "zIndex": "1002"
+        },
+        "extraAriaExpanded": "true",
+        "hitAtExtraCenter": "path.[object SVGAnimatedString]",
+        "checkbox": true,
+        "maskDisplay": "block",
+        "pref": true,
+        "stored": null,
+        "activeId": "sidebar-extra-btn",
+        "scrollWidth": 390,
+        "innerWidth": 390
+      },
+      "mask_off": {
+        "version": "20261229-04",
+        "sidebarClass": "sidebar sidebar-custom-open",
+        "panel": {
+          "rect": [
+            12,
+            64,
+            300,
+            123
+          ],
+          "display": "block",
+          "visibility": "visible",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "zIndex": "1003"
+        },
+        "panelOpen": true,
+        "panelAriaHidden": "false",
+        "closeBtnCount": 0,
+        "title": "自定义面板",
+        "desc": "通过遮罩层切换白天/夜间模式",
+        "optionTitle": "背景遮罩",
+        "extra": {
+          "rect": [
+            46,
+            8,
+            32,
+            32
+          ],
+          "display": "grid",
+          "visibility": "visible",
+          "opacity": "0.72",
+          "pointerEvents": "auto",
+          "zIndex": "1002"
+        },
+        "extraAriaExpanded": "true",
+        "hitAtExtraCenter": "path.[object SVGAnimatedString]",
+        "checkbox": false,
+        "maskDisplay": "none",
+        "pref": false,
+        "stored": "off",
+        "activeId": "custom-bg-mask-toggle",
+        "scrollWidth": 390,
+        "innerWidth": 390
+      },
+      "mask_on_again": {
+        "version": "20261229-04",
+        "sidebarClass": "sidebar sidebar-custom-open",
+        "panel": {
+          "rect": [
+            12,
+            64,
+            300,
+            123
+          ],
+          "display": "block",
+          "visibility": "visible",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "zIndex": "1003"
+        },
+        "panelOpen": true,
+        "panelAriaHidden": "false",
+        "closeBtnCount": 0,
+        "title": "自定义面板",
+        "desc": "通过遮罩层切换白天/夜间模式",
+        "optionTitle": "背景遮罩",
+        "extra": {
+          "rect": [
+            46,
+            8,
+            32,
+            32
+          ],
+          "display": "grid",
+          "visibility": "visible",
+          "opacity": "0.72",
+          "pointerEvents": "auto",
+          "zIndex": "1002"
+        },
+        "extraAriaExpanded": "true",
+        "hitAtExtraCenter": "path.[object SVGAnimatedString]",
+        "checkbox": true,
+        "maskDisplay": "block",
+        "pref": true,
+        "stored": "on",
+        "activeId": "custom-bg-mask-toggle",
+        "scrollWidth": 390,
+        "innerWidth": 390
+      },
+      "outside_tap_closed": {
+        "version": "20261229-04",
+        "sidebarClass": "sidebar sidebar-suppressed",
+        "panel": {
+          "rect": [
+            4,
+            64,
+            300,
+            123
+          ],
+          "display": "block",
+          "visibility": "hidden",
+          "opacity": "0",
+          "pointerEvents": "none",
+          "zIndex": "1003"
+        },
+        "panelOpen": false,
+        "panelAriaHidden": "true",
+        "closeBtnCount": 0,
+        "title": "自定义面板",
+        "desc": "通过遮罩层切换白天/夜间模式",
+        "optionTitle": "背景遮罩",
+        "extra": {
+          "rect": [
+            66,
+            20,
+            32,
+            32
+          ],
+          "display": "grid",
+          "visibility": "visible",
+          "opacity": "0",
+          "pointerEvents": "none",
+          "zIndex": "1002"
+        },
+        "extraAriaExpanded": "false",
+        "hitAtExtraCenter": "SPAN.menu-text",
+        "checkbox": true,
+        "maskDisplay": "block",
+        "pref": true,
+        "stored": "on",
+        "activeId": "image-mode-toggle",
+        "scrollWidth": 390,
+        "innerWidth": 390
+      },
+      "page_height_ok": true
+    }
+  },
+  "errors": [],
+  "mobile_errors": [],
+  "failed_requests": [],
+  "responses": {
+    "https://www.paomian233.com/index.html": 200,
+    "https://www.paomian233.com/0_zhuyeyangshi.css?v=20261229-04": 200,
+    "https://www.paomian233.com/modules.js?v=20261229-04": 200,
+    "https://www.paomian233.com/background/background-effects.js?v=20261229-04": 200,
+    "https://www.paomian233.com/0_sidebar_funtion.js?v=20261229-04": 200
+  }
+}
