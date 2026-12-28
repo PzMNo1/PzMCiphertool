@@ -1,0 +1,2319 @@
+{
+  "base": "https://www.paomian233.com/index.html",
+  "timestamp": "2026-12-29 00:06:51 +0800",
+  "checks": {
+    "collapsed": {
+      "version": "20261229-01",
+      "sidebarClass": "sidebar",
+      "sidebar": {
+        "rect": [
+          20,
+          12,
+          64,
+          48
+        ],
+        "opacity": "1",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bgImage": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "blur(4px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px",
+        "borderRadius": "24px",
+        "borderColor": "rgb(236, 240, 241)",
+        "color": "rgb(236, 240, 241)",
+        "transform": "none",
+        "display": "flex"
+      },
+      "panel": {
+        "rect": [
+          224,
+          12,
+          280,
+          124
+        ],
+        "opacity": "0",
+        "visibility": "hidden",
+        "pointerEvents": "none",
+        "bgImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "blur(6px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+        "borderRadius": "18px",
+        "borderColor": "rgba(64, 224, 255, 0.16)",
+        "color": "rgb(236, 240, 241)",
+        "transform": "matrix(1, 0, 0, 1, -8, 0)",
+        "display": "block"
+      },
+      "panelOpen": false,
+      "panelAriaHidden": "true",
+      "extra": {
+        "rect": [
+          66,
+          20,
+          32,
+          32
+        ],
+        "opacity": "0",
+        "visibility": "visible",
+        "pointerEvents": "none",
+        "bgImage": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "none",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "borderRadius": "50%",
+        "borderColor": "rgba(64, 224, 255, 0.15)",
+        "color": "rgba(255, 255, 255, 0.72)",
+        "transform": "none",
+        "display": "grid"
+      },
+      "extraAria": {
+        "label": "自定义面板",
+        "expanded": "false",
+        "haspopup": "dialog",
+        "controls": "custom-panel",
+        "iconVisible": true
+      },
+      "checkbox": {
+        "tag": "INPUT",
+        "type": "checkbox",
+        "checked": true,
+        "rect": [
+          248,
+          78,
+          20,
+          20
+        ],
+        "label": ""
+      },
+      "mask": {
+        "display": "block",
+        "zIndex": "-1",
+        "rect": [
+          0,
+          0,
+          1440,
+          900
+        ]
+      },
+      "pref": true,
+      "stored": null,
+      "activeId": "user-input",
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "hover": {
+      "version": "20261229-01",
+      "sidebarClass": "sidebar",
+      "sidebar": {
+        "rect": [
+          0,
+          0,
+          220,
+          900
+        ],
+        "opacity": "1",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bgImage": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "blur(6px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px",
+        "borderRadius": "0px 30px 30px 0px",
+        "borderColor": "rgb(236, 240, 241)",
+        "color": "rgb(236, 240, 241)",
+        "transform": "none",
+        "display": "flex"
+      },
+      "panel": {
+        "rect": [
+          224,
+          12,
+          280,
+          124
+        ],
+        "opacity": "0",
+        "visibility": "hidden",
+        "pointerEvents": "none",
+        "bgImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "blur(6px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+        "borderRadius": "18px",
+        "borderColor": "rgba(64, 224, 255, 0.16)",
+        "color": "rgb(236, 240, 241)",
+        "transform": "matrix(1, 0, 0, 1, -8, 0)",
+        "display": "block"
+      },
+      "panelOpen": false,
+      "panelAriaHidden": "true",
+      "extra": {
+        "rect": [
+          46,
+          8,
+          32,
+          32
+        ],
+        "opacity": "0.72",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bgImage": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "none",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "borderRadius": "50%",
+        "borderColor": "rgba(64, 224, 255, 0.15)",
+        "color": "rgba(255, 255, 255, 0.72)",
+        "transform": "none",
+        "display": "grid"
+      },
+      "extraAria": {
+        "label": "自定义面板",
+        "expanded": "false",
+        "haspopup": "dialog",
+        "controls": "custom-panel",
+        "iconVisible": true
+      },
+      "checkbox": {
+        "tag": "INPUT",
+        "type": "checkbox",
+        "checked": true,
+        "rect": [
+          248,
+          78,
+          20,
+          20
+        ],
+        "label": ""
+      },
+      "mask": {
+        "display": "block",
+        "zIndex": "-1",
+        "rect": [
+          0,
+          0,
+          1440,
+          900
+        ]
+      },
+      "pref": true,
+      "stored": null,
+      "activeId": "user-input",
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "panel_open": {
+      "version": "20261229-01",
+      "sidebarClass": "sidebar sidebar-custom-open",
+      "sidebar": {
+        "rect": [
+          0,
+          0,
+          220,
+          900
+        ],
+        "opacity": "1",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bgImage": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "blur(6px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px",
+        "borderRadius": "0px 30px 30px 0px",
+        "borderColor": "rgb(236, 240, 241)",
+        "color": "rgb(236, 240, 241)",
+        "transform": "none",
+        "display": "flex"
+      },
+      "panel": {
+        "rect": [
+          232,
+          12,
+          280,
+          124
+        ],
+        "opacity": "1",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bgImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "blur(6px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+        "borderRadius": "18px",
+        "borderColor": "rgba(64, 224, 255, 0.16)",
+        "color": "rgb(236, 240, 241)",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)",
+        "display": "block"
+      },
+      "panelOpen": true,
+      "panelAriaHidden": "false",
+      "extra": {
+        "rect": [
+          46,
+          8,
+          32,
+          32
+        ],
+        "opacity": "0.72",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bgImage": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "none",
+        "boxShadow": "rgba(46, 204, 113, 0.6) 0px 0px 18px 0px, rgba(12, 153, 134, 0.42) 0px 0px 32px 0px",
+        "borderRadius": "50%",
+        "borderColor": "rgba(46, 204, 113, 0.5)",
+        "color": "rgba(255, 255, 255, 0.9)",
+        "transform": "none",
+        "display": "grid"
+      },
+      "extraAria": {
+        "label": "自定义面板",
+        "expanded": "true",
+        "haspopup": "dialog",
+        "controls": "custom-panel",
+        "iconVisible": true
+      },
+      "checkbox": {
+        "tag": "INPUT",
+        "type": "checkbox",
+        "checked": true,
+        "rect": [
+          256,
+          78,
+          20,
+          20
+        ],
+        "label": "背景遮罩 控制页面背景上的暗色遮罩层"
+      },
+      "mask": {
+        "display": "block",
+        "zIndex": "-1",
+        "rect": [
+          0,
+          0,
+          1440,
+          900
+        ]
+      },
+      "pref": true,
+      "stored": null,
+      "activeId": "sidebar-extra-btn",
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "panel_open_mouse_away": {
+      "version": "20261229-01",
+      "sidebarClass": "sidebar sidebar-custom-open",
+      "sidebar": {
+        "rect": [
+          0,
+          0,
+          220,
+          900
+        ],
+        "opacity": "1",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bgImage": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "blur(6px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px",
+        "borderRadius": "0px 30px 30px 0px",
+        "borderColor": "rgb(236, 240, 241)",
+        "color": "rgb(236, 240, 241)",
+        "transform": "none",
+        "display": "flex"
+      },
+      "panel": {
+        "rect": [
+          232,
+          12,
+          280,
+          124
+        ],
+        "opacity": "1",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bgImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "blur(6px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+        "borderRadius": "18px",
+        "borderColor": "rgba(64, 224, 255, 0.16)",
+        "color": "rgb(236, 240, 241)",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)",
+        "display": "block"
+      },
+      "panelOpen": true,
+      "panelAriaHidden": "false",
+      "extra": {
+        "rect": [
+          46,
+          8,
+          32,
+          32
+        ],
+        "opacity": "0.72",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bgImage": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "none",
+        "boxShadow": "rgba(46, 204, 113, 0.6) 0px 0px 18px 0px, rgba(12, 153, 134, 0.42) 0px 0px 32px 0px",
+        "borderRadius": "50%",
+        "borderColor": "rgba(46, 204, 113, 0.5)",
+        "color": "rgba(255, 255, 255, 0.9)",
+        "transform": "none",
+        "display": "grid"
+      },
+      "extraAria": {
+        "label": "自定义面板",
+        "expanded": "true",
+        "haspopup": "dialog",
+        "controls": "custom-panel",
+        "iconVisible": true
+      },
+      "checkbox": {
+        "tag": "INPUT",
+        "type": "checkbox",
+        "checked": true,
+        "rect": [
+          256,
+          78,
+          20,
+          20
+        ],
+        "label": "背景遮罩 控制页面背景上的暗色遮罩层"
+      },
+      "mask": {
+        "display": "block",
+        "zIndex": "-1",
+        "rect": [
+          0,
+          0,
+          1440,
+          900
+        ]
+      },
+      "pref": true,
+      "stored": null,
+      "activeId": "sidebar-extra-btn",
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "mask_off": {
+      "version": "20261229-01",
+      "sidebarClass": "sidebar sidebar-custom-open",
+      "sidebar": {
+        "rect": [
+          0,
+          0,
+          220,
+          900
+        ],
+        "opacity": "1",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bgImage": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "blur(6px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px",
+        "borderRadius": "0px 30px 30px 0px",
+        "borderColor": "rgb(236, 240, 241)",
+        "color": "rgb(236, 240, 241)",
+        "transform": "none",
+        "display": "flex"
+      },
+      "panel": {
+        "rect": [
+          232,
+          12,
+          280,
+          124
+        ],
+        "opacity": "1",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bgImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "blur(6px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+        "borderRadius": "18px",
+        "borderColor": "rgba(64, 224, 255, 0.16)",
+        "color": "rgb(236, 240, 241)",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)",
+        "display": "block"
+      },
+      "panelOpen": true,
+      "panelAriaHidden": "false",
+      "extra": {
+        "rect": [
+          46,
+          8,
+          32,
+          32
+        ],
+        "opacity": "0.72",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bgImage": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "none",
+        "boxShadow": "rgba(46, 204, 113, 0.6) 0px 0px 18px 0px, rgba(12, 153, 134, 0.42) 0px 0px 32px 0px",
+        "borderRadius": "50%",
+        "borderColor": "rgba(46, 204, 113, 0.5)",
+        "color": "rgba(255, 255, 255, 0.9)",
+        "transform": "none",
+        "display": "grid"
+      },
+      "extraAria": {
+        "label": "自定义面板",
+        "expanded": "true",
+        "haspopup": "dialog",
+        "controls": "custom-panel",
+        "iconVisible": true
+      },
+      "checkbox": {
+        "tag": "INPUT",
+        "type": "checkbox",
+        "checked": false,
+        "rect": [
+          256,
+          78,
+          20,
+          20
+        ],
+        "label": "背景遮罩 控制页面背景上的暗色遮罩层"
+      },
+      "mask": {
+        "display": "none",
+        "zIndex": "-1",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "pref": false,
+      "stored": "off",
+      "activeId": "custom-bg-mask-toggle",
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "reload_mask_off": {
+      "version": "20261229-01",
+      "sidebarClass": "sidebar",
+      "sidebar": {
+        "rect": [
+          20,
+          12,
+          64,
+          48
+        ],
+        "opacity": "1",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bgImage": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "blur(4px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px",
+        "borderRadius": "24px",
+        "borderColor": "rgb(236, 240, 241)",
+        "color": "rgb(236, 240, 241)",
+        "transform": "none",
+        "display": "flex"
+      },
+      "panel": {
+        "rect": [
+          224,
+          12,
+          280,
+          124
+        ],
+        "opacity": "0",
+        "visibility": "hidden",
+        "pointerEvents": "none",
+        "bgImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "blur(6px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+        "borderRadius": "18px",
+        "borderColor": "rgba(64, 224, 255, 0.16)",
+        "color": "rgb(236, 240, 241)",
+        "transform": "matrix(1, 0, 0, 1, -8, 0)",
+        "display": "block"
+      },
+      "panelOpen": false,
+      "panelAriaHidden": "true",
+      "extra": {
+        "rect": [
+          66,
+          20,
+          32,
+          32
+        ],
+        "opacity": "0",
+        "visibility": "visible",
+        "pointerEvents": "none",
+        "bgImage": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "none",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "borderRadius": "50%",
+        "borderColor": "rgba(64, 224, 255, 0.15)",
+        "color": "rgba(255, 255, 255, 0.72)",
+        "transform": "none",
+        "display": "grid"
+      },
+      "extraAria": {
+        "label": "自定义面板",
+        "expanded": "false",
+        "haspopup": "dialog",
+        "controls": "custom-panel",
+        "iconVisible": true
+      },
+      "checkbox": {
+        "tag": "INPUT",
+        "type": "checkbox",
+        "checked": false,
+        "rect": [
+          248,
+          78,
+          20,
+          20
+        ],
+        "label": ""
+      },
+      "mask": {
+        "display": "none",
+        "zIndex": "-1",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "pref": false,
+      "stored": "off",
+      "activeId": "user-input",
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "reopen_after_reload": {
+      "version": "20261229-01",
+      "sidebarClass": "sidebar sidebar-custom-open",
+      "sidebar": {
+        "rect": [
+          0,
+          0,
+          220,
+          900
+        ],
+        "opacity": "1",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bgImage": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "blur(6px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px",
+        "borderRadius": "0px 30px 30px 0px",
+        "borderColor": "rgb(236, 240, 241)",
+        "color": "rgb(236, 240, 241)",
+        "transform": "none",
+        "display": "flex"
+      },
+      "panel": {
+        "rect": [
+          232,
+          12,
+          280,
+          124
+        ],
+        "opacity": "1",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bgImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "blur(6px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+        "borderRadius": "18px",
+        "borderColor": "rgba(64, 224, 255, 0.16)",
+        "color": "rgb(236, 240, 241)",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)",
+        "display": "block"
+      },
+      "panelOpen": true,
+      "panelAriaHidden": "false",
+      "extra": {
+        "rect": [
+          46,
+          8,
+          32,
+          32
+        ],
+        "opacity": "0.72",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bgImage": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "none",
+        "boxShadow": "rgba(46, 204, 113, 0.6) 0px 0px 18px 0px, rgba(12, 153, 134, 0.42) 0px 0px 32px 0px",
+        "borderRadius": "50%",
+        "borderColor": "rgba(46, 204, 113, 0.5)",
+        "color": "rgba(255, 255, 255, 0.9)",
+        "transform": "none",
+        "display": "grid"
+      },
+      "extraAria": {
+        "label": "自定义面板",
+        "expanded": "true",
+        "haspopup": "dialog",
+        "controls": "custom-panel",
+        "iconVisible": true
+      },
+      "checkbox": {
+        "tag": "INPUT",
+        "type": "checkbox",
+        "checked": false,
+        "rect": [
+          256,
+          78,
+          20,
+          20
+        ],
+        "label": "背景遮罩 控制页面背景上的暗色遮罩层"
+      },
+      "mask": {
+        "display": "none",
+        "zIndex": "-1",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "pref": false,
+      "stored": "off",
+      "activeId": "sidebar-extra-btn",
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "mask_restored": {
+      "version": "20261229-01",
+      "sidebarClass": "sidebar sidebar-custom-open",
+      "sidebar": {
+        "rect": [
+          0,
+          0,
+          220,
+          900
+        ],
+        "opacity": "1",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bgImage": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "blur(6px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px",
+        "borderRadius": "0px 30px 30px 0px",
+        "borderColor": "rgb(236, 240, 241)",
+        "color": "rgb(236, 240, 241)",
+        "transform": "none",
+        "display": "flex"
+      },
+      "panel": {
+        "rect": [
+          232,
+          12,
+          280,
+          124
+        ],
+        "opacity": "1",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bgImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "blur(6px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+        "borderRadius": "18px",
+        "borderColor": "rgba(64, 224, 255, 0.16)",
+        "color": "rgb(236, 240, 241)",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)",
+        "display": "block"
+      },
+      "panelOpen": true,
+      "panelAriaHidden": "false",
+      "extra": {
+        "rect": [
+          46,
+          8,
+          32,
+          32
+        ],
+        "opacity": "0.72",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bgImage": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "none",
+        "boxShadow": "rgba(46, 204, 113, 0.6) 0px 0px 18px 0px, rgba(12, 153, 134, 0.42) 0px 0px 32px 0px",
+        "borderRadius": "50%",
+        "borderColor": "rgba(46, 204, 113, 0.5)",
+        "color": "rgba(255, 255, 255, 0.9)",
+        "transform": "none",
+        "display": "grid"
+      },
+      "extraAria": {
+        "label": "自定义面板",
+        "expanded": "true",
+        "haspopup": "dialog",
+        "controls": "custom-panel",
+        "iconVisible": true
+      },
+      "checkbox": {
+        "tag": "INPUT",
+        "type": "checkbox",
+        "checked": true,
+        "rect": [
+          256,
+          78,
+          20,
+          20
+        ],
+        "label": "背景遮罩 控制页面背景上的暗色遮罩层"
+      },
+      "mask": {
+        "display": "block",
+        "zIndex": "-1",
+        "rect": [
+          0,
+          0,
+          1440,
+          900
+        ]
+      },
+      "pref": true,
+      "stored": "on",
+      "activeId": "custom-bg-mask-toggle",
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "escape_closed": {
+      "version": "20261229-01",
+      "sidebarClass": "sidebar",
+      "sidebar": {
+        "rect": [
+          19,
+          12,
+          69,
+          48
+        ],
+        "opacity": "1",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bgImage": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "blur(4.06104px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px",
+        "borderRadius": "23.2675px 24.1831px 24.1831px 23.2675px",
+        "borderColor": "rgb(236, 240, 241)",
+        "color": "rgb(236, 240, 241)",
+        "transform": "none",
+        "display": "flex"
+      },
+      "panel": {
+        "rect": [
+          224,
+          12,
+          280,
+          124
+        ],
+        "opacity": "0",
+        "visibility": "hidden",
+        "pointerEvents": "none",
+        "bgImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "blur(6px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+        "borderRadius": "18px",
+        "borderColor": "rgba(64, 224, 255, 0.16)",
+        "color": "rgb(236, 240, 241)",
+        "transform": "matrix(1, 0, 0, 1, -8, 0)",
+        "display": "block"
+      },
+      "panelOpen": false,
+      "panelAriaHidden": "true",
+      "extra": {
+        "rect": [
+          65,
+          20,
+          32,
+          32
+        ],
+        "opacity": "1",
+        "visibility": "visible",
+        "pointerEvents": "none",
+        "bgImage": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "none",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "borderRadius": "50%",
+        "borderColor": "rgba(64, 224, 255, 0.15)",
+        "color": "rgba(255, 255, 255, 0.72)",
+        "transform": "none",
+        "display": "grid"
+      },
+      "extraAria": {
+        "label": "自定义面板",
+        "expanded": "false",
+        "haspopup": "dialog",
+        "controls": "custom-panel",
+        "iconVisible": true
+      },
+      "checkbox": {
+        "tag": "INPUT",
+        "type": "checkbox",
+        "checked": true,
+        "rect": [
+          248,
+          78,
+          20,
+          20
+        ],
+        "label": ""
+      },
+      "mask": {
+        "display": "block",
+        "zIndex": "-1",
+        "rect": [
+          0,
+          0,
+          1440,
+          900
+        ]
+      },
+      "pref": true,
+      "stored": "on",
+      "activeId": "sidebar-extra-btn",
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "keyboard_open": {
+      "version": "20261229-01",
+      "sidebarClass": "sidebar sidebar-custom-open",
+      "sidebar": {
+        "rect": [
+          0,
+          0,
+          220,
+          900
+        ],
+        "opacity": "1",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bgImage": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "blur(6px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px",
+        "borderRadius": "0px 30px 30px 0px",
+        "borderColor": "rgb(236, 240, 241)",
+        "color": "rgb(236, 240, 241)",
+        "transform": "none",
+        "display": "flex"
+      },
+      "panel": {
+        "rect": [
+          232,
+          12,
+          280,
+          124
+        ],
+        "opacity": "1",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bgImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "blur(6px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+        "borderRadius": "18px",
+        "borderColor": "rgba(64, 224, 255, 0.16)",
+        "color": "rgb(236, 240, 241)",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)",
+        "display": "block"
+      },
+      "panelOpen": true,
+      "panelAriaHidden": "false",
+      "extra": {
+        "rect": [
+          46,
+          8,
+          32,
+          32
+        ],
+        "opacity": "0.72",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bgImage": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "none",
+        "boxShadow": "rgba(46, 204, 113, 0.6) 0px 0px 18px 0px, rgba(12, 153, 134, 0.42) 0px 0px 32px 0px",
+        "borderRadius": "50%",
+        "borderColor": "rgba(46, 204, 113, 0.5)",
+        "color": "rgba(255, 255, 255, 0.9)",
+        "transform": "none",
+        "display": "grid"
+      },
+      "extraAria": {
+        "label": "自定义面板",
+        "expanded": "true",
+        "haspopup": "dialog",
+        "controls": "custom-panel",
+        "iconVisible": true
+      },
+      "checkbox": {
+        "tag": "INPUT",
+        "type": "checkbox",
+        "checked": true,
+        "rect": [
+          256,
+          78,
+          20,
+          20
+        ],
+        "label": "背景遮罩 控制页面背景上的暗色遮罩层"
+      },
+      "mask": {
+        "display": "block",
+        "zIndex": "-1",
+        "rect": [
+          0,
+          0,
+          1440,
+          900
+        ]
+      },
+      "pref": true,
+      "stored": "on",
+      "activeId": "custom-panel-close",
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "outside_click_closed": {
+      "version": "20261229-01",
+      "sidebarClass": "sidebar",
+      "sidebar": {
+        "rect": [
+          20,
+          12,
+          64,
+          48
+        ],
+        "opacity": "1",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bgImage": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "blur(4px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px",
+        "borderRadius": "24px",
+        "borderColor": "rgb(236, 240, 241)",
+        "color": "rgb(236, 240, 241)",
+        "transform": "none",
+        "display": "flex"
+      },
+      "panel": {
+        "rect": [
+          224,
+          12,
+          280,
+          124
+        ],
+        "opacity": "0",
+        "visibility": "hidden",
+        "pointerEvents": "none",
+        "bgImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "blur(6px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+        "borderRadius": "18px",
+        "borderColor": "rgba(64, 224, 255, 0.16)",
+        "color": "rgb(236, 240, 241)",
+        "transform": "matrix(1, 0, 0, 1, -8, 0)",
+        "display": "block"
+      },
+      "panelOpen": false,
+      "panelAriaHidden": "true",
+      "extra": {
+        "rect": [
+          66,
+          20,
+          32,
+          32
+        ],
+        "opacity": "0",
+        "visibility": "visible",
+        "pointerEvents": "none",
+        "bgImage": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "none",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "borderRadius": "50%",
+        "borderColor": "rgba(64, 224, 255, 0.15)",
+        "color": "rgba(255, 255, 255, 0.72)",
+        "transform": "none",
+        "display": "grid"
+      },
+      "extraAria": {
+        "label": "自定义面板",
+        "expanded": "false",
+        "haspopup": "dialog",
+        "controls": "custom-panel",
+        "iconVisible": true
+      },
+      "checkbox": {
+        "tag": "INPUT",
+        "type": "checkbox",
+        "checked": true,
+        "rect": [
+          248,
+          78,
+          20,
+          20
+        ],
+        "label": ""
+      },
+      "mask": {
+        "display": "block",
+        "zIndex": "-1",
+        "rect": [
+          0,
+          0,
+          1440,
+          900
+        ]
+      },
+      "pref": true,
+      "stored": "on",
+      "activeId": "",
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "close_btn_closed": {
+      "version": "20261229-01",
+      "sidebarClass": "sidebar",
+      "sidebar": {
+        "rect": [
+          20,
+          12,
+          64,
+          48
+        ],
+        "opacity": "1",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bgImage": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "blur(4px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px",
+        "borderRadius": "24px",
+        "borderColor": "rgb(236, 240, 241)",
+        "color": "rgb(236, 240, 241)",
+        "transform": "none",
+        "display": "flex"
+      },
+      "panel": {
+        "rect": [
+          224,
+          12,
+          280,
+          124
+        ],
+        "opacity": "0",
+        "visibility": "hidden",
+        "pointerEvents": "none",
+        "bgImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "blur(6px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+        "borderRadius": "18px",
+        "borderColor": "rgba(64, 224, 255, 0.16)",
+        "color": "rgb(236, 240, 241)",
+        "transform": "matrix(1, 0, 0, 1, -8, 0)",
+        "display": "block"
+      },
+      "panelOpen": false,
+      "panelAriaHidden": "true",
+      "extra": {
+        "rect": [
+          66,
+          20,
+          32,
+          32
+        ],
+        "opacity": "0",
+        "visibility": "visible",
+        "pointerEvents": "none",
+        "bgImage": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "none",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "borderRadius": "50%",
+        "borderColor": "rgba(64, 224, 255, 0.15)",
+        "color": "rgba(255, 255, 255, 0.72)",
+        "transform": "none",
+        "display": "grid"
+      },
+      "extraAria": {
+        "label": "自定义面板",
+        "expanded": "false",
+        "haspopup": "dialog",
+        "controls": "custom-panel",
+        "iconVisible": true
+      },
+      "checkbox": {
+        "tag": "INPUT",
+        "type": "checkbox",
+        "checked": true,
+        "rect": [
+          248,
+          78,
+          20,
+          20
+        ],
+        "label": ""
+      },
+      "mask": {
+        "display": "block",
+        "zIndex": "-1",
+        "rect": [
+          0,
+          0,
+          1440,
+          900
+        ]
+      },
+      "pref": true,
+      "stored": "on",
+      "activeId": "sidebar-extra-btn",
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "pinned": {
+      "version": "20261229-01",
+      "sidebarClass": "sidebar sidebar-pinned",
+      "sidebar": {
+        "rect": [
+          0,
+          0,
+          220,
+          900
+        ],
+        "opacity": "1",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bgImage": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "blur(6px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px",
+        "borderRadius": "0px 30px 30px 0px",
+        "borderColor": "rgb(236, 240, 241)",
+        "color": "rgb(236, 240, 241)",
+        "transform": "none",
+        "display": "flex"
+      },
+      "panel": {
+        "rect": [
+          224,
+          12,
+          280,
+          124
+        ],
+        "opacity": "0",
+        "visibility": "hidden",
+        "pointerEvents": "none",
+        "bgImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "blur(6px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+        "borderRadius": "18px",
+        "borderColor": "rgba(64, 224, 255, 0.16)",
+        "color": "rgb(236, 240, 241)",
+        "transform": "matrix(1, 0, 0, 1, -8, 0)",
+        "display": "block"
+      },
+      "panelOpen": false,
+      "panelAriaHidden": "true",
+      "extra": {
+        "rect": [
+          46,
+          8,
+          32,
+          32
+        ],
+        "opacity": "1",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bgImage": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "none",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "borderRadius": "50%",
+        "borderColor": "rgba(64, 224, 255, 0.15)",
+        "color": "rgba(255, 255, 255, 0.72)",
+        "transform": "none",
+        "display": "grid"
+      },
+      "extraAria": {
+        "label": "自定义面板",
+        "expanded": "false",
+        "haspopup": "dialog",
+        "controls": "custom-panel",
+        "iconVisible": true
+      },
+      "checkbox": {
+        "tag": "INPUT",
+        "type": "checkbox",
+        "checked": true,
+        "rect": [
+          248,
+          78,
+          20,
+          20
+        ],
+        "label": ""
+      },
+      "mask": {
+        "display": "block",
+        "zIndex": "-1",
+        "rect": [
+          0,
+          0,
+          1440,
+          900
+        ]
+      },
+      "pref": true,
+      "stored": "on",
+      "activeId": "sidebar-pin-btn",
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "pinned_panel_open": {
+      "version": "20261229-01",
+      "sidebarClass": "sidebar sidebar-pinned sidebar-custom-open",
+      "sidebar": {
+        "rect": [
+          0,
+          0,
+          220,
+          900
+        ],
+        "opacity": "1",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bgImage": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "blur(6px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px",
+        "borderRadius": "0px 30px 30px 0px",
+        "borderColor": "rgb(236, 240, 241)",
+        "color": "rgb(236, 240, 241)",
+        "transform": "none",
+        "display": "flex"
+      },
+      "panel": {
+        "rect": [
+          232,
+          12,
+          280,
+          124
+        ],
+        "opacity": "1",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bgImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "blur(6px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+        "borderRadius": "18px",
+        "borderColor": "rgba(64, 224, 255, 0.16)",
+        "color": "rgb(236, 240, 241)",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)",
+        "display": "block"
+      },
+      "panelOpen": true,
+      "panelAriaHidden": "false",
+      "extra": {
+        "rect": [
+          46,
+          8,
+          32,
+          32
+        ],
+        "opacity": "1",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bgImage": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "none",
+        "boxShadow": "rgba(46, 204, 113, 0.6) 0px 0px 18px 0px, rgba(12, 153, 134, 0.42) 0px 0px 32px 0px",
+        "borderRadius": "50%",
+        "borderColor": "rgba(46, 204, 113, 0.5)",
+        "color": "rgba(255, 255, 255, 0.9)",
+        "transform": "none",
+        "display": "grid"
+      },
+      "extraAria": {
+        "label": "自定义面板",
+        "expanded": "true",
+        "haspopup": "dialog",
+        "controls": "custom-panel",
+        "iconVisible": true
+      },
+      "checkbox": {
+        "tag": "INPUT",
+        "type": "checkbox",
+        "checked": true,
+        "rect": [
+          256,
+          78,
+          20,
+          20
+        ],
+        "label": "背景遮罩 控制页面背景上的暗色遮罩层"
+      },
+      "mask": {
+        "display": "block",
+        "zIndex": "-1",
+        "rect": [
+          0,
+          0,
+          1440,
+          900
+        ]
+      },
+      "pref": true,
+      "stored": "on",
+      "activeId": "sidebar-extra-btn",
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "pinned_mask_off": {
+      "version": "20261229-01",
+      "sidebarClass": "sidebar sidebar-pinned sidebar-custom-open",
+      "sidebar": {
+        "rect": [
+          0,
+          0,
+          220,
+          900
+        ],
+        "opacity": "1",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bgImage": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "blur(6px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px",
+        "borderRadius": "0px 30px 30px 0px",
+        "borderColor": "rgb(236, 240, 241)",
+        "color": "rgb(236, 240, 241)",
+        "transform": "none",
+        "display": "flex"
+      },
+      "panel": {
+        "rect": [
+          232,
+          12,
+          280,
+          124
+        ],
+        "opacity": "1",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bgImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "blur(6px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+        "borderRadius": "18px",
+        "borderColor": "rgba(64, 224, 255, 0.16)",
+        "color": "rgb(236, 240, 241)",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)",
+        "display": "block"
+      },
+      "panelOpen": true,
+      "panelAriaHidden": "false",
+      "extra": {
+        "rect": [
+          46,
+          8,
+          32,
+          32
+        ],
+        "opacity": "1",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bgImage": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "none",
+        "boxShadow": "rgba(46, 204, 113, 0.6) 0px 0px 18px 0px, rgba(12, 153, 134, 0.42) 0px 0px 32px 0px",
+        "borderRadius": "50%",
+        "borderColor": "rgba(46, 204, 113, 0.5)",
+        "color": "rgba(255, 255, 255, 0.9)",
+        "transform": "none",
+        "display": "grid"
+      },
+      "extraAria": {
+        "label": "自定义面板",
+        "expanded": "true",
+        "haspopup": "dialog",
+        "controls": "custom-panel",
+        "iconVisible": true
+      },
+      "checkbox": {
+        "tag": "INPUT",
+        "type": "checkbox",
+        "checked": false,
+        "rect": [
+          256,
+          78,
+          20,
+          20
+        ],
+        "label": "背景遮罩 控制页面背景上的暗色遮罩层"
+      },
+      "mask": {
+        "display": "none",
+        "zIndex": "-1",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "pref": false,
+      "stored": "off",
+      "activeId": "custom-bg-mask-toggle",
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "pinned_panel_closed": {
+      "version": "20261229-01",
+      "sidebarClass": "sidebar sidebar-pinned",
+      "sidebar": {
+        "rect": [
+          0,
+          0,
+          220,
+          900
+        ],
+        "opacity": "1",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bgImage": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "blur(6px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px",
+        "borderRadius": "0px 30px 30px 0px",
+        "borderColor": "rgb(236, 240, 241)",
+        "color": "rgb(236, 240, 241)",
+        "transform": "none",
+        "display": "flex"
+      },
+      "panel": {
+        "rect": [
+          224,
+          12,
+          280,
+          124
+        ],
+        "opacity": "0",
+        "visibility": "hidden",
+        "pointerEvents": "none",
+        "bgImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "blur(6px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+        "borderRadius": "18px",
+        "borderColor": "rgba(64, 224, 255, 0.16)",
+        "color": "rgb(236, 240, 241)",
+        "transform": "matrix(1, 0, 0, 1, -8, 0)",
+        "display": "block"
+      },
+      "panelOpen": false,
+      "panelAriaHidden": "true",
+      "extra": {
+        "rect": [
+          46,
+          8,
+          32,
+          32
+        ],
+        "opacity": "1",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bgImage": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "none",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "borderRadius": "50%",
+        "borderColor": "rgba(64, 224, 255, 0.15)",
+        "color": "rgba(255, 255, 255, 0.72)",
+        "transform": "none",
+        "display": "grid"
+      },
+      "extraAria": {
+        "label": "自定义面板",
+        "expanded": "false",
+        "haspopup": "dialog",
+        "controls": "custom-panel",
+        "iconVisible": true
+      },
+      "checkbox": {
+        "tag": "INPUT",
+        "type": "checkbox",
+        "checked": true,
+        "rect": [
+          248,
+          78,
+          20,
+          20
+        ],
+        "label": ""
+      },
+      "mask": {
+        "display": "block",
+        "zIndex": "-1",
+        "rect": [
+          0,
+          0,
+          1440,
+          900
+        ]
+      },
+      "pref": true,
+      "stored": "on",
+      "activeId": "",
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "unpinned": {
+      "version": "20261229-01",
+      "sidebarClass": "sidebar",
+      "sidebar": {
+        "rect": [
+          0,
+          0,
+          220,
+          900
+        ],
+        "opacity": "1",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bgImage": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "blur(6px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px",
+        "borderRadius": "0px 30px 30px 0px",
+        "borderColor": "rgb(236, 240, 241)",
+        "color": "rgb(236, 240, 241)",
+        "transform": "none",
+        "display": "flex"
+      },
+      "panel": {
+        "rect": [
+          224,
+          12,
+          280,
+          124
+        ],
+        "opacity": "0",
+        "visibility": "hidden",
+        "pointerEvents": "none",
+        "bgImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "blur(6px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+        "borderRadius": "18px",
+        "borderColor": "rgba(64, 224, 255, 0.16)",
+        "color": "rgb(236, 240, 241)",
+        "transform": "matrix(1, 0, 0, 1, -8, 0)",
+        "display": "block"
+      },
+      "panelOpen": false,
+      "panelAriaHidden": "true",
+      "extra": {
+        "rect": [
+          46,
+          8,
+          32,
+          32
+        ],
+        "opacity": "0.72",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bgImage": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "none",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "borderRadius": "50%",
+        "borderColor": "rgba(64, 224, 255, 0.15)",
+        "color": "rgba(255, 255, 255, 0.72)",
+        "transform": "none",
+        "display": "grid"
+      },
+      "extraAria": {
+        "label": "自定义面板",
+        "expanded": "false",
+        "haspopup": "dialog",
+        "controls": "custom-panel",
+        "iconVisible": true
+      },
+      "checkbox": {
+        "tag": "INPUT",
+        "type": "checkbox",
+        "checked": true,
+        "rect": [
+          248,
+          78,
+          20,
+          20
+        ],
+        "label": ""
+      },
+      "mask": {
+        "display": "block",
+        "zIndex": "-1",
+        "rect": [
+          0,
+          0,
+          1440,
+          900
+        ]
+      },
+      "pref": true,
+      "stored": "on",
+      "activeId": "sidebar-pin-btn",
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "module_switch_closes_panel": {
+      "version": "20261229-01",
+      "sidebarClass": "sidebar",
+      "sidebar": {
+        "rect": [
+          0,
+          0,
+          220,
+          900
+        ],
+        "opacity": "1",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bgImage": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "blur(6px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px",
+        "borderRadius": "0px 30px 30px 0px",
+        "borderColor": "rgb(236, 240, 241)",
+        "color": "rgb(236, 240, 241)",
+        "transform": "none",
+        "display": "flex"
+      },
+      "panel": {
+        "rect": [
+          224,
+          12,
+          280,
+          124
+        ],
+        "opacity": "0",
+        "visibility": "hidden",
+        "pointerEvents": "none",
+        "bgImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "blur(6px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+        "borderRadius": "18px",
+        "borderColor": "rgba(64, 224, 255, 0.16)",
+        "color": "rgb(236, 240, 241)",
+        "transform": "matrix(1, 0, 0, 1, -8, 0)",
+        "display": "block"
+      },
+      "panelOpen": false,
+      "panelAriaHidden": "true",
+      "extra": {
+        "rect": [
+          46,
+          8,
+          32,
+          32
+        ],
+        "opacity": "0.72",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bgImage": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "backdrop": "none",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "borderRadius": "50%",
+        "borderColor": "rgba(64, 224, 255, 0.15)",
+        "color": "rgba(255, 255, 255, 0.72)",
+        "transform": "none",
+        "display": "grid"
+      },
+      "extraAria": {
+        "label": "自定义面板",
+        "expanded": "false",
+        "haspopup": "dialog",
+        "controls": "custom-panel",
+        "iconVisible": true
+      },
+      "checkbox": {
+        "tag": "INPUT",
+        "type": "checkbox",
+        "checked": true,
+        "rect": [
+          248,
+          78,
+          20,
+          20
+        ],
+        "label": ""
+      },
+      "mask": {
+        "display": "block",
+        "zIndex": "-1",
+        "rect": [
+          0,
+          0,
+          1440,
+          900
+        ]
+      },
+      "pref": true,
+      "stored": "on",
+      "activeId": "",
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "mobile": {
+      "collapsed": {
+        "version": "20261229-01",
+        "sidebarClass": "sidebar",
+        "sidebar": {
+          "rect": [
+            20,
+            12,
+            64,
+            48
+          ],
+          "opacity": "1",
+          "visibility": "visible",
+          "pointerEvents": "auto",
+          "bgImage": "none",
+          "bgColor": "rgba(0, 0, 0, 0)",
+          "backdrop": "blur(4px)",
+          "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px",
+          "borderRadius": "24px",
+          "borderColor": "rgb(236, 240, 241)",
+          "color": "rgb(236, 240, 241)",
+          "transform": "none",
+          "display": "flex"
+        },
+        "panel": {
+          "rect": [
+            4,
+            12,
+            300,
+            124
+          ],
+          "opacity": "0",
+          "visibility": "hidden",
+          "pointerEvents": "none",
+          "bgImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+          "bgColor": "rgba(0, 0, 0, 0)",
+          "backdrop": "blur(6px)",
+          "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+          "borderRadius": "18px",
+          "borderColor": "rgba(64, 224, 255, 0.16)",
+          "color": "rgb(236, 240, 241)",
+          "transform": "matrix(1, 0, 0, 1, -8, 0)",
+          "display": "block"
+        },
+        "panelOpen": false,
+        "panelAriaHidden": "true",
+        "extra": {
+          "rect": [
+            66,
+            20,
+            32,
+            32
+          ],
+          "opacity": "0",
+          "visibility": "visible",
+          "pointerEvents": "none",
+          "bgImage": "none",
+          "bgColor": "rgba(0, 0, 0, 0)",
+          "backdrop": "none",
+          "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+          "borderRadius": "50%",
+          "borderColor": "rgba(64, 224, 255, 0.15)",
+          "color": "rgba(255, 255, 255, 0.72)",
+          "transform": "none",
+          "display": "grid"
+        },
+        "extraAria": {
+          "label": "自定义面板",
+          "expanded": "false",
+          "haspopup": "dialog",
+          "controls": "custom-panel",
+          "iconVisible": true
+        },
+        "checkbox": {
+          "tag": "INPUT",
+          "type": "checkbox",
+          "checked": true,
+          "rect": [
+            28,
+            78,
+            20,
+            20
+          ],
+          "label": ""
+        },
+        "mask": {
+          "display": "block",
+          "zIndex": "-1",
+          "rect": [
+            0,
+            0,
+            390,
+            844
+          ]
+        },
+        "pref": true,
+        "stored": null,
+        "activeId": "user-input",
+        "scrollWidth": 390,
+        "innerWidth": 390
+      },
+      "expanded": {
+        "version": "20261229-01",
+        "sidebarClass": "sidebar",
+        "sidebar": {
+          "rect": [
+            0,
+            0,
+            220,
+            844
+          ],
+          "opacity": "1",
+          "visibility": "visible",
+          "pointerEvents": "auto",
+          "bgImage": "none",
+          "bgColor": "rgba(0, 0, 0, 0)",
+          "backdrop": "blur(6px)",
+          "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px",
+          "borderRadius": "0px 30px 30px 0px",
+          "borderColor": "rgb(236, 240, 241)",
+          "color": "rgb(236, 240, 241)",
+          "transform": "none",
+          "display": "flex"
+        },
+        "panel": {
+          "rect": [
+            4,
+            12,
+            300,
+            124
+          ],
+          "opacity": "0",
+          "visibility": "hidden",
+          "pointerEvents": "none",
+          "bgImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+          "bgColor": "rgba(0, 0, 0, 0)",
+          "backdrop": "blur(6px)",
+          "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+          "borderRadius": "18px",
+          "borderColor": "rgba(64, 224, 255, 0.16)",
+          "color": "rgb(236, 240, 241)",
+          "transform": "matrix(1, 0, 0, 1, -8, 0)",
+          "display": "block"
+        },
+        "panelOpen": false,
+        "panelAriaHidden": "true",
+        "extra": {
+          "rect": [
+            46,
+            8,
+            32,
+            32
+          ],
+          "opacity": "0.72",
+          "visibility": "visible",
+          "pointerEvents": "auto",
+          "bgImage": "none",
+          "bgColor": "rgba(0, 0, 0, 0)",
+          "backdrop": "none",
+          "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+          "borderRadius": "50%",
+          "borderColor": "rgba(64, 224, 255, 0.15)",
+          "color": "rgba(255, 255, 255, 0.72)",
+          "transform": "none",
+          "display": "grid"
+        },
+        "extraAria": {
+          "label": "自定义面板",
+          "expanded": "false",
+          "haspopup": "dialog",
+          "controls": "custom-panel",
+          "iconVisible": true
+        },
+        "checkbox": {
+          "tag": "INPUT",
+          "type": "checkbox",
+          "checked": true,
+          "rect": [
+            28,
+            78,
+            20,
+            20
+          ],
+          "label": ""
+        },
+        "mask": {
+          "display": "block",
+          "zIndex": "-1",
+          "rect": [
+            0,
+            0,
+            390,
+            844
+          ]
+        },
+        "pref": true,
+        "stored": null,
+        "activeId": "user-input",
+        "scrollWidth": 390,
+        "innerWidth": 390
+      },
+      "panel_open": {
+        "version": "20261229-01",
+        "sidebarClass": "sidebar sidebar-custom-open",
+        "sidebar": {
+          "rect": [
+            0,
+            0,
+            220,
+            844
+          ],
+          "opacity": "1",
+          "visibility": "visible",
+          "pointerEvents": "auto",
+          "bgImage": "none",
+          "bgColor": "rgba(0, 0, 0, 0)",
+          "backdrop": "blur(6px)",
+          "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px",
+          "borderRadius": "0px 30px 30px 0px",
+          "borderColor": "rgb(236, 240, 241)",
+          "color": "rgb(236, 240, 241)",
+          "transform": "none",
+          "display": "flex"
+        },
+        "panel": {
+          "rect": [
+            12,
+            12,
+            300,
+            124
+          ],
+          "opacity": "1",
+          "visibility": "visible",
+          "pointerEvents": "auto",
+          "bgImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+          "bgColor": "rgba(0, 0, 0, 0)",
+          "backdrop": "blur(6px)",
+          "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+          "borderRadius": "18px",
+          "borderColor": "rgba(64, 224, 255, 0.16)",
+          "color": "rgb(236, 240, 241)",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "display": "block"
+        },
+        "panelOpen": true,
+        "panelAriaHidden": "false",
+        "extra": {
+          "rect": [
+            46,
+            8,
+            32,
+            32
+          ],
+          "opacity": "0.72",
+          "visibility": "visible",
+          "pointerEvents": "auto",
+          "bgImage": "none",
+          "bgColor": "rgba(0, 0, 0, 0)",
+          "backdrop": "none",
+          "boxShadow": "rgba(46, 204, 113, 0.6) 0px 0px 18px 0px, rgba(12, 153, 134, 0.42) 0px 0px 32px 0px",
+          "borderRadius": "50%",
+          "borderColor": "rgba(46, 204, 113, 0.5)",
+          "color": "rgba(255, 255, 255, 0.9)",
+          "transform": "none",
+          "display": "grid"
+        },
+        "extraAria": {
+          "label": "自定义面板",
+          "expanded": "true",
+          "haspopup": "dialog",
+          "controls": "custom-panel",
+          "iconVisible": true
+        },
+        "checkbox": {
+          "tag": "INPUT",
+          "type": "checkbox",
+          "checked": true,
+          "rect": [
+            36,
+            78,
+            20,
+            20
+          ],
+          "label": "背景遮罩 控制页面背景上的暗色遮罩层"
+        },
+        "mask": {
+          "display": "block",
+          "zIndex": "-1",
+          "rect": [
+            0,
+            0,
+            390,
+            844
+          ]
+        },
+        "pref": true,
+        "stored": null,
+        "activeId": "sidebar-extra-btn",
+        "scrollWidth": 390,
+        "innerWidth": 390
+      },
+      "mask_off": {
+        "version": "20261229-01",
+        "sidebarClass": "sidebar sidebar-custom-open",
+        "sidebar": {
+          "rect": [
+            0,
+            0,
+            220,
+            844
+          ],
+          "opacity": "1",
+          "visibility": "visible",
+          "pointerEvents": "auto",
+          "bgImage": "none",
+          "bgColor": "rgba(0, 0, 0, 0)",
+          "backdrop": "blur(6px)",
+          "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px",
+          "borderRadius": "0px 30px 30px 0px",
+          "borderColor": "rgb(236, 240, 241)",
+          "color": "rgb(236, 240, 241)",
+          "transform": "none",
+          "display": "flex"
+        },
+        "panel": {
+          "rect": [
+            12,
+            12,
+            300,
+            124
+          ],
+          "opacity": "1",
+          "visibility": "visible",
+          "pointerEvents": "auto",
+          "bgImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+          "bgColor": "rgba(0, 0, 0, 0)",
+          "backdrop": "blur(6px)",
+          "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+          "borderRadius": "18px",
+          "borderColor": "rgba(64, 224, 255, 0.16)",
+          "color": "rgb(236, 240, 241)",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "display": "block"
+        },
+        "panelOpen": true,
+        "panelAriaHidden": "false",
+        "extra": {
+          "rect": [
+            46,
+            8,
+            32,
+            32
+          ],
+          "opacity": "0.72",
+          "visibility": "visible",
+          "pointerEvents": "auto",
+          "bgImage": "none",
+          "bgColor": "rgba(0, 0, 0, 0)",
+          "backdrop": "none",
+          "boxShadow": "rgba(46, 204, 113, 0.6) 0px 0px 18px 0px, rgba(12, 153, 134, 0.42) 0px 0px 32px 0px",
+          "borderRadius": "50%",
+          "borderColor": "rgba(46, 204, 113, 0.5)",
+          "color": "rgba(255, 255, 255, 0.9)",
+          "transform": "none",
+          "display": "grid"
+        },
+        "extraAria": {
+          "label": "自定义面板",
+          "expanded": "true",
+          "haspopup": "dialog",
+          "controls": "custom-panel",
+          "iconVisible": true
+        },
+        "checkbox": {
+          "tag": "INPUT",
+          "type": "checkbox",
+          "checked": false,
+          "rect": [
+            36,
+            78,
+            20,
+            20
+          ],
+          "label": "背景遮罩 控制页面背景上的暗色遮罩层"
+        },
+        "mask": {
+          "display": "none",
+          "zIndex": "-1",
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "pref": false,
+        "stored": "off",
+        "activeId": "custom-bg-mask-toggle",
+        "scrollWidth": 390,
+        "innerWidth": 390
+      },
+      "outside_tap_closed": {
+        "version": "20261229-01",
+        "sidebarClass": "sidebar sidebar-suppressed",
+        "sidebar": {
+          "rect": [
+            20,
+            12,
+            64,
+            48
+          ],
+          "opacity": "1",
+          "visibility": "visible",
+          "pointerEvents": "auto",
+          "bgImage": "none",
+          "bgColor": "rgba(0, 0, 0, 0)",
+          "backdrop": "blur(4px)",
+          "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px",
+          "borderRadius": "24px",
+          "borderColor": "rgb(236, 240, 241)",
+          "color": "rgb(236, 240, 241)",
+          "transform": "none",
+          "display": "flex"
+        },
+        "panel": {
+          "rect": [
+            4,
+            12,
+            300,
+            124
+          ],
+          "opacity": "0",
+          "visibility": "hidden",
+          "pointerEvents": "none",
+          "bgImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+          "bgColor": "rgba(0, 0, 0, 0)",
+          "backdrop": "blur(6px)",
+          "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+          "borderRadius": "18px",
+          "borderColor": "rgba(64, 224, 255, 0.16)",
+          "color": "rgb(236, 240, 241)",
+          "transform": "matrix(1, 0, 0, 1, -8, 0)",
+          "display": "block"
+        },
+        "panelOpen": false,
+        "panelAriaHidden": "true",
+        "extra": {
+          "rect": [
+            66,
+            20,
+            32,
+            32
+          ],
+          "opacity": "0",
+          "visibility": "visible",
+          "pointerEvents": "none",
+          "bgImage": "none",
+          "bgColor": "rgba(0, 0, 0, 0)",
+          "backdrop": "none",
+          "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+          "borderRadius": "50%",
+          "borderColor": "rgba(64, 224, 255, 0.15)",
+          "color": "rgba(255, 255, 255, 0.72)",
+          "transform": "none",
+          "display": "grid"
+        },
+        "extraAria": {
+          "label": "自定义面板",
+          "expanded": "false",
+          "haspopup": "dialog",
+          "controls": "custom-panel",
+          "iconVisible": true
+        },
+        "checkbox": {
+          "tag": "INPUT",
+          "type": "checkbox",
+          "checked": false,
+          "rect": [
+            28,
+            78,
+            20,
+            20
+          ],
+          "label": ""
+        },
+        "mask": {
+          "display": "none",
+          "zIndex": "-1",
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "pref": false,
+        "stored": "off",
+        "activeId": "",
+        "scrollWidth": 390,
+        "innerWidth": 390
+      },
+      "page_height_ok": true
+    }
+  },
+  "errors": [],
+  "mobile_errors": [],
+  "failed_requests": [],
+  "responses": {
+    "https://www.paomian233.com/index.html": 200,
+    "https://www.paomian233.com/0_zhuyeyangshi.css?v=20261229-01": 304,
+    "https://www.paomian233.com/modules.js?v=20261229-01": 304,
+    "https://www.paomian233.com/background/background-effects.js?v=20261229-01": 304,
+    "https://www.paomian233.com/0_sidebar_funtion.js?v=20261229-01": 304
+  }
+}
