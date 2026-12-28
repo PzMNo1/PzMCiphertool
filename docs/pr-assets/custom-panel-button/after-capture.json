@@ -1,0 +1,815 @@
+{
+  "base": "https://www.paomian233.com/index.html",
+  "out": "evidence/after-live-v2",
+  "timestamp": "2026-12-29 01:19:50 +0800",
+  "pageErrors": [],
+  "failedRequests": [],
+  "desktop": {
+    "collapsed": {
+      "version": "20261229-02",
+      "sidebarClass": "sidebar",
+      "pin": {
+        "rect": [
+          28,
+          20,
+          32,
+          32
+        ],
+        "opacity": "0",
+        "visibility": "visible",
+        "pointerEvents": "none",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdrop": "none",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "radius": "50%",
+        "borderColor": "rgba(64, 224, 255, 0.15)"
+      },
+      "extra": {
+        "rect": [
+          66,
+          20,
+          32,
+          32
+        ],
+        "opacity": "0",
+        "visibility": "visible",
+        "pointerEvents": "none",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdrop": "none",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "radius": "50%",
+        "borderColor": "rgba(64, 224, 255, 0.15)"
+      },
+      "extraHtml": "<span class=\"sidebar-pin-icon sidebar-extra-icon\">\n                <svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" aria-hidden=\"true\">\n                    <path d=\"M4 7h16M4 12h16M4 17h16\"></path>\n                    <circle cx=\"9\" cy=\"7\" r=\"2.1\" fill=\"currentColor\" stroke=\"none\"></circle>\n                    <circle cx=\"15\" cy=\"12\" r=\"2.1\" fill=\"currentColor\" stroke=\"none\"></circle>\n                    <circle cx=\"8\" cy=\"17\" r=\"2.1\" fill=\"currentColor\" stroke=\"none\"></circle>\n                </svg>\n            </span>",
+      "extraText": "",
+      "extraAriaLabel": "自定义面板",
+      "panelExists": true,
+      "panelOpen": false,
+      "panel": {
+        "rect": [
+          224,
+          12,
+          280,
+          124
+        ],
+        "opacity": "0",
+        "visibility": "hidden",
+        "pointerEvents": "none",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+        "backdrop": "blur(6px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+        "radius": "18px",
+        "borderColor": "rgba(64, 224, 255, 0.16)"
+      },
+      "checkbox": true,
+      "mask": {
+        "display": "block",
+        "rect": [
+          0,
+          0,
+          1440,
+          900
+        ]
+      },
+      "pref": true,
+      "stored": null,
+      "errorsSeen": []
+    },
+    "hover": {
+      "version": "20261229-02",
+      "sidebarClass": "sidebar",
+      "pin": {
+        "rect": [
+          8,
+          8,
+          32,
+          32
+        ],
+        "opacity": "0.72",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdrop": "none",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "radius": "50%",
+        "borderColor": "rgba(64, 224, 255, 0.15)"
+      },
+      "extra": {
+        "rect": [
+          46,
+          8,
+          32,
+          32
+        ],
+        "opacity": "0.72",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdrop": "none",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "radius": "50%",
+        "borderColor": "rgba(64, 224, 255, 0.15)"
+      },
+      "extraHtml": "<span class=\"sidebar-pin-icon sidebar-extra-icon\">\n                <svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" aria-hidden=\"true\">\n                    <path d=\"M4 7h16M4 12h16M4 17h16\"></path>\n                    <circle cx=\"9\" cy=\"7\" r=\"2.1\" fill=\"currentColor\" stroke=\"none\"></circle>\n                    <circle cx=\"15\" cy=\"12\" r=\"2.1\" fill=\"currentColor\" stroke=\"none\"></circle>\n                    <circle cx=\"8\" cy=\"17\" r=\"2.1\" fill=\"currentColor\" stroke=\"none\"></circle>\n                </svg>\n            </span>",
+      "extraText": "",
+      "extraAriaLabel": "自定义面板",
+      "panelExists": true,
+      "panelOpen": false,
+      "panel": {
+        "rect": [
+          224,
+          12,
+          280,
+          124
+        ],
+        "opacity": "0",
+        "visibility": "hidden",
+        "pointerEvents": "none",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+        "backdrop": "blur(6px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+        "radius": "18px",
+        "borderColor": "rgba(64, 224, 255, 0.16)"
+      },
+      "checkbox": true,
+      "mask": {
+        "display": "block",
+        "rect": [
+          0,
+          0,
+          1440,
+          900
+        ]
+      },
+      "pref": true,
+      "stored": null,
+      "errorsSeen": []
+    },
+    "pinned": {
+      "version": "20261229-02",
+      "sidebarClass": "sidebar sidebar-pinned",
+      "pin": {
+        "rect": [
+          2,
+          2,
+          45,
+          45
+        ],
+        "opacity": "1",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdrop": "none",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "radius": "50%",
+        "borderColor": "rgba(64, 224, 255, 0.15)"
+      },
+      "extra": {
+        "rect": [
+          46,
+          8,
+          32,
+          32
+        ],
+        "opacity": "1",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdrop": "none",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "radius": "50%",
+        "borderColor": "rgba(64, 224, 255, 0.15)"
+      },
+      "extraHtml": "<span class=\"sidebar-pin-icon sidebar-extra-icon\">\n                <svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" aria-hidden=\"true\">\n                    <path d=\"M4 7h16M4 12h16M4 17h16\"></path>\n                    <circle cx=\"9\" cy=\"7\" r=\"2.1\" fill=\"currentColor\" stroke=\"none\"></circle>\n                    <circle cx=\"15\" cy=\"12\" r=\"2.1\" fill=\"currentColor\" stroke=\"none\"></circle>\n                    <circle cx=\"8\" cy=\"17\" r=\"2.1\" fill=\"currentColor\" stroke=\"none\"></circle>\n                </svg>\n            </span>",
+      "extraText": "",
+      "extraAriaLabel": "自定义面板",
+      "panelExists": true,
+      "panelOpen": false,
+      "panel": {
+        "rect": [
+          224,
+          12,
+          280,
+          124
+        ],
+        "opacity": "0",
+        "visibility": "hidden",
+        "pointerEvents": "none",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+        "backdrop": "blur(6px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+        "radius": "18px",
+        "borderColor": "rgba(64, 224, 255, 0.16)"
+      },
+      "checkbox": true,
+      "mask": {
+        "display": "block",
+        "rect": [
+          0,
+          0,
+          1440,
+          900
+        ]
+      },
+      "pref": true,
+      "stored": null,
+      "errorsSeen": []
+    },
+    "panel_open": {
+      "version": "20261229-02",
+      "sidebarClass": "sidebar sidebar-pinned sidebar-custom-open",
+      "pin": {
+        "rect": [
+          2,
+          2,
+          45,
+          45
+        ],
+        "opacity": "1",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdrop": "none",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "radius": "50%",
+        "borderColor": "rgba(64, 224, 255, 0.15)"
+      },
+      "extra": {
+        "rect": [
+          46,
+          8,
+          32,
+          32
+        ],
+        "opacity": "1",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdrop": "none",
+        "boxShadow": "rgba(46, 204, 113, 0.6) 0px 0px 18px 0px, rgba(12, 153, 134, 0.42) 0px 0px 32px 0px",
+        "radius": "50%",
+        "borderColor": "rgba(46, 204, 113, 0.5)"
+      },
+      "extraHtml": "<span class=\"sidebar-pin-icon sidebar-extra-icon\">\n                <svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" aria-hidden=\"true\">\n                    <path d=\"M4 7h16M4 12h16M4 17h16\"></path>\n                    <circle cx=\"9\" cy=\"7\" r=\"2.1\" fill=\"currentColor\" stroke=\"none\"></circle>\n                    <circle cx=\"15\" cy=\"12\" r=\"2.1\" fill=\"currentColor\" stroke=\"none\"></circle>\n                    <circle cx=\"8\" cy=\"17\" r=\"2.1\" fill=\"currentColor\" stroke=\"none\"></circle>\n                </svg>\n            </span>",
+      "extraText": "",
+      "extraAriaLabel": "自定义面板",
+      "panelExists": true,
+      "panelOpen": true,
+      "panel": {
+        "rect": [
+          232,
+          12,
+          280,
+          124
+        ],
+        "opacity": "1",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+        "backdrop": "blur(6px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+        "radius": "18px",
+        "borderColor": "rgba(64, 224, 255, 0.16)"
+      },
+      "checkbox": true,
+      "mask": {
+        "display": "block",
+        "rect": [
+          0,
+          0,
+          1440,
+          900
+        ]
+      },
+      "pref": true,
+      "stored": null,
+      "errorsSeen": []
+    },
+    "mask_off": {
+      "version": "20261229-02",
+      "sidebarClass": "sidebar sidebar-pinned sidebar-custom-open",
+      "pin": {
+        "rect": [
+          2,
+          2,
+          45,
+          45
+        ],
+        "opacity": "1",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdrop": "none",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "radius": "50%",
+        "borderColor": "rgba(64, 224, 255, 0.15)"
+      },
+      "extra": {
+        "rect": [
+          46,
+          8,
+          32,
+          32
+        ],
+        "opacity": "1",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdrop": "none",
+        "boxShadow": "rgba(46, 204, 113, 0.6) 0px 0px 18px 0px, rgba(12, 153, 134, 0.42) 0px 0px 32px 0px",
+        "radius": "50%",
+        "borderColor": "rgba(46, 204, 113, 0.5)"
+      },
+      "extraHtml": "<span class=\"sidebar-pin-icon sidebar-extra-icon\">\n                <svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" aria-hidden=\"true\">\n                    <path d=\"M4 7h16M4 12h16M4 17h16\"></path>\n                    <circle cx=\"9\" cy=\"7\" r=\"2.1\" fill=\"currentColor\" stroke=\"none\"></circle>\n                    <circle cx=\"15\" cy=\"12\" r=\"2.1\" fill=\"currentColor\" stroke=\"none\"></circle>\n                    <circle cx=\"8\" cy=\"17\" r=\"2.1\" fill=\"currentColor\" stroke=\"none\"></circle>\n                </svg>\n            </span>",
+      "extraText": "",
+      "extraAriaLabel": "自定义面板",
+      "panelExists": true,
+      "panelOpen": true,
+      "panel": {
+        "rect": [
+          232,
+          12,
+          280,
+          124
+        ],
+        "opacity": "1",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+        "backdrop": "blur(6px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+        "radius": "18px",
+        "borderColor": "rgba(64, 224, 255, 0.16)"
+      },
+      "checkbox": false,
+      "mask": {
+        "display": "none",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "pref": false,
+      "stored": "off",
+      "errorsSeen": []
+    },
+    "mask_restored": {
+      "version": "20261229-02",
+      "sidebarClass": "sidebar sidebar-pinned",
+      "pin": {
+        "rect": [
+          2,
+          2,
+          45,
+          45
+        ],
+        "opacity": "1",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdrop": "none",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "radius": "50%",
+        "borderColor": "rgba(64, 224, 255, 0.15)"
+      },
+      "extra": {
+        "rect": [
+          46,
+          8,
+          32,
+          32
+        ],
+        "opacity": "1",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdrop": "none",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "radius": "50%",
+        "borderColor": "rgba(64, 224, 255, 0.15)"
+      },
+      "extraHtml": "<span class=\"sidebar-pin-icon sidebar-extra-icon\">\n                <svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" aria-hidden=\"true\">\n                    <path d=\"M4 7h16M4 12h16M4 17h16\"></path>\n                    <circle cx=\"9\" cy=\"7\" r=\"2.1\" fill=\"currentColor\" stroke=\"none\"></circle>\n                    <circle cx=\"15\" cy=\"12\" r=\"2.1\" fill=\"currentColor\" stroke=\"none\"></circle>\n                    <circle cx=\"8\" cy=\"17\" r=\"2.1\" fill=\"currentColor\" stroke=\"none\"></circle>\n                </svg>\n            </span>",
+      "extraText": "",
+      "extraAriaLabel": "自定义面板",
+      "panelExists": true,
+      "panelOpen": false,
+      "panel": {
+        "rect": [
+          224,
+          12,
+          280,
+          124
+        ],
+        "opacity": "0",
+        "visibility": "hidden",
+        "pointerEvents": "none",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+        "backdrop": "blur(6px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+        "radius": "18px",
+        "borderColor": "rgba(64, 224, 255, 0.16)"
+      },
+      "checkbox": true,
+      "mask": {
+        "display": "block",
+        "rect": [
+          0,
+          0,
+          1440,
+          900
+        ]
+      },
+      "pref": true,
+      "stored": "on",
+      "errorsSeen": []
+    },
+    "unpinned": {
+      "version": "20261229-02",
+      "sidebarClass": "sidebar",
+      "pin": {
+        "rect": [
+          8,
+          8,
+          32,
+          32
+        ],
+        "opacity": "0.72",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdrop": "none",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "radius": "50%",
+        "borderColor": "rgba(64, 224, 255, 0.15)"
+      },
+      "extra": {
+        "rect": [
+          46,
+          8,
+          32,
+          32
+        ],
+        "opacity": "0.72",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdrop": "none",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "radius": "50%",
+        "borderColor": "rgba(64, 224, 255, 0.15)"
+      },
+      "extraHtml": "<span class=\"sidebar-pin-icon sidebar-extra-icon\">\n                <svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" aria-hidden=\"true\">\n                    <path d=\"M4 7h16M4 12h16M4 17h16\"></path>\n                    <circle cx=\"9\" cy=\"7\" r=\"2.1\" fill=\"currentColor\" stroke=\"none\"></circle>\n                    <circle cx=\"15\" cy=\"12\" r=\"2.1\" fill=\"currentColor\" stroke=\"none\"></circle>\n                    <circle cx=\"8\" cy=\"17\" r=\"2.1\" fill=\"currentColor\" stroke=\"none\"></circle>\n                </svg>\n            </span>",
+      "extraText": "",
+      "extraAriaLabel": "自定义面板",
+      "panelExists": true,
+      "panelOpen": false,
+      "panel": {
+        "rect": [
+          224,
+          12,
+          280,
+          124
+        ],
+        "opacity": "0",
+        "visibility": "hidden",
+        "pointerEvents": "none",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+        "backdrop": "blur(6px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+        "radius": "18px",
+        "borderColor": "rgba(64, 224, 255, 0.16)"
+      },
+      "checkbox": true,
+      "mask": {
+        "display": "block",
+        "rect": [
+          0,
+          0,
+          1440,
+          900
+        ]
+      },
+      "pref": true,
+      "stored": "on",
+      "errorsSeen": []
+    }
+  },
+  "mobile": {
+    "collapsed": {
+      "version": "20261229-02",
+      "sidebarClass": "sidebar",
+      "pin": {
+        "rect": [
+          28,
+          20,
+          32,
+          32
+        ],
+        "opacity": "0",
+        "visibility": "visible",
+        "pointerEvents": "none",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdrop": "none",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "radius": "50%",
+        "borderColor": "rgba(64, 224, 255, 0.15)"
+      },
+      "extra": {
+        "rect": [
+          66,
+          20,
+          32,
+          32
+        ],
+        "opacity": "0",
+        "visibility": "visible",
+        "pointerEvents": "none",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdrop": "none",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "radius": "50%",
+        "borderColor": "rgba(64, 224, 255, 0.15)"
+      },
+      "extraHtml": "<span class=\"sidebar-pin-icon sidebar-extra-icon\">\n                <svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" aria-hidden=\"true\">\n                    <path d=\"M4 7h16M4 12h16M4 17h16\"></path>\n                    <circle cx=\"9\" cy=\"7\" r=\"2.1\" fill=\"currentColor\" stroke=\"none\"></circle>\n                    <circle cx=\"15\" cy=\"12\" r=\"2.1\" fill=\"currentColor\" stroke=\"none\"></circle>\n                    <circle cx=\"8\" cy=\"17\" r=\"2.1\" fill=\"currentColor\" stroke=\"none\"></circle>\n                </svg>\n            </span>",
+      "extraText": "",
+      "extraAriaLabel": "自定义面板",
+      "panelExists": true,
+      "panelOpen": false,
+      "panel": {
+        "rect": [
+          4,
+          12,
+          300,
+          124
+        ],
+        "opacity": "0",
+        "visibility": "hidden",
+        "pointerEvents": "none",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+        "backdrop": "blur(6px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+        "radius": "18px",
+        "borderColor": "rgba(64, 224, 255, 0.16)"
+      },
+      "checkbox": true,
+      "mask": {
+        "display": "block",
+        "rect": [
+          0,
+          0,
+          390,
+          844
+        ]
+      },
+      "pref": true,
+      "stored": null,
+      "errorsSeen": []
+    },
+    "expanded": {
+      "version": "20261229-02",
+      "sidebarClass": "sidebar",
+      "pin": {
+        "rect": [
+          8,
+          8,
+          32,
+          32
+        ],
+        "opacity": "0.72",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdrop": "none",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "radius": "50%",
+        "borderColor": "rgba(64, 224, 255, 0.15)"
+      },
+      "extra": {
+        "rect": [
+          46,
+          8,
+          32,
+          32
+        ],
+        "opacity": "0.72",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdrop": "none",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "radius": "50%",
+        "borderColor": "rgba(64, 224, 255, 0.15)"
+      },
+      "extraHtml": "<span class=\"sidebar-pin-icon sidebar-extra-icon\">\n                <svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" aria-hidden=\"true\">\n                    <path d=\"M4 7h16M4 12h16M4 17h16\"></path>\n                    <circle cx=\"9\" cy=\"7\" r=\"2.1\" fill=\"currentColor\" stroke=\"none\"></circle>\n                    <circle cx=\"15\" cy=\"12\" r=\"2.1\" fill=\"currentColor\" stroke=\"none\"></circle>\n                    <circle cx=\"8\" cy=\"17\" r=\"2.1\" fill=\"currentColor\" stroke=\"none\"></circle>\n                </svg>\n            </span>",
+      "extraText": "",
+      "extraAriaLabel": "自定义面板",
+      "panelExists": true,
+      "panelOpen": false,
+      "panel": {
+        "rect": [
+          4,
+          12,
+          300,
+          124
+        ],
+        "opacity": "0",
+        "visibility": "hidden",
+        "pointerEvents": "none",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+        "backdrop": "blur(6px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+        "radius": "18px",
+        "borderColor": "rgba(64, 224, 255, 0.16)"
+      },
+      "checkbox": true,
+      "mask": {
+        "display": "block",
+        "rect": [
+          0,
+          0,
+          390,
+          844
+        ]
+      },
+      "pref": true,
+      "stored": null,
+      "errorsSeen": []
+    },
+    "panel_open": {
+      "version": "20261229-02",
+      "sidebarClass": "sidebar sidebar-custom-open",
+      "pin": {
+        "rect": [
+          8,
+          8,
+          32,
+          32
+        ],
+        "opacity": "0.72",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdrop": "none",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "radius": "50%",
+        "borderColor": "rgba(64, 224, 255, 0.15)"
+      },
+      "extra": {
+        "rect": [
+          46,
+          8,
+          32,
+          32
+        ],
+        "opacity": "0.72",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdrop": "none",
+        "boxShadow": "rgba(46, 204, 113, 0.6) 0px 0px 18px 0px, rgba(12, 153, 134, 0.42) 0px 0px 32px 0px",
+        "radius": "50%",
+        "borderColor": "rgba(46, 204, 113, 0.5)"
+      },
+      "extraHtml": "<span class=\"sidebar-pin-icon sidebar-extra-icon\">\n                <svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" aria-hidden=\"true\">\n                    <path d=\"M4 7h16M4 12h16M4 17h16\"></path>\n                    <circle cx=\"9\" cy=\"7\" r=\"2.1\" fill=\"currentColor\" stroke=\"none\"></circle>\n                    <circle cx=\"15\" cy=\"12\" r=\"2.1\" fill=\"currentColor\" stroke=\"none\"></circle>\n                    <circle cx=\"8\" cy=\"17\" r=\"2.1\" fill=\"currentColor\" stroke=\"none\"></circle>\n                </svg>\n            </span>",
+      "extraText": "",
+      "extraAriaLabel": "自定义面板",
+      "panelExists": true,
+      "panelOpen": true,
+      "panel": {
+        "rect": [
+          12,
+          12,
+          300,
+          124
+        ],
+        "opacity": "1",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+        "backdrop": "blur(6px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+        "radius": "18px",
+        "borderColor": "rgba(64, 224, 255, 0.16)"
+      },
+      "checkbox": true,
+      "mask": {
+        "display": "block",
+        "rect": [
+          0,
+          0,
+          390,
+          844
+        ]
+      },
+      "pref": true,
+      "stored": null,
+      "errorsSeen": []
+    },
+    "closed_again": {
+      "version": "20261229-02",
+      "sidebarClass": "sidebar sidebar-suppressed",
+      "pin": {
+        "rect": [
+          28,
+          20,
+          32,
+          32
+        ],
+        "opacity": "0",
+        "visibility": "visible",
+        "pointerEvents": "none",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdrop": "none",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "radius": "50%",
+        "borderColor": "rgba(64, 224, 255, 0.15)"
+      },
+      "extra": {
+        "rect": [
+          66,
+          20,
+          32,
+          32
+        ],
+        "opacity": "0",
+        "visibility": "visible",
+        "pointerEvents": "none",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdrop": "none",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "radius": "50%",
+        "borderColor": "rgba(64, 224, 255, 0.15)"
+      },
+      "extraHtml": "<span class=\"sidebar-pin-icon sidebar-extra-icon\">\n                <svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" aria-hidden=\"true\">\n                    <path d=\"M4 7h16M4 12h16M4 17h16\"></path>\n                    <circle cx=\"9\" cy=\"7\" r=\"2.1\" fill=\"currentColor\" stroke=\"none\"></circle>\n                    <circle cx=\"15\" cy=\"12\" r=\"2.1\" fill=\"currentColor\" stroke=\"none\"></circle>\n                    <circle cx=\"8\" cy=\"17\" r=\"2.1\" fill=\"currentColor\" stroke=\"none\"></circle>\n                </svg>\n            </span>",
+      "extraText": "",
+      "extraAriaLabel": "自定义面板",
+      "panelExists": true,
+      "panelOpen": false,
+      "panel": {
+        "rect": [
+          4,
+          12,
+          300,
+          124
+        ],
+        "opacity": "0",
+        "visibility": "hidden",
+        "pointerEvents": "none",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+        "backdrop": "blur(6px)",
+        "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+        "radius": "18px",
+        "borderColor": "rgba(64, 224, 255, 0.16)"
+      },
+      "checkbox": true,
+      "mask": {
+        "display": "block",
+        "rect": [
+          0,
+          0,
+          390,
+          844
+        ]
+      },
+      "pref": true,
+      "stored": null,
+      "errorsSeen": []
+    }
+  },
+  "mobileErrors": []
+}

@@ -1,0 +1,51 @@
+{
+  "fresh": {
+    "v": "20261229-02",
+    "legacyKey": null,
+    "newKey": null,
+    "pref": true,
+    "maskDisplay": "block",
+    "checkbox": true
+  },
+  "fresh_panel_open": {
+    "v": "20261229-02",
+    "legacyKey": null,
+    "newKey": null,
+    "pref": true,
+    "maskDisplay": "block",
+    "checkbox": true
+  },
+  "legacy_off_reload": {
+    "v": "20261229-02",
+    "legacyKey": null,
+    "newKey": null,
+    "pref": true,
+    "maskDisplay": "block",
+    "checkbox": true
+  },
+  "after_uncheck": {
+    "v": "20261229-02",
+    "legacyKey": null,
+    "newKey": "off",
+    "pref": false,
+    "maskDisplay": "none",
+    "checkbox": false
+  },
+  "reload_v2_off": {
+    "v": "20261229-02",
+    "legacyKey": null,
+    "newKey": "off",
+    "pref": false,
+    "maskDisplay": "none",
+    "checkbox": false
+  },
+  "recheck_on": {
+    "v": "20261229-02",
+    "legacyKey": null,
+    "newKey": "on",
+    "pref": true,
+    "maskDisplay": "block",
+    "checkbox": true
+  },
+  "errors": []
+}

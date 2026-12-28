@@ -1,0 +1,356 @@
+{
+  "base": "https://www.paomian233.com/index.html",
+  "out": "evidence/before-live",
+  "timestamp": "2026-12-29 00:06:16 +0800",
+  "pageErrors": [],
+  "failedRequests": [],
+  "desktop": {
+    "collapsed": {
+      "version": "20261228-08",
+      "sidebarClass": "sidebar",
+      "pin": {
+        "rect": [
+          28,
+          20,
+          32,
+          32
+        ],
+        "opacity": "0",
+        "visibility": "visible",
+        "pointerEvents": "none",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdrop": "none",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "radius": "50%",
+        "borderColor": "rgba(64, 224, 255, 0.15)"
+      },
+      "extra": {
+        "rect": [
+          66,
+          20,
+          32,
+          32
+        ],
+        "opacity": "0",
+        "visibility": "visible",
+        "pointerEvents": "none",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdrop": "none",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "radius": "50%",
+        "borderColor": "rgba(64, 224, 255, 0.15)"
+      },
+      "extraHtml": "",
+      "extraText": "",
+      "extraAriaLabel": "更多",
+      "panelExists": false,
+      "panelOpen": null,
+      "panel": null,
+      "checkbox": null,
+      "mask": {
+        "display": "block",
+        "rect": [
+          0,
+          0,
+          1440,
+          900
+        ]
+      },
+      "pref": null,
+      "stored": null,
+      "errorsSeen": []
+    },
+    "hover": {
+      "version": "20261228-08",
+      "sidebarClass": "sidebar",
+      "pin": {
+        "rect": [
+          8,
+          8,
+          32,
+          32
+        ],
+        "opacity": "0.72",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdrop": "none",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "radius": "50%",
+        "borderColor": "rgba(64, 224, 255, 0.15)"
+      },
+      "extra": {
+        "rect": [
+          46,
+          8,
+          32,
+          32
+        ],
+        "opacity": "0.72",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdrop": "none",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "radius": "50%",
+        "borderColor": "rgba(64, 224, 255, 0.15)"
+      },
+      "extraHtml": "",
+      "extraText": "",
+      "extraAriaLabel": "更多",
+      "panelExists": false,
+      "panelOpen": null,
+      "panel": null,
+      "checkbox": null,
+      "mask": {
+        "display": "block",
+        "rect": [
+          0,
+          0,
+          1440,
+          900
+        ]
+      },
+      "pref": null,
+      "stored": null,
+      "errorsSeen": []
+    },
+    "pinned": {
+      "version": "20261228-08",
+      "sidebarClass": "sidebar sidebar-pinned",
+      "pin": {
+        "rect": [
+          2,
+          2,
+          45,
+          45
+        ],
+        "opacity": "1",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdrop": "none",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "radius": "50%",
+        "borderColor": "rgba(64, 224, 255, 0.15)"
+      },
+      "extra": {
+        "rect": [
+          46,
+          8,
+          32,
+          32
+        ],
+        "opacity": "1",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdrop": "none",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "radius": "50%",
+        "borderColor": "rgba(64, 224, 255, 0.15)"
+      },
+      "extraHtml": "",
+      "extraText": "",
+      "extraAriaLabel": "更多",
+      "panelExists": false,
+      "panelOpen": null,
+      "panel": null,
+      "checkbox": null,
+      "mask": {
+        "display": "block",
+        "rect": [
+          0,
+          0,
+          1440,
+          900
+        ]
+      },
+      "pref": null,
+      "stored": null,
+      "errorsSeen": []
+    },
+    "panel_open": null,
+    "unpinned": {
+      "version": "20261228-08",
+      "sidebarClass": "sidebar",
+      "pin": {
+        "rect": [
+          8,
+          8,
+          32,
+          32
+        ],
+        "opacity": "0.72",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdrop": "none",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "radius": "50%",
+        "borderColor": "rgba(64, 224, 255, 0.15)"
+      },
+      "extra": {
+        "rect": [
+          46,
+          8,
+          32,
+          32
+        ],
+        "opacity": "0.72",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdrop": "none",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "radius": "50%",
+        "borderColor": "rgba(64, 224, 255, 0.15)"
+      },
+      "extraHtml": "",
+      "extraText": "",
+      "extraAriaLabel": "更多",
+      "panelExists": false,
+      "panelOpen": null,
+      "panel": null,
+      "checkbox": null,
+      "mask": {
+        "display": "block",
+        "rect": [
+          0,
+          0,
+          1440,
+          900
+        ]
+      },
+      "pref": null,
+      "stored": null,
+      "errorsSeen": []
+    }
+  },
+  "mobile": {
+    "collapsed": {
+      "version": "20261228-08",
+      "sidebarClass": "sidebar",
+      "pin": {
+        "rect": [
+          28,
+          20,
+          32,
+          32
+        ],
+        "opacity": "0",
+        "visibility": "visible",
+        "pointerEvents": "none",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdrop": "none",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "radius": "50%",
+        "borderColor": "rgba(64, 224, 255, 0.15)"
+      },
+      "extra": {
+        "rect": [
+          66,
+          20,
+          32,
+          32
+        ],
+        "opacity": "0",
+        "visibility": "visible",
+        "pointerEvents": "none",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdrop": "none",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "radius": "50%",
+        "borderColor": "rgba(64, 224, 255, 0.15)"
+      },
+      "extraHtml": "",
+      "extraText": "",
+      "extraAriaLabel": "更多",
+      "panelExists": false,
+      "panelOpen": null,
+      "panel": null,
+      "checkbox": null,
+      "mask": {
+        "display": "block",
+        "rect": [
+          0,
+          0,
+          390,
+          844
+        ]
+      },
+      "pref": null,
+      "stored": null,
+      "errorsSeen": []
+    },
+    "expanded": {
+      "version": "20261228-08",
+      "sidebarClass": "sidebar",
+      "pin": {
+        "rect": [
+          8,
+          8,
+          32,
+          32
+        ],
+        "opacity": "0.72",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdrop": "none",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "radius": "50%",
+        "borderColor": "rgba(64, 224, 255, 0.15)"
+      },
+      "extra": {
+        "rect": [
+          46,
+          8,
+          32,
+          32
+        ],
+        "opacity": "0.72",
+        "visibility": "visible",
+        "pointerEvents": "auto",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdrop": "none",
+        "boxShadow": "rgba(12, 153, 134, 0.72) 0px 0px 16px 0px, rgba(12, 153, 134, 0.35) 0px 0px 32px 0px",
+        "radius": "50%",
+        "borderColor": "rgba(64, 224, 255, 0.15)"
+      },
+      "extraHtml": "",
+      "extraText": "",
+      "extraAriaLabel": "更多",
+      "panelExists": false,
+      "panelOpen": null,
+      "panel": null,
+      "checkbox": null,
+      "mask": {
+        "display": "block",
+        "rect": [
+          0,
+          0,
+          390,
+          844
+        ]
+      },
+      "pref": null,
+      "stored": null,
+      "errorsSeen": []
+    },
+    "panel_open": null
+  },
+  "mobileErrors": []
+}

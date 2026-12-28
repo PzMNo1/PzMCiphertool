@@ -18,11 +18,188 @@ if (sidebar && sidebarPinBtn) {
         gestureStartedOutsidePin = false;
         if (ignoreClick) return;
         const pinned = sidebar.classList.toggle('sidebar-pinned');
+        if (pinned) sidebar.classList.remove('sidebar-suppressed');
         sidebarPinBtn.setAttribute('aria-pressed', String(pinned));
     });
+
+    // 触屏上点击侧边栏以外区域时收起侧边栏，避免 :hover 粘滞或 preventDefault 导致无法收起。
+    document.addEventListener('pointerdown', function (event) {
+        if (sidebar.contains(event.target) || (event.target.closest && event.target.closest('#custom-panel'))) {
+            sidebar.classList.remove('sidebar-suppressed');
+            return;
+        }
+        const pointerType = event.pointerType || '';
+        if (pointerType && pointerType !== 'mouse' && !sidebar.classList.contains('sidebar-pinned')) {
+            sidebar.classList.add('sidebar-suppressed');
+        }
+    }, true);
+}
+
+// 手机上点按收起状态的侧边栏会先触发 :hover 展开。展开动画期间搜索框会
+// 移动到手指落点附近，浏览器随后补发的 mousedown/click 可能落到搜索框上，
+// 导致同一次点按误聚焦搜索框并弹出键盘。手势从收起状态开始时先锁住搜索框
+// 的指针事件，等展开动画结束后再放开；已展开时的点按不受影响。
+if (sidebar) {
+    const sidebarSearchWrap = sidebar.querySelector('.sidebar-search');
+    if (sidebarSearchWrap) {
+        let searchGuardTimer = 0;
+        const releaseSearchGuard = () => {
+            sidebar.classList.remove('sidebar-search-guard');
+            clearTimeout(searchGuardTimer);
+        };
+        sidebar.addEventListener('pointerdown', function () {
+            // 搜索框已经可见（侧边栏已展开）时，尊重用户对搜索框的直接点按。
+            if (parseFloat(window.getComputedStyle(sidebarSearchWrap).opacity) > 0.05) {
+                releaseSearchGuard();
+                return;
+            }
+            sidebar.classList.add('sidebar-search-guard');
+            clearTimeout(searchGuardTimer);
+            searchGuardTimer = setTimeout(releaseSearchGuard, 480);
+        }, true);
+    }
 }
 
 
+
+
+// 手机上点按收起状态的侧边栏会先触发 :hover 展开：展开刚开始时，第一个
+// 「Agent」菜单项仍停在手指落点附近，浏览器随后补发的 mousedown/click 会
+// 落到它上面，导致同一次点按误切换模块。手势从收起状态开始时先锁住菜单项的
+// 指针事件，等展开动画结束后再放开；已展开时的点按不受影响。
+if (sidebar) {
+    const sidebarSearchWrap = sidebar.querySelector('.sidebar-search');
+    if (sidebarSearchWrap) {
+        let menuGuardTimer = 0;
+        const releaseMenuGuard = () => {
+            sidebar.classList.remove('sidebar-expand-guard');
+            clearTimeout(menuGuardTimer);
+        };
+        sidebar.addEventListener('pointerdown', function () {
+            // 搜索框已经可见（侧边栏已展开）时，尊重用户对菜单项的直接点按。
+            const expanded = sidebar.classList.contains('sidebar-pinned') ||
+                parseFloat(window.getComputedStyle(sidebarSearchWrap).opacity) > 0.05;
+            if (expanded) {
+                releaseMenuGuard();
+                return;
+            }
+            sidebar.classList.add('sidebar-expand-guard');
+            clearTimeout(menuGuardTimer);
+            menuGuardTimer = setTimeout(releaseMenuGuard, 480);
+        }, true);
+    }
+}
+
+
+// 自定义面板：侧边栏第二个圆形按钮打开/关闭面板，面板里提供背景遮罩开关。
+// 开关状态由 background/background-effects.js 持久化到 localStorage。
+if (sidebar) {
+    const sidebarExtraBtn = document.getElementById('sidebar-extra-btn');
+    const customPanel = document.getElementById('custom-panel');
+    if (sidebarExtraBtn && customPanel) {
+        const customPanelCloseBtn = document.getElementById('custom-panel-close');
+        const bgMaskToggle = document.getElementById('custom-bg-mask-toggle');
+        const BG_MASK_STORAGE_KEY = 'CIPHERTOOL_BG_MASK_V2';
+
+        // 与置顶按钮相同：手机上点按收起状态的侧边栏展开后，浏览器补发的
+        // click 可能落到新出现的圆形按钮上，忽略不是从按钮上开始的手势。
+        let gestureStartedOutsideExtra = false;
+        sidebar.addEventListener('pointerdown', function (event) {
+            gestureStartedOutsideExtra = !sidebarExtraBtn.contains(event.target);
+        }, true);
+
+        function getBgMaskPref() {
+            return window.PzBackgroundMask && typeof window.PzBackgroundMask.isEnabled === 'function'
+                ? window.PzBackgroundMask
+                : null;
+        }
+
+        function getBgMaskEnabled() {
+            const pref = getBgMaskPref();
+            if (pref) return pref.isEnabled();
+            const mask = document.querySelector('.bg-fx-mask');
+            if (!mask) {
+                try {
+                    return localStorage.getItem(BG_MASK_STORAGE_KEY) !== 'off';
+                } catch (e) {
+                    return true;
+                }
+            }
+            return mask.style.display !== 'none';
+        }
+
+        function setBgMaskEnabled(enabled) {
+            const pref = getBgMaskPref();
+            if (pref) {
+                pref.setEnabled(enabled);
+                return;
+            }
+            const mask = document.querySelector('.bg-fx-mask');
+            if (mask) mask.style.display = enabled ? '' : 'none';
+            try {
+                localStorage.setItem(BG_MASK_STORAGE_KEY, enabled ? 'on' : 'off');
+            } catch (e) {}
+        }
+
+        function syncBgMaskOption() {
+            if (bgMaskToggle) bgMaskToggle.checked = getBgMaskEnabled();
+        }
+
+        function setCustomPanelOpen(open) {
+            if (open) {
+                syncBgMaskOption();
+                sidebar.classList.remove('sidebar-suppressed');
+                sidebar.classList.add('sidebar-custom-open');
+            } else {
+                sidebar.classList.remove('sidebar-custom-open');
+            }
+            customPanel.classList.toggle('open', open);
+            customPanel.setAttribute('aria-hidden', String(!open));
+            sidebarExtraBtn.setAttribute('aria-expanded', String(open));
+        }
+
+        sidebarExtraBtn.addEventListener('click', function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            const ignoreClick = gestureStartedOutsideExtra && event.detail > 0;
+            gestureStartedOutsideExtra = false;
+            if (ignoreClick) return;
+            const open = !customPanel.classList.contains('open');
+            setCustomPanelOpen(open);
+            if (open && event.detail === 0 && customPanelCloseBtn) customPanelCloseBtn.focus();
+        });
+
+        if (customPanelCloseBtn) {
+            customPanelCloseBtn.addEventListener('click', function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+                setCustomPanelOpen(false);
+                sidebarExtraBtn.focus();
+            });
+        }
+
+        if (bgMaskToggle) {
+            bgMaskToggle.addEventListener('change', function () {
+                setBgMaskEnabled(bgMaskToggle.checked);
+            });
+        }
+
+        // 点击面板与入口按钮以外的区域时关闭面板。
+        document.addEventListener('pointerdown', function (event) {
+            if (!customPanel.classList.contains('open')) return;
+            if (customPanel.contains(event.target) || sidebarExtraBtn.contains(event.target)) return;
+            setCustomPanelOpen(false);
+        }, true);
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape' || !customPanel.classList.contains('open')) return;
+            setCustomPanelOpen(false);
+            sidebarExtraBtn.focus();
+        });
+
+        syncBgMaskOption();
+    }
+}
 
 
 // 这是子模块滑动切换的交互作用函数
