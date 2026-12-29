@@ -2754,6 +2754,30 @@ body {
   text-shadow: 0 0 8px rgba(46, 204, 191, 0.65), 0 0 18px rgba(12, 153, 134, 0.45);
 }
 
+.custom-panel-download {
+  flex: none;
+  margin-left: auto;
+  padding: 3px 2px 3px 8px;
+  color: rgba(142, 231, 255, 0.72);
+  font: inherit;
+  font-size: 0.72rem;
+  letter-spacing: 0.6px;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.custom-panel-download:hover {
+  color: rgba(142, 231, 255, 0.98);
+}
+
+.custom-panel-download:focus-visible {
+  outline: 1px solid rgba(125, 255, 170, 0.85);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
 .custom-panel-option {
   display: flex;
   align-items: flex-start;
