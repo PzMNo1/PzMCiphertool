@@ -21,7 +21,7 @@
 ## ZiroEDA 子模块
 - 本地部署开源 ZiroEDA（源码 <https://github.com/ZiroEDA/ziro-designer>，GPL-3.0-or-later，构建与修改说明见 `ZiroEDA/PZMA-README.md`）；不再使用旧 tscircuit / PCBLayout 工作台，也不跳转外部站点。
 - 默认入口是模板工程预览 `./electronic/ZiroEDA/demo/ecc83/pcb/`（`demo/ecc83/index.html`、`demo/ecc83/pcb/index.html` 为静态深链副本），直接显示 PCB 布局；`ZiroEDA/index.html` 为工程管理器入口。
-- 关闭了 ZiroEDA 的账号/云同步（构建未配置 Supabase），去掉其自带的顶部栏（标题栏 + 菜单栏，含帮助菜单）与首页欢迎提示条；相关覆盖在 `ZiroEDA/pzma-overrides.css`，设备检测绕过在 `ZiroEDA/pzma-prelude.js`。
+- 关闭了 ZiroEDA 的账号/云同步（构建未配置 Supabase），隐藏其自带的顶部标题栏、去掉菜单栏里的「帮助」菜单（保留文件/编辑/视图/工具/偏好设置等菜单）与首页欢迎提示条；相关覆盖在 `ZiroEDA/pzma-overrides.css` 与 `ZiroEDA/pzma-prelude.js`（后者同时负责设备检测绕过并按菜单文字隐藏「帮助」）。
 - 首次进入电子实验室约 900ms 后在后台预热 iframe；点击【ZiroEDA】时若尚未加载则按需加载并显示遮罩，iframe `load` 后收起遮罩。
 - 窄屏（`<1024px`）下 iframe 以 1024px 虚拟桌面宽度渲染，再由 `electronicLabUpdateZiroedaScale()` 用 CSS 缩放适配容器，因此手机也能打开桌面版预览；桌面宽度足够时不缩放。
 - 加载慢时遮罩内的「在新标签页打开 ZiroEDA 预览」链接可兜底。

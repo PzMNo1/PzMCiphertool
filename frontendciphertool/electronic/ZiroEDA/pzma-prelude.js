@@ -49,4 +49,34 @@
             };
         }
     } catch (e4) {}
+
+    /* Hide the Help menu entry in every ZiroEDA frame while keeping the other menus. */
+    function markHelpMenu() {
+        try {
+            var menus = document.querySelectorAll('.ze-menubar > .ze-menu');
+            for (var i = 0; i < menus.length; i++) {
+                var el = menus[i];
+                if (el.getAttribute('data-pzma-help') === '1') continue;
+                var label = '';
+                for (var n = el.firstChild; n; n = n.nextSibling) {
+                    if (n.nodeType === 3) label += n.nodeValue;
+                }
+                label = label.replace(/\s+/g, '');
+                if (/^(帮助|Help)$/i.test(label)) el.setAttribute('data-pzma-help', '1');
+            }
+        } catch (e5) {}
+    }
+    function startHelpMenuHider() {
+        markHelpMenu();
+        try {
+            var observer = new MutationObserver(markHelpMenu);
+            observer.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+        } catch (e6) {}
+        setInterval(markHelpMenu, 1500);
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', startHelpMenuHider);
+    } else {
+        startHelpMenuHider();
+    }
 })();
