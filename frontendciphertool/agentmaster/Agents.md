@@ -57,7 +57,7 @@ TEST: 电子实验室 → 电路模拟 出现电路并开始仿真，工具消�
 
 ### ZiroEDA 子模块
 LOCATE: electronic_lab.js → `electronicLabEnsureZiroedaFrameLoaded` / `window.electronicLabShowSubmodule('ziroeda')`；modules.js → `#electronic-submodule-ziroeda` / `#ziroeda-frame`
-ACTION: 电子实验室的 ZiroEDA 子模块直接内嵌官方开源 ZiroEDA（https://designer.ziroeda.com/）；跨源 iframe 不提供代码读写桥接，Agentmaster 仅支持 `switch_submodule`（target=`ziroeda`）打开该子模块
+ACTION: 电子实验室的 ZiroEDA 子模块内嵌本地部署的开源 ZiroEDA（默认模板 PCB 预览）；不提供工程代码读写桥接，Agentmaster 仅支持 `switch_submodule`（target=`ziroeda`）打开该子模块
 TEST: 电子实验室切到 ZiroEDA 后 iframe 加载出 ZiroEDA 页面；旧 TSX/PCB 工具与 PCBLayout 目录已移除
 
 ## 依赖关系

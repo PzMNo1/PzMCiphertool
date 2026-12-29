@@ -1,0 +1,7 @@
+/* PzMCiphertool additions: remove ZiroEDA's own top bar (title + menu + Help) and welcome banner. */
+.ze-framechrome {
+    display: none !important;
+}
+.ze-home-center > .ze-infobar {
+    display: none !important;
+}

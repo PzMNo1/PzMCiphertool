@@ -1,0 +1,1 @@
+const s=[208,207,17,224,161,177,26,225];function f(e,r,i){if(!e||e.length===0)return!1;const n=new TextDecoder().decode(e).split(/\r\n|\n|\r/);let t=0,l=n[t++]??"";if(i)for(;t<n.length&&l==="";)l=(n[t++]??"").trimStart();return l.startsWith(r)}function h(e,r,i=0){return!e||e.length===0||e.length<i+r.length?!1:r.every((n,t)=>e[i+t]===n)}export{s as C,f as a,h as f};

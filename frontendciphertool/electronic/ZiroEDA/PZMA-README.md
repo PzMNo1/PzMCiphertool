@@ -1,0 +1,20 @@
+# ZiroEDA（本地部署副本）
+
+本目录是开源 **ZiroEDA Designer**（<https://github.com/ZiroEDA/ziro-designer>）的本地构建副本，用于电子实验室的「ZiroEDA」子模块。
+
+- 上游版本：`b973edb75927d5352fde3c4b574c5815a11ec34d`（GPL-3.0-or-later，许可证见 `LICENSE` / `NOTICE.md`）
+- 构建方式：`VITE_BASE=/electronic/ZiroEDA/ pnpm -C designer exec vite build`，未设置 Supabase / Sentry / 聊天 / Learn 等环境变量，因此不启用账号登录、云同步和在线帮助
+- 默认入口：`./electronic/ZiroEDA/demo/ecc83/pcb/`（模板工程 ecc83 的 PCB 预览）；`demo/ecc83/index.html`、`demo/ecc83/pcb/index.html` 为同一入口的深链接副本
+
+## 相对上游构建产物的本地修改
+
+1. `index.html`：移除 canonical/og 标签、PWA manifest 与 `registerSW.js` 引用；插入 `pzma-prelude.js`（在应用启动前运行）和 `pzma-overrides.css`。
+2. `pzma-prelude.js`：在 iframe 内把 `window.screen` 报告为 1440×900，并把 `(pointer: coarse)` 的 `matchMedia` 结果改为 false，从而关闭 ZiroEDA 的桌面设备门禁（`useDesktopGate`）；配合外层页面在手机上以 1024px 虚拟桌面宽度渲染并缩放。
+3. `pzma-overrides.css`：隐藏 `.ze-framechrome`（ZiroEDA 自带的顶部标题栏 + 菜单栏，含帮助菜单）以及首页欢迎提示条。
+4. `assets/main-*.js`、`assets/outline_fonts-*.js`、`assets/pcb_edit_frame-*.js` 中少量写死为站点根路径的 `/templates/`、`/fonts/`、`/models3d_catalog.json` 改为 `/electronic/ZiroEDA/` 前缀，使其能在子路径下加载。
+5. 删除 `sw.js`、`workbox-*.js`、`registerSW.js`、`_headers`、`robots.txt`、`sitemap.xml`、`bridge.html`，避免与站点 Service Worker 冲突或暴露无关入口。
+
+## 说明
+
+- KiCad 元件库（符号/封装/3D 模型）默认仍从 ZiroEDA 公共库主机按需拉取；`symbols/`、`footprints/`、`fonts/`、`templates/`、`demos/` 等同时保留在本地作为随包资源与离线兜底。
+- 如需升级 ZiroEDA：重新克隆上游对应版本、按 `VITE_BASE=/electronic/ZiroEDA/` 构建，再应用上述 5 项修改。

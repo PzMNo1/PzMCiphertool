@@ -1,13 +1,14 @@
 /**
  * 电子实验室模块初始化脚本
  * - 电路模拟：内嵌 Falstad CircuitJS
- * - ZiroEDA：内嵌开源 ZiroEDA（KiCad 兼容的浏览器端原理图 / PCB 设计环境）
+ * - ZiroEDA：本地部署的开源 ZiroEDA（electronic/ZiroEDA，默认展示模板工程预览）
  * - 右上角子模块按钮在【电路模拟】/【ZiroEDA】之间切换
  */
 
 var ELECTRONIC_LAB_CIRCUIT_VERSION = '20261030-31';
 var ELECTRONIC_LAB_CIRCUIT_SRC = './electronic/war/circuitjs.html?v=' + ELECTRONIC_LAB_CIRCUIT_VERSION;
-var ELECTRONIC_LAB_ZIROEDA_SRC = 'https://designer.ziroeda.com/';
+var ELECTRONIC_LAB_ZIROEDA_SRC = './electronic/ZiroEDA/demo/ecc83/pcb/';
+var ELECTRONIC_LAB_ZIROEDA_MIN_WIDTH = 1024;
 
 var electronicLabZiroedaLoaded = false;
 var electronicLabZiroedaLoadTimer = null;
@@ -86,9 +87,8 @@ function electronicLabEnsureCircuitFrameLoaded() {
 }
 
 /**
- * 切换到 ZiroEDA 时，按需加载官方开源 ZiroEDA 页面。
- * ZiroEDA 是跨源 iframe，这里只依据 load 事件收起遮罩；
- * 加载较慢时遮罩里的「在新标签页打开」链接可作为兜底入口。
+ * 切换到 ZiroEDA 时，按需加载本地 ZiroEDA 页面。
+ * 页面加载完成后收起遮罩；加载较慢时遮罩里的「在新标签页打开」链接可作为兜底入口。
  */
 function electronicLabEnsureZiroedaFrameLoaded() {
     var frame = electronicLabGet('ziroeda-frame');
@@ -129,6 +129,7 @@ function electronicLabActivate() {
     electronicLabEnsureCircuitFrameLoaded();
     electronicLabPrewarmZiroeda();
     electronicLabUpdateCircuitScale();
+    electronicLabUpdateZiroedaScale();
 }
 
 function electronicLabUpdateCircuitScale() {
@@ -146,6 +147,31 @@ function electronicLabUpdateCircuitScale() {
     }
     frame.style.width = (100 / scale) + '%';
     frame.style.height = (100 / scale) + '%';
+    frame.style.transform = 'scale(' + scale + ')';
+    frame.style.transformOrigin = 'top left';
+}
+
+/**
+ * 窄屏（手机/竖屏平板）下让 ZiroEDA 以桌面宽度渲染再整体缩放适配视口，
+ * 避免其桌面布局在窄宽度下被压坏；桌面宽度足够时不缩放。
+ */
+function electronicLabUpdateZiroedaScale() {
+    var frame = electronicLabGet('ziroeda-frame');
+    if (!frame || !frame.parentElement) return;
+    var wrap = frame.parentElement;
+    var width = wrap.clientWidth;
+    var height = wrap.clientHeight;
+    if (!width || !height) return;
+    var scale = Math.min(1, width / ELECTRONIC_LAB_ZIROEDA_MIN_WIDTH);
+    if (scale >= 0.999) {
+        frame.style.width = '100%';
+        frame.style.height = '100%';
+        frame.style.transform = 'none';
+        frame.style.transformOrigin = 'top left';
+        return;
+    }
+    frame.style.width = ELECTRONIC_LAB_ZIROEDA_MIN_WIDTH + 'px';
+    frame.style.height = (height / scale) + 'px';
     frame.style.transform = 'scale(' + scale + ')';
     frame.style.transformOrigin = 'top left';
 }
@@ -174,7 +200,8 @@ function electronicLabSetSubmodule(panelName, ensureLoaded) {
         if (isZiroeda) electronicLabEnsureZiroedaFrameLoaded();
         else electronicLabEnsureCircuitFrameLoaded();
     }
-    if (!isZiroeda) electronicLabUpdateCircuitScale();
+    if (isZiroeda) electronicLabUpdateZiroedaScale();
+    else electronicLabUpdateCircuitScale();
 }
 
 function electronicLabInitSubmoduleToggle() {
@@ -206,6 +233,7 @@ function electronicLabInitSubmoduleToggle() {
             electronicLabZiroedaLoaded = true;
             ziroedaFrame.dataset.failed = 'false';
             if (ziroedaLoading) ziroedaLoading.classList.remove('active');
+            electronicLabUpdateZiroedaScale();
         });
     }
 
@@ -214,7 +242,10 @@ function electronicLabInitSubmoduleToggle() {
         var scaleTimer = null;
         window.addEventListener('resize', function () {
             clearTimeout(scaleTimer);
-            scaleTimer = setTimeout(electronicLabUpdateCircuitScale, 150);
+            scaleTimer = setTimeout(function () {
+                electronicLabUpdateCircuitScale();
+                electronicLabUpdateZiroedaScale();
+            }, 150);
         });
     }
 

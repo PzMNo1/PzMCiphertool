@@ -1,0 +1,1 @@
+import{jA as C,eY as c,a_ as a}from"./outline_fonts-Dkz0ANjz.js";const i=r=>r.r===a.r&&r.g===a.g&&r.b===a.b&&r.a===a.a;class s{static DrawColorSwatch(o,t){return i(o)?t:C(t,o)}DrawColorSwatch(o){const t=this.getLayerColor(c.LAYER_PCB_BACKGROUND),e=this.getLayerColor(o);return s.DrawColorSwatch(t,e)}}export{s as L};

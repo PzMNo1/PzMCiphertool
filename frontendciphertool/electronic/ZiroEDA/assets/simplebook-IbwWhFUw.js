@@ -1,0 +1,1 @@
+import{I as i}from"./project_archiver-D2GbnpGF.js";function r({pages:s,selection:o,fitSelection:m,border:a}){return i.jsx("div",{className:`ze-simplebook${m?" fit-selection":""}${a==="simple"?" border-simple":""}`,children:s.map((l,e)=>i.jsx("div",{className:"ze-simplebook-page","data-hide":e===o?void 0:"",children:l},e))})}export{r as S};

@@ -88,13 +88,13 @@ const MODULES = {
             <section id="electronic-submodule-ziroeda" class="electronic-submodule" aria-label="ZiroEDA">
                 <div class="engine-viewport ziroeda-engine-viewport">
                     <div id="ziroeda-loading" class="loading-mask active">
-                        <div><i class="fas fa-spinner fa-spin"></i> 正在载入 ZiroEDA 开源电路设计环境...</div>
-                        <a class="ziroeda-open-direct" href="https://designer.ziroeda.com/" target="_blank" rel="noopener noreferrer">在新标签页打开 ZiroEDA ↗</a>
+                        <div><i class="fas fa-spinner fa-spin"></i> 正在载入 ZiroEDA 模板预览...</div>
+                        <a class="ziroeda-open-direct" href="./electronic/ZiroEDA/demo/ecc83/pcb/" target="_blank" rel="noopener noreferrer">在新标签页打开 ZiroEDA 预览 ↗</a>
                     </div>
                     <iframe
                         id="ziroeda-frame"
                         src=""
-                        data-src="https://designer.ziroeda.com/"
+                        data-src="./electronic/ZiroEDA/demo/ecc83/pcb/"
                         title="ZiroEDA 开源电子设计环境"
                         allow="fullscreen; clipboard-read; clipboard-write"
                         allowfullscreen>
@@ -711,7 +711,7 @@ document.addEventListener('DOMContentLoaded', () => {
         },
     };
 
-    const loadVersion = window.CIPHERTOOL_ASSET_VERSION || '20261229-06';
+    const loadVersion = window.CIPHERTOOL_ASSET_VERSION || '20261229-07';
     function loadBatch(list) {
         return Promise.all(list.map(src => new Promise(resolve => {
             const s = document.createElement('script');

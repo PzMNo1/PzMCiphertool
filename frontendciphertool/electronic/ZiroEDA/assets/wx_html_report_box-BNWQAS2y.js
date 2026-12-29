@@ -1,0 +1,1 @@
+import{I as n}from"./project_archiver-D2GbnpGF.js";import{aQ as s}from"./main-C8a3pg8b.js";function m(t){return t.map(r=>`<span class="ze-report-strut"></span>${r}<br>`).join("")}function a({messages:t,className:r,onLinkClicked:o}){return n.jsx(s,{html:m(t),onLinkClicked:o,className:`ze-html-report-box${r?` ${r}`:""}`})}export{a as W};
