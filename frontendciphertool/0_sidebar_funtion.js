@@ -144,11 +144,35 @@ if (sidebar) {
             if (bgMaskToggle) bgMaskToggle.checked = getBgMaskEnabled();
         }
 
-        function setCustomPanelOpen(open) {
+        let sidebarOpenHoldTimer = 0;
+        function clearSidebarOpenHold() {
+            if (sidebarOpenHoldTimer) {
+                clearTimeout(sidebarOpenHoldTimer);
+                sidebarOpenHoldTimer = 0;
+            }
+        }
+
+        // 触屏点按侧边栏关闭面板时，浏览器可能先派发 pointerdown 再把 :hover
+        // 落到侧边栏上；若立即移除 sidebar-custom-open，侧边栏会先收缩再被
+        // :hover 展开，出现瞬间收缩又展开的闪烁。先保持展开态，等 :hover 接管。
+        function keepSidebarOpenBriefly() {
+            clearSidebarOpenHold();
+            sidebarOpenHoldTimer = setTimeout(function () {
+                sidebarOpenHoldTimer = 0;
+                if (!customPanel.classList.contains('open')) {
+                    sidebar.classList.remove('sidebar-custom-open');
+                }
+            }, 480);
+        }
+
+        function setCustomPanelOpen(open, keepSidebarOpen) {
+            clearSidebarOpenHold();
             if (open) {
                 syncBgMaskOption();
                 sidebar.classList.remove('sidebar-suppressed');
                 sidebar.classList.add('sidebar-custom-open');
+            } else if (keepSidebarOpen) {
+                keepSidebarOpenBriefly();
             } else {
                 sidebar.classList.remove('sidebar-custom-open');
             }
@@ -164,7 +188,8 @@ if (sidebar) {
             gestureStartedOutsideExtra = false;
             if (ignoreClick) return;
             const open = !customPanel.classList.contains('open');
-            setCustomPanelOpen(open);
+            const touchClose = !open && event.detail > 0 && event.pointerType !== 'mouse';
+            setCustomPanelOpen(open, touchClose);
         });
 
         if (bgMaskToggle) {
@@ -177,7 +202,8 @@ if (sidebar) {
         document.addEventListener('pointerdown', function (event) {
             if (!customPanel.classList.contains('open')) return;
             if (customPanel.contains(event.target) || sidebarExtraBtn.contains(event.target)) return;
-            setCustomPanelOpen(false);
+            const touchOnSidebar = sidebar.contains(event.target) && event.pointerType !== 'mouse';
+            setCustomPanelOpen(false, touchOnSidebar);
         }, true);
 
         document.addEventListener('keydown', function (event) {
