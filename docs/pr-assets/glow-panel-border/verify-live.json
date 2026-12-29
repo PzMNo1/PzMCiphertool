@@ -1,15 +1,16 @@
 {
-  "time": "2026-12-30 02:30:45 +0800",
+  "time": "2026-12-30 03:57:42 +0800",
   "base": "https://www.paomian233.com/index.html",
-  "expectedVersion": "20261230-07",
+  "expectedVersion": "20261230-08",
   "sha256": {
     "repoCss": "308a5295d1b5ca12de7e9688b49e3254fe18bd33a16af07c9ab8134f6dc3cdfe",
+    "repoZhuyeyangshiCss": "9f7f0d5debb5f1e81d533c9dbe7936b862c9337a600d8045019d5d0857d5c586",
     "beforeCssSnapshot": "6e938d479a38505736e79fbe780df971f5cc32bcc7c9cb9c7f6c12184fcf8652"
   },
   "views": {
     "desktop": {
-      "version": "20261230-07",
-      "cssHref": "https://www.paomian233.com/model/2_damoxing.css?v=20261230-07",
+      "version": "20261230-08",
+      "cssHref": "https://www.paomian233.com/model/2_damoxing.css?v=20261230-08",
       "runPanel": {
         "borderTopWidth": "1px",
         "borderTopStyle": "solid",
@@ -145,6 +146,20 @@
         "height": "2px",
         "backgroundColor": "rgb(142, 231, 255)"
       },
+      "cardSearch": {
+        "borderTopWidth": "1px",
+        "borderTopStyle": "solid",
+        "borderTopColor": "rgba(64, 224, 255, 0.38)",
+        "borderTopLeftRadius": "10px",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "boxShadow": "rgba(64, 224, 255, 0.16) 0px 0px 12px 0px, rgba(64, 224, 255, 0.05) 0px 0px 12px 0px inset",
+        "backdropFilter": "none",
+        "padding": "11.2px",
+        "color": "rgb(236, 240, 241)",
+        "fontSize": "13.3333px"
+      },
+      "zhuyeyangshiHref": "https://www.paomian233.com/0_zhuyeyangshi.css?v=20261230-08",
       "scrollWidth": 1440,
       "innerWidth": 1440,
       "addButtonHover": {
@@ -155,6 +170,22 @@
         "color": "rgb(142, 231, 255)"
       },
       "addButtonMenuOpen": true,
+      "cardSearchIdle": {
+        "borderTopWidth": "1px",
+        "borderTopColor": "rgba(64, 224, 255, 0.38)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "boxShadow": "rgba(64, 224, 255, 0.16) 0px 0px 12px 0px, rgba(64, 224, 255, 0.05) 0px 0px 12px 0px inset",
+        "borderRadius": "10px"
+      },
+      "cardSearchFocus": {
+        "borderTopWidth": "1px",
+        "borderTopColor": "rgba(64, 224, 255, 0.85)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "boxShadow": "rgba(64, 224, 255, 0.34) 0px 0px 18px 0px, rgba(64, 224, 255, 0.1) 0px 0px 16px 0px inset",
+        "focused": true
+      },
       "detailsToggle": {
         "before": {
           "run": true,
@@ -166,8 +197,8 @@
       "pageerrors": []
     },
     "mobile": {
-      "version": "20261230-07",
-      "cssHref": "https://www.paomian233.com/model/2_damoxing.css?v=20261230-07",
+      "version": "20261230-08",
+      "cssHref": "https://www.paomian233.com/model/2_damoxing.css?v=20261230-08",
       "runPanel": {
         "borderTopWidth": "1px",
         "borderTopStyle": "solid",
@@ -303,6 +334,20 @@
         "height": "2px",
         "backgroundColor": "rgb(142, 231, 255)"
       },
+      "cardSearch": {
+        "borderTopWidth": "1px",
+        "borderTopStyle": "solid",
+        "borderTopColor": "rgba(64, 224, 255, 0.38)",
+        "borderTopLeftRadius": "10px",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "boxShadow": "rgba(64, 224, 255, 0.16) 0px 0px 12px 0px, rgba(64, 224, 255, 0.05) 0px 0px 12px 0px inset",
+        "backdropFilter": "none",
+        "padding": "11.2px",
+        "color": "rgb(236, 240, 241)",
+        "fontSize": "13.3333px"
+      },
+      "zhuyeyangshiHref": "https://www.paomian233.com/0_zhuyeyangshi.css?v=20261230-08",
       "scrollWidth": 390,
       "innerWidth": 390,
       "addButtonHover": {
@@ -313,6 +358,22 @@
         "color": "rgb(142, 231, 255)"
       },
       "addButtonMenuOpen": true,
+      "cardSearchIdle": {
+        "borderTopWidth": "1px",
+        "borderTopColor": "rgba(64, 224, 255, 0.38)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "boxShadow": "rgba(64, 224, 255, 0.16) 0px 0px 12px 0px, rgba(64, 224, 255, 0.05) 0px 0px 12px 0px inset",
+        "borderRadius": "10px"
+      },
+      "cardSearchFocus": {
+        "borderTopWidth": "1px",
+        "borderTopColor": "rgba(64, 224, 255, 0.85)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "boxShadow": "rgba(64, 224, 255, 0.34) 0px 0px 18px 0px, rgba(64, 224, 255, 0.1) 0px 0px 16px 0px inset",
+        "focused": true
+      },
       "detailsToggle": {
         "before": {
           "run": true,
@@ -326,8 +387,8 @@
   },
   "baselineRows": {
     "desktop": {
-      "version": "20261230-07",
-      "cssHref": "https://www.paomian233.com/model/2_damoxing.css?v=20261230-07",
+      "version": "20261230-08",
+      "cssHref": "https://www.paomian233.com/model/2_damoxing.css?v=20261230-08",
       "runPanel": {
         "borderTopWidth": "1px",
         "borderTopStyle": "solid",
@@ -463,6 +524,20 @@
         "height": "2px",
         "backgroundColor": "rgb(125, 255, 192)"
       },
+      "cardSearch": {
+        "borderTopWidth": "1px",
+        "borderTopStyle": "solid",
+        "borderTopColor": "rgba(64, 224, 255, 0.38)",
+        "borderTopLeftRadius": "10px",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "boxShadow": "rgba(64, 224, 255, 0.16) 0px 0px 12px 0px, rgba(64, 224, 255, 0.05) 0px 0px 12px 0px inset",
+        "backdropFilter": "none",
+        "padding": "11.2px",
+        "color": "rgb(236, 240, 241)",
+        "fontSize": "13.3333px"
+      },
+      "zhuyeyangshiHref": "https://www.paomian233.com/0_zhuyeyangshi.css?v=20261230-08",
       "scrollWidth": 1440,
       "innerWidth": 1440,
       "addButtonHover": {
@@ -473,6 +548,22 @@
         "color": "rgb(125, 255, 192)"
       },
       "addButtonMenuOpen": true,
+      "cardSearchIdle": {
+        "borderTopWidth": "1px",
+        "borderTopColor": "rgba(64, 224, 255, 0.38)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "boxShadow": "rgba(64, 224, 255, 0.16) 0px 0px 12px 0px, rgba(64, 224, 255, 0.05) 0px 0px 12px 0px inset",
+        "borderRadius": "10px"
+      },
+      "cardSearchFocus": {
+        "borderTopWidth": "1px",
+        "borderTopColor": "rgba(64, 224, 255, 0.85)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "boxShadow": "rgba(64, 224, 255, 0.34) 0px 0px 18px 0px, rgba(64, 224, 255, 0.1) 0px 0px 16px 0px inset",
+        "focused": true
+      },
       "detailsToggle": {
         "before": {
           "run": true,
@@ -509,6 +600,13 @@
     "desktop_add_btn_plus_color": true,
     "desktop_add_btn_hover": true,
     "desktop_add_btn_menu": true,
+    "desktop_search_border": true,
+    "desktop_search_glow": true,
+    "desktop_search_transparent": true,
+    "desktop_search_focus_border": true,
+    "desktop_search_focus_glow": true,
+    "desktop_search_focus_transparent": true,
+    "desktop_css0Href": true,
     "mobile_version": true,
     "mobile_cssHref": true,
     "mobile_run_border": true,
@@ -532,6 +630,13 @@
     "mobile_add_btn_color": true,
     "mobile_add_btn_plus_color": true,
     "mobile_add_btn_hover": true,
-    "mobile_add_btn_menu": true
+    "mobile_add_btn_menu": true,
+    "mobile_search_border": true,
+    "mobile_search_glow": true,
+    "mobile_search_transparent": true,
+    "mobile_search_focus_border": true,
+    "mobile_search_focus_glow": true,
+    "mobile_search_focus_transparent": true,
+    "mobile_css0Href": true
   }
 }

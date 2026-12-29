@@ -2,12 +2,12 @@
   "mode": "live",
   "label": "after",
   "base": "https://www.paomian233.com/index.html#damoxing",
-  "time": "2026-12-30 02:30:25 +0800",
+  "time": "2026-12-30 03:57:23 +0800",
   "views": {
     "desktop": {
-      "version": "20261230-07",
+      "version": "20261230-08",
       "url": "https://www.paomian233.com/index.html#damoxing",
-      "cssHref": "https://www.paomian233.com/model/2_damoxing.css?v=20261230-07",
+      "cssHref": "https://www.paomian233.com/model/2_damoxing.css?v=20261230-08",
       "agentRunPanel": {
         "rect": [
           21,
@@ -128,6 +128,7 @@
       "innerWidth": 1440,
       "pageerrors": [],
       "failedRequests": [
+        "https://www.paomian233.com/electronic/war/lz-string.min.js",
         "https://www.paomian233.com/electronic/war/circuitjs1/circuitjs1.nocache.js"
       ],
       "welcomeGuideReference": {
@@ -144,9 +145,9 @@
       }
     },
     "mobile": {
-      "version": "20261230-07",
+      "version": "20261230-08",
       "url": "https://www.paomian233.com/index.html#damoxing",
-      "cssHref": "https://www.paomian233.com/model/2_damoxing.css?v=20261230-07",
+      "cssHref": "https://www.paomian233.com/model/2_damoxing.css?v=20261230-08",
       "agentRunPanel": {
         "rect": [
           12,
@@ -266,9 +267,7 @@
       "scrollWidth": 390,
       "innerWidth": 390,
       "pageerrors": [],
-      "failedRequests": [
-        "https://www.paomian233.com/electronic/war/circuitjs1/circuitjs1.nocache.js"
-      ],
+      "failedRequests": [],
       "welcomeGuideReference": {
         "border": "1px solid rgba(64, 224, 255, 0.38)",
         "borderColor": "rgba(64, 224, 255, 0.38)",
