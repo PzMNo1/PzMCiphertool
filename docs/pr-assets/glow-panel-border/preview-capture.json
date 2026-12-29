@@ -1,13 +1,13 @@
 {
   "mode": "preview",
-  "label": "preview5",
+  "label": "preview7",
   "base": "https://www.paomian233.com/index.html#damoxing",
-  "time": "2026-12-30 02:23:47 +0800",
+  "time": "2026-12-30 02:30:30 +0800",
   "views": {
     "desktop": {
-      "version": "20261230-05",
+      "version": "20261230-07",
       "url": "https://www.paomian233.com/index.html#damoxing",
-      "cssHref": "https://www.paomian233.com/model/2_damoxing.css?v=20261230-05",
+      "cssHref": "https://www.paomian233.com/model/2_damoxing.css?v=20261230-07",
       "agentRunPanel": {
         "rect": [
           21,
@@ -57,6 +57,34 @@
         "overflow": "hidden"
       },
       "agentWelcomeGuideReference": null,
+      "attachmentAddButton": {
+        "rect": [
+          21,
+          843,
+          42,
+          42
+        ],
+        "border": "1px solid rgba(64, 224, 255, 0.38)",
+        "borderColor": "rgba(64, 224, 255, 0.38)",
+        "borderRadius": "12px",
+        "backgroundImage": "none",
+        "backgroundColor": "rgba(8, 22, 34, 0.72)",
+        "boxShadow": "rgba(64, 224, 255, 0.16) 0px 0px 12px 0px, rgba(64, 224, 255, 0.05) 0px 0px 12px 0px inset",
+        "backdropFilter": "none",
+        "overflow": "visible"
+      },
+      "attachmentAddBefore": {
+        "before": {
+          "width": "16px",
+          "height": "2px",
+          "backgroundColor": "rgb(142, 231, 255)"
+        },
+        "after": {
+          "width": "16px",
+          "height": "2px",
+          "backgroundColor": "rgb(142, 231, 255)"
+        }
+      },
       "agentRunSummary": {
         "rect": [
           22,
@@ -100,7 +128,9 @@
       "innerWidth": 1440,
       "pageerrors": [],
       "failedRequests": [
-        "https://www.paomian233.com/electronic/war/circuitjs1/circuitjs1.nocache.js"
+        "https://www.paomian233.com/electronic/war/circuitjs1/circuitjs1.nocache.js",
+        "https://www.paomian233.com/electronic/war/lz-string.min.js",
+        "https://www.paomian233.com/electronic/war/font/fontello.css"
       ],
       "welcomeGuideReference": {
         "border": "1px solid rgba(64, 224, 255, 0.38)",
@@ -111,11 +141,11 @@
       },
       "overridden": [
         "https://www.paomian233.com/index.html",
-        "https://www.paomian233.com/modules.js?v=20261230-05",
-        "https://www.paomian233.com/model/2_damoxing.css?v=20261230-05",
+        "https://www.paomian233.com/modules.js?v=20261230-07",
+        "https://www.paomian233.com/model/2_damoxing.css?v=20261230-07",
         "https://www.paomian233.com/index.html",
-        "https://www.paomian233.com/modules.js?v=20261230-05",
-        "https://www.paomian233.com/model/2_damoxing.css?v=20261230-05"
+        "https://www.paomian233.com/modules.js?v=20261230-07",
+        "https://www.paomian233.com/model/2_damoxing.css?v=20261230-07"
       ],
       "setup": {
         "ok": true,
@@ -123,9 +153,9 @@
       }
     },
     "mobile": {
-      "version": "20261230-05",
+      "version": "20261230-07",
       "url": "https://www.paomian233.com/index.html#damoxing",
-      "cssHref": "https://www.paomian233.com/model/2_damoxing.css?v=20261230-05",
+      "cssHref": "https://www.paomian233.com/model/2_damoxing.css?v=20261230-07",
       "agentRunPanel": {
         "rect": [
           12,
@@ -175,6 +205,34 @@
         "overflow": "hidden"
       },
       "agentWelcomeGuideReference": null,
+      "attachmentAddButton": {
+        "rect": [
+          5,
+          797,
+          42,
+          42
+        ],
+        "border": "1px solid rgba(64, 224, 255, 0.38)",
+        "borderColor": "rgba(64, 224, 255, 0.38)",
+        "borderRadius": "12px",
+        "backgroundImage": "none",
+        "backgroundColor": "rgba(8, 22, 34, 0.72)",
+        "boxShadow": "rgba(64, 224, 255, 0.16) 0px 0px 12px 0px, rgba(64, 224, 255, 0.05) 0px 0px 12px 0px inset",
+        "backdropFilter": "none",
+        "overflow": "visible"
+      },
+      "attachmentAddBefore": {
+        "before": {
+          "width": "14px",
+          "height": "2px",
+          "backgroundColor": "rgb(142, 231, 255)"
+        },
+        "after": {
+          "width": "14px",
+          "height": "2px",
+          "backgroundColor": "rgb(142, 231, 255)"
+        }
+      },
       "agentRunSummary": {
         "rect": [
           13,
@@ -218,8 +276,8 @@
       "innerWidth": 390,
       "pageerrors": [],
       "failedRequests": [
-        "https://www.paomian233.com/electronic/war/lz-string.min.js",
         "https://www.paomian233.com/electronic/war/circuitjs1/circuitjs1.nocache.js",
+        "https://www.paomian233.com/electronic/war/lz-string.min.js",
         "https://www.paomian233.com/electronic/war/font/fontello.css"
       ],
       "welcomeGuideReference": {
@@ -231,11 +289,11 @@
       },
       "overridden": [
         "https://www.paomian233.com/index.html",
-        "https://www.paomian233.com/modules.js?v=20261230-05",
-        "https://www.paomian233.com/model/2_damoxing.css?v=20261230-05",
+        "https://www.paomian233.com/modules.js?v=20261230-07",
+        "https://www.paomian233.com/model/2_damoxing.css?v=20261230-07",
         "https://www.paomian233.com/index.html",
-        "https://www.paomian233.com/modules.js?v=20261230-05",
-        "https://www.paomian233.com/model/2_damoxing.css?v=20261230-05"
+        "https://www.paomian233.com/modules.js?v=20261230-07",
+        "https://www.paomian233.com/model/2_damoxing.css?v=20261230-07"
       ],
       "setup": {
         "ok": true,

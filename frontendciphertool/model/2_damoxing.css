@@ -4079,22 +4079,22 @@ body .input-actions.image-mode-only #agent-plugin-btn {
   color: #c8f8ff;
 }
 
-/* 附件按钮与菜单：对齐主按钮的发光风格 */
+/* 附件按钮与菜单：对齐首页推荐选项的蓝色发光边框 */
 .attachment-add-btn {
   width: 42px;
   height: 42px;
   border-radius: 12px;
-  border: 2px solid rgba(64, 255, 170, 0.5);
-  background: rgba(8, 26, 24, 0.72);
-  color: #7dffc0;
-  box-shadow: 0 0 10px rgba(64, 255, 170, 0.2), inset 0 0 8px rgba(64, 255, 170, 0.1);
-  transition: all 0.25s ease;
+  border: 1px solid rgba(64, 224, 255, 0.38);
+  background: rgba(8, 22, 34, 0.72);
+  color: #8ee7ff;
+  box-shadow: 0 0 12px rgba(64, 224, 255, 0.16), inset 0 0 12px rgba(64, 224, 255, 0.05);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
 }
 
 .attachment-add-btn:hover,
 .attachment-add-btn.active {
-  border-color: rgba(64, 255, 170, 0.92);
-  box-shadow: 0 0 16px rgba(64, 255, 170, 0.42), inset 0 0 10px rgba(64, 255, 170, 0.18);
+  border-color: rgba(64, 224, 255, 0.85);
+  box-shadow: 0 0 18px rgba(64, 224, 255, 0.34), inset 0 0 16px rgba(64, 224, 255, 0.1);
   transform: translateY(-1px);
 }
 

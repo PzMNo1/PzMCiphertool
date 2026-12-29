@@ -1,15 +1,15 @@
 {
-  "time": "2026-12-30 02:24:16 +0800",
+  "time": "2026-12-30 02:30:45 +0800",
   "base": "https://www.paomian233.com/index.html",
-  "expectedVersion": "20261230-05",
+  "expectedVersion": "20261230-07",
   "sha256": {
-    "repoCss": "ee5da34f1fc578eb2bde19bb7810195105a80c84dbb77172b445746afe9bf789",
+    "repoCss": "308a5295d1b5ca12de7e9688b49e3254fe18bd33a16af07c9ab8134f6dc3cdfe",
     "beforeCssSnapshot": "6e938d479a38505736e79fbe780df971f5cc32bcc7c9cb9c7f6c12184fcf8652"
   },
   "views": {
     "desktop": {
-      "version": "20261230-05",
-      "cssHref": "https://www.paomian233.com/model/2_damoxing.css?v=20261230-05",
+      "version": "20261230-07",
+      "cssHref": "https://www.paomian233.com/model/2_damoxing.css?v=20261230-07",
       "runPanel": {
         "borderTopWidth": "1px",
         "borderTopStyle": "solid",
@@ -127,8 +127,34 @@
         "color": "rgba(255, 214, 150, 0.78)",
         "fontSize": "9.6px"
       },
+      "addButton": {
+        "borderTopWidth": "1px",
+        "borderTopStyle": "solid",
+        "borderTopColor": "rgba(64, 224, 255, 0.38)",
+        "borderTopLeftRadius": "12px",
+        "backgroundColor": "rgba(8, 22, 34, 0.72)",
+        "backgroundImage": "none",
+        "boxShadow": "rgba(64, 224, 255, 0.16) 0px 0px 12px 0px, rgba(64, 224, 255, 0.05) 0px 0px 12px 0px inset",
+        "backdropFilter": "none",
+        "padding": "0px",
+        "color": "rgb(142, 231, 255)",
+        "fontSize": "0px"
+      },
+      "addButtonBefore": {
+        "width": "16px",
+        "height": "2px",
+        "backgroundColor": "rgb(142, 231, 255)"
+      },
       "scrollWidth": 1440,
       "innerWidth": 1440,
+      "addButtonHover": {
+        "borderTopWidth": "1px",
+        "borderTopColor": "rgba(64, 224, 255, 0.85)",
+        "boxShadow": "rgba(64, 224, 255, 0.34) 0px 0px 18px 0px, rgba(64, 224, 255, 0.1) 0px 0px 16px 0px inset",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "color": "rgb(142, 231, 255)"
+      },
+      "addButtonMenuOpen": true,
       "detailsToggle": {
         "before": {
           "run": true,
@@ -140,8 +166,8 @@
       "pageerrors": []
     },
     "mobile": {
-      "version": "20261230-05",
-      "cssHref": "https://www.paomian233.com/model/2_damoxing.css?v=20261230-05",
+      "version": "20261230-07",
+      "cssHref": "https://www.paomian233.com/model/2_damoxing.css?v=20261230-07",
       "runPanel": {
         "borderTopWidth": "1px",
         "borderTopStyle": "solid",
@@ -259,8 +285,34 @@
         "color": "rgba(255, 214, 150, 0.78)",
         "fontSize": "9.6px"
       },
+      "addButton": {
+        "borderTopWidth": "1px",
+        "borderTopStyle": "solid",
+        "borderTopColor": "rgba(64, 224, 255, 0.38)",
+        "borderTopLeftRadius": "12px",
+        "backgroundColor": "rgba(8, 22, 34, 0.72)",
+        "backgroundImage": "none",
+        "boxShadow": "rgba(64, 224, 255, 0.16) 0px 0px 12px 0px, rgba(64, 224, 255, 0.05) 0px 0px 12px 0px inset",
+        "backdropFilter": "none",
+        "padding": "0px",
+        "color": "rgb(142, 231, 255)",
+        "fontSize": "0px"
+      },
+      "addButtonBefore": {
+        "width": "14px",
+        "height": "2px",
+        "backgroundColor": "rgb(142, 231, 255)"
+      },
       "scrollWidth": 390,
       "innerWidth": 390,
+      "addButtonHover": {
+        "borderTopWidth": "1px",
+        "borderTopColor": "rgba(64, 224, 255, 0.85)",
+        "boxShadow": "rgba(64, 224, 255, 0.34) 0px 0px 18px 0px, rgba(64, 224, 255, 0.1) 0px 0px 16px 0px inset",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "color": "rgb(142, 231, 255)"
+      },
+      "addButtonMenuOpen": true,
       "detailsToggle": {
         "before": {
           "run": true,
@@ -274,8 +326,8 @@
   },
   "baselineRows": {
     "desktop": {
-      "version": "20261230-05",
-      "cssHref": "https://www.paomian233.com/model/2_damoxing.css?v=20261230-05",
+      "version": "20261230-07",
+      "cssHref": "https://www.paomian233.com/model/2_damoxing.css?v=20261230-07",
       "runPanel": {
         "borderTopWidth": "1px",
         "borderTopStyle": "solid",
@@ -393,8 +445,34 @@
         "color": "rgba(255, 214, 150, 0.78)",
         "fontSize": "9.6px"
       },
+      "addButton": {
+        "borderTopWidth": "2px",
+        "borderTopStyle": "solid",
+        "borderTopColor": "rgba(64, 255, 170, 0.5)",
+        "borderTopLeftRadius": "12px",
+        "backgroundColor": "rgba(8, 26, 24, 0.72)",
+        "backgroundImage": "none",
+        "boxShadow": "rgba(64, 255, 170, 0.2) 0px 0px 10px 0px, rgba(64, 255, 170, 0.1) 0px 0px 8px 0px inset",
+        "backdropFilter": "none",
+        "padding": "0px",
+        "color": "rgb(125, 255, 192)",
+        "fontSize": "0px"
+      },
+      "addButtonBefore": {
+        "width": "16px",
+        "height": "2px",
+        "backgroundColor": "rgb(125, 255, 192)"
+      },
       "scrollWidth": 1440,
       "innerWidth": 1440,
+      "addButtonHover": {
+        "borderTopWidth": "2px",
+        "borderTopColor": "rgba(64, 255, 170, 0.92)",
+        "boxShadow": "rgba(64, 255, 170, 0.42) 0px 0px 16px 0px, rgba(64, 255, 170, 0.18) 0px 0px 10px 0px inset",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "color": "rgb(125, 255, 192)"
+      },
+      "addButtonMenuOpen": true,
       "detailsToggle": {
         "before": {
           "run": true,
@@ -424,6 +502,13 @@
     "desktop_no_horizontal_overflow": true,
     "desktop_no_pageerrors": true,
     "desktop_run_panel_details_toggle": true,
+    "desktop_add_btn_border": true,
+    "desktop_add_btn_glow": true,
+    "desktop_add_btn_background": true,
+    "desktop_add_btn_color": true,
+    "desktop_add_btn_plus_color": true,
+    "desktop_add_btn_hover": true,
+    "desktop_add_btn_menu": true,
     "mobile_version": true,
     "mobile_cssHref": true,
     "mobile_run_border": true,
@@ -440,6 +525,13 @@
     "mobile_collab_text_unchanged_vs_before": true,
     "mobile_no_horizontal_overflow": true,
     "mobile_no_pageerrors": true,
-    "mobile_run_panel_details_toggle": true
+    "mobile_run_panel_details_toggle": true,
+    "mobile_add_btn_border": true,
+    "mobile_add_btn_glow": true,
+    "mobile_add_btn_background": true,
+    "mobile_add_btn_color": true,
+    "mobile_add_btn_plus_color": true,
+    "mobile_add_btn_hover": true,
+    "mobile_add_btn_menu": true
   }
 }
