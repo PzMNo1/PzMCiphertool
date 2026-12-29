@@ -1,0 +1,81 @@
+{
+ "label": "before",
+ "base": "http://127.0.0.1:5514/index.html",
+ "errors": [],
+ "page": {
+  "version": "20261229-10",
+  "frameRect": [
+   0,
+   108.796875,
+   1440,
+   791.203125
+  ],
+  "frameStyle": {
+   "width": "100%",
+   "height": "100%",
+   "transform": "none"
+  },
+  "navRect": [
+   1110,
+   27.390625,
+   306,
+   46
+  ],
+  "overflowX": 0
+ },
+ "frame": {
+  "inner": [
+   1440,
+   791
+  ],
+  "menubar": {
+   "rect": [
+    0,
+    0,
+    1440,
+    30
+   ],
+   "font": "14.6667px"
+  },
+  "rightdock": {
+   "rect": [
+    1185,
+    104,
+    255,
+    628
+   ],
+   "width": "255px",
+   "paddingBottom": "0px"
+  },
+  "filterLabel": {
+   "rect": [
+    1190,
+    573,
+    87,
+    22
+   ],
+   "font": "14.6667px",
+   "input": [
+    1194,
+    576,
+    16,
+    16
+   ]
+  },
+  "layerRow": {
+   "rect": [
+    1194,
+    170,
+    237,
+    20
+   ],
+   "font": "13.3333px"
+  },
+  "toolbarBtn": [
+   4,
+   34,
+   30,
+   30
+  ]
+ }
+}

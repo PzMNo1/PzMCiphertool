@@ -1,0 +1,875 @@
+{
+ "label": "before",
+ "base": "http://127.0.0.1:5514/index.html",
+ "viewport": [
+  390,
+  844
+ ],
+ "errors": [
+  "console: Failed to load resource: the server responded with a status of 404 (File not found)",
+  "console: Failed to load resource: the server responded with a status of 404 (File not found)",
+  "console: Failed to load resource: the server responded with a status of 404 (File not found)",
+  "console: Failed to load resource: the server responded with a status of 404 (File not found)",
+  "console: Failed to load resource: the server responded with a status of 404 (File not found)",
+  "console: Failed to load resource: the server responded with a status of 404 (File not found)",
+  "console: Failed to load resource: the server responded with a status of 404 (File not found)",
+  "console: Failed to load resource: the server responded with a status of 404 (File not found)",
+  "console: Failed to load resource: the server responded with a status of 404 (File not found)",
+  "console: Failed to load resource: the server responded with a status of 404 (File not found)",
+  "console: Failed to load resource: the server responded with a status of 404 (File not found)",
+  "console: Failed to load resource: the server responded with a status of 404 (File not found)",
+  "console: Service Worker registration failed: TypeError: Cannot read properties of undefined (reading 'scope')\n    at http://127.0.0.1:5514/electronic/war/circuitjs.html?v=20261030-31&lang=zh:914:70"
+ ],
+ "failed_requests": [
+  [
+   "http://127.0.0.1:5514/model/voice-gesture.css?v=20261125-08",
+   "net::ERR_ABORTED"
+  ],
+  [
+   "http://127.0.0.1:5514/model/input-compact.css?v=20261208-06",
+   "net::ERR_ABORTED"
+  ],
+  [
+   "http://127.0.0.1:5514/model/hidden-code-panel.css?v=20261204-05",
+   "net::ERR_ABORTED"
+  ],
+  [
+   "http://127.0.0.1:5514/model/engineering-mode.css?v=20261228-02",
+   "net::ERR_ABORTED"
+  ],
+  [
+   "http://127.0.0.1:5514/model/VoiceGesture.js?v=20261125-09",
+   "net::ERR_ABORTED"
+  ],
+  [
+   "http://127.0.0.1:5514/model/VoiceInputClient.js?v=20261125-08",
+   "net::ERR_ABORTED"
+  ],
+  [
+   "http://127.0.0.1:5514/pwa.js?v=20261130-54",
+   "net::ERR_ABORTED"
+  ],
+  [
+   "http://127.0.0.1:5514/model/AgentJobClient.js?v=20261229-10",
+   "net::ERR_ABORTED"
+  ],
+  [
+   "http://127.0.0.1:5514/model/EngineeringModeWelcome.js?v=20261229-10",
+   "net::ERR_ABORTED"
+  ],
+  [
+   "http://127.0.0.1:5514/model/RechargeModal.js?v=20261229-10",
+   "net::ERR_ABORTED"
+  ],
+  [
+   "http://127.0.0.1:5514/model/hidden-code-panel.js?v=20261229-10",
+   "net::ERR_ABORTED"
+  ],
+  [
+   "http://127.0.0.1:5514/model/EngineeringStatusPanel.js?v=20261229-10",
+   "net::ERR_ABORTED"
+  ],
+  [
+   "https://pub-ac941e05e1284f409be2ed74ddb151b3.r2.dev/symbols/index.json",
+   "net::ERR_ABORTED"
+  ],
+  [
+   "https://pub-ac941e05e1284f409be2ed74ddb151b3.r2.dev/footprints/index.json",
+   "net::ERR_ABORTED"
+  ]
+ ],
+ "switch_buttons": [
+  "电路模拟",
+  "ZiroEDA"
+ ],
+ "nav_rect": {
+  "rect": [
+   296,
+   674,
+   86,
+   82
+  ],
+  "top": "674px",
+  "bottom": "88px",
+  "transform": "none"
+ },
+ "iframe_url": "http://127.0.0.1:5514/electronic/ZiroEDA/demo/ecc83/pcb?v=20261229-10",
+ "page": {
+  "version": "20261229-10",
+  "frameRect": [
+   0,
+   65.59375,
+   390,
+   777.9945068359375
+  ],
+  "frameStyle": {
+   "width": "1024px",
+   "height": "2042.75px",
+   "transform": "scale(0.380859)"
+  },
+  "orbDocked": true,
+  "orbRect": [
+   308,
+   762,
+   58,
+   58
+  ],
+  "navRect": [
+   296,
+   674,
+   86,
+   82
+  ],
+  "inner": [
+   390,
+   844
+  ],
+  "overflowX": 0
+ },
+ "frame": {
+  "inner": [
+   1024,
+   2043
+  ],
+  "menubar": {
+   "rect": [
+    0,
+    0,
+    1024,
+    56
+   ],
+   "h": "56px",
+   "menus": [
+    {
+     "text": "文件",
+     "rect": [
+      0,
+      0,
+      86,
+      56
+     ],
+     "font": "24px"
+    },
+    {
+     "text": "编辑",
+     "rect": [
+      86,
+      0,
+      86,
+      56
+     ],
+     "font": "24px"
+    },
+    {
+     "text": "视图",
+     "rect": [
+      172,
+      0,
+      86,
+      56
+     ],
+     "font": "24px"
+    },
+    {
+     "text": "放置",
+     "rect": [
+      258,
+      0,
+      86,
+      56
+     ],
+     "font": "24px"
+    },
+    {
+     "text": "布线",
+     "rect": [
+      344,
+      0,
+      86,
+      56
+     ],
+     "font": "24px"
+    },
+    {
+     "text": "检查",
+     "rect": [
+      430,
+      0,
+      86,
+      56
+     ],
+     "font": "24px"
+    },
+    {
+     "text": "工具",
+     "rect": [
+      516,
+      0,
+      86,
+      56
+     ],
+     "font": "24px"
+    },
+    {
+     "text": "偏好设置",
+     "rect": [
+      602,
+      0,
+      136,
+      56
+     ],
+     "font": "24px"
+    }
+   ]
+  },
+  "topbars": [
+   {
+    "rect": [
+     0,
+     57,
+     1024,
+     32
+    ],
+    "overflow": true,
+    "comboTexts": []
+   },
+   {
+    "rect": [
+     0,
+     89,
+     1024,
+     37
+    ],
+    "overflow": true,
+    "comboTexts": [
+     "走线: 使用网络类宽度",
+     "过孔: 使用网络类尺寸",
+     "top_cu (PgUp)",
+     "0.5000 mm (19.69 mils)"
+    ]
+   }
+  ],
+  "vbars": [
+   {
+    "rect": [
+     0,
+     125,
+     35,
+     1859
+    ],
+    "overflow": false,
+    "btn": [
+     2,
+     129,
+     30,
+     30
+    ]
+   },
+   {
+    "rect": [
+     729,
+     125,
+     35,
+     1859
+    ],
+    "overflow": false,
+    "btn": [
+     732,
+     129,
+     30,
+     30
+    ]
+   }
+  ],
+  "rightdock": {
+   "rect": [
+    769,
+    126,
+    255,
+    1858
+   ],
+   "paddingBottom": "0px",
+   "width": "255px"
+  },
+  "appearancePage": [
+   770,
+   186,
+   253,
+   1457.375
+  ],
+  "firstLayerRows": [
+   {
+    "text": "top_cu",
+    "rect": [
+     778,
+     192,
+     237,
+     19.984375
+    ],
+    "font": "13.3333px"
+   },
+   {
+    "text": "bottom_cu",
+    "rect": [
+     778,
+     211.984375,
+     237,
+     19.984375
+    ],
+    "font": "13.3333px"
+   }
+  ],
+  "lastLayerRow": {
+   "text": "B.Fab",
+   "rect": [
+    778,
+    571.703125,
+    237,
+    19.984375
+   ]
+  },
+  "selectionFilter": {
+   "panel": [
+    769,
+    1803,
+    255,
+    181
+   ],
+   "body": [
+    769,
+    1820,
+    255,
+    164
+   ],
+   "bodyClientH": 164,
+   "bodyScrollH": 164,
+   "labels": [
+    {
+     "text": "所有项目",
+     "label": [
+      774,
+      1825,
+      85.640625,
+      22
+     ],
+     "chk": [
+      778,
+      1828,
+      16,
+      16
+     ],
+     "font": "14.6667px"
+    },
+    {
+     "text": "锁定项目",
+     "label": [
+      869.640625,
+      1825,
+      85.640625,
+      22
+     ],
+     "chk": [
+      873.640625,
+      1828,
+      16,
+      16
+     ],
+     "font": "14.6667px"
+    },
+    {
+     "text": "封装",
+     "label": [
+      774,
+      1847,
+      56.328125,
+      22
+     ],
+     "chk": [
+      778,
+      1850,
+      16,
+      16
+     ],
+     "font": "14.6667px"
+    },
+    {
+     "text": "文本",
+     "label": [
+      869.640625,
+      1847,
+      56.328125,
+      22
+     ],
+     "chk": [
+      873.640625,
+      1850,
+      16,
+      16
+     ],
+     "font": "14.6667px"
+    },
+    {
+     "text": "走线",
+     "label": [
+      774,
+      1869,
+      56.328125,
+      22
+     ],
+     "chk": [
+      778,
+      1872,
+      16,
+      16
+     ],
+     "font": "14.6667px"
+    },
+    {
+     "text": "过孔",
+     "label": [
+      869.640625,
+      1869,
+      56.328125,
+      22
+     ],
+     "chk": [
+      873.640625,
+      1872,
+      16,
+      16
+     ],
+     "font": "14.6667px"
+    },
+    {
+     "text": "焊盘",
+     "label": [
+      774,
+      1891,
+      56.328125,
+      22
+     ],
+     "chk": [
+      778,
+      1894,
+      16,
+      16
+     ],
+     "font": "14.6667px"
+    },
+    {
+     "text": "图形",
+     "label": [
+      869.640625,
+      1891,
+      56.328125,
+      22
+     ],
+     "chk": [
+      873.640625,
+      1894,
+      16,
+      16
+     ],
+     "font": "14.6667px"
+    },
+    {
+     "text": "填充区",
+     "label": [
+      774,
+      1913,
+      70.984375,
+      22
+     ],
+     "chk": [
+      778,
+      1916,
+      16,
+      16
+     ],
+     "font": "14.6667px"
+    },
+    {
+     "text": "规则域",
+     "label": [
+      869.640625,
+      1913,
+      70.984375,
+      22
+     ],
+     "chk": [
+      873.640625,
+      1916,
+      16,
+      16
+     ],
+     "font": "14.6667px"
+    },
+    {
+     "text": "测量标注",
+     "label": [
+      774,
+      1935,
+      85.640625,
+      22
+     ],
+     "chk": [
+      778,
+      1938,
+      16,
+      16
+     ],
+     "font": "14.6667px"
+    },
+    {
+     "text": "点",
+     "label": [
+      774,
+      1957,
+      41.671875,
+      22
+     ],
+     "chk": [
+      778,
+      1960,
+      16,
+      16
+     ],
+     "font": "14.6667px"
+    },
+    {
+     "text": "其他项目",
+     "label": [
+      869.640625,
+      1935,
+      85.640625,
+      22
+     ],
+     "chk": [
+      873.640625,
+      1938,
+      16,
+      16
+     ],
+     "font": "14.6667px"
+    }
+   ]
+  },
+  "presets": [
+   769,
+   1680.375,
+   255,
+   122.625
+  ],
+  "statusbar": {
+   "rect": [
+    0,
+    2020,
+    1024,
+    23
+   ],
+   "font": "14.6667px"
+  }
+ },
+ "filter_labels_page": [
+  {
+   "text": "所有项目",
+   "label": [
+    294.8,
+    760.7,
+    32.6,
+    8.4
+   ],
+   "chk": [
+    296.3,
+    761.8,
+    6.1,
+    6.1
+   ],
+   "font": "14.6667px"
+  },
+  {
+   "text": "锁定项目",
+   "label": [
+    331.2,
+    760.7,
+    32.6,
+    8.4
+   ],
+   "chk": [
+    332.7,
+    761.8,
+    6.1,
+    6.1
+   ],
+   "font": "14.6667px"
+  },
+  {
+   "text": "封装",
+   "label": [
+    294.8,
+    769.0,
+    21.5,
+    8.4
+   ],
+   "chk": [
+    296.3,
+    770.2,
+    6.1,
+    6.1
+   ],
+   "font": "14.6667px"
+  },
+  {
+   "text": "文本",
+   "label": [
+    331.2,
+    769.0,
+    21.5,
+    8.4
+   ],
+   "chk": [
+    332.7,
+    770.2,
+    6.1,
+    6.1
+   ],
+   "font": "14.6667px"
+  },
+  {
+   "text": "走线",
+   "label": [
+    294.8,
+    777.4,
+    21.5,
+    8.4
+   ],
+   "chk": [
+    296.3,
+    778.6,
+    6.1,
+    6.1
+   ],
+   "font": "14.6667px"
+  },
+  {
+   "text": "过孔",
+   "label": [
+    331.2,
+    777.4,
+    21.5,
+    8.4
+   ],
+   "chk": [
+    332.7,
+    778.6,
+    6.1,
+    6.1
+   ],
+   "font": "14.6667px"
+  },
+  {
+   "text": "焊盘",
+   "label": [
+    294.8,
+    785.8,
+    21.5,
+    8.4
+   ],
+   "chk": [
+    296.3,
+    786.9,
+    6.1,
+    6.1
+   ],
+   "font": "14.6667px"
+  },
+  {
+   "text": "图形",
+   "label": [
+    331.2,
+    785.8,
+    21.5,
+    8.4
+   ],
+   "chk": [
+    332.7,
+    786.9,
+    6.1,
+    6.1
+   ],
+   "font": "14.6667px"
+  },
+  {
+   "text": "填充区",
+   "label": [
+    294.8,
+    794.2,
+    27.0,
+    8.4
+   ],
+   "chk": [
+    296.3,
+    795.3,
+    6.1,
+    6.1
+   ],
+   "font": "14.6667px"
+  },
+  {
+   "text": "规则域",
+   "label": [
+    331.2,
+    794.2,
+    27.0,
+    8.4
+   ],
+   "chk": [
+    332.7,
+    795.3,
+    6.1,
+    6.1
+   ],
+   "font": "14.6667px"
+  },
+  {
+   "text": "测量标注",
+   "label": [
+    294.8,
+    802.6,
+    32.6,
+    8.4
+   ],
+   "chk": [
+    296.3,
+    803.7,
+    6.1,
+    6.1
+   ],
+   "font": "14.6667px"
+  },
+  {
+   "text": "点",
+   "label": [
+    294.8,
+    810.9,
+    15.9,
+    8.4
+   ],
+   "chk": [
+    296.3,
+    812.1,
+    6.1,
+    6.1
+   ],
+   "font": "14.6667px"
+  },
+  {
+   "text": "其他项目",
+   "label": [
+    331.2,
+    802.6,
+    32.6,
+    8.4
+   ],
+   "chk": [
+    332.7,
+    803.7,
+    6.1,
+    6.1
+   ],
+   "font": "14.6667px"
+  }
+ ],
+ "overlaps": {
+  "nav_vs_lastLayerRow": 0.0,
+  "nav_vs_filterPanel": 319.7,
+  "orb_vs_filterPanel": 3364,
+  "orb_vs_lastFilterLabel": 273.3
+ },
+ "geometry_page_css": {
+  "firstLayerRow": [
+   296.3,
+   138.7,
+   90.3,
+   7.6
+  ],
+  "lastLayerRow": [
+   296.3,
+   283.3,
+   90.3,
+   7.6
+  ],
+  "filterPanel": [
+   292.9,
+   752.3,
+   97.1,
+   68.9
+  ],
+  "orb": [
+   308,
+   762,
+   58,
+   58
+  ],
+  "nav": [
+   296,
+   674,
+   86,
+   82
+  ]
+ },
+ "filter_tap": {
+  "before": true,
+  "after": true,
+  "after_restore": true
+ },
+ "menu_hit": {
+  "text": "偏好设置",
+  "inner_hit": "ze-menu"
+ },
+ "menu_dropdown": {
+  "rect": [
+   602,
+   56,
+   311.1875,
+   237
+  ],
+  "items": [
+   {
+    "text": "管理封装库...",
+    "h": 56,
+    "font": "22px"
+   },
+   {
+    "text": "管理设计图块库...",
+    "h": 56,
+    "font": "22px"
+   },
+   {
+    "text": "偏好设置...\nCtrl+,",
+    "h": 56,
+    "font": "22px"
+   },
+   {
+    "text": "设置语言",
+    "h": 56,
+    "font": "22px"
+   }
+  ],
+  "count": 4
+ },
+ "switch_to_sim": {
+  "active": "electronic-submodule-simulation",
+  "pressed": [
+   "true",
+   "false"
+  ]
+ },
+ "switch_to_ziroeda": {
+  "active": "electronic-submodule-ziroeda",
+  "pressed": [
+   "false",
+   "true"
+  ]
+ }
+}
