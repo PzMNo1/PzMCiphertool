@@ -55,43 +55,53 @@ LOCATE: agentmaster.js → `buildCircuit` / `readCircuit`；electronic_lab.js �
 ACTION: 通过 `ui_action` 的 `build_circuit` 传入 `{title, components}`，由 `circuit_builder.js` 生成 CircuitJS 网表
 TEST: 电子实验室 → 电路模拟 出现电路并开始仿真，工具消息返回元件读数
 
-### 电路板布局工具
-LOCATE: agentmaster.js → `editPcbCode` / `readPcbCode`；PCBLayout/editor.js → `PzmaPcbEditor.getStatus`
-ACTION: 通过 `ui_action` 的 `edit_pcb_code` 写入 TSX；`normalizePcbTsx` 自动修正常见语法，`autoRepairPcbPlacement` 按引擎越界提示微调并重跑；返回的 `errors` 来自 PCB 引擎渲染检查
-TEST: 电路板布局出现 PCB，错误 TSX 会在工具消息中报告引擎错误
+### ZiroEDA 子模块
+LOCATE: electronic_lab.js → `electronicLabEnsureZiroedaFrameLoaded` / `window.electronicLabShowSubmodule('ziroeda')`；modules.js → `#electronic-submodule-ziroeda` / `#ziroeda-frame`
+ACTION: 电子实验室的 ZiroEDA 子模块直接内嵌官方开源 ZiroEDA（https://designer.ziroeda.com/）；跨源 iframe 不提供代码读写桥接，Agentmaster 仅支持 `switch_submodule`（target=`ziroeda`）打开该子模块
+TEST: 电子实验室切到 ZiroEDA 后 iframe 加载出 ZiroEDA 页面；旧 TSX/PCB 工具与 PCBLayout 目录已移除
 
 ## 依赖关系
 ↑ modules.js（路由加载）
 ↑ backendconfig.js（API 配置）
 ↑ model/ （如果需要 ChatUI 组件）
 
-### 工业建模代码工具
-- `window.industrialCadBridge` 由 `modelinglab.js` 暴露
-- `write_industrial_code`：写入完整 Cascade Studio JavaScript 并立即执行
-- `read_industrial_code`：读取当前建模代码
+### 工业建模代码工具（Three.js + Three-Live）
+- `window.industrialCadBridge`（别名 `industrialThreeBridge`）由 `modelinglab.js` 暴露，底层调用 `modelinglab/industrial/` 的 `window.__IND__`
+- `write_industrial_code`：写入完整 Three.js 场景脚本，在本地 Three-Live Worker 沙箱中编译并渲染
+- `read_industrial_code`：读取当前 Three.js 建模代码
 - `run_industrial_code`：重新执行当前代码；传 `value` 时替换后执行
-- `industrial_status`：查看 Cascade Studio 内核、错误和历史步骤状态
-- `industrial_reference`：获取 Cascade Studio API、陷阱与示例
-- 模型与 Agent 之间只传递完整脚本，不传局部 diff
+- `industrial_status`：查看 Three-Live 沙箱就绪、编译中、代码长度、网格数与错误
+- `industrial_reference`：获取 Three.js / Three-Live 作者指南（允许的构造器、坐标约定、陷阱与示例）
+- 模型与 Agent 之间只传递完整脚本，不传局部 diff；复杂代码用 `<industrial_code>` 原始块
+
+### 世界模型工具（A-Frame）
+- `window.worldModelBridge` 由 `modelinglab.js` 暴露，底层调用 `worldmodel/worldmodel.js` 的 `window.__WM__`
+- `write_world_code`：写入完整声明式 A-Frame HTML 片段，页面清理后插入 `<a-scene>`、展示并保存到本地作品库
+- `read_world_code`：读取当前 A-Frame HTML
+- `run_world_code`：重新渲染当前世界；传 `value` 时替换后执行
+- `world_status`：查看引擎、当前世界、A-Frame 作品数、保留展示的旧生成模型数与错误
+- `world_reference`：获取 A-Frame 作者指南（允许标签、属性、动画、规则与示例）
+- 旧 `generate_world` 仅兼容转发：收到 HTML 时调用 `write_world_code`，否则要求模型改走 A-Frame；不再调用 World Labs / Marble
+- 复杂世界 HTML 用 `<world_code>` 原始块或 HTML 代码块；不再因世界生成提示付费额度
 
 
 ### 工具调用容错（工业建模）
 - 用户明确建模后，30 分钟内短追问（例如：没看到齿轮，重新画；给我文本干嘛，我要齿轮；改大一点）继续允许工业建模工具。
-- 兼容模型偶发输出的 <ui_action> JSON、换行未转义的 JSON、未闭合 DSML、<industrial_code> 原始代码块。
+- 兼容模型偶发输出的 <ui_action> JSON、换行未转义的 JSON、未闭合 DSML、<industrial_code> / <world_code> 原始代码块与 fenced A-Frame HTML。
 - DSML 不是正式协议；系统提示已明确禁止，但解析层仍保留恢复逻辑。
-- 复杂工业代码优先走原生 write_industrial_code；无原生工具时输出完整 <industrial_code>...</industrial_code>，不要用长 JSON 塞代码。
+- 复杂工业/世界代码优先走原生 write_industrial_code / write_world_code；无原生工具时输出完整 <industrial_code> / <world_code> 原始块，不要用长 JSON 塞代码。
 
 
 ### 语音与快捷选项交互
-- 语音为长按开始、再次点击结束并发送；结束后不会因 pointerup 自动停止。
-- 识别到的 interim transcript 会实时填入输入框；aborted 且已有文本时仍继续发送，不再显示原始 aborted 错误。
+- 语音为长按输入框开始、松开结束并发送；录音经 `PzMVoiceInput` 转 16k 单声道 WAV，调用后端 `/api/speech/asr`（DeepSeek ASR）后自动发送。
+- 发送按钮只负责收起悬浮球；浏览器 Web Speech（SpeechRecognition）已不再使用；长按后移动超过 10px 取消。
 - 外部 `.agent-suggestions` 常驻隐藏；会话打开或结束后在聊天记录内渲染 `.agent-inline-suggestions`，发送消息或输入文字时移除。
 
 ### harness v2: native tools, domain briefs, structured repair gates, reasoning display, X-Agent-Turn dedupe.
 
 ## Harness v2
 - Native tool calls are enabled by default; `AGENTMASTER_USE_NATIVE_TOOLS=false` opts out.
-- Each user turn gets a domain brief for industrial CAD, circuit, or PCB tasks.
+- Each user turn gets a domain brief for industrial CAD or circuit tasks.
 - Tool results are structured objects; `mustRepair`, `errors`, and `issues` trigger repair rounds.
 - At most 3 tool rounds plus 1 final no-tool synthesis. All requests in one turn share `X-Agent-Turn`.
 - Industrial validation checks IIFE/final-expression structure and requested components.
