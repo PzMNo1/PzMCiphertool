@@ -66,13 +66,34 @@
             }
         } catch (e5) {}
     }
-    function startHelpMenuHider() {
-        markHelpMenu();
+    function markEmptyLeftDock() {
         try {
-            var observer = new MutationObserver(markHelpMenu);
+            var docks = document.querySelectorAll('.ze-leftdock');
+            for (var i = 0; i < docks.length; i++) {
+                var dock = docks[i];
+                var panels = dock.querySelectorAll(':scope > .ze-panel');
+                var empty = false;
+                if (panels.length === 1) {
+                    var grid = panels[0].querySelector('.ze-pgrid');
+                    var caption = panels[0].querySelector('.ze-pgrid-caption');
+                    empty = !!(grid && caption && grid.children.length === 0);
+                }
+                if (empty) dock.setAttribute('data-pzma-empty', '1');
+                else dock.removeAttribute('data-pzma-empty');
+            }
+        } catch (e7) {}
+    }
+    function markAllOverrides() {
+        markHelpMenu();
+        markEmptyLeftDock();
+    }
+    function startHelpMenuHider() {
+        markAllOverrides();
+        try {
+            var observer = new MutationObserver(markAllOverrides);
             observer.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
         } catch (e6) {}
-        setInterval(markHelpMenu, 1500);
+        setInterval(markAllOverrides, 1500);
     }
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', startHelpMenuHider);

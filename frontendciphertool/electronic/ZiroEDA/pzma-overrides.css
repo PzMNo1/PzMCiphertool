@@ -99,6 +99,8 @@ body {
 
 /* ---- 顶栏菜单 + 玻璃拟态 ---- */
 .ze-framechrome {
+    position: relative;
+    z-index: 50;
     background: linear-gradient(180deg, rgba(4, 20, 40, 0.86) 0%, rgba(2, 10, 22, 0.72) 100%) !important;
     -webkit-backdrop-filter: blur(18px) saturate(145%);
     backdrop-filter: blur(18px) saturate(145%);
@@ -545,4 +547,47 @@ input[type='checkbox']:checked {
 ::selection {
     background: rgba(64, 224, 255, 0.35);
     color: #ffffff;
+}
+
+
+/* 空属性面板自动隐藏；左侧 dock 在「未选择对象」时收起，选中对象后恢复 */
+.ze-leftdock[data-pzma-empty="1"] {
+    display: none !important;
+}
+
+.ze-leftdock[data-pzma-empty="1"] + .ze-dock-sash {
+    display: none !important;
+}
+
+/* 本地化后不加载 ZiroEDA 在线客服挂件（并作为 DOM 兜底隐藏） */
+.ze-chat-frame,
+.ze-chat-handle,
+.ze-chat-close {
+    display: none !important;
+}
+
+/* 手机端（iframe 以 1024px 虚拟桌面宽度渲染）放大菜单栏与下拉选项的点击区域 */
+@media (max-width: 1100px) {
+    .ze-menubar {
+        height: 56px !important;
+    }
+
+    .ze-menubar .ze-menu {
+        padding: 0 18px !important;
+        font-size: 24px !important;
+        letter-spacing: 1px;
+    }
+
+    .ze-menubar .ze-dropdown {
+        --menu-row: 56px !important;
+    }
+
+    .ze-mitem {
+        height: 56px !important;
+        font-size: 22px !important;
+    }
+
+    .ze-mitem .sc {
+        font-size: 18px !important;
+    }
 }
