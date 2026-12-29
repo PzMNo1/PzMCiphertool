@@ -1,16 +1,15 @@
 {
-  "time": "2026-12-30 02:20:24 +0800",
+  "time": "2026-12-30 02:24:16 +0800",
   "base": "https://www.paomian233.com/index.html",
-  "expectedVersion": "20261230-04",
+  "expectedVersion": "20261230-05",
   "sha256": {
-    "liveCssAtVerify": "0d9f88d57db01cbfbaa14ad0e3f2f82e1046816a5aa191e8cd868d2c2b05b13f",
-    "repoCss": "0d9f88d57db01cbfbaa14ad0e3f2f82e1046816a5aa191e8cd868d2c2b05b13f",
+    "repoCss": "ee5da34f1fc578eb2bde19bb7810195105a80c84dbb77172b445746afe9bf789",
     "beforeCssSnapshot": "6e938d479a38505736e79fbe780df971f5cc32bcc7c9cb9c7f6c12184fcf8652"
   },
   "views": {
     "desktop": {
-      "version": "20261230-04",
-      "cssHref": "https://www.paomian233.com/model/2_damoxing.css?v=20261230-04",
+      "version": "20261230-05",
+      "cssHref": "https://www.paomian233.com/model/2_damoxing.css?v=20261230-05",
       "runPanel": {
         "borderTopWidth": "1px",
         "borderTopStyle": "solid",
@@ -45,7 +44,7 @@
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "backgroundImage": "none",
         "boxShadow": "none",
-        "backdropFilter": "blur(16px) saturate(1.4)",
+        "backdropFilter": "none",
         "padding": "8px 10px",
         "color": "rgb(236, 240, 241)",
         "fontSize": "16px"
@@ -141,8 +140,8 @@
       "pageerrors": []
     },
     "mobile": {
-      "version": "20261230-04",
-      "cssHref": "https://www.paomian233.com/model/2_damoxing.css?v=20261230-04",
+      "version": "20261230-05",
+      "cssHref": "https://www.paomian233.com/model/2_damoxing.css?v=20261230-05",
       "runPanel": {
         "borderTopWidth": "1px",
         "borderTopStyle": "solid",
@@ -177,7 +176,7 @@
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "backgroundImage": "none",
         "boxShadow": "none",
-        "backdropFilter": "blur(16px) saturate(1.4)",
+        "backdropFilter": "none",
         "padding": "8px",
         "color": "rgb(236, 240, 241)",
         "fontSize": "16px"
@@ -275,8 +274,8 @@
   },
   "baselineRows": {
     "desktop": {
-      "version": "20261230-04",
-      "cssHref": "https://www.paomian233.com/model/2_damoxing.css?v=20261230-04",
+      "version": "20261230-05",
+      "cssHref": "https://www.paomian233.com/model/2_damoxing.css?v=20261230-05",
       "runPanel": {
         "borderTopWidth": "1px",
         "borderTopStyle": "solid",
@@ -418,7 +417,7 @@
     "desktop_thought_glow": true,
     "desktop_collab_border_removed": true,
     "desktop_collab_yellow_removed": true,
-    "desktop_collab_blur_kept": true,
+    "desktop_collab_no_blur": true,
     "desktop_collab_row_unchanged_vs_before": true,
     "desktop_collab_row_ok_unchanged_vs_before": true,
     "desktop_collab_text_unchanged_vs_before": true,
@@ -435,7 +434,7 @@
     "mobile_thought_glow": true,
     "mobile_collab_border_removed": true,
     "mobile_collab_yellow_removed": true,
-    "mobile_collab_blur_kept": true,
+    "mobile_collab_no_blur": true,
     "mobile_collab_row_unchanged_vs_before": true,
     "mobile_collab_row_ok_unchanged_vs_before": true,
     "mobile_collab_text_unchanged_vs_before": true,

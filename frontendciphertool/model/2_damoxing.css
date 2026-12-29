@@ -2889,8 +2889,6 @@
   border: none;
   border-radius: 8px;
   background: transparent;
-  backdrop-filter: blur(16px) saturate(140%);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
 }
 
 .agent-collaboration-head {
