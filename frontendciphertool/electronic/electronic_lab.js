@@ -7,7 +7,7 @@
 
 var ELECTRONIC_LAB_CIRCUIT_VERSION = '20261030-31';
 var ELECTRONIC_LAB_CIRCUIT_SRC = './electronic/war/circuitjs.html?v=' + ELECTRONIC_LAB_CIRCUIT_VERSION;
-var ELECTRONIC_LAB_ZIROEDA_SRC = './electronic/ZiroEDA/demo/ecc83/pcb/?v=20261229-10';
+var ELECTRONIC_LAB_ZIROEDA_SRC = './electronic/ZiroEDA/demo/ecc83/pcb/?v=20261229-14';
 var ELECTRONIC_LAB_ZIROEDA_MIN_WIDTH = 1024;
 
 var electronicLabZiroedaLoaded = false;

@@ -1,4 +1,36 @@
 /*
+ * Force the interface to Simplified Chinese. ZiroEDA's `system.language`
+ * defaults to "Default", which resolves to the first supported locale in
+ * `navigator.languages` - so a phone or browser reporting Italian (or any
+ * other supported language) shows its whole UI in that language. Report
+ * Chinese as the only preferred locale before the app boots, and rewrite a
+ * stored `common` settings file that pins another language.
+ */
+(function () {
+    'use strict';
+    try {
+        Object.defineProperty(navigator, 'language', {
+            configurable: true,
+            get: function () { return 'zh-CN'; }
+        });
+        Object.defineProperty(navigator, 'languages', {
+            configurable: true,
+            get: function () { return ['zh-CN', 'zh']; }
+        });
+    } catch (eLang1) {}
+    try {
+        var raw = window.localStorage && window.localStorage.getItem('ziroeda.common');
+        if (raw) {
+            var doc = JSON.parse(raw);
+            if (doc && typeof doc === 'object' && doc.system && typeof doc.system === 'object' && doc.system.language !== '简体中文') {
+                doc.system.language = '简体中文';
+                window.localStorage.setItem('ziroeda.common', JSON.stringify(doc));
+            }
+        }
+    } catch (eLang2) {}
+})();
+
+/*
  * PzMCiphertool additions for the locally hosted ZiroEDA copy.
  * ZiroEDA upstream gates phones out by reading window.screen / (pointer: coarse);
  * this page is embedded at a virtual desktop width and scaled to fit, so report

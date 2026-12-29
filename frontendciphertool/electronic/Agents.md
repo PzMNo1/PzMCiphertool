@@ -21,6 +21,7 @@
 ## ZiroEDA 子模块
 - 本地部署开源 ZiroEDA（源码 <https://github.com/ZiroEDA/ziro-designer>，GPL-3.0-or-later，构建与修改说明见 `ZiroEDA/PZMA-README.md`）；不再使用旧 tscircuit / PCBLayout 工作台，也不跳转外部站点。
 - 默认入口是模板工程预览 `./electronic/ZiroEDA/demo/ecc83/pcb/`（`demo/ecc83/index.html`、`demo/ecc83/pcb/index.html` 为静态深链副本），直接显示 PCB 布局；`ZiroEDA/index.html` 为工程管理器入口。
+- 界面语言固定为简体中文：`ZiroEDA/pzma-prelude.js` 在应用启动前把 `navigator.language` / `navigator.languages` 覆写为 `zh-CN` / `zh`，并把已存 `ziroeda.common` 的 `system.language` 改写为「简体中文」，不再跟随浏览器语言（否则在意大利语等环境下会整界面变成该语言）。
 - 关闭了 ZiroEDA 的账号/云同步（构建未配置 Supabase），隐藏其自带的顶部标题栏、去掉菜单栏里的「帮助」菜单（保留文件/编辑/视图/放置/布线/检查/工具/偏好设置等菜单）与首页欢迎提示条；相关覆盖在 `ZiroEDA/pzma-overrides.css` 与 `ZiroEDA/pzma-prelude.js`（后者同时负责设备检测绕过、隐藏「帮助」与双指缩放）。
 - 界面采用站内暗蓝 + 青色霓虹的透明玻璃拟态主题（`ZiroEDA/pzma-overrides.css` 内 CSS 变量与组件覆盖）；预览画布保持 ZiroEDA 原样。手机上双指缩放会转换为 ZiroEDA 画布的 Ctrl+滚轮缩放事件。
 - 左侧空属性面板（仅「未选择对象」且属性表为空）自动隐藏，选中对象后恢复；本地构建已禁用 ZiroEDA 在线客服挂件与外链。
@@ -37,9 +38,9 @@
 - 电路检查：自动接地，检测未形成电源到地通路的元件并写入 `warnings`
 
 ## 手机端
-- `<=900px` 显示压缩后的标题；子模块切换收成 iframe 右下角的悬浮胶囊按钮（不占底部布局空间，底部留 88px 避开 Agent 悬浮球；横屏矮视口改停顶部留白区）
+- `<=900px` 显示压缩后的标题；子模块切换收成 iframe 右侧中部的悬浮胶囊按钮（`top: 56%`，避开底部筛选器与 Agent 悬浮球；横屏矮视口改停顶部留白区）
 - CircuitJS iframe 内部宽度保持至少 620px 后按屏幕宽度缩放，保证“文件 / 编辑 / 绘制 / 示波器 / 选项 / 电路”菜单可见
-- ZiroEDA 在手机上以 1024px 虚拟桌面宽度整体缩小展示（可双指放大页面），不再被上游设备门禁拦截
+- ZiroEDA 在手机上以 1024px 虚拟桌面宽度整体缩小展示（可双指放大页面），不再被上游设备门禁拦截；`pzma-overrides.css` 在 `max-width: 1024px and min-height: 720px`（竖屏/窄屏，虚拟高度足够的视口）下放大菜单（30px 字号 / 64px 行高）、工具栏（侧边按钮 44px）、右侧面板（宽 380px，图层行字号 21px）与选择筛选器（字号 26px、勾选框 32px、行高 60px），并在右侧面板底部预留 132px 给站内 Agent 悬浮球，避免遮挡筛选选项；横屏矮视口（虚拟高度 <720px）只保留菜单栏/下拉项放大
 - `.loading-mask` 在手机端缩小字号并允许换行
 
 ## 修改规则

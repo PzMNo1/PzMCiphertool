@@ -566,8 +566,151 @@ input[type='checkbox']:checked {
     display: none !important;
 }
 
-/* 手机端（iframe 以 1024px 虚拟桌面宽度渲染）放大菜单栏与下拉选项的点击区域 */
-@media (max-width: 1100px) {
+/* 手机竖屏/窄屏（iframe 以 1024px 虚拟桌面宽度渲染后整体缩放）：放大菜单、工具栏、面板与选项，
+   让缩放后的文字和点击区域适合手机操作。横屏矮视口（虚拟高度不足）沿用原始尺寸，避免面板被挤爆。 */
+@media (max-width: 1024px) and (min-height: 720px) {
+    :root {
+        --ui-font-size: 22px;
+        --ui-font-size-info: 22px;
+        --ui-font-size-small: 18px;
+        --ui-line-height: 28px;
+        --ui-text-height: 28px;
+        --check-size: 32px;
+        --check-row: 60px;
+        --check-row-info: 64px;
+        --check-margin: 10px;
+        --check-inset: 10px;
+        --ctl-height: 42px;
+        --statusbar-height: 42px;
+        --aui-sash-size: 10px;
+        --menu-row: 64px;
+    }
+
+    .ze-menubar {
+        height: 64px !important;
+    }
+
+    .ze-menubar .ze-menu {
+        padding: 0 16px !important;
+        font-size: 30px !important;
+        letter-spacing: 1px;
+    }
+
+    .ze-menubar .ze-dropdown {
+        --menu-row: 64px !important;
+    }
+
+    .ze-mitem {
+        height: 64px !important;
+        font-size: 28px !important;
+    }
+
+    .ze-mitem .sc {
+        font-size: 22px !important;
+    }
+
+    /* 顶部横向工具条保持原有按钮宽度（不把右侧 Order PCB 等入口挤出），只略微放大图标 */
+    .ze-toolbar.horizontal {
+        --toolbar-icon-size: 26px;
+    }
+
+    .ze-toolbar.vertical {
+        --toolbar-button-size: 44px;
+        --toolbar-icon-size: 30px;
+    }
+
+    .ze-toolbar.vertical .ze-tbtn {
+        width: 44px;
+        height: 44px;
+    }
+
+    /* 顶部工具条的控件保持紧凑，避免把网格尺寸/缩放控件挤进溢出菜单 */
+    .ze-toolbar.horizontal .ze-combo {
+        min-width: 0;
+        font-size: 16px;
+    }
+
+    .ze-combo-popup {
+        font-size: 22px;
+    }
+
+    .ze-combo-item {
+        min-height: 48px;
+    }
+
+    .ze-rightdock {
+        width: 380px !important;
+        /* 底部给站内 Agent 悬浮球(58px，位于右下角)留出空间，避免挡住选择筛选器 */
+        padding-bottom: 132px;
+        box-sizing: border-box;
+    }
+
+    .ze-rightdock .ze-panel-header {
+        padding: 8px 10px;
+        font-size: 22px;
+    }
+
+    .ze-layer-row {
+        min-height: 30px;
+        padding: 1px 8px 1px 4px;
+        gap: 6px;
+        font-size: 21px;
+    }
+
+    .ze-nb-tabs button,
+    .ze-ds-tabs button {
+        padding: 8px 12px;
+        font-size: 24px;
+    }
+
+    .ze-appearance-bottom {
+        padding: 10px;
+        font-size: 22px;
+    }
+
+    .ze-appearance-bottom .ze-combo {
+        min-height: 44px;
+        font-size: 20px;
+    }
+
+    /* 选择筛选器（PCB 编辑器用 GridBagSizer + .ze-check，原理图用 .ze-selfilter） */
+    .ze-panel.fixed .ze-check {
+        gap: 10px;
+        padding: 0 10px;
+        font-size: 26px;
+    }
+
+    .ze-selfilter label {
+        height: 64px;
+        gap: 10px;
+        padding: 0 10px;
+        font-size: 26px;
+    }
+
+    .ze-selfilter > :nth-child(-n + 2) {
+        margin-top: 10px;
+    }
+
+    .ze-selfilter > :last-child {
+        margin-bottom: 10px;
+    }
+
+    .ze-statusbar {
+        font-size: 20px;
+    }
+
+    .ze-infobar {
+        font-size: 18px;
+    }
+
+    .ze-infobar button {
+        white-space: nowrap;
+    }
+}
+
+/* 横屏矮视口（虚拟高度不足 720px）：保持原先放大的菜单栏/下拉项，其余面板沿用原始尺寸，
+   避免放大后的右侧面板在矮视口里被挤爆 */
+@media (max-width: 1024px) and (max-height: 719px) {
     .ze-menubar {
         height: 56px !important;
     }
