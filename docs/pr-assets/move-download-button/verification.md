@@ -63,5 +63,6 @@
 
 - 本 PR 以 `agent/panel-toggle-tweak-b9878e0a1753`（PR #97）为基线（stacked）。为移除线上欢迎区的下载入口并保持 `ChatUI.js` / `2_damoxing.css` 与线上一致，分支带入了 PR #93 分支中已部署的这两个文件的线上版本；相对基线的 diff 因此包含此前线上已部署但尚未合并进 `main` 的改动，本工单实际改动见上。
 - 本 PR 合并后，PR #93 中“下载 App 在欢迎标题右侧”的摆放即被本 PR 取代。
+- 部署后（2026-12-29 08:56）另一工单将线上资源版本升至 `20261229-06`；其线上 `index.html` / `modules.js` 保留本工单的 `.custom-panel-download` 入口与样式引用，`0_zhuyeyangshi.css`、`model/ChatUI.js`、`model/2_damoxing.css` 仍为本工单部署文件。08:58 在线上 `20261229-06` 复测（`verify-live-06.json`）：面板内入口存在且可点击下载 `M-Agent.apk`，欢迎区无下载入口，无 `pageerror`，相关资源均 200。
 - 手机端为 Chromium 移动端模拟（触摸点按与命中已用真实触摸事件验证），未在实体手机上实测；App 内 WebView 的下载行为沿用原链接，未在真机上单独回归。
 - 本环境未配置自动合并 CLI，请人工审查后合并 PR。
