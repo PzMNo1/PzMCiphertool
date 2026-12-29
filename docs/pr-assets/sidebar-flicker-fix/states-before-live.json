@@ -1,0 +1,1140 @@
+{
+ "base": "https://www.paomian233.com/index.html",
+ "label": "live-before",
+ "desktop_initial": {
+  "version": "20261229-10",
+  "sidebarClass": "sidebar",
+  "sidebarRect": {
+   "x": 20,
+   "y": 12,
+   "w": 64,
+   "h": 48
+  },
+  "hover": false,
+  "panelOpen": false,
+  "login": {
+   "text": "退出登录 (133****0000)",
+   "opacity": "0",
+   "visibility": "hidden",
+   "pointerEvents": "none",
+   "rect": {
+    "x": 20,
+    "y": 4.4,
+    "w": 64,
+    "h": 45.6
+   }
+  },
+  "titleFontSize": "22.4px",
+  "titleRect": {
+   "x": 4.5,
+   "y": 36,
+   "w": 95,
+   "h": 71.7
+  },
+  "agentMaster": {
+   "display": "flex",
+   "visibility": "visible",
+   "opacity": "1"
+  },
+  "checkbox": {
+   "checked": true
+  },
+  "maskDisplay": "block",
+  "active": "damoxing",
+  "scrollWidth": 1440,
+  "innerWidth": 1440
+ },
+ "desktop_hover": {
+  "version": "20261229-10",
+  "sidebarClass": "sidebar",
+  "sidebarRect": {
+   "x": 0,
+   "y": 0,
+   "w": 220,
+   "h": 900
+  },
+  "hover": true,
+  "panelOpen": false,
+  "login": {
+   "text": "退出登录 (133****0000)",
+   "opacity": "1",
+   "visibility": "visible",
+   "pointerEvents": "auto",
+   "rect": {
+    "x": 0,
+    "y": 844.4,
+    "w": 220,
+    "h": 45.6
+   }
+  },
+  "titleFontSize": "22.4px",
+  "titleRect": {
+   "x": 45.5,
+   "y": 64,
+   "w": 129.1,
+   "h": 35.8
+  },
+  "agentMaster": {
+   "display": "none",
+   "visibility": "visible",
+   "opacity": "1"
+  },
+  "checkbox": {
+   "checked": true
+  },
+  "maskDisplay": "block",
+  "active": "damoxing",
+  "scrollWidth": 1440,
+  "innerWidth": 1440
+ },
+ "desktop_panel_open_hover": {
+  "version": "20261229-10",
+  "sidebarClass": "sidebar sidebar-custom-open",
+  "sidebarRect": {
+   "x": 0,
+   "y": 0,
+   "w": 220,
+   "h": 900
+  },
+  "hover": true,
+  "panelOpen": true,
+  "login": {
+   "text": "退出登录 (133****0000)",
+   "opacity": "1",
+   "visibility": "visible",
+   "pointerEvents": "auto",
+   "rect": {
+    "x": 0,
+    "y": 844.4,
+    "w": 220,
+    "h": 45.6
+   }
+  },
+  "titleFontSize": "22.4px",
+  "titleRect": {
+   "x": 45.5,
+   "y": 64,
+   "w": 129.1,
+   "h": 35.8
+  },
+  "agentMaster": {
+   "display": "none",
+   "visibility": "visible",
+   "opacity": "1"
+  },
+  "checkbox": {
+   "checked": true
+  },
+  "maskDisplay": "block",
+  "active": "damoxing",
+  "scrollWidth": 1440,
+  "innerWidth": 1440
+ },
+ "desktop_after_panel_text": {
+  "version": "20261229-10",
+  "sidebarClass": "sidebar sidebar-custom-open",
+  "sidebarRect": {
+   "x": 0,
+   "y": 0,
+   "w": 220,
+   "h": 900
+  },
+  "hover": false,
+  "panelOpen": true,
+  "login": {
+   "text": "退出登录 (133****0000)",
+   "opacity": "0",
+   "visibility": "hidden",
+   "pointerEvents": "none",
+   "rect": {
+    "x": 0,
+    "y": 844.4,
+    "w": 220,
+    "h": 45.6
+   }
+  },
+  "titleFontSize": "25.6px",
+  "titleRect": {
+   "x": 37.2,
+   "y": 64,
+   "w": 145.6,
+   "h": 40.9
+  },
+  "agentMaster": {
+   "display": "flex",
+   "visibility": "visible",
+   "opacity": "1"
+  },
+  "checkbox": {
+   "checked": true
+  },
+  "maskDisplay": "block",
+  "active": "damoxing",
+  "scrollWidth": 1440,
+  "innerWidth": 1440
+ },
+ "desktop_after_click_sidebar": {
+  "version": "20261229-10",
+  "sidebarClass": "sidebar",
+  "sidebarRect": {
+   "x": 0,
+   "y": 0,
+   "w": 220,
+   "h": 900
+  },
+  "hover": true,
+  "panelOpen": false,
+  "login": {
+   "text": "退出登录 (133****0000)",
+   "opacity": "1",
+   "visibility": "visible",
+   "pointerEvents": "auto",
+   "rect": {
+    "x": 0,
+    "y": 844.4,
+    "w": 220,
+    "h": 45.6
+   }
+  },
+  "titleFontSize": "22.4px",
+  "titleRect": {
+   "x": 45.5,
+   "y": 64,
+   "w": 129.1,
+   "h": 35.8
+  },
+  "agentMaster": {
+   "display": "none",
+   "visibility": "visible",
+   "opacity": "1"
+  },
+  "checkbox": {
+   "checked": true
+  },
+  "maskDisplay": "block",
+  "active": "damoxing",
+  "scrollWidth": 1440,
+  "innerWidth": 1440
+ },
+ "desktop_after_mouse_out": {
+  "version": "20261229-10",
+  "sidebarClass": "sidebar",
+  "sidebarRect": {
+   "x": 20,
+   "y": 12,
+   "w": 64,
+   "h": 48
+  },
+  "hover": false,
+  "panelOpen": false,
+  "login": {
+   "text": "退出登录 (133****0000)",
+   "opacity": "0",
+   "visibility": "hidden",
+   "pointerEvents": "none",
+   "rect": {
+    "x": 20,
+    "y": 4.4,
+    "w": 64,
+    "h": 45.6
+   }
+  },
+  "titleFontSize": "22.4px",
+  "titleRect": {
+   "x": 4.5,
+   "y": 36,
+   "w": 95,
+   "h": 71.7
+  },
+  "agentMaster": {
+   "display": "flex",
+   "visibility": "visible",
+   "opacity": "1"
+  },
+  "checkbox": {
+   "checked": true
+  },
+  "maskDisplay": "block",
+  "active": "damoxing",
+  "scrollWidth": 1440,
+  "innerWidth": 1440
+ },
+ "desktop_pinned_mouse_out": {
+  "version": "20261229-10",
+  "sidebarClass": "sidebar sidebar-pinned",
+  "sidebarRect": {
+   "x": 0,
+   "y": 0,
+   "w": 220,
+   "h": 900
+  },
+  "hover": false,
+  "panelOpen": false,
+  "login": {
+   "text": "退出登录 (133****0000)",
+   "opacity": "0",
+   "visibility": "hidden",
+   "pointerEvents": "none",
+   "rect": {
+    "x": 0,
+    "y": 844.4,
+    "w": 220,
+    "h": 45.6
+   }
+  },
+  "titleFontSize": "22.4px",
+  "titleRect": {
+   "x": 45.5,
+   "y": 64,
+   "w": 129.1,
+   "h": 35.8
+  },
+  "agentMaster": {
+   "display": "none",
+   "visibility": "visible",
+   "opacity": "1"
+  },
+  "checkbox": {
+   "checked": true
+  },
+  "maskDisplay": "block",
+  "active": "damoxing",
+  "scrollWidth": 1440,
+  "innerWidth": 1440
+ },
+ "desktop_unpinned": {
+  "version": "20261229-10",
+  "sidebarClass": "sidebar",
+  "sidebarRect": {
+   "x": 20,
+   "y": 12,
+   "w": 64,
+   "h": 48
+  },
+  "hover": false,
+  "panelOpen": false,
+  "login": {
+   "text": "退出登录 (133****0000)",
+   "opacity": "0",
+   "visibility": "hidden",
+   "pointerEvents": "none",
+   "rect": {
+    "x": 20,
+    "y": 4.4,
+    "w": 64,
+    "h": 45.6
+   }
+  },
+  "titleFontSize": "22.4px",
+  "titleRect": {
+   "x": 4.5,
+   "y": 36,
+   "w": 95,
+   "h": 71.7
+  },
+  "agentMaster": {
+   "display": "flex",
+   "visibility": "visible",
+   "opacity": "1"
+  },
+  "checkbox": {
+   "checked": true
+  },
+  "maskDisplay": "block",
+  "active": "damoxing",
+  "scrollWidth": 1440,
+  "innerWidth": 1440
+ },
+ "desktop_errors": [],
+ "mobile_initial": {
+  "version": "20261229-10",
+  "sidebarClass": "sidebar",
+  "sidebarRect": {
+   "x": 20,
+   "y": 12,
+   "w": 64,
+   "h": 48
+  },
+  "hover": false,
+  "panelOpen": false,
+  "login": {
+   "text": "退出登录 (133****0000)",
+   "opacity": "0",
+   "visibility": "hidden",
+   "pointerEvents": "none",
+   "rect": {
+    "x": 20,
+    "y": 4.4,
+    "w": 64,
+    "h": 45.6
+   }
+  },
+  "titleFontSize": "22.4px",
+  "titleRect": {
+   "x": 4.5,
+   "y": 36,
+   "w": 95,
+   "h": 71.7
+  },
+  "agentMaster": {
+   "display": "flex",
+   "visibility": "visible",
+   "opacity": "1"
+  },
+  "checkbox": {
+   "checked": true
+  },
+  "maskDisplay": "block",
+  "active": "damoxing",
+  "scrollWidth": 390,
+  "innerWidth": 390
+ },
+ "mobile_panel_open_hover": {
+  "version": "20261229-10",
+  "sidebarClass": "sidebar sidebar-custom-open",
+  "sidebarRect": {
+   "x": 0,
+   "y": 0,
+   "w": 220,
+   "h": 844
+  },
+  "hover": true,
+  "panelOpen": true,
+  "login": {
+   "text": "退出登录 (133****0000)",
+   "opacity": "1",
+   "visibility": "visible",
+   "pointerEvents": "auto",
+   "rect": {
+    "x": 0,
+    "y": 788.4,
+    "w": 220,
+    "h": 45.6
+   }
+  },
+  "titleFontSize": "22.4px",
+  "titleRect": {
+   "x": 45.5,
+   "y": 64,
+   "w": 129.1,
+   "h": 35.8
+  },
+  "agentMaster": {
+   "display": "none",
+   "visibility": "visible",
+   "opacity": "1"
+  },
+  "checkbox": {
+   "checked": true
+  },
+  "maskDisplay": "block",
+  "active": "damoxing",
+  "scrollWidth": 390,
+  "innerWidth": 390
+ },
+ "mobile_after_panel_text": {
+  "version": "20261229-10",
+  "sidebarClass": "sidebar sidebar-custom-open",
+  "sidebarRect": {
+   "x": 0,
+   "y": 0,
+   "w": 220,
+   "h": 844
+  },
+  "hover": false,
+  "panelOpen": true,
+  "login": {
+   "text": "退出登录 (133****0000)",
+   "opacity": "0",
+   "visibility": "hidden",
+   "pointerEvents": "none",
+   "rect": {
+    "x": 0,
+    "y": 788.4,
+    "w": 220,
+    "h": 45.6
+   }
+  },
+  "titleFontSize": "25.6px",
+  "titleRect": {
+   "x": 37.2,
+   "y": 64,
+   "w": 145.6,
+   "h": 40.9
+  },
+  "agentMaster": {
+   "display": "flex",
+   "visibility": "visible",
+   "opacity": "1"
+  },
+  "checkbox": {
+   "checked": true
+  },
+  "maskDisplay": "block",
+  "active": "damoxing",
+  "scrollWidth": 390,
+  "innerWidth": 390
+ },
+ "mobile_checkbox_toggled": {
+  "version": "20261229-10",
+  "sidebarClass": "sidebar sidebar-custom-open",
+  "sidebarRect": {
+   "x": 0,
+   "y": 0,
+   "w": 220,
+   "h": 844
+  },
+  "hover": false,
+  "panelOpen": true,
+  "login": {
+   "text": "退出登录 (133****0000)",
+   "opacity": "0",
+   "visibility": "hidden",
+   "pointerEvents": "none",
+   "rect": {
+    "x": 0,
+    "y": 788.4,
+    "w": 220,
+    "h": 45.6
+   }
+  },
+  "titleFontSize": "25.6px",
+  "titleRect": {
+   "x": 37.2,
+   "y": 64,
+   "w": 145.6,
+   "h": 40.9
+  },
+  "agentMaster": {
+   "display": "flex",
+   "visibility": "visible",
+   "opacity": "1"
+  },
+  "checkbox": {
+   "checked": false
+  },
+  "maskDisplay": "none",
+  "active": "damoxing",
+  "scrollWidth": 390,
+  "innerWidth": 390
+ },
+ "mobile_checkbox_restored": {
+  "version": "20261229-10",
+  "sidebarClass": "sidebar sidebar-custom-open",
+  "sidebarRect": {
+   "x": 0,
+   "y": 0,
+   "w": 220,
+   "h": 844
+  },
+  "hover": false,
+  "panelOpen": true,
+  "login": {
+   "text": "退出登录 (133****0000)",
+   "opacity": "0",
+   "visibility": "hidden",
+   "pointerEvents": "none",
+   "rect": {
+    "x": 0,
+    "y": 788.4,
+    "w": 220,
+    "h": 45.6
+   }
+  },
+  "titleFontSize": "25.6px",
+  "titleRect": {
+   "x": 37.2,
+   "y": 64,
+   "w": 145.6,
+   "h": 40.9
+  },
+  "agentMaster": {
+   "display": "flex",
+   "visibility": "visible",
+   "opacity": "1"
+  },
+  "checkbox": {
+   "checked": true
+  },
+  "maskDisplay": "block",
+  "active": "damoxing",
+  "scrollWidth": 390,
+  "innerWidth": 390
+ },
+ "mobile_flash_150ms": {
+  "version": "20261229-10",
+  "sidebarClass": "sidebar",
+  "sidebarRect": {
+   "x": 13.3,
+   "y": 8,
+   "w": 116,
+   "h": 287.2
+  },
+  "hover": false,
+  "panelOpen": false,
+  "login": {
+   "text": "退出登录 (133****0000)",
+   "opacity": "0",
+   "visibility": "hidden",
+   "pointerEvents": "none",
+   "rect": {
+    "x": 13.3,
+    "y": 239.6,
+    "w": 116,
+    "h": 45.6
+   }
+  },
+  "titleFontSize": "22.4px",
+  "titleRect": {
+   "x": 23.8,
+   "y": 44,
+   "w": 95,
+   "h": 71.7
+  },
+  "agentMaster": {
+   "display": "flex",
+   "visibility": "visible",
+   "opacity": "1"
+  },
+  "checkbox": {
+   "checked": true
+  },
+  "maskDisplay": "block",
+  "active": "damoxing",
+  "scrollWidth": 390,
+  "innerWidth": 390
+ },
+ "mobile_flash_after_hover": {
+  "version": "20261229-10",
+  "sidebarClass": "sidebar",
+  "sidebarRect": {
+   "x": 0,
+   "y": 0,
+   "w": 220,
+   "h": 844
+  },
+  "hover": true,
+  "panelOpen": false,
+  "login": {
+   "text": "退出登录 (133****0000)",
+   "opacity": "1",
+   "visibility": "visible",
+   "pointerEvents": "auto",
+   "rect": {
+    "x": 0,
+    "y": 788.4,
+    "w": 220,
+    "h": 45.6
+   }
+  },
+  "titleFontSize": "22.4px",
+  "titleRect": {
+   "x": 45.5,
+   "y": 64,
+   "w": 129.1,
+   "h": 35.8
+  },
+  "agentMaster": {
+   "display": "none",
+   "visibility": "visible",
+   "opacity": "1"
+  },
+  "checkbox": {
+   "checked": true
+  },
+  "maskDisplay": "block",
+  "active": "damoxing",
+  "scrollWidth": 390,
+  "innerWidth": 390
+ },
+ "mobile_flash_pointerdown_hit": {
+  "tag": "ASIDE",
+  "cls": "sidebar"
+ },
+ "mobile_flash_timeline_min_width": 75.7,
+ "mobile_flash_timeline_samples": 58,
+ "mobile_flash_timeline": [
+  {
+   "t": 3.7,
+   "w": 220,
+   "h": 844,
+   "cls": "sidebar sidebar-custom-open",
+   "panelOpen": true,
+   "hover": false,
+   "login": "0"
+  },
+  {
+   "t": 64.9,
+   "w": 220,
+   "h": 844,
+   "cls": "sidebar",
+   "panelOpen": false,
+   "hover": false,
+   "login": "0"
+  },
+  {
+   "t": 147.2,
+   "w": 185.5,
+   "h": 659.2,
+   "cls": "sidebar",
+   "panelOpen": false,
+   "hover": false,
+   "login": "0"
+  },
+  {
+   "t": 225.4,
+   "w": 104.4,
+   "h": 224.6,
+   "cls": "sidebar",
+   "panelOpen": false,
+   "hover": false,
+   "login": "0"
+  },
+  {
+   "t": 299.1,
+   "w": 75.7,
+   "h": 71.3,
+   "cls": "sidebar",
+   "panelOpen": false,
+   "hover": false,
+   "login": "0"
+  },
+  {
+   "t": 350.9,
+   "w": 81.9,
+   "h": 104.5,
+   "cls": "sidebar",
+   "panelOpen": false,
+   "hover": true,
+   "login": "0.220789"
+  },
+  {
+   "t": 401.4,
+   "w": 131.6,
+   "h": 370.3,
+   "cls": "sidebar",
+   "panelOpen": false,
+   "hover": true,
+   "login": "0.924851"
+  },
+  {
+   "t": 451.3,
+   "w": 178.3,
+   "h": 620.5,
+   "cls": "sidebar",
+   "panelOpen": false,
+   "hover": true,
+   "login": "1"
+  },
+  {
+   "t": 502.6,
+   "w": 203.5,
+   "h": 755.7,
+   "cls": "sidebar",
+   "panelOpen": false,
+   "hover": true,
+   "login": "1"
+  },
+  {
+   "t": 556.1,
+   "w": 215.7,
+   "h": 821.1,
+   "cls": "sidebar",
+   "panelOpen": false,
+   "hover": true,
+   "login": "1"
+  },
+  {
+   "t": 624.1,
+   "w": 220,
+   "h": 844,
+   "cls": "sidebar",
+   "panelOpen": false,
+   "hover": true,
+   "login": "1"
+  },
+  {
+   "t": 683.4,
+   "w": 220,
+   "h": 844,
+   "cls": "sidebar",
+   "panelOpen": false,
+   "hover": true,
+   "login": "1"
+  },
+  {
+   "t": 732.8,
+   "w": 220,
+   "h": 844,
+   "cls": "sidebar",
+   "panelOpen": false,
+   "hover": true,
+   "login": "1"
+  },
+  {
+   "t": 782.9,
+   "w": 220,
+   "h": 844,
+   "cls": "sidebar",
+   "panelOpen": false,
+   "hover": true,
+   "login": "1"
+  },
+  {
+   "t": 833.2,
+   "w": 220,
+   "h": 844,
+   "cls": "sidebar",
+   "panelOpen": false,
+   "hover": true,
+   "login": "1"
+  },
+  {
+   "t": 883,
+   "w": 220,
+   "h": 844,
+   "cls": "sidebar",
+   "panelOpen": false,
+   "hover": true,
+   "login": "1"
+  },
+  {
+   "t": 932.8,
+   "w": 220,
+   "h": 844,
+   "cls": "sidebar",
+   "panelOpen": false,
+   "hover": true,
+   "login": "1"
+  },
+  {
+   "t": 982.9,
+   "w": 220,
+   "h": 844,
+   "cls": "sidebar",
+   "panelOpen": false,
+   "hover": true,
+   "login": "1"
+  },
+  {
+   "t": 1033,
+   "w": 220,
+   "h": 844,
+   "cls": "sidebar",
+   "panelOpen": false,
+   "hover": true,
+   "login": "1"
+  },
+  {
+   "t": 1082.8,
+   "w": 220,
+   "h": 844,
+   "cls": "sidebar",
+   "panelOpen": false,
+   "hover": true,
+   "login": "1"
+  }
+ ],
+ "mobile_after_release_forced_hover": {
+  "version": "20261229-10",
+  "sidebarClass": "sidebar",
+  "sidebarRect": {
+   "x": 20,
+   "y": 12,
+   "w": 64,
+   "h": 48
+  },
+  "hover": false,
+  "panelOpen": false,
+  "login": {
+   "text": "退出登录 (133****0000)",
+   "opacity": "0",
+   "visibility": "hidden",
+   "pointerEvents": "none",
+   "rect": {
+    "x": 20,
+    "y": 4.4,
+    "w": 64,
+    "h": 45.6
+   }
+  },
+  "titleFontSize": "22.4px",
+  "titleRect": {
+   "x": 4.5,
+   "y": 36,
+   "w": 95,
+   "h": 71.7
+  },
+  "agentMaster": {
+   "display": "flex",
+   "visibility": "visible",
+   "opacity": "1"
+  },
+  "checkbox": {
+   "checked": true
+  },
+  "maskDisplay": "block",
+  "active": "damoxing",
+  "scrollWidth": 390,
+  "innerWidth": 390
+ },
+ "mobile_flash_frame_state": {
+  "version": "20261229-10",
+  "sidebarClass": "sidebar",
+  "sidebarRect": {
+   "x": 14.8,
+   "y": 8.9,
+   "w": 104.3,
+   "h": 224.4
+  },
+  "hover": false,
+  "panelOpen": false,
+  "login": {
+   "text": "退出登录 (133****0000)",
+   "opacity": "0",
+   "visibility": "hidden",
+   "pointerEvents": "none",
+   "rect": {
+    "x": 14.8,
+    "y": 177.7,
+    "w": 104.3,
+    "h": 45.6
+   }
+  },
+  "titleFontSize": "22.4px",
+  "titleRect": {
+   "x": 19.5,
+   "y": 42,
+   "w": 95,
+   "h": 71.7
+  },
+  "agentMaster": {
+   "display": "flex",
+   "visibility": "visible",
+   "opacity": "1"
+  },
+  "checkbox": {
+   "checked": true
+  },
+  "maskDisplay": "block",
+  "active": "damoxing",
+  "scrollWidth": 390,
+  "innerWidth": 390
+ },
+ "mobile_flash_frame_settled": {
+  "version": "20261229-10",
+  "sidebarClass": "sidebar",
+  "sidebarRect": {
+   "x": 20,
+   "y": 12,
+   "w": 64,
+   "h": 48
+  },
+  "hover": false,
+  "panelOpen": false,
+  "login": {
+   "text": "退出登录 (133****0000)",
+   "opacity": "0",
+   "visibility": "hidden",
+   "pointerEvents": "none",
+   "rect": {
+    "x": 20,
+    "y": 4.4,
+    "w": 64,
+    "h": 45.6
+   }
+  },
+  "titleFontSize": "22.4px",
+  "titleRect": {
+   "x": 4.5,
+   "y": 36,
+   "w": 95,
+   "h": 71.7
+  },
+  "agentMaster": {
+   "display": "flex",
+   "visibility": "visible",
+   "opacity": "1"
+  },
+  "checkbox": {
+   "checked": true
+  },
+  "maskDisplay": "block",
+  "active": "damoxing",
+  "scrollWidth": 390,
+  "innerWidth": 390
+ },
+ "mobile_before_real_touch": {
+  "version": "20261229-10",
+  "sidebarClass": "sidebar sidebar-custom-open",
+  "sidebarRect": {
+   "x": 0,
+   "y": 0,
+   "w": 220,
+   "h": 844
+  },
+  "hover": false,
+  "panelOpen": true,
+  "login": {
+   "text": "退出登录 (133****0000)",
+   "opacity": "0",
+   "visibility": "hidden",
+   "pointerEvents": "none",
+   "rect": {
+    "x": 0,
+    "y": 788.4,
+    "w": 220,
+    "h": 45.6
+   }
+  },
+  "titleFontSize": "25.6px",
+  "titleRect": {
+   "x": 37.2,
+   "y": 64,
+   "w": 145.6,
+   "h": 40.9
+  },
+  "agentMaster": {
+   "display": "flex",
+   "visibility": "visible",
+   "opacity": "1"
+  },
+  "checkbox": {
+   "checked": true
+  },
+  "maskDisplay": "block",
+  "active": "damoxing",
+  "scrollWidth": 390,
+  "innerWidth": 390
+ },
+ "mobile_real_touch_100ms": {
+  "version": "20261229-10",
+  "sidebarClass": "sidebar",
+  "sidebarRect": {
+   "x": 6.9,
+   "y": 4.1,
+   "w": 166,
+   "h": 554.6
+  },
+  "hover": false,
+  "panelOpen": false,
+  "login": {
+   "text": "退出登录 (133****0000)",
+   "opacity": "0",
+   "visibility": "hidden",
+   "pointerEvents": "none",
+   "rect": {
+    "x": 6.9,
+    "y": 503.2,
+    "w": 166,
+    "h": 45.6
+   }
+  },
+  "titleFontSize": "22.4px",
+  "titleRect": {
+   "x": 25.4,
+   "y": 53.1,
+   "w": 129.1,
+   "h": 35.8
+  },
+  "agentMaster": {
+   "display": "flex",
+   "visibility": "visible",
+   "opacity": "1"
+  },
+  "checkbox": {
+   "checked": true
+  },
+  "maskDisplay": "block",
+  "active": "damoxing",
+  "scrollWidth": 390,
+  "innerWidth": 390
+ },
+ "mobile_real_touch_750ms": {
+  "version": "20261229-10",
+  "sidebarClass": "sidebar",
+  "sidebarRect": {
+   "x": 20,
+   "y": 12,
+   "w": 64,
+   "h": 48
+  },
+  "hover": false,
+  "panelOpen": false,
+  "login": {
+   "text": "退出登录 (133****0000)",
+   "opacity": "0",
+   "visibility": "hidden",
+   "pointerEvents": "none",
+   "rect": {
+    "x": 20,
+    "y": 4.4,
+    "w": 64,
+    "h": 45.6
+   }
+  },
+  "titleFontSize": "22.4px",
+  "titleRect": {
+   "x": 4.5,
+   "y": 36,
+   "w": 95,
+   "h": 71.7
+  },
+  "agentMaster": {
+   "display": "flex",
+   "visibility": "visible",
+   "opacity": "1"
+  },
+  "checkbox": {
+   "checked": true
+  },
+  "maskDisplay": "block",
+  "active": "damoxing",
+  "scrollWidth": 390,
+  "innerWidth": 390
+ },
+ "mobile_real_outside_tap_120ms": {
+  "version": "20261229-10",
+  "sidebarClass": "sidebar sidebar-suppressed",
+  "sidebarRect": {
+   "x": 11.5,
+   "y": 6.9,
+   "w": 130.1,
+   "h": 362.4
+  },
+  "hover": false,
+  "panelOpen": false,
+  "login": {
+   "text": "退出登录 (133****0000)",
+   "opacity": "0",
+   "visibility": "hidden",
+   "pointerEvents": "none",
+   "rect": {
+    "x": 11.5,
+    "y": 313.7,
+    "w": 130.1,
+    "h": 45.6
+   }
+  },
+  "titleFontSize": "22.4px",
+  "titleRect": {
+   "x": 27.5,
+   "y": 46.5,
+   "w": 98.1,
+   "h": 71.7
+  },
+  "agentMaster": {
+   "display": "flex",
+   "visibility": "visible",
+   "opacity": "1"
+  },
+  "checkbox": {
+   "checked": true
+  },
+  "maskDisplay": "block",
+  "active": "damoxing",
+  "scrollWidth": 390,
+  "innerWidth": 390
+ },
+ "mobile_errors": []
+}
