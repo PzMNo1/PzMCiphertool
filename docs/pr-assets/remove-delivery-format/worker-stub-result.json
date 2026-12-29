@@ -1,0 +1,32 @@
+[
+  {
+    "name": "no-file",
+    "content": "这是普通问答回复，不附带文件。",
+    "files": []
+  },
+  {
+    "name": "with-file",
+    "content": "已生成 demo.txt。",
+    "files": [
+      {
+        "name": "demo.txt",
+        "size": 15
+      }
+    ]
+  },
+  {
+    "name": "web-question",
+    "content": "这是普通问答回复，不附带文件。",
+    "files": []
+  },
+  {
+    "name": "group-task",
+    "content": "已生成 demo.txt。",
+    "files": [
+      {
+        "name": "demo.txt",
+        "size": 15
+      }
+    ]
+  }
+]

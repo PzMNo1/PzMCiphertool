@@ -1,0 +1,73 @@
+{
+  "qa": {
+    "jobId": "job_323677866078425685d0",
+    "decisionView": {
+      "id": "job_323677866078425685d0",
+      "kind": "engineering",
+      "status": "running",
+      "decision": "new",
+      "ticketId": "tkt_4fc96d446b6c4a47",
+      "ticketTitle": "解释 Transformer 概念",
+      "decisionReason": "该账号暂无已有工单，当前是独立的知识解释问题，需要回答但无需交付文件，属于新任务。",
+      "content": ""
+    },
+    "finalStatus": "completed",
+    "error": "",
+    "content": "Transformer 是一种基于自注意力机制（Self-Attention）的神经网络架构，最初在 2017 年的论文《Attention Is All You Need》中提出。它通过并行计算序列中每个位置与其他所有位置之间的关联权重，来捕捉上下文关系，从而摆脱了传统循环网络逐个处理序列的限制。如今，它已成为 GPT、BERT 等大语言模型以及机器翻译、图像识别等任务的核心基础架构。",
+    "files": [],
+    "ticketId": "tkt_4fc96d446b6c4a47",
+    "ticketTitle": "解释 Transformer 概念",
+    "decision": "new",
+    "decisionReason": "该账号暂无已有工单，当前是独立的知识解释问题，需要回答但无需交付文件，属于新任务。",
+    "phase": "completed"
+  },
+  "file": {
+    "jobId": "job_c286cc1a3bfa48a4b1f4",
+    "decisionView": {
+      "id": "job_c286cc1a3bfa48a4b1f4",
+      "kind": "engineering",
+      "status": "running",
+      "decision": "new",
+      "ticketId": "tkt_15bf93d7aa284e32",
+      "ticketTitle": "生成 note.md 测试文件",
+      "decisionReason": "当前请求是生成测试 Markdown 文件，与已有 Transformer 概念解释工单无关，属于新任务。",
+      "content": ""
+    },
+    "finalStatus": "completed",
+    "error": "",
+    "content": "已生成 Markdown 文件 `deliverables/note.md`，文件内容为“工程模式测试”。",
+    "files": [
+      {
+        "name": "note.md",
+        "size": 21
+      }
+    ],
+    "ticketId": "tkt_15bf93d7aa284e32",
+    "ticketTitle": "生成 note.md 测试文件",
+    "decision": "new",
+    "decisionReason": "当前请求是生成测试 Markdown 文件，与已有 Transformer 概念解释工单无关，属于新任务。",
+    "phase": "completed"
+  },
+  "ignore": {
+    "jobId": "job_3e35dade7a704d3385ea",
+    "decisionView": {
+      "id": "job_3e35dade7a704d3385ea",
+      "kind": "engineering",
+      "status": "completed",
+      "decision": "ignore",
+      "ticketId": null,
+      "ticketTitle": null,
+      "decisionReason": "用户仅表达感谢，无新的任务或实质内容，属于社交性确认。",
+      "content": "不客气，有问题随时找我。"
+    },
+    "finalStatus": "completed",
+    "error": "",
+    "content": "不客气，有问题随时找我。",
+    "files": [],
+    "ticketId": null,
+    "ticketTitle": null,
+    "decision": "ignore",
+    "decisionReason": "用户仅表达感谢，无新的任务或实质内容，属于社交性确认。",
+    "phase": "completed"
+  }
+}
