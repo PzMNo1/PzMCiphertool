@@ -1,0 +1,104 @@
+{
+  "base": "https://www.paomian233.com/index.html",
+  "label": "before",
+  "captured_at": "2026-12-30 04:00:51 +0800",
+  "mobile": {
+    "version": "20261230-08",
+    "frameUrl": "https://www.paomian233.com/electronic/ZiroEDA/demo/ecc83/pcb?v=20261230-08",
+    "steps": [
+      {
+        "tap": "检查",
+        "open": [
+          "检查"
+        ],
+        "dropdowns": 1
+      },
+      {
+        "tap": "放置",
+        "open": [],
+        "dropdowns": 0
+      },
+      {
+        "tap": "布线",
+        "open": [
+          "布线"
+        ],
+        "dropdowns": 1
+      },
+      {
+        "tap": "视图",
+        "open": [],
+        "dropdowns": 0
+      },
+      {
+        "tap": "视图",
+        "open": [
+          "视图"
+        ],
+        "dropdowns": 1
+      },
+      {
+        "tap": "检查",
+        "open": [],
+        "dropdowns": 0
+      },
+      {
+        "tap": "布线",
+        "open": [
+          "布线"
+        ],
+        "dropdowns": 1
+      }
+    ],
+    "initial": {
+      "open": [],
+      "dropdowns": 0
+    },
+    "afterOneTapPlace": {
+      "open": [],
+      "dropdowns": 0
+    },
+    "final": {
+      "open": [
+        "布线"
+      ],
+      "dropdowns": 1
+    },
+    "frameNavigator": {
+      "lang": "zh-CN",
+      "langs": [
+        "zh-CN",
+        "zh"
+      ],
+      "htmlLang": "zh-CN"
+    }
+  },
+  "desktop": [
+    {
+      "action": "runtime",
+      "frameWidth": 1440,
+      "outerWidth": 1440,
+      "scale": 1.0
+    },
+    {
+      "action": "click 检查",
+      "open": [
+        "检查"
+      ],
+      "dropdowns": 1
+    },
+    {
+      "action": "hover 放置",
+      "open": [
+        "放置"
+      ],
+      "dropdowns": 1
+    },
+    {
+      "action": "click canvas",
+      "open": [],
+      "dropdowns": 0
+    }
+  ],
+  "errors": []
+}

@@ -24,27 +24,27 @@
     <meta name="keywords"
         content="Agent工具箱,密码转换器,泡面的Agent工具箱,泡面的谜题工具箱,CTF,知识图谱,大模型,摩斯密码,凯撒密码,栅栏密码,ADFGX密码,ADFGVX密码,Playfair密码,Enigma密码,MD5密码,SHA密码,Puzzlehunt,电路模拟器,在线电路仿真,逻辑电路,三维知识图谱,3D知识图谱">
 
-    <script>window.CIPHERTOOL_ASSET_VERSION = '20261229-14';</script>
-    <link rel="preload" href="./0_zhuyeyangshi.css?v=20261229-14" as="style">
-    <link rel="preload" href="./modules.js?v=20261229-14" as="script">
+    <script>window.CIPHERTOOL_ASSET_VERSION = '20261230-10';</script>
+    <link rel="preload" href="./0_zhuyeyangshi.css?v=20261230-10" as="style">
+    <link rel="preload" href="./modules.js?v=20261230-10" as="script">
     <script src="./cipher/888_CornerMap.js?v=20261023-19" defer></script>
     <script src="./cipher/888_chinese_code_table.js?v=20261023-19" defer></script>
-    <link rel="stylesheet" href="./0_zhuyeyangshi.css?v=20261229-14">
-    <link rel="stylesheet" href="./model/2_damoxing.css?v=20261229-14">
+    <link rel="stylesheet" href="./0_zhuyeyangshi.css?v=20261230-10">
+    <link rel="stylesheet" href="./model/2_damoxing.css?v=20261230-10">
     <link rel="stylesheet" href="./model/engineering-mode.css?v=20261228-02">
     <link rel="stylesheet" href="./model/input-compact.css?v=20261208-06">
     <link rel="stylesheet" href="./model/voice-gesture.css?v=20261125-08">
     <link rel="stylesheet" href="./model/hidden-code-panel.css?v=20261204-05">
-    <link rel="stylesheet" href="./workflow/1_workflow.css?v=20261228-08">
+    <link rel="stylesheet" href="./workflow/1_workflow.css?v=20261230-10">
     <link rel="stylesheet" href="./zhishitupu/3_zhishitupu.css?v=20261125-01">
     <link rel="stylesheet" href="./wordsearch/wordsearch.css?v=20261023-19">
     <link rel="stylesheet" href="./loginsystem/auth.css?v=20261204-06">
-    <link rel="stylesheet" href="./electronic/electionic_lab.css?v=20261229-14">
+    <link rel="stylesheet" href="./electronic/electionic_lab.css?v=20261230-10">
     <link rel="stylesheet" href="./modelinglab/modelinglab.css?v=20261222-09">
     <link rel="stylesheet" href="./apizhongzhuanzhan/apizhongzhuanzhan.css?v=20261216-12">
     <link rel="stylesheet" href="./agentmaster/agentmaster.css?v=20261219-01">
-    <link rel="stylesheet" href="./cipher/shiyongshuoming/shiyongshuoming.css?v=20261229-14">
-    <script src="./background/background-effects.js?v=20261229-14" defer></script>
+    <link rel="stylesheet" href="./cipher/shiyongshuoming/shiyongshuoming.css?v=20261230-10">
+    <script src="./background/background-effects.js?v=20261230-10" defer></script>
 
 </head>
 
@@ -110,6 +110,22 @@
                 <span class="custom-panel-option-desc">通过遮罩层切换白天/夜间模式</span>
             </span>
         </label>
+        <button type="button" class="custom-panel-option custom-panel-bg-option" id="custom-bg-pick">
+            <span class="custom-panel-bg-thumb" id="custom-bg-thumb" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="16" rx="3"></rect>
+                    <circle cx="8.5" cy="9.5" r="1.6"></circle>
+                    <path d="M4 17l4.9-4.9 3.4 3.4L15.6 12 20 16.4"></path>
+                </svg>
+            </span>
+            <span class="custom-panel-option-text">
+                <span class="custom-panel-option-title">背景更换</span>
+                <span class="custom-panel-option-desc" id="custom-bg-desc">点击选择本地图片作为背景</span>
+            </span>
+        </button>
+        <button type="button" class="custom-panel-reset" id="custom-bg-reset" hidden>恢复默认背景</button>
+        <input id="custom-bg-file" class="custom-panel-file" type="file" accept="image/*" aria-label="选择背景图片">
     </div>
     <div class="container1">
         <div id="jiamishiyanshi-container"></div>
@@ -176,7 +192,7 @@
     <script src="./cipher/0_cipher_div_batch.js?v=20261220-01"></script>
     <script>
         (function () {
-            var version = window.CIPHERTOOL_ASSET_VERSION || '20261229-14';
+            var version = window.CIPHERTOOL_ASSET_VERSION || '20261230-10';
             document.write('<script src="./modules.js?v=' + version + '"><\/script>');
             document.write('<script src="./agentmaster/agentmaster.js?v=' + version + '"><\/script>');
         })();

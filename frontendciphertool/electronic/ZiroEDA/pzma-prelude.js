@@ -82,7 +82,43 @@
         }
     } catch (e4) {}
 
-    /* Hide the Help menu entry in every ZiroEDA frame while keeping the other menus. */
+    /* Menu switching on touch screens. A tap synthesizes mouseover/mouseout before
+   click; React's onMouseEnter switches the open menu on those hover events,
+   then the click on the same title toggles it closed again - so tapping from
+   one top menu to another needs two taps. Ignore hover transitions on menu
+   titles that come from a touch (no trackpad hover) so a single tap switches
+   directly. */
+(function () {
+    'use strict';
+    var lastTouchAt = 0;
+    function markTouch() { lastTouchAt = Date.now(); }
+    window.addEventListener('touchstart', markTouch, { capture: true, passive: true });
+    window.addEventListener('touchend', markTouch, { capture: true, passive: true });
+    window.addEventListener('touchcancel', markTouch, { capture: true, passive: true });
+    function fromTouch(e) {
+        try {
+            if (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents) return true;
+        } catch (e1) {}
+        return Date.now() - lastTouchAt < 1200;
+    }
+    function ignoreTouchHover(e) {
+        if (!fromTouch(e)) return;
+        /* React derives onMouseEnter from both mouseover and mouseout
+           (mouseout.relatedTarget), and a touch tap fires both; block either
+           against a top-level menu title. */
+        var t = e.type === 'mouseout' ? e.relatedTarget : e.target;
+        if (!t || !t.closest) return;
+        if (t.closest('.ze-dropdown')) return;
+        if (!t.closest('.ze-menubar > .ze-menu')) return;
+        e.stopImmediatePropagation();
+        e.stopPropagation();
+    }
+    window.addEventListener('mouseover', ignoreTouchHover, true);
+    window.addEventListener('mouseenter', ignoreTouchHover, true);
+    window.addEventListener('mouseout', ignoreTouchHover, true);
+})();
+
+/* Hide the Help menu entry in every ZiroEDA frame while keeping the other menus. */
     function markHelpMenu() {
         try {
             var menus = document.querySelectorAll('.ze-menubar > .ze-menu');

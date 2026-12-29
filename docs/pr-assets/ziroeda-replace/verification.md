@@ -1,4 +1,4 @@
-# 电子实验室 PCB 布局替换为 ZiroEDA · 验证记录（20261229-14）
+# 电子实验室 PCB 布局替换为 ZiroEDA · 验证记录（20261230-10）
 
 ## 场景与基线
 
@@ -75,3 +75,19 @@
 - ZiroEDA 内部菜单保留（帮助菜单按要求隐藏）；完整工程管理器可通过 `/electronic/ZiroEDA/` 访问。
 - KiCad 完整符号/封装/3D 库仍按需从 ZiroEDA 公共库主机加载（本地 subset 兜底），离线时部分库不可用。
 - 主题通过覆盖 CSS 变量与组件规则实现，预览画布与上游图层配色保持原样；升级 ZiroEDA 时需按 `PZMA-README.md` 重建并重放修改。
+
+
+## 手机菜单切换修复（20261230-09 修复，20261230-10 复验）
+
+用户反馈：在手机上「来回切换功能栏（顶部菜单）时面板闪退，还要重新再点一次」。原因：触摸点击会合成 `mouseover`/`mouseout` + `click`；React 的 `onMouseEnter` 会在悬停事件里先把当前打开的菜单切到被点的菜单，随后同一次点击的 `click` 又把该菜单切换为关闭，所以切换顶部菜单必须点两次（同一次点击实际只把菜单关掉）。桌面鼠标因为悬停即切换，不受影响。
+
+修复：`ZiroEDA/pzma-prelude.js` 在触摸输入（`touchstart/touchend`、`sourceCapabilities.firesTouchEvents`）后拦截顶部菜单标题上的合成 `mouseover/mouseenter/mouseout`（`mouseout` 看 `relatedTarget`），让点击只走 `onClick` 一次：点另一个菜单直接切换、点当前菜单才关闭；下拉菜单项、桌面鼠标悬停/点击逻辑不变。
+
+验证（Playwright Chromium，手机 390×844@2x + 真实触摸事件/ CDP touch；脚本 `scripts/verify_live_menu.py`）：
+
+- **Before**（线上 `20261230-08`，修复前，2026-12-30 04:00:51 +0800 采集）：点「检查」打开后再点「放置」一次 → `open=[]`（菜单被关掉，需再点第二次）；截图 `before-menu-mobile-1-check-open.png` / `before-menu-mobile-2-after-one-tap-place.png`；数据 `menu-capture-before.json`。
+- **After**（线上 `20261230-10`；修复随 `20261230-09` 于 04:01:40 上线，之后其他工单仅改了根 `index.html`/`modules.js` 的资源版本，未动 ZiroEDA 文件；2026-12-30 04:02:30 采集）：每次单击直接切换：`检查 → 放置 → 布线 → 视图`，再点已打开的 `视图` 关闭，`检查 → 布线`，再点已打开的 `布线` 关闭；`afterOneTapPlace.open=['放置']`；截图 `after-menu-mobile-1-check-open.png` / `after-menu-mobile-2-after-one-tap-place.png`；数据 `menu-capture-after.json`。
+- 对比图：`before-after-menu-switch.png`（同一路径：电子实验室 → ZiroEDA 模板预览 → 先点「检查」→ 再点「放置」一次）。
+- 桌面 1440×900 回归：鼠标点击「检查」打开、移到「放置」悬停切换为「放置」、点画布关闭，均正常（`menu-capture-after.json` 的 `desktop`）。
+- 无 pageerror。
+- 本轮部署前备份：`/home/ubuntu/10_Leochad/08_Ciphertool/.deploy-backups/ziroeda-menu-touch-20261230-040140/`；部署文件：`index.html`（`20261230-08 → 20261230-09`）、`modules.js`、`electronic/electronic_lab.js`、`electronic/Agents.md`、`electronic/ZiroEDA/{index.html,demo/ecc83/index.html,demo/ecc83/pcb/index.html,PZMA-README.md,pzma-prelude.js}`。
