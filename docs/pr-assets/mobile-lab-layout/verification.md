@@ -73,3 +73,12 @@
 - 360×640 等超小屏、或浏览器工具栏占用较多高度导致可用空白不足的极端尺寸，按钮可能与图层列表底部/筛选器顶部局部重叠；横屏矮视口采用原始面板尺寸以避免布局挤爆。
 - 未改动 `war/`、`ZiroEDA/assets/` 哈希产物与 agentmaster 样式；ZiroEDA 画布预览保持原样。
 - 截图使用 zh-CN 语言环境；其他语言标签更长时按 380px 右栏宽度换行/截断，未做额外验证。
+
+## 线上部署与复测（2026-12-29 14:23，资源版本 20261229-12）
+
+- 按用户要求跳过 GitHub 合并，直接部署到线上 `/home/ubuntu/10_Leochad/08_Ciphertool/frontendciphertool`；备份位于 `/home/ubuntu/10_Leochad/08_Ciphertool/.deploy-backups/mobile-lab-layout-20261229-142310`（10 个文件）。
+- 部署文件：`index.html`、`modules.js`、`electronic/electronic_lab.js`、`electronic/electionic_lab.css`、`electronic/Agents.md`、`electronic/ZiroEDA/{pzma-overrides.css,PZMA-README.md,index.html}`、`electronic/ZiroEDA/demo/ecc83/index.html`、`electronic/ZiroEDA/demo/ecc83/pcb/index.html`；只替换这些文件，保留线上其他较新的主分支文件。
+- 线上校验（`https://www.paomian233.com/index.html`，390×844 @2x，全新上下文）：`CIPHERTOOL_ASSET_VERSION === "20261229-12"`；`index.html`、`modules.js?v=20261229-12`、`electronic_lab.js?v=20261229-12`、`electionic_lab.css?v=20261229-12`、`pzma-overrides.css?v=20261229-12`、`pzma-prelude.js?v=20261229-12`、`ZiroEDA/demo/ecc83/pcb/?v=20261229-12` 均返回 200。
+- 线上布局指标与本地 After 一致：按钮 `[296,431.6,86,82]`；与最后一行图层、筛选器面板重叠均为 0；Agent 悬浮球与筛选器面板重叠 0；筛选器面板 `[245.3,575.0,144.7,181.1]`、内容滚动/可视 430/430；菜单栏 64px/30px；下拉项 64px/28px；页面横向溢出 0。
+- 线上触摸交互：筛选器「文本」`true → false → true`；触摸展开「偏好设置」下拉 4 项（64px/28px）；「电路模拟」/「ZiroEDA」切换正常；`iframe` 加载 `.../demo/ecc83/pcb?v=20261229-12`；仅存在既有的 Service Worker 注册提示（禁用 SW 时）与库索引 `index.json` 中止请求，无 pageerror。
+- 线上 After 截图：`after-mobile-live-390x844.png`；采集数据：`after-live-capture.json`。
