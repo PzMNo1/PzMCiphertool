@@ -1,0 +1,119 @@
+{
+  "base": "https://www.paomian233.com/index.html",
+  "captured_at": "2026-12-29 08:57:17 +0800",
+  "desktop": {
+    "mask_active_right_after_click": true,
+    "quick_click_mask_cleared": true,
+    "quick_click_errors": [
+      "console-error: Service Worker registration failed: TypeError: Cannot read properties of undefined (reading 'scope')\n    at https://www.paomian233.com/electronic/war/circuitjs.html?v=20261030-31&lang=zh:914:70"
+    ],
+    "version": "20261229-06",
+    "buttons": [
+      {
+        "text": "电路模拟",
+        "panel": "simulation",
+        "mode": "SIM",
+        "active": true
+      },
+      {
+        "text": "ZiroEDA",
+        "panel": "ziroeda",
+        "mode": "EDA",
+        "active": false
+      }
+    ],
+    "pcb_frame_count": 0,
+    "ziroeda_frame_count": 2,
+    "old_globals": [
+      "undefined",
+      "undefined",
+      "undefined"
+    ],
+    "initial_ziro_src": "https://designer.ziroeda.com/",
+    "initial_mask_active": false,
+    "loading_link": {
+      "href": "https://designer.ziroeda.com/",
+      "text": "在新标签页打开 ZiroEDA ↗",
+      "target": "_blank"
+    },
+    "click_to_mask_hidden_sec": 0.04,
+    "after_click": {
+      "activePanel": "electronic-submodule-ziroeda",
+      "activeBtn": "ZiroEDA",
+      "maskActive": false,
+      "frameRect": [
+        0,
+        109,
+        1440,
+        791
+      ],
+      "frameSrc": "https://designer.ziroeda.com/",
+      "bodyScrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "ziroeda_frame_url": "https://designer.ziroeda.com/",
+    "ziroeda_body_excerpt": "ZiroEDA | [没有加载工程] — ZiroEDA | 文件 | 编辑 | 视图 | 工具 | 偏好设置 | 帮助 | 工程文件 | New here? Build your first board, guided all the way to production. | Start building | 原理图编辑器 | 编辑工程原理图 | 符号编辑器 | 编辑全局/工程原理符号库 | PCB 编辑器 | 编辑 PCB 设计工程 | 封装编辑器 | 编辑全局/工程 PCB 封装库 | Gerber 查看器 | 预览 Gerber 文件 | 图片转换器 | 将位图图像转换为原理符号或 PCB 封装 | 计算工具 | 计算走线阻抗、载流能力等信息。 | 图框编辑器 | 编辑用于原理图和 PCB 设计的图纸边框和工程明细表 | ✕",
+    "ziroeda_has_pcb_editor": true,
+    "ziroeda_has_project_manager": true,
+    "sim_active_after_back": true,
+    "sim_circuit_loaded": true,
+    "ziroeda_active_again": true,
+    "mask_after_reopen": false,
+    "show_submodule_api": {
+      "active": true,
+      "sim": false
+    }
+  },
+  "mobile": {
+    "version": "20261229-06",
+    "buttons": [
+      "电路模拟",
+      "ZiroEDA"
+    ],
+    "button_rect": {
+      "x": 301,
+      "y": 717,
+      "width": 76,
+      "height": 34
+    },
+    "after_tap": {
+      "activePanel": "electronic-submodule-ziroeda",
+      "overflow": 0,
+      "navRect": [
+        296,
+        674,
+        86,
+        82
+      ],
+      "frameRect": [
+        0,
+        66,
+        390,
+        778
+      ]
+    },
+    "ziroeda_body_excerpt": "ZiroEDA 需要更大的屏幕 |  | ZiroEDA 是一套完整的 EDA 套件，包含原理图绘制、PCB 布局和 3D 预览。它专为鼠标、键盘和充裕的工作空间而设计，因此暂无手机版本。 |  | 请在笔记本电脑或台式机上打开此链接以开始使用。 |  | 复制链接 | 通过电子邮件发送链接给我 |  | 在平板电脑上？请旋转为横屏，或连接鼠标。",
+    "ziroeda_mobile_gate": true,
+    "back_to_sim": true
+  },
+  "errors": [
+    "console-error: Service Worker registration failed: TypeError: Cannot read properties of undefined (reading 'scope')\n    at https://www.paomian233.com/electronic/war/circuitjs.html?v=20261030-31&lang=zh:914:70"
+  ],
+  "mobile_errors": [
+    "console-error: Service Worker registration failed: TypeError: Cannot read properties of undefined (reading 'scope')\n    at https://www.paomian233.com/electronic/war/circuitjs.html?v=20261030-31&lang=zh:914:70"
+  ],
+  "failed_requests": [
+    [
+      "https://www.paomian233.com/electronic/war/circuitjs1/circuitjs1.nocache.js",
+      "net::ERR_ABORTED"
+    ]
+  ],
+  "pcblayout_requests": [],
+  "responses": {
+    "https://www.paomian233.com/index.html": 200,
+    "https://www.paomian233.com/electronic/electionic_lab.css?v=20261229-06": 200,
+    "https://www.paomian233.com/modules.js?v=20261229-06": 200,
+    "https://www.paomian233.com/agentmaster/agentmaster.js?v=20261229-06": 200,
+    "https://www.paomian233.com/electronic/electronic_lab.js?v=20261229-06": 200
+  }
+}
