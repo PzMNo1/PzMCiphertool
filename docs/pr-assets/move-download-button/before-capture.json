@@ -1,0 +1,470 @@
+{
+  "base": "https://www.paomian233.com/index.html",
+  "timestamp": "2026-12-29 08:53:36 +0800",
+  "desktop": {
+    "welcome_closed": {
+      "state": {
+        "version": "20261229-04",
+        "sidebarClass": "sidebar",
+        "panelOpen": false,
+        "panel": {
+          "rect": [
+            224,
+            64,
+            280,
+            123
+          ],
+          "display": "block",
+          "visibility": "hidden",
+          "opacity": "0",
+          "color": "rgb(236, 240, 241)",
+          "fontSize": "16px",
+          "letterSpacing": "normal",
+          "textDecorationLine": "none",
+          "cursor": "auto"
+        },
+        "panelTitle": "自定义面板",
+        "panelDownloadCount": 0,
+        "panelDownload": null,
+        "welcomeDownloadCount": 1,
+        "welcomeHeadCount": 1,
+        "welcomeTitle": {
+          "rect": [
+            215,
+            271,
+            236,
+            29
+          ],
+          "display": "block",
+          "visibility": "visible",
+          "opacity": "1",
+          "color": "rgba(240, 252, 255, 0.96)",
+          "fontSize": "18.4px",
+          "letterSpacing": "normal",
+          "textDecorationLine": "none",
+          "cursor": "auto"
+        },
+        "welcomeTitleText": "M Agent能为你做什么研究？",
+        "allDownloads": [
+          {
+            "cls": "agent-welcome-download",
+            "text": "下载 App",
+            "href": "/downloads/M-Agent.apk",
+            "download": "M-Agent.apk",
+            "inPanel": false,
+            "inWelcome": true
+          }
+        ],
+        "downloadHref": "/downloads/M-Agent.apk",
+        "downloadAttr": "M-Agent.apk",
+        "extraRect": [
+          66,
+          20,
+          32,
+          32
+        ],
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "bgMaskDisplay": "block"
+      },
+      "pageerrors": [],
+      "responses": {
+        "https://www.paomian233.com/index.html": 200,
+        "https://www.paomian233.com/0_zhuyeyangshi.css?v=20261229-04": 200,
+        "https://www.paomian233.com/model/2_damoxing.css?v=20261228-07": 200,
+        "https://www.paomian233.com/modules.js?v=20261229-04": 200,
+        "https://www.paomian233.com/background/background-effects.js?v=20261229-04": 200,
+        "https://www.paomian233.com/0_sidebar_funtion.js?v=20261229-04": 200,
+        "https://www.paomian233.com/model/ChatUI.js?v=20261229-04": 200
+      }
+    },
+    "panel_open": {
+      "state": {
+        "version": "20261229-04",
+        "sidebarClass": "sidebar sidebar-custom-open",
+        "panelOpen": true,
+        "panel": {
+          "rect": [
+            232,
+            64,
+            280,
+            123
+          ],
+          "display": "block",
+          "visibility": "visible",
+          "opacity": "1",
+          "color": "rgb(236, 240, 241)",
+          "fontSize": "16px",
+          "letterSpacing": "normal",
+          "textDecorationLine": "none",
+          "cursor": "auto"
+        },
+        "panelTitle": "自定义面板",
+        "panelDownloadCount": 0,
+        "panelDownload": null,
+        "welcomeDownloadCount": 1,
+        "welcomeHeadCount": 1,
+        "welcomeTitle": {
+          "rect": [
+            215,
+            271,
+            236,
+            29
+          ],
+          "display": "block",
+          "visibility": "visible",
+          "opacity": "1",
+          "color": "rgba(240, 252, 255, 0.96)",
+          "fontSize": "18.4px",
+          "letterSpacing": "normal",
+          "textDecorationLine": "none",
+          "cursor": "auto"
+        },
+        "welcomeTitleText": "M Agent能为你做什么研究？",
+        "allDownloads": [
+          {
+            "cls": "agent-welcome-download",
+            "text": "下载 App",
+            "href": "/downloads/M-Agent.apk",
+            "download": "M-Agent.apk",
+            "inPanel": false,
+            "inWelcome": true
+          }
+        ],
+        "downloadHref": "/downloads/M-Agent.apk",
+        "downloadAttr": "M-Agent.apk",
+        "extraRect": [
+          46,
+          8,
+          32,
+          32
+        ],
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "bgMaskDisplay": "block"
+      },
+      "pageerrors": [],
+      "responses": {
+        "https://www.paomian233.com/index.html": 200,
+        "https://www.paomian233.com/0_zhuyeyangshi.css?v=20261229-04": 200,
+        "https://www.paomian233.com/model/2_damoxing.css?v=20261228-07": 200,
+        "https://www.paomian233.com/modules.js?v=20261229-04": 200,
+        "https://www.paomian233.com/background/background-effects.js?v=20261229-04": 200,
+        "https://www.paomian233.com/0_sidebar_funtion.js?v=20261229-04": 200,
+        "https://www.paomian233.com/model/ChatUI.js?v=20261229-04": 200
+      }
+    },
+    "download_event": {
+      "skipped": "not clicked"
+    },
+    "after_download_click": {
+      "state": {
+        "version": "20261229-04",
+        "sidebarClass": "sidebar sidebar-custom-open",
+        "panelOpen": true,
+        "panel": {
+          "rect": [
+            232,
+            64,
+            280,
+            123
+          ],
+          "display": "block",
+          "visibility": "visible",
+          "opacity": "1",
+          "color": "rgb(236, 240, 241)",
+          "fontSize": "16px",
+          "letterSpacing": "normal",
+          "textDecorationLine": "none",
+          "cursor": "auto"
+        },
+        "panelTitle": "自定义面板",
+        "panelDownloadCount": 0,
+        "panelDownload": null,
+        "welcomeDownloadCount": 1,
+        "welcomeHeadCount": 1,
+        "welcomeTitle": {
+          "rect": [
+            215,
+            271,
+            236,
+            29
+          ],
+          "display": "block",
+          "visibility": "visible",
+          "opacity": "1",
+          "color": "rgba(240, 252, 255, 0.96)",
+          "fontSize": "18.4px",
+          "letterSpacing": "normal",
+          "textDecorationLine": "none",
+          "cursor": "auto"
+        },
+        "welcomeTitleText": "M Agent能为你做什么研究？",
+        "allDownloads": [
+          {
+            "cls": "agent-welcome-download",
+            "text": "下载 App",
+            "href": "/downloads/M-Agent.apk",
+            "download": "M-Agent.apk",
+            "inPanel": false,
+            "inWelcome": true
+          }
+        ],
+        "downloadHref": "/downloads/M-Agent.apk",
+        "downloadAttr": "M-Agent.apk",
+        "extraRect": [
+          46,
+          8,
+          32,
+          32
+        ],
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "bgMaskDisplay": "block"
+      },
+      "pageerrors": [],
+      "responses": {
+        "https://www.paomian233.com/index.html": 200,
+        "https://www.paomian233.com/0_zhuyeyangshi.css?v=20261229-04": 200,
+        "https://www.paomian233.com/model/2_damoxing.css?v=20261228-07": 200,
+        "https://www.paomian233.com/modules.js?v=20261229-04": 200,
+        "https://www.paomian233.com/background/background-effects.js?v=20261229-04": 200,
+        "https://www.paomian233.com/0_sidebar_funtion.js?v=20261229-04": 200,
+        "https://www.paomian233.com/model/ChatUI.js?v=20261229-04": 200
+      }
+    }
+  },
+  "mobile": {
+    "welcome_closed": {
+      "state": {
+        "version": "20261229-04",
+        "sidebarClass": "sidebar",
+        "panelOpen": false,
+        "panel": {
+          "rect": [
+            4,
+            64,
+            300,
+            123
+          ],
+          "display": "block",
+          "visibility": "hidden",
+          "opacity": "0",
+          "color": "rgb(236, 240, 241)",
+          "fontSize": "16px",
+          "letterSpacing": "normal",
+          "textDecorationLine": "none",
+          "cursor": "auto"
+        },
+        "panelTitle": "自定义面板",
+        "panelDownloadCount": 0,
+        "panelDownload": null,
+        "welcomeDownloadCount": 1,
+        "welcomeHeadCount": 1,
+        "welcomeTitle": {
+          "rect": [
+            34,
+            237,
+            238,
+            29
+          ],
+          "display": "block",
+          "visibility": "visible",
+          "opacity": "1",
+          "color": "rgba(240, 252, 255, 0.96)",
+          "fontSize": "18.4px",
+          "letterSpacing": "normal",
+          "textDecorationLine": "none",
+          "cursor": "auto"
+        },
+        "welcomeTitleText": "M Agent能为你做什么研究？",
+        "allDownloads": [
+          {
+            "cls": "agent-welcome-download",
+            "text": "下载 App",
+            "href": "/downloads/M-Agent.apk",
+            "download": "M-Agent.apk",
+            "inPanel": false,
+            "inWelcome": true
+          }
+        ],
+        "downloadHref": "/downloads/M-Agent.apk",
+        "downloadAttr": "M-Agent.apk",
+        "extraRect": [
+          66,
+          20,
+          32,
+          32
+        ],
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "bgMaskDisplay": "block"
+      },
+      "pageerrors": [],
+      "responses": {
+        "https://www.paomian233.com/index.html": 200,
+        "https://www.paomian233.com/0_zhuyeyangshi.css?v=20261229-04": 200,
+        "https://www.paomian233.com/model/2_damoxing.css?v=20261228-07": 200,
+        "https://www.paomian233.com/modules.js?v=20261229-04": 200,
+        "https://www.paomian233.com/background/background-effects.js?v=20261229-04": 200,
+        "https://www.paomian233.com/0_sidebar_funtion.js?v=20261229-04": 200,
+        "https://www.paomian233.com/model/ChatUI.js?v=20261229-04": 200
+      }
+    },
+    "panel_open": {
+      "state": {
+        "version": "20261229-04",
+        "sidebarClass": "sidebar sidebar-custom-open",
+        "panelOpen": true,
+        "panel": {
+          "rect": [
+            12,
+            64,
+            300,
+            123
+          ],
+          "display": "block",
+          "visibility": "visible",
+          "opacity": "1",
+          "color": "rgb(236, 240, 241)",
+          "fontSize": "16px",
+          "letterSpacing": "normal",
+          "textDecorationLine": "none",
+          "cursor": "auto"
+        },
+        "panelTitle": "自定义面板",
+        "panelDownloadCount": 0,
+        "panelDownload": null,
+        "welcomeDownloadCount": 1,
+        "welcomeHeadCount": 1,
+        "welcomeTitle": {
+          "rect": [
+            34,
+            237,
+            238,
+            29
+          ],
+          "display": "block",
+          "visibility": "visible",
+          "opacity": "1",
+          "color": "rgba(240, 252, 255, 0.96)",
+          "fontSize": "18.4px",
+          "letterSpacing": "normal",
+          "textDecorationLine": "none",
+          "cursor": "auto"
+        },
+        "welcomeTitleText": "M Agent能为你做什么研究？",
+        "allDownloads": [
+          {
+            "cls": "agent-welcome-download",
+            "text": "下载 App",
+            "href": "/downloads/M-Agent.apk",
+            "download": "M-Agent.apk",
+            "inPanel": false,
+            "inWelcome": true
+          }
+        ],
+        "downloadHref": "/downloads/M-Agent.apk",
+        "downloadAttr": "M-Agent.apk",
+        "extraRect": [
+          46,
+          8,
+          32,
+          32
+        ],
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "bgMaskDisplay": "block"
+      },
+      "pageerrors": [],
+      "responses": {
+        "https://www.paomian233.com/index.html": 200,
+        "https://www.paomian233.com/0_zhuyeyangshi.css?v=20261229-04": 200,
+        "https://www.paomian233.com/model/2_damoxing.css?v=20261228-07": 200,
+        "https://www.paomian233.com/modules.js?v=20261229-04": 200,
+        "https://www.paomian233.com/background/background-effects.js?v=20261229-04": 200,
+        "https://www.paomian233.com/0_sidebar_funtion.js?v=20261229-04": 200,
+        "https://www.paomian233.com/model/ChatUI.js?v=20261229-04": 200
+      }
+    },
+    "download_event": {
+      "skipped": "not clicked"
+    },
+    "after_download_click": {
+      "state": {
+        "version": "20261229-04",
+        "sidebarClass": "sidebar sidebar-custom-open",
+        "panelOpen": true,
+        "panel": {
+          "rect": [
+            12,
+            64,
+            300,
+            123
+          ],
+          "display": "block",
+          "visibility": "visible",
+          "opacity": "1",
+          "color": "rgb(236, 240, 241)",
+          "fontSize": "16px",
+          "letterSpacing": "normal",
+          "textDecorationLine": "none",
+          "cursor": "auto"
+        },
+        "panelTitle": "自定义面板",
+        "panelDownloadCount": 0,
+        "panelDownload": null,
+        "welcomeDownloadCount": 1,
+        "welcomeHeadCount": 1,
+        "welcomeTitle": {
+          "rect": [
+            34,
+            237,
+            238,
+            29
+          ],
+          "display": "block",
+          "visibility": "visible",
+          "opacity": "1",
+          "color": "rgba(240, 252, 255, 0.96)",
+          "fontSize": "18.4px",
+          "letterSpacing": "normal",
+          "textDecorationLine": "none",
+          "cursor": "auto"
+        },
+        "welcomeTitleText": "M Agent能为你做什么研究？",
+        "allDownloads": [
+          {
+            "cls": "agent-welcome-download",
+            "text": "下载 App",
+            "href": "/downloads/M-Agent.apk",
+            "download": "M-Agent.apk",
+            "inPanel": false,
+            "inWelcome": true
+          }
+        ],
+        "downloadHref": "/downloads/M-Agent.apk",
+        "downloadAttr": "M-Agent.apk",
+        "extraRect": [
+          46,
+          8,
+          32,
+          32
+        ],
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "bgMaskDisplay": "block"
+      },
+      "pageerrors": [],
+      "responses": {
+        "https://www.paomian233.com/index.html": 200,
+        "https://www.paomian233.com/0_zhuyeyangshi.css?v=20261229-04": 200,
+        "https://www.paomian233.com/model/2_damoxing.css?v=20261228-07": 200,
+        "https://www.paomian233.com/modules.js?v=20261229-04": 200,
+        "https://www.paomian233.com/background/background-effects.js?v=20261229-04": 200,
+        "https://www.paomian233.com/0_sidebar_funtion.js?v=20261229-04": 200,
+        "https://www.paomian233.com/model/ChatUI.js?v=20261229-04": 200
+      }
+    }
+  }
+}

@@ -1,0 +1,713 @@
+{
+  "base": "https://www.paomian233.com/index.html",
+  "timestamp": "2026-12-29 08:56:28 +0800",
+  "checks": {
+    "initial": {
+      "version": "20261229-05",
+      "panelOpen": false,
+      "panelAriaHidden": "true",
+      "extraAriaExpanded": "false",
+      "panel": [
+        224,
+        64,
+        280,
+        124
+      ],
+      "title": [
+        241,
+        77,
+        79,
+        24
+      ],
+      "link": [
+        425,
+        77,
+        62,
+        24
+      ],
+      "linkVisible": false,
+      "linkHref": "/downloads/M-Agent.apk",
+      "linkDownload": "M-Agent.apk",
+      "linkColor": "rgba(142, 231, 255, 0.72)",
+      "linkFontSize": "11.52px",
+      "panelDownloadCount": 1,
+      "welcomeDownloadCount": 0,
+      "welcomeHeadCount": 0,
+      "welcomeTitleText": "M Agent能为你做什么研究？",
+      "welcomeExists": true,
+      "allDownloadLinks": 1,
+      "linkHit": "chat-messages",
+      "checkbox": true,
+      "maskDisplay": "block",
+      "activeId": "user-input",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "sidebarClass": "sidebar"
+    },
+    "welcome_modes": {
+      "image": {
+        "welcomeDownloadCount": 0,
+        "welcomeHeadCount": 0,
+        "panelDownloadCount": 1,
+        "title": "M Agent 帮你生成图片"
+      },
+      "video": {
+        "welcomeDownloadCount": 0,
+        "welcomeHeadCount": 0,
+        "panelDownloadCount": 1,
+        "title": "M Agent 帮你生成视频"
+      },
+      "research": {
+        "welcomeDownloadCount": 0,
+        "welcomeHeadCount": 0,
+        "panelDownloadCount": 1,
+        "title": "M Agent 帮你生成视频"
+      }
+    },
+    "panel_open": {
+      "version": "20261229-05",
+      "panelOpen": true,
+      "panelAriaHidden": "false",
+      "extraAriaExpanded": "true",
+      "panel": [
+        232,
+        64,
+        280,
+        124
+      ],
+      "title": [
+        249,
+        77,
+        79,
+        24
+      ],
+      "link": [
+        433,
+        77,
+        62,
+        24
+      ],
+      "linkVisible": true,
+      "linkHref": "/downloads/M-Agent.apk",
+      "linkDownload": "M-Agent.apk",
+      "linkColor": "rgba(142, 231, 255, 0.72)",
+      "linkFontSize": "11.52px",
+      "panelDownloadCount": 1,
+      "welcomeDownloadCount": 0,
+      "welcomeHeadCount": 0,
+      "welcomeTitleText": "M Agent 帮你生成视频",
+      "welcomeExists": true,
+      "allDownloadLinks": 1,
+      "linkHit": "A.custom-panel-download",
+      "checkbox": true,
+      "maskDisplay": "block",
+      "activeId": "sidebar-extra-btn",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "sidebarClass": "sidebar sidebar-custom-open"
+    },
+    "download_event": {
+      "suggested_filename": "M-Agent.apk",
+      "failure": null
+    },
+    "after_download": {
+      "version": "20261229-05",
+      "panelOpen": true,
+      "panelAriaHidden": "false",
+      "extraAriaExpanded": "true",
+      "panel": [
+        232,
+        64,
+        280,
+        124
+      ],
+      "title": [
+        249,
+        77,
+        79,
+        24
+      ],
+      "link": [
+        433,
+        77,
+        62,
+        24
+      ],
+      "linkVisible": true,
+      "linkHref": "/downloads/M-Agent.apk",
+      "linkDownload": "M-Agent.apk",
+      "linkColor": "rgba(142, 231, 255, 0.98)",
+      "linkFontSize": "11.52px",
+      "panelDownloadCount": 1,
+      "welcomeDownloadCount": 0,
+      "welcomeHeadCount": 0,
+      "welcomeTitleText": "M Agent 帮你生成视频",
+      "welcomeExists": true,
+      "allDownloadLinks": 1,
+      "linkHit": "A.custom-panel-download",
+      "checkbox": true,
+      "maskDisplay": "block",
+      "activeId": "custom-panel-download",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "sidebarClass": "sidebar sidebar-custom-open"
+    },
+    "mask_off": {
+      "version": "20261229-05",
+      "panelOpen": true,
+      "panelAriaHidden": "false",
+      "extraAriaExpanded": "true",
+      "panel": [
+        232,
+        64,
+        280,
+        124
+      ],
+      "title": [
+        249,
+        77,
+        79,
+        24
+      ],
+      "link": [
+        433,
+        77,
+        62,
+        24
+      ],
+      "linkVisible": true,
+      "linkHref": "/downloads/M-Agent.apk",
+      "linkDownload": "M-Agent.apk",
+      "linkColor": "rgba(142, 231, 255, 0.72)",
+      "linkFontSize": "11.52px",
+      "panelDownloadCount": 1,
+      "welcomeDownloadCount": 0,
+      "welcomeHeadCount": 0,
+      "welcomeTitleText": "M Agent 帮你生成视频",
+      "welcomeExists": true,
+      "allDownloadLinks": 1,
+      "linkHit": "A.custom-panel-download",
+      "checkbox": false,
+      "maskDisplay": "none",
+      "activeId": "custom-bg-mask-toggle",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "sidebarClass": "sidebar sidebar-custom-open"
+    },
+    "mask_on": {
+      "version": "20261229-05",
+      "panelOpen": true,
+      "panelAriaHidden": "false",
+      "extraAriaExpanded": "true",
+      "panel": [
+        232,
+        64,
+        280,
+        124
+      ],
+      "title": [
+        249,
+        77,
+        79,
+        24
+      ],
+      "link": [
+        433,
+        77,
+        62,
+        24
+      ],
+      "linkVisible": true,
+      "linkHref": "/downloads/M-Agent.apk",
+      "linkDownload": "M-Agent.apk",
+      "linkColor": "rgba(142, 231, 255, 0.72)",
+      "linkFontSize": "11.52px",
+      "panelDownloadCount": 1,
+      "welcomeDownloadCount": 0,
+      "welcomeHeadCount": 0,
+      "welcomeTitleText": "M Agent 帮你生成视频",
+      "welcomeExists": true,
+      "allDownloadLinks": 1,
+      "linkHit": "A.custom-panel-download",
+      "checkbox": true,
+      "maskDisplay": "block",
+      "activeId": "custom-bg-mask-toggle",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "sidebarClass": "sidebar sidebar-custom-open"
+    },
+    "escape_closed": {
+      "version": "20261229-05",
+      "panelOpen": false,
+      "panelAriaHidden": "true",
+      "extraAriaExpanded": "false",
+      "panel": [
+        224,
+        64,
+        280,
+        124
+      ],
+      "title": [
+        241,
+        77,
+        79,
+        24
+      ],
+      "link": [
+        425,
+        77,
+        62,
+        24
+      ],
+      "linkVisible": false,
+      "linkHref": "/downloads/M-Agent.apk",
+      "linkDownload": "M-Agent.apk",
+      "linkColor": "rgba(142, 231, 255, 0.72)",
+      "linkFontSize": "11.52px",
+      "panelDownloadCount": 1,
+      "welcomeDownloadCount": 0,
+      "welcomeHeadCount": 0,
+      "welcomeTitleText": "M Agent 帮你生成视频",
+      "welcomeExists": true,
+      "allDownloadLinks": 1,
+      "linkHit": "chat-messages",
+      "checkbox": true,
+      "maskDisplay": "block",
+      "activeId": "sidebar-extra-btn",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "sidebarClass": "sidebar"
+    },
+    "keyboard_open": {
+      "version": "20261229-05",
+      "panelOpen": true,
+      "panelAriaHidden": "false",
+      "extraAriaExpanded": "true",
+      "panel": [
+        232,
+        64,
+        280,
+        124
+      ],
+      "title": [
+        249,
+        77,
+        79,
+        24
+      ],
+      "link": [
+        433,
+        77,
+        62,
+        24
+      ],
+      "linkVisible": true,
+      "linkHref": "/downloads/M-Agent.apk",
+      "linkDownload": "M-Agent.apk",
+      "linkColor": "rgba(142, 231, 255, 0.72)",
+      "linkFontSize": "11.52px",
+      "panelDownloadCount": 1,
+      "welcomeDownloadCount": 0,
+      "welcomeHeadCount": 0,
+      "welcomeTitleText": "M Agent 帮你生成视频",
+      "welcomeExists": true,
+      "allDownloadLinks": 1,
+      "linkHit": "A.custom-panel-download",
+      "checkbox": true,
+      "maskDisplay": "block",
+      "activeId": "sidebar-extra-btn",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "sidebarClass": "sidebar sidebar-custom-open"
+    },
+    "keyboard_tab_stops": [
+      "cardSearch",
+      "menu-item active",
+      "menu-item",
+      "menu-item",
+      "menu-item",
+      "menu-item",
+      "menu-item",
+      "menu-item",
+      "menu-item",
+      "menu-item",
+      "custom-panel-download"
+    ],
+    "keyboard_tab": {
+      "version": "20261229-05",
+      "panelOpen": true,
+      "panelAriaHidden": "false",
+      "extraAriaExpanded": "true",
+      "panel": [
+        232,
+        64,
+        280,
+        124
+      ],
+      "title": [
+        249,
+        77,
+        79,
+        24
+      ],
+      "link": [
+        433,
+        77,
+        62,
+        24
+      ],
+      "linkVisible": true,
+      "linkHref": "/downloads/M-Agent.apk",
+      "linkDownload": "M-Agent.apk",
+      "linkColor": "rgba(142, 231, 255, 0.72)",
+      "linkFontSize": "11.52px",
+      "panelDownloadCount": 1,
+      "welcomeDownloadCount": 0,
+      "welcomeHeadCount": 0,
+      "welcomeTitleText": "M Agent 帮你生成视频",
+      "welcomeExists": true,
+      "allDownloadLinks": 1,
+      "linkHit": "A.custom-panel-download",
+      "checkbox": true,
+      "maskDisplay": "block",
+      "activeId": "custom-panel-download",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "sidebarClass": "sidebar sidebar-custom-open"
+    },
+    "keyboard_download_event": {
+      "suggested_filename": "M-Agent.apk",
+      "failure": null
+    }
+  },
+  "errors": [],
+  "failed_requests": [],
+  "responses": {
+    "https://www.paomian233.com/index.html": 200,
+    "https://www.paomian233.com/0_zhuyeyangshi.css?v=20261229-05": 200,
+    "https://www.paomian233.com/model/2_damoxing.css?v=20261229-05": 200,
+    "https://www.paomian233.com/modules.js?v=20261229-05": 200,
+    "https://www.paomian233.com/background/background-effects.js?v=20261229-05": 200,
+    "https://www.paomian233.com/0_sidebar_funtion.js?v=20261229-05": 200,
+    "https://www.paomian233.com/model/ChatUI.js?v=20261229-05": 200
+  },
+  "responsive": {
+    "320x640": {
+      "version": "20261229-05",
+      "panelOpen": true,
+      "panelAriaHidden": "false",
+      "extraAriaExpanded": "true",
+      "panel": [
+        12,
+        64,
+        296,
+        124
+      ],
+      "title": [
+        29,
+        77,
+        78,
+        24
+      ],
+      "link": [
+        231,
+        77,
+        61,
+        24
+      ],
+      "linkVisible": true,
+      "linkHref": "/downloads/M-Agent.apk",
+      "linkDownload": "M-Agent.apk",
+      "linkColor": "rgba(142, 231, 255, 0.72)",
+      "linkFontSize": "11.52px",
+      "panelDownloadCount": 1,
+      "welcomeDownloadCount": 0,
+      "welcomeHeadCount": 0,
+      "welcomeTitleText": "M Agent能为你做什么研究？",
+      "welcomeExists": true,
+      "allDownloadLinks": 1,
+      "linkHit": "A.custom-panel-download",
+      "checkbox": true,
+      "maskDisplay": "block",
+      "activeId": "sidebar-extra-btn",
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "innerHeight": 640,
+      "sidebarClass": "sidebar sidebar-custom-open",
+      "pageerrors": []
+    },
+    "360x740": {
+      "version": "20261229-06",
+      "panelOpen": true,
+      "panelAriaHidden": "false",
+      "extraAriaExpanded": "true",
+      "panel": [
+        12,
+        64,
+        300,
+        124
+      ],
+      "title": [
+        29,
+        77,
+        78,
+        24
+      ],
+      "link": [
+        235,
+        77,
+        61,
+        24
+      ],
+      "linkVisible": true,
+      "linkHref": "/downloads/M-Agent.apk",
+      "linkDownload": "M-Agent.apk",
+      "linkColor": "rgba(142, 231, 255, 0.72)",
+      "linkFontSize": "11.52px",
+      "panelDownloadCount": 1,
+      "welcomeDownloadCount": 0,
+      "welcomeHeadCount": 0,
+      "welcomeTitleText": "M Agent能为你做什么研究？",
+      "welcomeExists": true,
+      "allDownloadLinks": 1,
+      "linkHit": "A.custom-panel-download",
+      "checkbox": true,
+      "maskDisplay": "block",
+      "activeId": "sidebar-extra-btn",
+      "scrollWidth": 360,
+      "innerWidth": 360,
+      "innerHeight": 740,
+      "sidebarClass": "sidebar sidebar-custom-open",
+      "pageerrors": []
+    },
+    "390x844": {
+      "version": "20261229-06",
+      "panelOpen": true,
+      "panelAriaHidden": "false",
+      "extraAriaExpanded": "true",
+      "panel": [
+        12,
+        64,
+        300,
+        124
+      ],
+      "title": [
+        29,
+        77,
+        78,
+        24
+      ],
+      "link": [
+        235,
+        77,
+        61,
+        24
+      ],
+      "linkVisible": true,
+      "linkHref": "/downloads/M-Agent.apk",
+      "linkDownload": "M-Agent.apk",
+      "linkColor": "rgba(142, 231, 255, 0.72)",
+      "linkFontSize": "11.52px",
+      "panelDownloadCount": 1,
+      "welcomeDownloadCount": 0,
+      "welcomeHeadCount": 0,
+      "welcomeTitleText": "M Agent能为你做什么研究？",
+      "welcomeExists": true,
+      "allDownloadLinks": 1,
+      "linkHit": "A.custom-panel-download",
+      "checkbox": true,
+      "maskDisplay": "block",
+      "activeId": "sidebar-extra-btn",
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "sidebarClass": "sidebar sidebar-custom-open",
+      "pageerrors": []
+    },
+    "430x932": {
+      "version": "20261229-06",
+      "panelOpen": true,
+      "panelAriaHidden": "false",
+      "extraAriaExpanded": "true",
+      "panel": [
+        12,
+        64,
+        300,
+        124
+      ],
+      "title": [
+        29,
+        77,
+        78,
+        24
+      ],
+      "link": [
+        235,
+        77,
+        61,
+        24
+      ],
+      "linkVisible": true,
+      "linkHref": "/downloads/M-Agent.apk",
+      "linkDownload": "M-Agent.apk",
+      "linkColor": "rgba(142, 231, 255, 0.72)",
+      "linkFontSize": "11.52px",
+      "panelDownloadCount": 1,
+      "welcomeDownloadCount": 0,
+      "welcomeHeadCount": 0,
+      "welcomeTitleText": "M Agent能为你做什么研究？",
+      "welcomeExists": true,
+      "allDownloadLinks": 1,
+      "linkHit": "A.custom-panel-download",
+      "checkbox": true,
+      "maskDisplay": "block",
+      "activeId": "sidebar-extra-btn",
+      "scrollWidth": 430,
+      "innerWidth": 430,
+      "innerHeight": 932,
+      "sidebarClass": "sidebar sidebar-custom-open",
+      "pageerrors": []
+    },
+    "768x1024": {
+      "version": "20261229-06",
+      "panelOpen": true,
+      "panelAriaHidden": "false",
+      "extraAriaExpanded": "true",
+      "panel": [
+        12,
+        64,
+        300,
+        124
+      ],
+      "title": [
+        29,
+        77,
+        79,
+        24
+      ],
+      "link": [
+        233,
+        77,
+        62,
+        24
+      ],
+      "linkVisible": true,
+      "linkHref": "/downloads/M-Agent.apk",
+      "linkDownload": "M-Agent.apk",
+      "linkColor": "rgba(142, 231, 255, 0.72)",
+      "linkFontSize": "11.52px",
+      "panelDownloadCount": 1,
+      "welcomeDownloadCount": 0,
+      "welcomeHeadCount": 0,
+      "welcomeTitleText": "M Agent能为你做什么研究？",
+      "welcomeExists": true,
+      "allDownloadLinks": 1,
+      "linkHit": "A.custom-panel-download",
+      "checkbox": true,
+      "maskDisplay": "block",
+      "activeId": "sidebar-extra-btn",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "sidebarClass": "sidebar sidebar-custom-open",
+      "pageerrors": []
+    },
+    "1024x800": {
+      "version": "20261229-06",
+      "panelOpen": true,
+      "panelAriaHidden": "false",
+      "extraAriaExpanded": "true",
+      "panel": [
+        232,
+        64,
+        280,
+        124
+      ],
+      "title": [
+        249,
+        77,
+        79,
+        24
+      ],
+      "link": [
+        433,
+        77,
+        62,
+        24
+      ],
+      "linkVisible": true,
+      "linkHref": "/downloads/M-Agent.apk",
+      "linkDownload": "M-Agent.apk",
+      "linkColor": "rgba(142, 231, 255, 0.72)",
+      "linkFontSize": "11.52px",
+      "panelDownloadCount": 1,
+      "welcomeDownloadCount": 0,
+      "welcomeHeadCount": 0,
+      "welcomeTitleText": "M Agent能为你做什么研究？",
+      "welcomeExists": true,
+      "allDownloadLinks": 1,
+      "linkHit": "A.custom-panel-download",
+      "checkbox": true,
+      "maskDisplay": "block",
+      "activeId": "sidebar-extra-btn",
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "innerHeight": 800,
+      "sidebarClass": "sidebar sidebar-custom-open",
+      "pageerrors": []
+    },
+    "1440x900": {
+      "version": "20261229-06",
+      "panelOpen": true,
+      "panelAriaHidden": "false",
+      "extraAriaExpanded": "true",
+      "panel": [
+        232,
+        64,
+        280,
+        124
+      ],
+      "title": [
+        249,
+        77,
+        79,
+        24
+      ],
+      "link": [
+        433,
+        77,
+        62,
+        24
+      ],
+      "linkVisible": true,
+      "linkHref": "/downloads/M-Agent.apk",
+      "linkDownload": "M-Agent.apk",
+      "linkColor": "rgba(142, 231, 255, 0.72)",
+      "linkFontSize": "11.52px",
+      "panelDownloadCount": 1,
+      "welcomeDownloadCount": 0,
+      "welcomeHeadCount": 0,
+      "welcomeTitleText": "M Agent能为你做什么研究？",
+      "welcomeExists": true,
+      "allDownloadLinks": 1,
+      "linkHit": "A.custom-panel-download",
+      "checkbox": true,
+      "maskDisplay": "block",
+      "activeId": "sidebar-extra-btn",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "sidebarClass": "sidebar sidebar-custom-open",
+      "pageerrors": []
+    }
+  },
+  "failures": []
+}
