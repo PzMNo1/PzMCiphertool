@@ -1,0 +1,114 @@
+{
+  "mode": "live",
+  "label": "after",
+  "base": "https://www.paomian233.com/index.html#damoxing",
+  "time": "2026-12-30 03:57:18 +0800",
+  "views": {
+    "desktop": {
+      "idle": {
+        "rect": [
+          16,
+          145,
+          188,
+          43
+        ],
+        "border": "1px solid rgba(64, 224, 255, 0.38)",
+        "borderTopWidth": "1px",
+        "borderTopStyle": "solid",
+        "borderTopColor": "rgba(64, 224, 255, 0.38)",
+        "borderRadius": "10px",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "boxShadow": "rgba(64, 224, 255, 0.16) 0px 0px 12px 0px, rgba(64, 224, 255, 0.05) 0px 0px 12px 0px inset",
+        "color": "rgb(236, 240, 241)",
+        "transition": "border-color 0.18s, box-shadow 0.18s",
+        "focused": false,
+        "version": "20261230-08",
+        "cssHref": "https://www.paomian233.com/0_zhuyeyangshi.css?v=20261230-08",
+        "sidebarClass": "sidebar"
+      },
+      "focus": {
+        "rect": [
+          16,
+          145,
+          188,
+          43
+        ],
+        "border": "1px solid rgba(64, 224, 255, 0.85)",
+        "borderTopWidth": "1px",
+        "borderTopStyle": "solid",
+        "borderTopColor": "rgba(64, 224, 255, 0.85)",
+        "borderRadius": "10px",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "boxShadow": "rgba(64, 224, 255, 0.34) 0px 0px 18px 0px, rgba(64, 224, 255, 0.1) 0px 0px 16px 0px inset",
+        "color": "rgb(236, 240, 241)",
+        "transition": "border-color 0.18s, box-shadow 0.18s",
+        "focused": true,
+        "version": "20261230-08",
+        "cssHref": "https://www.paomian233.com/0_zhuyeyangshi.css?v=20261230-08",
+        "sidebarClass": "sidebar"
+      },
+      "pageerrors": [],
+      "overridden": []
+    },
+    "mobile": {
+      "sidebarAfterTap": {
+        "cls": "sidebar sidebar-pinned",
+        "rect": [
+          0,
+          0,
+          220,
+          844
+        ],
+        "searchOpacity": "1"
+      },
+      "idle": {
+        "rect": [
+          12,
+          145,
+          197,
+          43
+        ],
+        "border": "1px solid rgba(64, 224, 255, 0.38)",
+        "borderTopWidth": "1px",
+        "borderTopStyle": "solid",
+        "borderTopColor": "rgba(64, 224, 255, 0.38)",
+        "borderRadius": "10px",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "boxShadow": "rgba(64, 224, 255, 0.16) 0px 0px 12px 0px, rgba(64, 224, 255, 0.05) 0px 0px 12px 0px inset",
+        "color": "rgb(236, 240, 241)",
+        "transition": "border-color 0.18s, box-shadow 0.18s",
+        "focused": false,
+        "version": "20261230-08",
+        "cssHref": "https://www.paomian233.com/0_zhuyeyangshi.css?v=20261230-08",
+        "sidebarClass": "sidebar sidebar-pinned"
+      },
+      "focus": {
+        "rect": [
+          12,
+          145,
+          197,
+          43
+        ],
+        "border": "1px solid rgba(64, 224, 255, 0.85)",
+        "borderTopWidth": "1px",
+        "borderTopStyle": "solid",
+        "borderTopColor": "rgba(64, 224, 255, 0.85)",
+        "borderRadius": "10px",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "boxShadow": "rgba(64, 224, 255, 0.34) 0px 0px 18px 0px, rgba(64, 224, 255, 0.1) 0px 0px 16px 0px inset",
+        "color": "rgb(236, 240, 241)",
+        "transition": "border-color 0.18s, box-shadow 0.18s",
+        "focused": true,
+        "version": "20261230-08",
+        "cssHref": "https://www.paomian233.com/0_zhuyeyangshi.css?v=20261230-08",
+        "sidebarClass": "sidebar sidebar-pinned"
+      },
+      "pageerrors": [],
+      "overridden": []
+    }
+  }
+}

@@ -1,0 +1,229 @@
+{
+  "mode": "live",
+  "label": "before",
+  "base": "https://www.paomian233.com/index.html#damoxing",
+  "time": "2026-12-30 02:18:31 +0800",
+  "views": {
+    "desktop": {
+      "version": "20261230-02",
+      "url": "https://www.paomian233.com/index.html#damoxing",
+      "cssHref": "https://www.paomian233.com/model/2_damoxing.css?v=20261230-02",
+      "agentRunPanel": {
+        "rect": [
+          21,
+          86,
+          920,
+          514
+        ],
+        "border": "1px solid rgba(120, 220, 255, 0.22)",
+        "borderColor": "rgba(120, 220, 255, 0.22)",
+        "borderRadius": "8px",
+        "backgroundImage": "linear-gradient(135deg, rgba(12, 24, 36, 0.72), rgba(22, 30, 44, 0.42)), none",
+        "backgroundColor": "rgba(255, 255, 255, 0.035)",
+        "boxShadow": "rgba(0, 0, 0, 0.24) 0px 16px 45px 0px, rgba(255, 255, 255, 0.12) 0px 1px 0px 0px inset",
+        "backdropFilter": "blur(16px) saturate(1.4)",
+        "overflow": "hidden"
+      },
+      "agentThoughtPanel": {
+        "rect": [
+          21,
+          614,
+          920,
+          147
+        ],
+        "border": "1px solid rgba(142, 231, 255, 0.2)",
+        "borderColor": "rgba(142, 231, 255, 0.2)",
+        "borderRadius": "8px",
+        "backgroundImage": "linear-gradient(135deg, rgba(10, 22, 34, 0.82), rgba(16, 27, 40, 0.55)), none",
+        "backgroundColor": "rgba(255, 255, 255, 0.024)",
+        "boxShadow": "rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.08) 0px 1px 0px 0px inset",
+        "backdropFilter": "none",
+        "overflow": "hidden"
+      },
+      "agentCollaborationPanel": {
+        "rect": [
+          36,
+          216,
+          890,
+          308
+        ],
+        "border": "1px solid rgba(255, 176, 46, 0.22)",
+        "borderColor": "rgba(255, 176, 46, 0.22)",
+        "borderRadius": "8px",
+        "backgroundImage": "none",
+        "backgroundColor": "rgba(255, 176, 46, 0.05)",
+        "boxShadow": "none",
+        "backdropFilter": "none",
+        "overflow": "hidden"
+      },
+      "agentWelcomeGuideReference": null,
+      "agentRunSummary": {
+        "rect": [
+          22,
+          87,
+          918,
+          46
+        ],
+        "border": "0px none rgba(224, 247, 255, 0.9)",
+        "borderColor": "rgba(224, 247, 255, 0.9)",
+        "borderRadius": "0px",
+        "backgroundImage": "none",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "boxShadow": "none",
+        "backdropFilter": "none",
+        "overflow": "visible"
+      },
+      "agentThoughtSummary": {
+        "rect": [
+          22,
+          615,
+          918,
+          34
+        ],
+        "border": "0px none rgb(236, 240, 241)",
+        "borderColor": "rgb(236, 240, 241)",
+        "borderRadius": "0px",
+        "backgroundImage": "none",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "boxShadow": "none",
+        "backdropFilter": "none",
+        "overflow": "visible"
+      },
+      "counts": {
+        "runPanels": 1,
+        "thoughtPanels": 1,
+        "collabPanels": 1,
+        "collabRows": 3,
+        "thoughtRows": 2
+      },
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "pageerrors": [],
+      "failedRequests": [
+        "https://www.paomian233.com/electronic/war/circuitjs1/circuitjs1.nocache.js",
+        "https://www.paomian233.com/electronic/war/lz-string.min.js"
+      ],
+      "welcomeGuideReference": {
+        "border": "1px solid rgba(64, 224, 255, 0.38)",
+        "borderColor": "rgba(64, 224, 255, 0.38)",
+        "background": "none | rgba(0, 0, 0, 0)",
+        "boxShadow": "rgba(64, 224, 255, 0.16) 0px 0px 12px 0px, rgba(64, 224, 255, 0.05) 0px 0px 12px 0px inset",
+        "backdropFilter": "none"
+      },
+      "overridden": [],
+      "setup": {
+        "ok": true,
+        "msgsScrollHeight": 1146
+      }
+    },
+    "mobile": {
+      "version": "20261230-02",
+      "url": "https://www.paomian233.com/index.html#damoxing",
+      "cssHref": "https://www.paomian233.com/model/2_damoxing.css?v=20261230-02",
+      "agentRunPanel": {
+        "rect": [
+          12,
+          145,
+          329,
+          572
+        ],
+        "border": "1px solid rgba(120, 220, 255, 0.22)",
+        "borderColor": "rgba(120, 220, 255, 0.22)",
+        "borderRadius": "8px",
+        "backgroundImage": "linear-gradient(135deg, rgba(12, 24, 36, 0.72), rgba(22, 30, 44, 0.42)), none",
+        "backgroundColor": "rgba(255, 255, 255, 0.035)",
+        "boxShadow": "rgba(0, 0, 0, 0.24) 0px 16px 45px 0px, rgba(255, 255, 255, 0.12) 0px 1px 0px 0px inset",
+        "backdropFilter": "blur(16px) saturate(1.4)",
+        "overflow": "hidden"
+      },
+      "agentThoughtPanel": {
+        "rect": [
+          12,
+          731,
+          329,
+          182
+        ],
+        "border": "1px solid rgba(142, 231, 255, 0.2)",
+        "borderColor": "rgba(142, 231, 255, 0.2)",
+        "borderRadius": "8px",
+        "backgroundImage": "linear-gradient(135deg, rgba(10, 22, 34, 0.82), rgba(16, 27, 40, 0.55)), none",
+        "backgroundColor": "rgba(255, 255, 255, 0.024)",
+        "boxShadow": "rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.08) 0px 1px 0px 0px inset",
+        "backdropFilter": "none",
+        "overflow": "hidden"
+      },
+      "agentCollaborationPanel": {
+        "rect": [
+          21,
+          240,
+          311,
+          458
+        ],
+        "border": "1px solid rgba(255, 176, 46, 0.22)",
+        "borderColor": "rgba(255, 176, 46, 0.22)",
+        "borderRadius": "8px",
+        "backgroundImage": "none",
+        "backgroundColor": "rgba(255, 176, 46, 0.05)",
+        "boxShadow": "none",
+        "backdropFilter": "none",
+        "overflow": "hidden"
+      },
+      "agentWelcomeGuideReference": null,
+      "agentRunSummary": {
+        "rect": [
+          13,
+          146,
+          327,
+          36
+        ],
+        "border": "0px none rgba(224, 247, 255, 0.9)",
+        "borderColor": "rgba(224, 247, 255, 0.9)",
+        "borderRadius": "0px",
+        "backgroundImage": "none",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "boxShadow": "none",
+        "backdropFilter": "none",
+        "overflow": "visible"
+      },
+      "agentThoughtSummary": {
+        "rect": [
+          13,
+          732,
+          327,
+          30
+        ],
+        "border": "0px none rgb(236, 240, 241)",
+        "borderColor": "rgb(236, 240, 241)",
+        "borderRadius": "0px",
+        "backgroundImage": "none",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "boxShadow": "none",
+        "backdropFilter": "none",
+        "overflow": "visible"
+      },
+      "counts": {
+        "runPanels": 1,
+        "thoughtPanels": 1,
+        "collabPanels": 1,
+        "collabRows": 3,
+        "thoughtRows": 2
+      },
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "pageerrors": [],
+      "failedRequests": [],
+      "welcomeGuideReference": {
+        "border": "1px solid rgba(64, 224, 255, 0.38)",
+        "borderColor": "rgba(64, 224, 255, 0.38)",
+        "background": "none | rgba(0, 0, 0, 0)",
+        "boxShadow": "rgba(64, 224, 255, 0.16) 0px 0px 12px 0px, rgba(64, 224, 255, 0.05) 0px 0px 12px 0px inset",
+        "backdropFilter": "none"
+      },
+      "overridden": [],
+      "setup": {
+        "ok": true,
+        "msgsScrollHeight": 1270
+      }
+    }
+  }
+}
