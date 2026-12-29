@@ -1,49 +1,33 @@
 {
   "base": "https://www.paomian233.com/index.html",
-  "captured_at": "2026-12-29 13:05:46 +0800",
+  "captured_at": "2026-12-29 13:14:22 +0800",
   "desktop": {
-    "version": "20261229-09",
-    "buttons": [
-      {
-        "text": "电路模拟",
-        "panel": "simulation",
-        "active": true
-      },
-      {
-        "text": "ZiroEDA",
-        "panel": "ziroeda",
-        "active": false
-      }
-    ],
-    "old_selectors": 0,
-    "click_to_mask_hidden_sec": 0.02,
-    "state": {
-      "activePanel": "electronic-submodule-ziroeda",
-      "src": "./electronic/ZiroEDA/demo/ecc83/pcb/?v=20261229-09",
-      "maskActive": false,
-      "frameRect": [
-        0,
-        109,
-        1440,
-        791
-      ],
-      "frameStyle": {
-        "width": "100%",
-        "height": "100%",
-        "transform": "none"
-      },
-      "overflow": 0
-    },
-    "iframe_url": "https://www.paomian233.com/electronic/ZiroEDA/demo/ecc83/pcb?v=20261229-09",
+    "version": "20261229-10",
+    "iframe_url": "https://www.paomian233.com/electronic/ZiroEDA/demo/ecc83/pcb?v=20261229-10",
     "has_pcb_preview": true,
-    "theme": {
+    "ui": {
       "titlebarVisible": 0,
-      "menubarVisible": 2,
+      "menubarVisible": 4,
       "visibleMenus": [
         "文件",
         "编辑",
         "视图",
         "放置",
+        "检查",
+        "工具",
+        "偏好设置",
+        "文件",
+        "编辑",
+        "视图",
+        "放置",
+        "检查",
+        "工具",
+        "偏好设置",
+        "文件",
+        "编辑",
+        "视图",
+        "放置",
+        "布线",
         "检查",
         "工具",
         "偏好设置",
@@ -60,59 +44,94 @@
       "framechromeBg": "linear-gradient(rgba(4, 20, 40, 0.86) 0%, rgba(2, 10, 22, 0.72) 100%)",
       "framechromeBorder": "rgba(64, 224, 255, 0.22)",
       "panelBg": "linear-gradient(rgba(4, 20, 38, 0.72) 0%, rgba(2, 10, 22, 0.62) 100%)",
-      "primaryBtnBg": "linear-gradient(135deg, rgba(64, 224, 255, 0.16) 0%, rgba(120, 200, 255, 0.06) 55%, rgba(160, 120, 255, 0.1) 100%)",
       "rootBg": "radial-gradient(at 78% 8%, rgba(64, 224, 255, 0.1) 0%, rgba(0, 0, 0, 0) 42%), radial-gradient(at 18% 88%, rgba(150, 120, 255, 0.08) 0%, rgba(0, 0, 0, 0) 48%), linear-gradient(160deg, rgb(2, 8, 18) 0%, rgb(4, 16, 31) 38%, rgb(6, 18, 42) 66%, rgb(8, 11, 31) 100%)",
+      "leftDocks": [
+        {
+          "cls": "ze-leftdock sch-leftdock",
+          "empty": null,
+          "display": "flex",
+          "w": 302
+        },
+        {
+          "cls": "ze-leftdock sch-leftdock",
+          "empty": null,
+          "display": "flex",
+          "w": 302
+        },
+        {
+          "cls": "ze-leftdock",
+          "empty": "1",
+          "display": "none",
+          "w": 0
+        },
+        {
+          "cls": "ze-leftdock",
+          "empty": "1",
+          "display": "none",
+          "w": 0
+        }
+      ],
+      "visibleLeftDockCount": 2,
+      "chatEls": 0,
+      "chatFrames": [],
       "welcomeVisible": false,
       "hasGate": false,
       "hasLogin": false
     },
-    "file_menu": {
-      "dropdown": {
-        "w": 251,
-        "h": 356,
-        "bg": "linear-gradient(160deg, rgba(5, 22, 42, 0.94) 0%, rgba(2, 10, 22, 0.92) 100%)",
-        "border": "rgba(64, 224, 255, 0.34)",
-        "blur": "blur(20px) saturate(1.5)"
-      },
+    "dropdown": {
+      "rect": [
+        0,
+        30,
+        251,
+        356
+      ],
+      "hitInsideDropdown": true,
+      "bg": "linear-gradient(160deg, rgba(5, 22, 42, 0.94) 0%, rgba(2, 10, 22, 0.92) 100%)",
+      "border": "rgba(64, 224, 255, 0.34)",
+      "blur": "blur(20px) saturate(1.5)",
       "items": [
         "添加电路板...",
         "保存\nCtrl+S",
         "保存副本...",
         "放弃变更",
         "恢复",
-        "导入",
-        "导出",
-        "制造输出"
+        "导入"
       ]
     }
   },
   "mobile": {
-    "version": "20261229-09",
-    "state": {
-      "activePanel": "electronic-submodule-ziroeda",
-      "overflow": 0,
-      "frameRect": [
+    "version": "20261229-10",
+    "iframe_url": "https://www.paomian233.com/electronic/ZiroEDA/demo/ecc83/pcb?v=20261229-10",
+    "frame": {
+      "rect": [
         0,
         66,
         390,
         778
       ],
-      "frameStyle": {
+      "style": {
         "width": "1024px",
         "height": "2042.75px",
         "transform": "scale(0.380859)"
-      }
+      },
+      "overflow": 0
     },
-    "iframe_url": "https://www.paomian233.com/electronic/ZiroEDA/demo/ecc83/pcb?v=20261229-09",
-    "has_pcb_preview": true,
-    "theme": {
+    "ui": {
       "titlebarVisible": 0,
-      "menubarVisible": 2,
+      "menubarVisible": 3,
       "visibleMenus": [
         "文件",
         "编辑",
         "视图",
         "放置",
+        "检查",
+        "工具",
+        "偏好设置",
+        "文件",
+        "编辑",
+        "视图",
+        "放置",
+        "布线",
         "检查",
         "工具",
         "偏好设置",
@@ -129,35 +148,67 @@
       "framechromeBg": "linear-gradient(rgba(4, 20, 40, 0.86) 0%, rgba(2, 10, 22, 0.72) 100%)",
       "framechromeBorder": "rgba(64, 224, 255, 0.22)",
       "panelBg": "linear-gradient(rgba(4, 20, 38, 0.72) 0%, rgba(2, 10, 22, 0.62) 100%)",
-      "primaryBtnBg": "linear-gradient(135deg, rgba(64, 224, 255, 0.16) 0%, rgba(120, 200, 255, 0.06) 55%, rgba(160, 120, 255, 0.1) 100%)",
       "rootBg": "radial-gradient(at 78% 8%, rgba(64, 224, 255, 0.1) 0%, rgba(0, 0, 0, 0) 42%), radial-gradient(at 18% 88%, rgba(150, 120, 255, 0.08) 0%, rgba(0, 0, 0, 0) 48%), linear-gradient(160deg, rgb(2, 8, 18) 0%, rgb(4, 16, 31) 38%, rgb(6, 18, 42) 66%, rgb(8, 11, 31) 100%)",
+      "leftDocks": [
+        {
+          "cls": "ze-leftdock sch-leftdock",
+          "empty": null,
+          "display": "flex",
+          "w": 302
+        },
+        {
+          "cls": "ze-leftdock",
+          "empty": "1",
+          "display": "none",
+          "w": 0
+        },
+        {
+          "cls": "ze-leftdock",
+          "empty": "1",
+          "display": "none",
+          "w": 0
+        }
+      ],
+      "visibleLeftDockCount": 1,
+      "chatEls": 0,
+      "chatFrames": [],
       "welcomeVisible": false,
       "hasGate": false,
       "hasLogin": false
     },
-    "pinch_diff_in": 260.654,
-    "pinch_diff_out": 260.016,
+    "dropdown": {
+      "rect": [
+        0,
+        56,
+        313,
+        746
+      ],
+      "hitInsideDropdown": true,
+      "itemH": 56
+    },
+    "pinch_diff_in": 295.358,
+    "pinch_diff_out": 297.68,
     "pinch_zoomed_visual_change": true
   },
-  "errors": [
-    "console-error: Service Worker registration failed: TypeError: Cannot read properties of undefined (reading 'scope')\n    at https://www.paomian233.com/electronic/war/circuitjs.html?v=20261030-31&lang=zh:914:70"
-  ],
-  "mobile_errors": [
-    "console-error: Service Worker registration failed: TypeError: Cannot read properties of undefined (reading 'scope')\n    at https://www.paomian233.com/electronic/war/circuitjs.html?v=20261030-31&lang=zh:914:70"
-  ],
-  "failed_requests": [],
-  "responses": {
-    "https://www.paomian233.com/index.html": 200,
-    "https://www.paomian233.com/modules.js?v=20261229-09": 200,
-    "https://www.paomian233.com/electronic/electronic_lab.js?v=20261229-09": 200,
-    "https://www.paomian233.com/electronic/ZiroEDA/pzma-prelude.js?v=20261229-09": 200,
-    "https://www.paomian233.com/electronic/ZiroEDA/pzma-overrides.css?v=20261229-09": 200
-  },
-  "pcblayout_requests": [],
   "home": {
     "titlebarVisible": 0,
-    "menubarVisible": 3,
+    "menubarVisible": 5,
     "visibleMenus": [
+      "文件",
+      "编辑",
+      "视图",
+      "放置",
+      "检查",
+      "工具",
+      "偏好设置",
+      "文件",
+      "编辑",
+      "视图",
+      "放置",
+      "布线",
+      "检查",
+      "工具",
+      "偏好设置",
       "文件",
       "编辑",
       "视图",
@@ -183,10 +234,69 @@
     "framechromeBg": "linear-gradient(rgba(4, 20, 40, 0.86) 0%, rgba(2, 10, 22, 0.72) 100%)",
     "framechromeBorder": "rgba(64, 224, 255, 0.22)",
     "panelBg": "linear-gradient(rgba(4, 20, 38, 0.72) 0%, rgba(2, 10, 22, 0.62) 100%)",
-    "primaryBtnBg": "linear-gradient(135deg, rgba(64, 224, 255, 0.16) 0%, rgba(120, 200, 255, 0.06) 55%, rgba(160, 120, 255, 0.1) 100%)",
     "rootBg": "radial-gradient(at 78% 8%, rgba(64, 224, 255, 0.1) 0%, rgba(0, 0, 0, 0) 42%), radial-gradient(at 18% 88%, rgba(150, 120, 255, 0.08) 0%, rgba(0, 0, 0, 0) 48%), linear-gradient(160deg, rgb(2, 8, 18) 0%, rgb(4, 16, 31) 38%, rgb(6, 18, 42) 66%, rgb(8, 11, 31) 100%)",
+    "leftDocks": [
+      {
+        "cls": "ze-leftdock sch-leftdock",
+        "empty": null,
+        "display": "flex",
+        "w": 302
+      },
+      {
+        "cls": "ze-leftdock",
+        "empty": "1",
+        "display": "none",
+        "w": 0
+      },
+      {
+        "cls": "ze-leftdock",
+        "empty": null,
+        "display": "flex",
+        "w": 250
+      },
+      {
+        "cls": "ze-leftdock sch-leftdock",
+        "empty": null,
+        "display": "flex",
+        "w": 302
+      },
+      {
+        "cls": "ze-leftdock",
+        "empty": "1",
+        "display": "none",
+        "w": 0
+      }
+    ],
+    "visibleLeftDockCount": 3,
+    "chatEls": 0,
+    "chatFrames": [],
     "welcomeVisible": false,
     "hasGate": false,
     "hasLogin": false
-  }
+  },
+  "errors": [
+    "console-error: Service Worker registration failed: TypeError: Cannot read properties of undefined (reading 'scope')\n    at https://www.paomian233.com/electronic/war/circuitjs.html?v=20261030-31&lang=zh:914:70"
+  ],
+  "mobile_errors": [
+    "console-error: Service Worker registration failed: TypeError: Cannot read properties of undefined (reading 'scope')\n    at https://www.paomian233.com/electronic/war/circuitjs.html?v=20261030-31&lang=zh:914:70"
+  ],
+  "failed_requests": [
+    [
+      "https://www.paomian233.com/electronic/war/lz-string.min.js",
+      "net::ERR_ABORTED"
+    ],
+    [
+      "https://www.paomian233.com/electronic/war/circuitjs1/circuitjs1.nocache.js",
+      "net::ERR_ABORTED"
+    ],
+    [
+      "https://pub-ac941e05e1284f409be2ed74ddb151b3.r2.dev/footprints/index.json",
+      "net::ERR_ABORTED"
+    ],
+    [
+      "https://pub-ac941e05e1284f409be2ed74ddb151b3.r2.dev/symbols/index.json",
+      "net::ERR_ABORTED"
+    ]
+  ],
+  "pcblayout_requests": []
 }
