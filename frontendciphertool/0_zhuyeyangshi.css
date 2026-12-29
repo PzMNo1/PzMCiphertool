@@ -2885,3 +2885,20 @@ body {
   padding-bottom: 2rem !important;
   margin-bottom: 2rem !important;
 }
+
+/* 自定义面板打开时侧边栏保持完整展开态：与悬停/固定一致——登录状态可见、
+   AgentMaster 悬浮球收起、标题字号不因鼠标或触摸离开侧边栏而跳变。 */
+.sidebar.sidebar-pinned .login-sidebar-btn,
+.sidebar.sidebar-custom-open .login-sidebar-btn {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.sidebar.sidebar-custom-open .sidebar-title h2 {
+  font-size: 1.4rem !important;
+}
+
+body:has(.sidebar.sidebar-custom-open) #agent-master-wrapper {
+  display: none !important;
+}
