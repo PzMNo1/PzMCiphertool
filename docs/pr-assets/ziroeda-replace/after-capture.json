@@ -1,43 +1,25 @@
 {
   "base": "https://www.paomian233.com/index.html",
-  "captured_at": "2026-12-29 10:30:00 +0800",
+  "captured_at": "2026-12-29 13:05:46 +0800",
   "desktop": {
-    "quick_click_mask_active": true,
-    "quick_click_mask_cleared": true,
-    "quick_click_errors": [
-      "console-error: Service Worker registration failed: TypeError: Cannot read properties of undefined (reading 'scope')\n    at https://www.paomian233.com/electronic/war/circuitjs.html?v=20261030-31&lang=zh:914:70"
-    ],
-    "version": "20261229-07",
+    "version": "20261229-09",
     "buttons": [
       {
         "text": "电路模拟",
         "panel": "simulation",
-        "mode": "SIM",
         "active": true
       },
       {
         "text": "ZiroEDA",
         "panel": "ziroeda",
-        "mode": "EDA",
         "active": false
       }
     ],
     "old_selectors": 0,
-    "old_globals": [
-      "undefined",
-      "undefined",
-      "undefined"
-    ],
-    "initial_src": "./electronic/ZiroEDA/demo/ecc83/pcb/",
-    "loading_link": {
-      "href": "./electronic/ZiroEDA/demo/ecc83/pcb/",
-      "text": "在新标签页打开 ZiroEDA 预览 ↗",
-      "target": "_blank"
-    },
-    "click_to_mask_hidden_sec": 0.33,
+    "click_to_mask_hidden_sec": 0.02,
     "state": {
       "activePanel": "electronic-submodule-ziroeda",
-      "activeBtn": "ZiroEDA",
+      "src": "./electronic/ZiroEDA/demo/ecc83/pcb/?v=20261229-09",
       "maskActive": false,
       "frameRect": [
         0,
@@ -45,7 +27,6 @@
         1440,
         791
       ],
-      "frameSrc": "./electronic/ZiroEDA/demo/ecc83/pcb/",
       "frameStyle": {
         "width": "100%",
         "height": "100%",
@@ -53,48 +34,60 @@
       },
       "overflow": 0
     },
-    "iframe_url": "https://www.paomian233.com/electronic/ZiroEDA/demo/ecc83/pcb",
-    "iframe_title": "ecc83-pp.kicad_pcb [ecc83-pp], PCB 编辑器 · ZiroEDA",
-    "iframe_body_excerpt": "< Default > | Order PCB | 走线: 使用网络类宽度 | 过孔: 使用网络类尺寸 | top_cu (PgUp) | 0.5000 mm (19.69 mils) | 缩放倍数 3.40 | 忽略锁定设置 | 属性 | ⊠ | 未选择对象 | Demo project. Edits are not being saved. | 保存副本 | 1 个 WRL 3D 模型无法匹配等效的 STEP 模型。 | 显示选项 | 外观 | 层 | 对象 | 网络 | top_cu | bottom_cu | F.Adhesive | B.Adhesive | F.Paste | B.Paste | F.Silkscreen | B.Silkscreen | F.Mask | B.Mask | User.Drawings | User.Comments | User.Eco1 | User.Eco2 | Edge.Cuts | Margin | F.Courtyard | B.Courtyard | F.Fab | B.Fab | 层",
-    "has_gate": false,
+    "iframe_url": "https://www.paomian233.com/electronic/ZiroEDA/demo/ecc83/pcb?v=20261229-09",
     "has_pcb_preview": true,
-    "has_readonly_notice": true,
-    "chrome": {
-      "framechrome": [
-        {
-          "display": "none",
-          "h": 0
-        },
-        {
-          "display": "none",
-          "h": 0
-        }
-      ],
-      "welcomeInfobar": [],
-      "helpMenuCount": 2,
+    "theme": {
       "titlebarVisible": 0,
-      "menubarVisible": 0
+      "menubarVisible": 2,
+      "visibleMenus": [
+        "文件",
+        "编辑",
+        "视图",
+        "放置",
+        "检查",
+        "工具",
+        "偏好设置",
+        "文件",
+        "编辑",
+        "视图",
+        "放置",
+        "布线",
+        "检查",
+        "工具",
+        "偏好设置"
+      ],
+      "helpVisible": false,
+      "framechromeBg": "linear-gradient(rgba(4, 20, 40, 0.86) 0%, rgba(2, 10, 22, 0.72) 100%)",
+      "framechromeBorder": "rgba(64, 224, 255, 0.22)",
+      "panelBg": "linear-gradient(rgba(4, 20, 38, 0.72) 0%, rgba(2, 10, 22, 0.62) 100%)",
+      "primaryBtnBg": "linear-gradient(135deg, rgba(64, 224, 255, 0.16) 0%, rgba(120, 200, 255, 0.06) 55%, rgba(160, 120, 255, 0.1) 100%)",
+      "rootBg": "radial-gradient(at 78% 8%, rgba(64, 224, 255, 0.1) 0%, rgba(0, 0, 0, 0) 42%), radial-gradient(at 18% 88%, rgba(150, 120, 255, 0.08) 0%, rgba(0, 0, 0, 0) 48%), linear-gradient(160deg, rgb(2, 8, 18) 0%, rgb(4, 16, 31) 38%, rgb(6, 18, 42) 66%, rgb(8, 11, 31) 100%)",
+      "welcomeVisible": false,
+      "hasGate": false,
+      "hasLogin": false
     },
-    "sim_active_after_back": true,
-    "ziroeda_active_again": true,
-    "mask_after_reopen": false,
-    "show_submodule_api": {
-      "active": true,
-      "sim": false
+    "file_menu": {
+      "dropdown": {
+        "w": 251,
+        "h": 356,
+        "bg": "linear-gradient(160deg, rgba(5, 22, 42, 0.94) 0%, rgba(2, 10, 22, 0.92) 100%)",
+        "border": "rgba(64, 224, 255, 0.34)",
+        "blur": "blur(20px) saturate(1.5)"
+      },
+      "items": [
+        "添加电路板...",
+        "保存\nCtrl+S",
+        "保存副本...",
+        "放弃变更",
+        "恢复",
+        "导入",
+        "导出",
+        "制造输出"
+      ]
     }
   },
   "mobile": {
-    "version": "20261229-07",
-    "buttons": [
-      "电路模拟",
-      "ZiroEDA"
-    ],
-    "button_rect": {
-      "x": 301,
-      "y": 717,
-      "width": 76,
-      "height": 34
-    },
+    "version": "20261229-09",
     "state": {
       "activePanel": "electronic-submodule-ziroeda",
       "overflow": 0,
@@ -108,23 +101,43 @@
         "width": "1024px",
         "height": "2042.75px",
         "transform": "scale(0.380859)"
-      },
-      "navRect": [
-        296,
-        674,
-        86,
-        82
-      ]
+      }
     },
-    "iframe_url": "https://www.paomian233.com/electronic/ZiroEDA/demo/ecc83/pcb",
-    "iframe_body_excerpt": "< Default > | Order PCB | 走线: 使用网络类宽度 | 过孔: 使用网络类尺寸 | top_cu (PgUp) | 0.5000 mm (19.69 mils) | 缩放倍数 0.35 | 忽略锁定设置 | 属性 | ⊠ | 未选择对象 | Demo project. Edits are not being saved. | 保存副本 | 1 个 WRL 3D 模型无法匹配等效的 STEP 模型。 | 显示选项 | 外观 | 层 | 对象 | 网络 | top_cu | bottom_cu | F.Adhesive | B.Adhesive | F.Paste | B.Paste | F.",
-    "has_gate": false,
+    "iframe_url": "https://www.paomian233.com/electronic/ZiroEDA/demo/ecc83/pcb?v=20261229-09",
     "has_pcb_preview": true,
-    "chrome": {
+    "theme": {
       "titlebarVisible": 0,
-      "menubarVisible": 0
+      "menubarVisible": 2,
+      "visibleMenus": [
+        "文件",
+        "编辑",
+        "视图",
+        "放置",
+        "检查",
+        "工具",
+        "偏好设置",
+        "文件",
+        "编辑",
+        "视图",
+        "放置",
+        "布线",
+        "检查",
+        "工具",
+        "偏好设置"
+      ],
+      "helpVisible": false,
+      "framechromeBg": "linear-gradient(rgba(4, 20, 40, 0.86) 0%, rgba(2, 10, 22, 0.72) 100%)",
+      "framechromeBorder": "rgba(64, 224, 255, 0.22)",
+      "panelBg": "linear-gradient(rgba(4, 20, 38, 0.72) 0%, rgba(2, 10, 22, 0.62) 100%)",
+      "primaryBtnBg": "linear-gradient(135deg, rgba(64, 224, 255, 0.16) 0%, rgba(120, 200, 255, 0.06) 55%, rgba(160, 120, 255, 0.1) 100%)",
+      "rootBg": "radial-gradient(at 78% 8%, rgba(64, 224, 255, 0.1) 0%, rgba(0, 0, 0, 0) 42%), radial-gradient(at 18% 88%, rgba(150, 120, 255, 0.08) 0%, rgba(0, 0, 0, 0) 48%), linear-gradient(160deg, rgb(2, 8, 18) 0%, rgb(4, 16, 31) 38%, rgb(6, 18, 42) 66%, rgb(8, 11, 31) 100%)",
+      "welcomeVisible": false,
+      "hasGate": false,
+      "hasLogin": false
     },
-    "back_to_sim": true
+    "pinch_diff_in": 260.654,
+    "pinch_diff_out": 260.016,
+    "pinch_zoomed_visual_change": true
   },
   "errors": [
     "console-error: Service Worker registration failed: TypeError: Cannot read properties of undefined (reading 'scope')\n    at https://www.paomian233.com/electronic/war/circuitjs.html?v=20261030-31&lang=zh:914:70"
@@ -135,21 +148,45 @@
   "failed_requests": [],
   "responses": {
     "https://www.paomian233.com/index.html": 200,
-    "https://www.paomian233.com/electronic/electionic_lab.css?v=20261229-07": 200,
-    "https://www.paomian233.com/modules.js?v=20261229-07": 200,
-    "https://www.paomian233.com/agentmaster/agentmaster.js?v=20261229-07": 200,
-    "https://www.paomian233.com/electronic/electronic_lab.js?v=20261229-07": 200,
-    "https://www.paomian233.com/electronic/ZiroEDA/pzma-prelude.js": 200,
-    "https://www.paomian233.com/electronic/ZiroEDA/pzma-overrides.css": 200
+    "https://www.paomian233.com/modules.js?v=20261229-09": 200,
+    "https://www.paomian233.com/electronic/electronic_lab.js?v=20261229-09": 200,
+    "https://www.paomian233.com/electronic/ZiroEDA/pzma-prelude.js?v=20261229-09": 200,
+    "https://www.paomian233.com/electronic/ZiroEDA/pzma-overrides.css?v=20261229-09": 200
   },
   "pcblayout_requests": [],
   "home": {
-    "title": "工程管理器 · ZiroEDA",
-    "gate": false,
-    "welcomeVisible": false,
     "titlebarVisible": 0,
-    "menubarVisible": 0,
-    "bodyHasLogin": false,
-    "bodyText": "工程文件 | 原理图编辑器 | 编辑工程原理图 | 符号编辑器 | 编辑全局/工程原理符号库 | PCB 编辑器 | 编辑 PCB 设计工程 | 封装编辑器 | 编辑全局/工程 PCB 封装库 | Gerber 查看器 | 预览 Gerber 文件 | 图片转换器 | 将位图图像转换为原理符号或 PCB 封装 | 计算工具 | 计算走线阻抗、载流能力等信息。 | 图框编辑器 | 编"
+    "menubarVisible": 3,
+    "visibleMenus": [
+      "文件",
+      "编辑",
+      "视图",
+      "工具",
+      "偏好设置",
+      "文件",
+      "编辑",
+      "视图",
+      "放置",
+      "检查",
+      "工具",
+      "偏好设置",
+      "文件",
+      "编辑",
+      "视图",
+      "放置",
+      "布线",
+      "检查",
+      "工具",
+      "偏好设置"
+    ],
+    "helpVisible": false,
+    "framechromeBg": "linear-gradient(rgba(4, 20, 40, 0.86) 0%, rgba(2, 10, 22, 0.72) 100%)",
+    "framechromeBorder": "rgba(64, 224, 255, 0.22)",
+    "panelBg": "linear-gradient(rgba(4, 20, 38, 0.72) 0%, rgba(2, 10, 22, 0.62) 100%)",
+    "primaryBtnBg": "linear-gradient(135deg, rgba(64, 224, 255, 0.16) 0%, rgba(120, 200, 255, 0.06) 55%, rgba(160, 120, 255, 0.1) 100%)",
+    "rootBg": "radial-gradient(at 78% 8%, rgba(64, 224, 255, 0.1) 0%, rgba(0, 0, 0, 0) 42%), radial-gradient(at 18% 88%, rgba(150, 120, 255, 0.08) 0%, rgba(0, 0, 0, 0) 48%), linear-gradient(160deg, rgb(2, 8, 18) 0%, rgb(4, 16, 31) 38%, rgb(6, 18, 42) 66%, rgb(8, 11, 31) 100%)",
+    "welcomeVisible": false,
+    "hasGate": false,
+    "hasLogin": false
   }
 }
