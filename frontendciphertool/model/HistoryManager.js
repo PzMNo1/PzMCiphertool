@@ -532,10 +532,35 @@ class HistoryManager {
         return merged;
     }
 
+    /**
+     * 合并同一 message_id 的两份历史时，优先保留「真的跑完/有结果」的那份。
+     *
+     * 之前只比较 running 和 updated_at：本地 durable checkpoint 把一条消息
+     * 标成 recoverable 占位文后，updated_at 是刚刚，于是它会盖掉远端更早但
+     * 已经 completed、带视频/图片的同一消息；随后整包推回后端，视频就永久
+     * 丢了。这里按「状态 + 结果完整度」排序，最后才比时间，占位文不能再赢。
+     */
     pickMoreCompleteMessage(a, b) {
-        const aCompleted = a?.status !== 'running' && a?.status !== 'aborting';
-        const bCompleted = b?.status !== 'running' && b?.status !== 'aborting';
-        if (aCompleted !== bCompleted) return bCompleted ? b : a;
+        const scoreOf = message => {
+            const status = message?.status;
+            let score = 0;
+            if (status === 'completed') score += 40;
+            else if (status === 'error' || status === 'interrupted') score += 30;
+            else if (status === 'recoverable') score += 20;
+            else if (status === 'running' || status === 'aborting') score += 10;
+            const images = Array.isArray(message?.images)
+                ? message.images.filter(image => image?.url).length : 0;
+            const videos = Array.isArray(message?.videos) ? message.videos.length : 0;
+            const files = Array.isArray(message?.files) ? message.files.length : 0;
+            if (images) score += 8;
+            if (videos) score += 8;
+            if (files) score += 4;
+            if (String(message?.content || '').trim()) score += 4;
+            return score;
+        };
+        const aScore = scoreOf(a);
+        const bScore = scoreOf(b);
+        if (aScore !== bScore) return bScore > aScore ? b : a;
         const aTs = Number(a?.updated_at || a?.created_at) || 0;
         const bTs = Number(b?.updated_at || b?.created_at) || 0;
         if (bTs !== aTs) return bTs > aTs ? b : a;
