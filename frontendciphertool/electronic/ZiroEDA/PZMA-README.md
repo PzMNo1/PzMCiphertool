@@ -9,8 +9,8 @@
 ## 相对上游构建产物的本地修改
 
 1. `index.html`：移除 canonical/og 标签、PWA manifest 与 `registerSW.js` 引用；插入 `pzma-prelude.js`（在应用启动前运行）和 `pzma-overrides.css`。
-2. `pzma-prelude.js`：在 iframe 内把 `window.screen` 报告为 1440×900，并把 `(pointer: coarse)` 的 `matchMedia` 结果改为 false，从而关闭 ZiroEDA 的桌面设备门禁（`useDesktopGate`）；配合外层页面在手机上以 1024px 虚拟桌面宽度渲染并缩放。另外通过 MutationObserver 给各窗口菜单栏里文字为「帮助 / Help」的 `.ze-menu` 打上 `data-pzma-help="1"` 标记以便隐藏。
-3. `pzma-overrides.css`：隐藏 `.ze-titlebar`（ZiroEDA 自带的顶部标题栏）与带 `data-pzma-help="1"` 的「帮助」菜单（保留文件/编辑/视图/放置/布线/检查/工具/偏好设置等菜单栏），以及首页欢迎提示条。
+2. `pzma-prelude.js`：在 iframe 内把 `window.screen` 报告为 1440×900，并把 `(pointer: coarse)` 的 `matchMedia` 结果改为 false，从而关闭 ZiroEDA 的桌面设备门禁（`useDesktopGate`）；配合外层页面在手机上以 1024px 虚拟桌面宽度渲染并缩放。另外通过 MutationObserver 给各窗口菜单栏里文字为「帮助 / Help」的 `.ze-menu` 打上 `data-pzma-help="1"` 标记以便隐藏；并监听双指触摸手势，把缩放换算成 ZiroEDA 画布已支持的 Ctrl+滚轮事件实现手机端双指缩放。
+3. `pzma-overrides.css`：隐藏 `.ze-titlebar`（ZiroEDA 自带的顶部标题栏）与带 `data-pzma-help="1"` 的「帮助」菜单（保留文件/编辑/视图/放置/布线/检查/工具/偏好设置等菜单栏），以及首页欢迎提示条；同时附加站内暗蓝 + 青色霓虹玻璃拟态主题（改写 ZiroEDA CSS 变量并覆盖菜单、下拉、工具栏、面板、按钮、输入框、标签页、列表、模板卡片、弹窗、提示框、滚动条等，预览画布保持原样）。
 4. `assets/main-*.js`、`assets/outline_fonts-*.js`、`assets/pcb_edit_frame-*.js` 中少量写死为站点根路径的 `/templates/`、`/fonts/`、`/models3d_catalog.json` 改为 `/electronic/ZiroEDA/` 前缀，使其能在子路径下加载。
 5. 删除 `sw.js`、`workbox-*.js`、`registerSW.js`、`_headers`、`robots.txt`、`sitemap.xml`、`bridge.html`，避免与站点 Service Worker 冲突或暴露无关入口。
 

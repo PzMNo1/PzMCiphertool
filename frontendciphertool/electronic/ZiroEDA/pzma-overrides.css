@@ -8,3 +8,541 @@
 .ze-home-center > .ze-infobar {
     display: none !important;
 }
+
+/* =====================================================================
+   PzMCiphertool 科幻玻璃拟态主题：沿用站内暗蓝 / 青色霓虹 / 透明模糊风格
+   （预览画布本身保持原样，只改菜单、工具栏、面板、选项、对话框等界面）
+   ===================================================================== */
+:root {
+    color-scheme: dark;
+    --chrome-bg: rgba(4, 18, 36, 0.78) !important;
+    --chrome-bg2: rgba(2, 10, 22, 0.86) !important;
+    --chrome-border: rgba(64, 224, 255, 0.18) !important;
+    --chrome-fg: #d8f6ff !important;
+    --chrome-fg-muted: rgba(160, 214, 236, 0.72) !important;
+    --chrome-hover: rgba(64, 224, 255, 0.14) !important;
+    --chrome-active: #40e0ff !important;
+    --chrome-active-border: #40e0ff !important;
+    --content-bg: rgba(3, 12, 24, 0.78) !important;
+    --panel-bg: rgba(4, 18, 36, 0.66) !important;
+    --panel-header: rgba(6, 26, 46, 0.78) !important;
+    --panel-list-bg: rgba(4, 18, 34, 0.72) !important;
+    --panel-list-row-active: rgba(64, 224, 255, 0.16) !important;
+    --ctl-face: rgba(10, 34, 56, 0.66) !important;
+    --ctl-face-disabled: rgba(10, 24, 40, 0.5) !important;
+    --ctl-border: rgba(64, 224, 255, 0.24) !important;
+    --ctl-fg-disabled: rgba(160, 200, 220, 0.45) !important;
+    --field-bg: rgba(2, 12, 24, 0.84) !important;
+    --field-focus-border: rgba(64, 224, 255, 0.8) !important;
+    --check-face: rgba(2, 12, 24, 0.84) !important;
+    --check-border: rgba(64, 224, 255, 0.35) !important;
+    --grid-cell-bg: rgba(5, 22, 40, 0.66) !important;
+    --grid-label-bg: rgba(7, 28, 48, 0.78) !important;
+    --grid-line: rgba(64, 224, 255, 0.14) !important;
+    --grid-covered-bg: rgba(64, 224, 255, 0.22) !important;
+    --grid-selection-idle-bg: rgba(2, 12, 24, 0.8) !important;
+    --msgpanel-bg: rgba(4, 18, 34, 0.72) !important;
+    --aui-sash: rgba(2, 10, 22, 0.82) !important;
+    --aui-pane-border: rgba(64, 224, 255, 0.16) !important;
+    --splitter-sash: rgba(64, 224, 255, 0.18) !important;
+    --selection-bg: rgba(64, 224, 255, 0.28) !important;
+    --selection-fg: #ffffff !important;
+    --titlebar-bg: rgba(3, 14, 28, 0.82) !important;
+    --titlebar-fg: #d8f6ff !important;
+    --titlebar-rule: rgba(64, 224, 255, 0.22) !important;
+    --chooser-headerbar-bg: rgba(5, 22, 40, 0.84) !important;
+    --chooser-suggested-bg: rgba(46, 240, 195, 0.30) !important;
+    --menu-separator: rgba(64, 224, 255, 0.16) !important;
+    --toolbar-separator: rgba(64, 224, 255, 0.22) !important;
+    --link-fg: #6ee7ff !important;
+    --link-visited-fg: #c4a7ff !important;
+    --window-shadow: 0 12px 36px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(64, 224, 255, 0.18), 0 0 30px rgba(64, 224, 255, 0.10) !important;
+    --popup-shadow: 0 14px 38px rgba(0, 0, 0, 0.60), 0 0 0 1px rgba(64, 224, 255, 0.24), 0 0 24px rgba(64, 224, 255, 0.12) !important;
+    --slider-track-bg: rgba(64, 224, 255, 0.18) !important;
+    --slider-thumb-bg: #40e0ff !important;
+    --slider-thumb-border: rgba(64, 224, 255, 0.6) !important;
+    --accent-fill-checked: rgba(64, 224, 255, 0.30) !important;
+    --accent-fill-hover-checked: rgba(64, 224, 255, 0.42) !important;
+    --accent-fill-pressed: rgba(64, 224, 255, 0.24) !important;
+    --view-fg: #d8f6ff !important;
+    --bitmap-disabled-filter: brightness(0.5) contrast(0.7) !important;
+}
+
+html,
+body {
+    background: transparent !important;
+}
+
+body {
+    color: var(--chrome-fg);
+    font-family: 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', system-ui, sans-serif;
+}
+
+#root {
+    background:
+        radial-gradient(ellipse at 78% 8%, rgba(64, 224, 255, 0.10) 0%, transparent 42%),
+        radial-gradient(ellipse at 18% 88%, rgba(150, 120, 255, 0.08) 0%, transparent 48%),
+        linear-gradient(160deg, #020812 0%, #04101f 38%, #06122a 66%, #080b1f 100%) !important;
+}
+
+.ze-app,
+.ze-home-body,
+.ze-home-center,
+.ze-launchers {
+    background: transparent !important;
+}
+
+.ze-home-body,
+.ze-launchers {
+    border-color: rgba(64, 224, 255, 0.16) !important;
+}
+
+/* ---- 顶栏菜单 + 玻璃拟态 ---- */
+.ze-framechrome {
+    background: linear-gradient(180deg, rgba(4, 20, 40, 0.86) 0%, rgba(2, 10, 22, 0.72) 100%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(145%);
+    backdrop-filter: blur(18px) saturate(145%);
+    border-bottom: 1px solid rgba(64, 224, 255, 0.22) !important;
+    box-shadow: 0 4px 22px rgba(0, 0, 0, 0.35), 0 0 22px rgba(64, 224, 255, 0.07) !important;
+}
+
+.ze-menubar {
+    background: transparent !important;
+    border-bottom: 0 !important;
+    height: 30px !important;
+}
+
+.ze-menubar .ze-menu {
+    padding: 0 11px !important;
+    color: #cfefff !important;
+    letter-spacing: 0.7px;
+    transition: background 0.18s ease, color 0.18s ease, text-shadow 0.18s ease;
+}
+
+.ze-menubar .ze-menu:hover,
+.ze-menubar .ze-menu.open {
+    background: linear-gradient(180deg, rgba(64, 224, 255, 0.24), rgba(64, 224, 255, 0.05)) !important;
+    color: #fff !important;
+    text-shadow: 0 0 10px rgba(64, 224, 255, 0.85);
+}
+
+.ze-menubar .ze-menu.open::after {
+    background: linear-gradient(90deg, transparent, #40e0ff, transparent) !important;
+    box-shadow: 0 0 10px rgba(64, 224, 255, 0.9) !important;
+    height: 2px !important;
+}
+
+.ze-dropdown {
+    background: linear-gradient(160deg, rgba(5, 22, 42, 0.94) 0%, rgba(2, 10, 22, 0.92) 100%) !important;
+    border: 1px solid rgba(64, 224, 255, 0.34) !important;
+    border-radius: 10px !important;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.62), 0 0 26px rgba(64, 224, 255, 0.16), inset 0 0 18px rgba(64, 224, 255, 0.05) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    backdrop-filter: blur(20px) saturate(150%);
+    color: #d8f6ff !important;
+    padding: 5px 0 !important;
+}
+
+.ze-mitem {
+    color: #d8f6ff !important;
+}
+
+.ze-mitem:hover {
+    background: linear-gradient(90deg, rgba(64, 224, 255, 0.26), rgba(64, 224, 255, 0.06)) !important;
+    color: #fff !important;
+    text-shadow: 0 0 8px rgba(64, 224, 255, 0.65);
+}
+
+.ze-mitem .sc {
+    color: rgba(160, 214, 236, 0.62) !important;
+}
+
+/* ---- 工具栏 / 状态栏 / 面板 ---- */
+.ze-toolbar {
+    background: rgba(4, 16, 30, 0.52) !important;
+    border-color: rgba(64, 224, 255, 0.16) !important;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+
+.ze-tbtn,
+.ze-lp-iconbtn {
+    border-radius: 6px !important;
+    transition: background 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+
+.ze-tbtn:not(.disabled):not(:disabled):hover,
+.ze-lp-iconbtn:not(:disabled):hover {
+    background: rgba(64, 224, 255, 0.18) !important;
+    box-shadow: inset 0 0 0 1px rgba(64, 224, 255, 0.55), 0 0 12px rgba(64, 224, 255, 0.28) !important;
+}
+
+.ze-tbtn.active,
+.ze-lp-iconbtn.checked {
+    background: rgba(64, 224, 255, 0.24) !important;
+    box-shadow: inset 0 0 0 1px rgba(64, 224, 255, 0.6), 0 0 10px rgba(64, 224, 255, 0.22) !important;
+}
+
+.ze-panel {
+    background: linear-gradient(180deg, rgba(4, 20, 38, 0.72) 0%, rgba(2, 10, 22, 0.62) 100%) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
+    border-color: rgba(64, 224, 255, 0.18) !important;
+    box-shadow: inset 0 0 26px rgba(64, 224, 255, 0.03);
+}
+
+.ze-panel-header {
+    background: linear-gradient(90deg, rgba(64, 224, 255, 0.14), rgba(64, 224, 255, 0.02)) !important;
+    border-bottom: 1px solid rgba(64, 224, 255, 0.20);
+    color: #9fe9ff !important;
+    letter-spacing: 0.6px;
+    text-shadow: 0 0 8px rgba(64, 224, 255, 0.35);
+}
+
+.ze-panel-body {
+    color: var(--chrome-fg);
+}
+
+.ze-props-grid-wrap,
+.ze-grid-window {
+    background: rgba(3, 14, 28, 0.55) !important;
+    border-color: rgba(64, 224, 255, 0.16) !important;
+}
+
+.ze-props-grid th {
+    background: rgba(5, 24, 42, 0.82) !important;
+    color: #9fe9ff !important;
+    border-bottom-color: rgba(64, 224, 255, 0.18) !important;
+}
+
+.ze-props-grid td {
+    border-bottom-color: rgba(64, 224, 255, 0.10) !important;
+}
+
+.ze-statusbar {
+    background: linear-gradient(180deg, rgba(4, 18, 36, 0.82), rgba(2, 10, 22, 0.76)) !important;
+    border-top: 1px solid rgba(64, 224, 255, 0.22);
+    color: #b9efff !important;
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.28), 0 0 14px rgba(64, 224, 255, 0.05);
+}
+
+.ze-statusbar .cell {
+    border-right: 1px solid rgba(64, 224, 255, 0.08);
+}
+
+.ze-infobar {
+    background: linear-gradient(90deg, rgba(6, 30, 52, 0.86), rgba(4, 18, 36, 0.74)) !important;
+    border-bottom: 1px solid rgba(64, 224, 255, 0.26) !important;
+    color: #d8f6ff !important;
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+}
+
+.ze-infobar .ze-readonly-infobar,
+.ze-info-bar button {
+    color: #d8f6ff;
+}
+
+.ze-infobar button {
+    background: linear-gradient(135deg, rgba(64, 224, 255, 0.18), rgba(120, 200, 255, 0.06)) !important;
+    border: 1px solid rgba(64, 224, 255, 0.38) !important;
+    border-radius: 6px !important;
+    color: #e9fcff !important;
+    box-shadow: inset 0 0 10px rgba(64, 224, 255, 0.08), 0 0 10px rgba(64, 224, 255, 0.12) !important;
+}
+
+.ze-infobar button:hover {
+    border-color: rgba(64, 224, 255, 0.8) !important;
+    box-shadow: inset 0 0 12px rgba(64, 224, 255, 0.16), 0 0 16px rgba(64, 224, 255, 0.28) !important;
+    color: #fff !important;
+}
+
+.ze-splitter,
+.ze-sash,
+.ze-sash.v,
+.ze-sash.h {
+    background: rgba(64, 224, 255, 0.16) !important;
+}
+
+.ze-splitter:hover {
+    background: rgba(64, 224, 255, 0.45) !important;
+    box-shadow: 0 0 10px rgba(64, 224, 255, 0.45);
+}
+
+/* ---- 按钮 / 输入 / 选项 ---- */
+.ze-btn {
+    background: linear-gradient(135deg, rgba(64, 224, 255, 0.16) 0%, rgba(120, 200, 255, 0.06) 55%, rgba(160, 120, 255, 0.10) 100%) !important;
+    border: 1px solid rgba(64, 224, 255, 0.38) !important;
+    border-radius: 7px !important;
+    color: #e9fcff !important;
+    box-shadow: inset 0 0 12px rgba(64, 224, 255, 0.08), 0 0 10px rgba(64, 224, 255, 0.10) !important;
+    transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.ze-btn:hover:not(:disabled) {
+    background: linear-gradient(135deg, rgba(64, 224, 255, 0.26) 0%, rgba(120, 200, 255, 0.12) 55%, rgba(160, 120, 255, 0.16) 100%) !important;
+    border-color: rgba(64, 224, 255, 0.78) !important;
+    color: #fff !important;
+    text-shadow: 0 0 8px rgba(64, 224, 255, 0.65);
+    box-shadow: inset 0 0 14px rgba(64, 224, 255, 0.16), 0 0 16px rgba(64, 224, 255, 0.28) !important;
+}
+
+.ze-btn.primary {
+    background: linear-gradient(135deg, rgba(64, 224, 255, 0.34) 0%, rgba(46, 240, 195, 0.18) 100%) !important;
+    border-color: rgba(64, 224, 255, 0.72) !important;
+    color: #fff !important;
+}
+
+.ze-btn.primary:hover:not(:disabled) {
+    background: linear-gradient(135deg, rgba(64, 224, 255, 0.48) 0%, rgba(46, 240, 195, 0.28) 100%) !important;
+    box-shadow: 0 0 20px rgba(64, 224, 255, 0.40), inset 0 0 16px rgba(64, 224, 255, 0.18) !important;
+}
+
+.ze-btn:disabled {
+    background: rgba(10, 24, 40, 0.45) !important;
+    border-color: rgba(64, 224, 255, 0.10) !important;
+    color: rgba(160, 200, 220, 0.42) !important;
+    box-shadow: none !important;
+}
+
+.ze-search,
+.ze-textctrl input,
+.ze-textctrl,
+.ze-select,
+.ze-tb-control select,
+.ze-combo select,
+input[type='text'],
+input[type='number'],
+input[type='search'],
+textarea {
+    background: rgba(2, 12, 24, 0.82) !important;
+    border: 1px solid rgba(64, 224, 255, 0.24) !important;
+    border-radius: 7px !important;
+    color: #d8f6ff !important;
+    box-shadow: inset 0 0 10px rgba(64, 224, 255, 0.04);
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.ze-search:focus,
+.ze-textctrl input:focus,
+.ze-select:focus,
+.ze-tb-control select:focus,
+input:focus,
+textarea:focus {
+    border-color: rgba(64, 224, 255, 0.78) !important;
+    box-shadow: 0 0 0 1px rgba(64, 224, 255, 0.28), 0 0 14px rgba(64, 224, 255, 0.22), inset 0 0 10px rgba(64, 224, 255, 0.08) !important;
+    outline: none !important;
+}
+
+input[type='checkbox'] {
+    background: rgba(2, 12, 24, 0.84) !important;
+    border: 1px solid rgba(64, 224, 255, 0.42) !important;
+    border-radius: 4px !important;
+}
+
+input[type='checkbox']:checked {
+    background-color: #2ea8cc !important;
+    border-color: #40e0ff !important;
+    box-shadow: 0 0 10px rgba(64, 224, 255, 0.5);
+}
+
+.ze-tabbar {
+    border-bottom-color: rgba(64, 224, 255, 0.18) !important;
+}
+
+.ze-tabbar .ze-tab {
+    background: rgba(4, 18, 36, 0.55) !important;
+    border: 1px solid rgba(64, 224, 255, 0.16) !important;
+    border-bottom: none !important;
+    border-radius: 8px 8px 0 0 !important;
+    color: rgba(190, 236, 255, 0.78) !important;
+}
+
+.ze-tabbar .ze-tab.active {
+    background: linear-gradient(180deg, rgba(64, 224, 255, 0.20), rgba(4, 18, 36, 0.82)) !important;
+    border-color: rgba(64, 224, 255, 0.42) !important;
+    color: #fff !important;
+    text-shadow: 0 0 10px rgba(64, 224, 255, 0.55);
+    box-shadow: inset 0 2px 0 rgba(64, 224, 255, 0.55);
+}
+
+.ze-nb-tabs,
+.ze-ds-tabs {
+    border-bottom-color: rgba(64, 224, 255, 0.18) !important;
+    gap: 2px !important;
+}
+
+.ze-nb-tabs button,
+.ze-ds-tabs button {
+    color: rgba(190, 236, 255, 0.78) !important;
+    transition: color 0.18s ease, background 0.18s ease;
+}
+
+.ze-nb-tabs button:hover,
+.ze-ds-tabs button:hover {
+    color: #fff !important;
+    background: rgba(64, 224, 255, 0.08);
+}
+
+.ze-nb-tabs button.active,
+.ze-ds-tabs button.active {
+    color: #fff !important;
+    border-bottom-color: #40e0ff !important;
+    text-shadow: 0 0 10px rgba(64, 224, 255, 0.6);
+}
+
+/* ---- 列表 / 树 / 模板卡片 / 对话框 ---- */
+.ze-tree-item,
+.ze-libtree-row,
+.ze-lhist-row,
+.ze-layer-row,
+.ze-listctrl-row {
+    border-radius: 5px;
+    transition: background 0.14s ease, color 0.14s ease;
+}
+
+.ze-tree-item:hover,
+.ze-libtree-row:hover,
+.ze-lhist-row:hover,
+.ze-layer-row:hover,
+.ze-listctrl-row:hover {
+    background: rgba(64, 224, 255, 0.12) !important;
+    color: #fff;
+}
+
+.ze-tree-item.active,
+.ze-libtree-row.active,
+.ze-lhist-row.active,
+.ze-layer-row.active,
+.ze-listctrl-row.active,
+.ze-listctrl-row.selected {
+    background: linear-gradient(90deg, rgba(64, 224, 255, 0.28), rgba(64, 224, 255, 0.08)) !important;
+    color: #fff !important;
+    box-shadow: inset 2px 0 0 #40e0ff;
+}
+
+.ze-tplsel-card {
+    background: linear-gradient(150deg, rgba(8, 30, 52, 0.72), rgba(3, 14, 28, 0.78)) !important;
+    border: 1px solid rgba(64, 224, 255, 0.24) !important;
+    border-radius: 10px !important;
+    transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.ze-tplsel-card:hover {
+    border-color: rgba(64, 224, 255, 0.6) !important;
+    box-shadow: 0 0 18px rgba(64, 224, 255, 0.22), inset 0 0 14px rgba(64, 224, 255, 0.06);
+    transform: translateY(-1px);
+}
+
+.ze-tplsel-card.active {
+    background: linear-gradient(135deg, rgba(64, 224, 255, 0.36), rgba(46, 240, 195, 0.16)) !important;
+    border-color: rgba(64, 224, 255, 0.85) !important;
+    color: #fff !important;
+    box-shadow: 0 0 18px rgba(64, 224, 255, 0.30);
+}
+
+.ze-modal {
+    background: linear-gradient(160deg, rgba(5, 22, 42, 0.94) 0%, rgba(2, 10, 22, 0.92) 100%) !important;
+    border: 1px solid rgba(64, 224, 255, 0.30) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 22px 56px rgba(0, 0, 0, 0.66), 0 0 0 1px rgba(64, 224, 255, 0.18), 0 0 34px rgba(64, 224, 255, 0.16), inset 0 0 28px rgba(64, 224, 255, 0.04) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+    backdrop-filter: blur(22px) saturate(150%);
+    color: #d8f6ff !important;
+    overflow: hidden;
+}
+
+.ze-modal-backdrop {
+    background: rgba(0, 5, 16, 0.58) !important;
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+}
+
+.ze-msgdlg-title,
+.ze-modal-header {
+    background: linear-gradient(90deg, rgba(64, 224, 255, 0.18), rgba(4, 18, 36, 0.72)) !important;
+    border-bottom: 1px solid rgba(64, 224, 255, 0.24) !important;
+    color: #e9fcff !important;
+    box-shadow: none !important;
+}
+
+.ze-modal-footer {
+    border-top: 1px solid rgba(64, 224, 255, 0.14) !important;
+    background: rgba(2, 10, 22, 0.35);
+}
+
+.ze-chooser-headerbar {
+    background: linear-gradient(90deg, rgba(64, 224, 255, 0.12), rgba(4, 18, 36, 0.72)) !important;
+    border-bottom: 1px solid rgba(64, 224, 255, 0.20) !important;
+}
+
+.ze-chooser-headerbar .ze-btn.primary:not(:disabled) {
+    background: linear-gradient(135deg, rgba(64, 224, 255, 0.34), rgba(46, 240, 195, 0.18)) !important;
+    border-color: rgba(64, 224, 255, 0.72) !important;
+}
+
+.ze-tooltip,
+.ze-status-popup-panel {
+    background: linear-gradient(160deg, rgba(5, 22, 42, 0.95), rgba(2, 10, 22, 0.93)) !important;
+    border: 1px solid rgba(64, 224, 255, 0.34) !important;
+    border-radius: 8px !important;
+    color: #d8f6ff !important;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6), 0 0 18px rgba(64, 224, 255, 0.16) !important;
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+}
+
+.ze-launcher {
+    color: #d8f6ff !important;
+    border-radius: 10px !important;
+    transition: background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.ze-launcher:hover:not(:disabled) {
+    background: rgba(64, 224, 255, 0.08) !important;
+}
+
+.ze-launcher .ico {
+    border-radius: 10px !important;
+    transition: background 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.ze-launcher:not(:disabled):hover .ico {
+    background: rgba(64, 224, 255, 0.18) !important;
+    box-shadow: inset 0 0 0 1px rgba(64, 224, 255, 0.55), 0 0 16px rgba(64, 224, 255, 0.28) !important;
+    transform: translateY(-1px);
+}
+
+.ze-home-link {
+    color: #7fe9ff !important;
+    text-shadow: 0 0 10px rgba(64, 224, 255, 0.4);
+}
+
+/* ---- 滚动条 / 选中文本 ---- */
+::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(2, 10, 22, 0.35);
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, rgba(64, 224, 255, 0.32), rgba(64, 160, 255, 0.22));
+    border-radius: 8px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, rgba(64, 224, 255, 0.58), rgba(64, 160, 255, 0.42));
+    background-clip: padding-box;
+}
+
+::selection {
+    background: rgba(64, 224, 255, 0.35);
+    color: #ffffff;
+}

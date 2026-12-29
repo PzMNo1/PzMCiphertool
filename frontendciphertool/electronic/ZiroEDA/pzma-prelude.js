@@ -80,3 +80,75 @@
         startHelpMenuHider();
     }
 })();
+
+/* Pinch-to-zoom for ZiroEDA canvases: translate a two-finger pinch into the
+   Ctrl+wheel event ZiroEDA's canvas already handles (view zoom). */
+(function () {
+    'use strict';
+    var twoFinger = false;
+    var lastDist = 0;
+    function canvasAt(x, y) {
+        var el = document.elementFromPoint(x, y);
+        while (el && el.tagName !== 'CANVAS') el = el.parentElement;
+        return el && el.tagName === 'CANVAS' ? el : null;
+    }
+    function touchDist(t) {
+        var dx = t[0].clientX - t[1].clientX;
+        var dy = t[0].clientY - t[1].clientY;
+        return Math.sqrt(dx * dx + dy * dy) || 1;
+    }
+    function touchMid(t) {
+        return { x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2 };
+    }
+    function sendZoomWheel(canvas, x, y, rotation) {
+        if (!canvas) return;
+        rotation = Math.max(-100, Math.min(100, rotation));
+        var dy = -rotation / 1.2; /* dom_events: wheelRotation = -deltaY * 1.2 */
+        try {
+            canvas.dispatchEvent(new WheelEvent('wheel', {
+                bubbles: true, cancelable: true, view: window,
+                deltaX: 0, deltaY: dy, deltaMode: 0,
+                clientX: x, clientY: y, screenX: x, screenY: y,
+                ctrlKey: true, shiftKey: false, altKey: false, metaKey: false
+            }));
+        } catch (e) {
+            try {
+                var ev = document.createEvent('WheelEvent');
+                ev.initWheelEvent('wheel', true, true, window, 0, 0, x, y, 0, 0, 0, dy, 0, 0, 0, 0, false, false, false, true);
+                canvas.dispatchEvent(ev);
+            } catch (e2) {}
+        }
+    }
+    function onStart(e) {
+        if (e.touches && e.touches.length === 2) {
+            twoFinger = true;
+            lastDist = touchDist(e.touches);
+            if (e.cancelable) e.preventDefault();
+        }
+    }
+    function onMove(e) {
+        if (!e.touches || e.touches.length !== 2) return;
+        if (e.cancelable) e.preventDefault();
+        if (e.stopPropagation) e.stopPropagation();
+        var d = touchDist(e.touches);
+        var m = touchMid(e.touches);
+        if (!twoFinger) {
+            twoFinger = true;
+            lastDist = d;
+            return;
+        }
+        var factor = d / lastDist;
+        if (Math.abs(factor - 1) >= 0.004) {
+            var rotation = (factor - 1) / 0.002;
+            sendZoomWheel(canvasAt(m.x, m.y), m.x, m.y, rotation);
+            lastDist = d;
+        }
+    }
+    function onEnd(e) {
+        if (!e.touches || e.touches.length < 2) twoFinger = false;
+    }
+    window.addEventListener('touchstart', onStart, { capture: true, passive: false });
+    window.addEventListener('touchmove', onMove, { capture: true, passive: false });
+    window.addEventListener('touchend', onEnd, { capture: true, passive: false });
+    window.addEventListener('touchcancel', onEnd, { capture: true, passive: false });
+})();
