@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>手机端模拟器（测试用）</title>
+<style>
+  html, body { margin: 0; background: #05070c; color: #e5edff; font-family: system-ui, sans-serif; overflow: hidden; }
+  #wrap { display: flex; justify-content: center; align-items: center; height: 100vh; }
+  #screen { width: 360px; height: 780px; max-height: 100vh; border-radius: 18px; box-shadow: 0 10px 40px #000a; }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="screen" width="360" height="780"></canvas></div>
+<script>
+(() => {
+  'use strict';
+  const q = new URLSearchParams(location.search);
+  const wsUrl = q.get('ws') || ((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
+  const token = q.get('token') || '';
+  const deviceName = q.get('name') || '模拟手机 (Chromium)';
+
+  const canvas = document.getElementById('screen');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width;
+  const H = canvas.height;
+
+  const sim = {
+    wsState: 'connecting',
+    pcState: 'none',
+    dcState: 'none',
+    received: [],
+    offers: 0,
+    server: wsUrl,
+  };
+  window.__sim = sim;
+
+  const ui = {
+    touches: [],   // {pts:[[x,y]...], t0}
+    ripples: [],   // {x,y,r,alpha}
+    marks: [],     // {x,y,t}
+    banner: '',
+    bannerT: 0,
+    log: [],
+  };
+
+  function now() { return performance.now(); }
+  function addLog(line) {
+    ui.log.push(line);
+    if (ui.log.length > 5) ui.log.shift();
+  }
+
+  function draw() {
+    const g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#0b1b3a');
+    g.addColorStop(0.55, '#111a34');
+    g.addColorStop(1, '#1b1030');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    // status bar
+    ctx.fillStyle = 'rgba(255,255,255,.85)';
+    ctx.font = '600 14px system-ui, sans-serif';
+    ctx.fillText('9:41', 18, 28);
+    ctx.textAlign = 'right';
+    ctx.fillText('5G  ▮▮▮', W - 16, 28);
+    ctx.textAlign = 'left';
+
+    // title card
+    ctx.fillStyle = 'rgba(255,255,255,.08)';
+    roundRect(16, 48, W - 32, 92, 18);
+    ctx.fill();
+    ctx.fillStyle = '#e5edff';
+    ctx.font = '700 20px system-ui, sans-serif';
+    ctx.fillText('手机远控模拟器', 32, 82);
+    ctx.fillStyle = '#93a2c7';
+    ctx.font = '13px system-ui, sans-serif';
+    ctx.fillText(deviceName + ' · 360×780', 32, 106);
+    ctx.fillStyle = sim.dcState === 'open' ? '#34d399' : '#fbbf24';
+    ctx.beginPath();
+    ctx.arc(W - 38, 70, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#93a2c7';
+    ctx.font = '12px system-ui, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(sim.pcState, W - 50, 94);
+    ctx.textAlign = 'left';
+
+    // app grid
+    const icons = ['设置', '微信', '相机', '相册', '浏览器', '时钟', '日历', '便签', '计算器', '音乐', '地图', '文件'];
+    const cols = 4;
+    const cellW = (W - 32) / cols;
+    icons.forEach((name, i) => {
+      const cx = 16 + (i % cols) * cellW + cellW / 2;
+      const cy = 196 + Math.floor(i / cols) * 92;
+      const colors = ['#38bdf8', '#22c55e', '#f59e0b', '#a855f7', '#ef4444', '#14b8a6'];
+      ctx.fillStyle = colors[i % colors.length];
+      roundRect(cx - 24, cy - 24, 48, 48, 14);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.font = '600 11px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(name, cx, cy + 42);
+      ctx.textAlign = 'left';
+    });
+
+    // text bubble
+    ctx.fillStyle = 'rgba(56,189,248,.14)';
+    roundRect(16, 478, W - 32, 58, 14);
+    ctx.fill();
+    ctx.fillStyle = '#7dd3fc';
+    ctx.font = '12px system-ui, sans-serif';
+    ctx.fillText('输入的文字会显示在这里', 30, 500);
+    ctx.fillStyle = '#e5edff';
+    ctx.font = '600 15px system-ui, sans-serif';
+    ctx.fillText(ui.lastText || '（暂无）', 30, 523);
+
+    // event log
+    ctx.fillStyle = 'rgba(255,255,255,.05)';
+    roundRect(16, 552, W - 32, 130, 14);
+    ctx.fill();
+    ctx.fillStyle = '#93a2c7';
+    ctx.font = '12px ui-monospace, monospace';
+    ui.log.slice(-4).forEach((line, i) => {
+      ctx.fillText(line.slice(0, 42), 28, 578 + i * 25);
+    });
+
+    // touches
+    const t = now();
+    ui.marks = ui.marks.filter((m) => t - m.t < 1300);
+    ui.marks.forEach((m) => {
+      const a = Math.max(0, 1 - (t - m.t) / 1300);
+      ctx.strokeStyle = 'rgba(125,211,252,' + a + ')';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, 14 + (1 - a) * 14, 0, Math.PI * 2);
+      ctx.stroke();
+    });
+    ui.touches.forEach((tr) => {
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      tr.pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+      ctx.stroke();
+      const last = tr.pts[tr.pts.length - 1];
+      ctx.fillStyle = 'rgba(56,189,248,.5)';
+      ctx.beginPath();
+      ctx.arc(last[0], last[1], 12, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // banner
+    if (t - ui.bannerT < 1500 && ui.banner) {
+      ctx.fillStyle = 'rgba(8,14,26,.92)';
+      roundRect(W / 2 - 110, 742, 220, 30, 15);
+      ctx.fill();
+      ctx.fillStyle = '#e5edff';
+      ctx.font = '600 13px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(ui.banner.slice(0, 22), W / 2, 762);
+      ctx.textAlign = 'left';
+    }
+
+    requestAnimationFrame(draw);
+  }
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  requestAnimationFrame(draw);
+
+  /* ---------------- signaling + WebRTC ---------------- */
+
+  let ws = null;
+  let pc = null;
+  let dc = null;
+  let iceServers = [];
+  let pendingIce = [];
+  let pendingCandidates = [];
+  let activeTouch = null;
+
+  function sendWs(obj) {
+    if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(obj));
+  }
+
+  function connectWs() {
+    ws = new WebSocket(wsUrl);
+    sim.wsState = 'connecting';
+    ws.onopen = () => {
+      sim.wsState = 'open';
+      ws.send(JSON.stringify({ type: 'auth', role: 'phone', token }));
+    };
+    ws.onmessage = (ev) => {
+      let msg;
+      try { msg = JSON.parse(ev.data); } catch (e) { return; }
+      handleMessage(msg);
+    };
+    ws.onclose = (ev) => {
+      sim.wsState = 'closed:' + ev.code;
+      closePc();
+      if (ev.code !== 4003) setTimeout(connectWs, 1500);
+    };
+    ws.onerror = () => {};
+  }
+
+  function handleMessage(msg) {
+    switch (msg.type) {
+      case 'welcome':
+        iceServers = msg.iceServers || [];
+        sendWs({ type: 'info', device: { name: deviceName, w: W, h: H, rot: 0, app: 'phone-sim' } });
+        if (msg.peers && msg.peers.web) createOffer();
+        break;
+      case 'controller-joined':
+        createOffer();
+        break;
+      case 'controller-left':
+        closePc();
+        ui.banner = '控制端已断开';
+        ui.bannerT = now();
+        break;
+      case 'request-offer':
+        createOffer();
+        break;
+      case 'signal': {
+        const d = msg.data || {};
+        if (d.type === 'answer' && pc) {
+          pc.setRemoteDescription({ type: 'answer', sdp: d.sdp }).then(() => {
+            const queued = pendingCandidates.splice(0);
+            queued.forEach((c) => pc.addIceCandidate(c).catch(() => {}));
+          }).catch((e) => { addLog('answer err ' + e.message); });
+        } else if (d.type === 'ice') {
+          if (pc && pc.remoteDescription && pc.remoteDescription.type) {
+            pc.addIceCandidate(d.candidate).catch(() => {});
+          } else {
+            pendingCandidates.push(d.candidate);
+          }
+        }
+        break;
+      }
+      default:
+        break;
+    }
+  }
+
+  function closePc() {
+    if (dc) { try { dc.close(); } catch (e) {} dc = null; }
+    if (pc) {
+      try { pc.close(); } catch (e) {}
+      pc = null;
+    }
+    sim.pcState = 'none';
+    sim.dcState = 'none';
+    pendingCandidates = [];
+    if (activeTouch) { activeTouch = null; }
+  }
+
+  async function createOffer() {
+    closePc();
+    sim.offers += 1;
+    const stream = canvas.captureStream(15);
+    const track = stream.getVideoTracks()[0];
+    const p = new RTCPeerConnection({ iceServers, bundlePolicy: 'max-bundle' });
+    pc = p;
+    sim.pcState = 'new';
+    p.onicecandidate = (e) => {
+      if (e.candidate) sendWs({ type: 'signal', data: { type: 'ice', candidate: e.candidate.toJSON() } });
+    };
+    p.onconnectionstatechange = () => {
+      sim.pcState = p.connectionState;
+      if (p === pc) sim.pcState = p.connectionState;
+    };
+    p.addTrack(track, stream);
+    const ch = p.createDataChannel('control', { ordered: true });
+    dc = ch;
+    sim.dcState = ch.readyState;
+    ch.onopen = () => { sim.dcState = 'open'; };
+    ch.onclose = () => { sim.dcState = 'closed'; };
+    ch.onmessage = (ev) => handleControl(ev.data);
+    try {
+      const offer = await p.createOffer();
+      await p.setLocalDescription(offer);
+      sendWs({ type: 'signal', data: { type: 'offer', sdp: p.localDescription.sdp } });
+    } catch (e) {
+      addLog('offer err ' + e.message);
+    }
+  }
+
+  function handleControl(raw) {
+    let m;
+    try { m = JSON.parse(raw); } catch (e) { return; }
+    sim.received.push(m);
+    const t = now();
+    if (m.t === 'touch') {
+      const x = m.x * W;
+      const y = m.y * H;
+      if (m.a === 'down') {
+        activeTouch = { pts: [[x, y]] };
+        ui.touches = [activeTouch];
+        ui.marks.push({ x, y, t });
+      } else if (m.a === 'move' && activeTouch) {
+        activeTouch.pts.push([x, y]);
+      } else if ((m.a === 'up' || m.a === 'cancel') && activeTouch) {
+        activeTouch.pts.push([x, y]);
+        const pts = activeTouch.pts;
+        const dx = pts[pts.length - 1][0] - pts[0][0];
+        const dy = pts[pts.length - 1][1] - pts[0][1];
+        const dist = Math.hypot(dx, dy);
+        const label = dist < 20 ? 'tap' : 'swipe';
+        addLog(label + ' @ ' + Math.round(pts[pts.length - 1][0]) + ',' + Math.round(pts[pts.length - 1][1]));
+        ui.banner = label === 'tap' ? '点击 ' + Math.round(pts[0][0]) + ',' + Math.round(pts[0][1]) : '滑动';
+        ui.bannerT = t;
+        ui.touches = [];
+        activeTouch = null;
+      }
+    } else if (m.t === 'key') {
+      addLog('key: ' + m.key);
+      ui.banner = '按键 ' + m.key;
+      ui.bannerT = t;
+    } else if (m.t === 'text') {
+      ui.lastText = m.text;
+      addLog('text: ' + m.text.slice(0, 16));
+      ui.banner = '文字已输入';
+      ui.bannerT = t;
+    } else if (m.t === 'wake') {
+      addLog('wake');
+      ui.banner = '已唤醒屏幕';
+      ui.bannerT = t;
+    }
+  }
+
+  if (token) connectWs();
+  else addLog('缺少 token');
+})();
+</script>
+</body>
+</html>

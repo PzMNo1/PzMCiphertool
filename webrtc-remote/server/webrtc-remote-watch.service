@@ -1,0 +1,19 @@
+[Unit]
+Description=WebRTC remote controller watch (headless Chromium, keeps one controller connected)
+After=network-online.target webrtc-remote.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=wxbot
+Group=wxbot
+WorkingDirectory=/srv/wxbot/workspace/webrtc-remote
+Environment=WEBRTC_REMOTE_DEPLOY_DIR=/srv/wxbot/workspace/webrtc-remote
+ExecStart=/srv/wxbot/workspace/webrtc-remote/watch-controller.sh
+Restart=always
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

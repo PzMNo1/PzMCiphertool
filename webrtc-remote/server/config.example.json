@@ -1,0 +1,26 @@
+{
+  "host": "127.0.0.1",
+  "port": 8100,
+  "room": "phone",
+  "token": "REPLACE_WITH_A_LONG_RANDOM_TOKEN",
+  "apkPath": "apk/remote-phone.apk",
+  "webDir": "web",
+  "iceServers": [
+    {
+      "urls": [
+        "stun:stun.qq.com:3478",
+        "stun:stun.miwifi.com:3478",
+        "stun:stun.l.google.com:19302"
+      ]
+    }
+  ],
+  "turn": {
+    "enabled": true,
+    "host": "152.32.170.93",
+    "port": 3478,
+    "realm": "paomian233.com",
+    "secret": "REPLACE_WITH_COTURN_STATIC_AUTH_SECRET",
+    "ttlSec": 86400
+  },
+  "dev": false
+}

@@ -1,0 +1,16 @@
+{
+  "name": "webrtc-remote-signaling",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Self-hosted WebRTC signaling + static web controller for direct Android remote control",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
