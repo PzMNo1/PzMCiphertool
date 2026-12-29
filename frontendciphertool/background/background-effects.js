@@ -13,12 +13,12 @@
   style.textContent = CSS;
   document.head.appendChild(style);
 
-  // 自定义面板里的「背景遮罩」开关：默认关闭，开启状态持久化到 localStorage。
-  // 旧键（首版偏好）的记录不再生效并会被清理。
-  var maskEnabled = false;
+  // 自定义面板里的「背景遮罩」开关：默认开启，关闭状态持久化到 localStorage。
+  // 旧键（首版偏好）的关闭记录不再生效并会被清理，确保升级后默认开启。
+  var maskEnabled = true;
   try {
     localStorage.removeItem(LEGACY_STORAGE_KEY);
-    maskEnabled = localStorage.getItem(STORAGE_KEY) === 'on';
+    maskEnabled = localStorage.getItem(STORAGE_KEY) !== 'off';
   } catch (e) {}
 
   var mask = document.createElement('div');

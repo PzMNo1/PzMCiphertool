@@ -119,9 +119,9 @@ if (sidebar) {
             const mask = document.querySelector('.bg-fx-mask');
             if (!mask) {
                 try {
-                    return localStorage.getItem(BG_MASK_STORAGE_KEY) === 'on';
+                    return localStorage.getItem(BG_MASK_STORAGE_KEY) !== 'off';
                 } catch (e) {
-                    return false;
+                    return true;
                 }
             }
             return mask.style.display !== 'none';

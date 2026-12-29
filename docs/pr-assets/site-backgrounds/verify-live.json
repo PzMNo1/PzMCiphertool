@@ -1,11 +1,11 @@
 {
-  "time": "2026-12-30 00:41:55 +0800",
+  "time": "2026-12-30 02:07:18 +0800",
   "base": "https://www.paomian233.com/index.html",
   "checks": {
     "desktop_fresh": {
-      "version": "20261230-01",
+      "version": "20261230-02",
       "body": {
-        "backgroundImage": "url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-01\")",
+        "backgroundImage": "url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02\")",
         "display": "block",
         "position": "relative",
         "zIndex": "auto"
@@ -17,12 +17,12 @@
         "zIndex": "auto"
       },
       "workflowBg": "radial-gradient(circle at 18% 12%, rgba(69, 169, 255, 0.18), rgba(0, 0, 0, 0) 30%), radial-gradient(circle at 88% 18%, rgba(166, 108, 255, 0.12), rgba(0, 0, 0, 0) 28%), linear-gradient(135deg, rgb(2, 5, 13) 0%, rgb(6, 20, 34) 48%, rgb(2, 7, 13) 100%)",
-      "wfContainerBg": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-01\")",
-      "wfPhoto": "url(\"../background/mmmbackground.jpg?v=20261230-01\")",
-      "maskDisplay": "none",
-      "maskPref": false,
-      "checkbox": false,
-      "hasCheckedAttr": false,
+      "wfContainerBg": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02\")",
+      "wfPhoto": "url(\"../background/mmmbackground.jpg?v=20261230-02\")",
+      "maskDisplay": "block",
+      "maskPref": true,
+      "checkbox": true,
+      "hasCheckedAttr": true,
       "panelOpen": false,
       "storageV1": null,
       "storageV2": null,
@@ -30,35 +30,35 @@
       "innerWidth": 1440,
       "resources": [
         {
-          "name": "https://www.paomian233.com/0_zhuyeyangshi.css?v=20261230-01",
+          "name": "https://www.paomian233.com/0_zhuyeyangshi.css?v=20261230-02",
           "transferSize": 17716,
           "encodedBodySize": 17416,
-          "duration": 49
+          "duration": 16
         },
         {
-          "name": "https://www.paomian233.com/workflow/1_workflow.css?v=20261230-01",
+          "name": "https://www.paomian233.com/workflow/1_workflow.css?v=20261230-02",
           "transferSize": 5852,
           "encodedBodySize": 5552,
-          "duration": 93
+          "duration": 37
         },
         {
-          "name": "https://www.paomian233.com/background/background-effects.js?v=20261230-01",
-          "transferSize": 1128,
-          "encodedBodySize": 828,
-          "duration": 150
+          "name": "https://www.paomian233.com/background/background-effects.js?v=20261230-02",
+          "transferSize": 1151,
+          "encodedBodySize": 851,
+          "duration": 67
         },
         {
-          "name": "https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-01",
+          "name": "https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02",
           "transferSize": 153761,
           "encodedBodySize": 153461,
-          "duration": 15
+          "duration": 14
         }
       ]
     },
     "desktop_panel_open": {
-      "version": "20261230-01",
+      "version": "20261230-02",
       "body": {
-        "backgroundImage": "url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-01\")",
+        "backgroundImage": "url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02\")",
         "display": "block",
         "position": "relative",
         "zIndex": "auto"
@@ -70,12 +70,12 @@
         "zIndex": "auto"
       },
       "workflowBg": "radial-gradient(circle at 18% 12%, rgba(69, 169, 255, 0.18), rgba(0, 0, 0, 0) 30%), radial-gradient(circle at 88% 18%, rgba(166, 108, 255, 0.12), rgba(0, 0, 0, 0) 28%), linear-gradient(135deg, rgb(2, 5, 13) 0%, rgb(6, 20, 34) 48%, rgb(2, 7, 13) 100%)",
-      "wfContainerBg": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-01\")",
-      "wfPhoto": "url(\"../background/mmmbackground.jpg?v=20261230-01\")",
-      "maskDisplay": "none",
-      "maskPref": false,
-      "checkbox": false,
-      "hasCheckedAttr": false,
+      "wfContainerBg": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02\")",
+      "wfPhoto": "url(\"../background/mmmbackground.jpg?v=20261230-02\")",
+      "maskDisplay": "block",
+      "maskPref": true,
+      "checkbox": true,
+      "hasCheckedAttr": true,
       "panelOpen": true,
       "storageV1": null,
       "storageV2": null,
@@ -83,141 +83,35 @@
       "innerWidth": 1440,
       "resources": [
         {
-          "name": "https://www.paomian233.com/0_zhuyeyangshi.css?v=20261230-01",
+          "name": "https://www.paomian233.com/0_zhuyeyangshi.css?v=20261230-02",
           "transferSize": 17716,
           "encodedBodySize": 17416,
-          "duration": 49
+          "duration": 16
         },
         {
-          "name": "https://www.paomian233.com/workflow/1_workflow.css?v=20261230-01",
+          "name": "https://www.paomian233.com/workflow/1_workflow.css?v=20261230-02",
           "transferSize": 5852,
           "encodedBodySize": 5552,
-          "duration": 93
+          "duration": 37
         },
         {
-          "name": "https://www.paomian233.com/background/background-effects.js?v=20261230-01",
-          "transferSize": 1128,
-          "encodedBodySize": 828,
-          "duration": 150
+          "name": "https://www.paomian233.com/background/background-effects.js?v=20261230-02",
+          "transferSize": 1151,
+          "encodedBodySize": 851,
+          "duration": 67
         },
         {
-          "name": "https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-01",
+          "name": "https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02",
           "transferSize": 153761,
           "encodedBodySize": 153461,
-          "duration": 15
-        }
-      ]
-    },
-    "desktop_toggled_on": {
-      "version": "20261230-01",
-      "body": {
-        "backgroundImage": "url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-01\")",
-        "display": "block",
-        "position": "relative",
-        "zIndex": "auto"
-      },
-      "bodyBefore": {
-        "backgroundImage": "none",
-        "display": "inline",
-        "position": "static",
-        "zIndex": "auto"
-      },
-      "workflowBg": "radial-gradient(circle at 18% 12%, rgba(69, 169, 255, 0.18), rgba(0, 0, 0, 0) 30%), radial-gradient(circle at 88% 18%, rgba(166, 108, 255, 0.12), rgba(0, 0, 0, 0) 28%), linear-gradient(135deg, rgb(2, 5, 13) 0%, rgb(6, 20, 34) 48%, rgb(2, 7, 13) 100%)",
-      "wfContainerBg": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-01\")",
-      "wfPhoto": "url(\"../background/mmmbackground.jpg?v=20261230-01\")",
-      "maskDisplay": "block",
-      "maskPref": true,
-      "checkbox": true,
-      "hasCheckedAttr": false,
-      "panelOpen": true,
-      "storageV1": null,
-      "storageV2": "on",
-      "scrollWidth": 1440,
-      "innerWidth": 1440,
-      "resources": [
-        {
-          "name": "https://www.paomian233.com/0_zhuyeyangshi.css?v=20261230-01",
-          "transferSize": 17716,
-          "encodedBodySize": 17416,
-          "duration": 49
-        },
-        {
-          "name": "https://www.paomian233.com/workflow/1_workflow.css?v=20261230-01",
-          "transferSize": 5852,
-          "encodedBodySize": 5552,
-          "duration": 93
-        },
-        {
-          "name": "https://www.paomian233.com/background/background-effects.js?v=20261230-01",
-          "transferSize": 1128,
-          "encodedBodySize": 828,
-          "duration": 150
-        },
-        {
-          "name": "https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-01",
-          "transferSize": 153761,
-          "encodedBodySize": 153461,
-          "duration": 15
-        }
-      ]
-    },
-    "desktop_reload_after_on": {
-      "version": "20261230-01",
-      "body": {
-        "backgroundImage": "url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-01\")",
-        "display": "block",
-        "position": "relative",
-        "zIndex": "auto"
-      },
-      "bodyBefore": {
-        "backgroundImage": "none",
-        "display": "inline",
-        "position": "static",
-        "zIndex": "auto"
-      },
-      "workflowBg": "radial-gradient(circle at 18% 12%, rgba(69, 169, 255, 0.18), rgba(0, 0, 0, 0) 30%), radial-gradient(circle at 88% 18%, rgba(166, 108, 255, 0.12), rgba(0, 0, 0, 0) 28%), linear-gradient(135deg, rgb(2, 5, 13) 0%, rgb(6, 20, 34) 48%, rgb(2, 7, 13) 100%)",
-      "wfContainerBg": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-01\")",
-      "wfPhoto": "url(\"../background/mmmbackground.jpg?v=20261230-01\")",
-      "maskDisplay": "block",
-      "maskPref": true,
-      "checkbox": true,
-      "hasCheckedAttr": false,
-      "panelOpen": false,
-      "storageV1": null,
-      "storageV2": "on",
-      "scrollWidth": 1440,
-      "innerWidth": 1440,
-      "resources": [
-        {
-          "name": "https://www.paomian233.com/0_zhuyeyangshi.css?v=20261230-01",
-          "transferSize": 300,
-          "encodedBodySize": 0,
-          "duration": 10
-        },
-        {
-          "name": "https://www.paomian233.com/workflow/1_workflow.css?v=20261230-01",
-          "transferSize": 300,
-          "encodedBodySize": 0,
-          "duration": 7
-        },
-        {
-          "name": "https://www.paomian233.com/background/background-effects.js?v=20261230-01",
-          "transferSize": 300,
-          "encodedBodySize": 0,
-          "duration": 21
-        },
-        {
-          "name": "https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-01",
-          "transferSize": 300,
-          "encodedBodySize": 0,
-          "duration": 5
+          "duration": 14
         }
       ]
     },
     "desktop_toggled_off": {
-      "version": "20261230-01",
+      "version": "20261230-02",
       "body": {
-        "backgroundImage": "url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-01\")",
+        "backgroundImage": "url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02\")",
         "display": "block",
         "position": "relative",
         "zIndex": "auto"
@@ -229,12 +123,12 @@
         "zIndex": "auto"
       },
       "workflowBg": "radial-gradient(circle at 18% 12%, rgba(69, 169, 255, 0.18), rgba(0, 0, 0, 0) 30%), radial-gradient(circle at 88% 18%, rgba(166, 108, 255, 0.12), rgba(0, 0, 0, 0) 28%), linear-gradient(135deg, rgb(2, 5, 13) 0%, rgb(6, 20, 34) 48%, rgb(2, 7, 13) 100%)",
-      "wfContainerBg": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-01\")",
-      "wfPhoto": "url(\"../background/mmmbackground.jpg?v=20261230-01\")",
+      "wfContainerBg": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02\")",
+      "wfPhoto": "url(\"../background/mmmbackground.jpg?v=20261230-02\")",
       "maskDisplay": "none",
       "maskPref": false,
       "checkbox": false,
-      "hasCheckedAttr": false,
+      "hasCheckedAttr": true,
       "panelOpen": true,
       "storageV1": null,
       "storageV2": "off",
@@ -242,35 +136,35 @@
       "innerWidth": 1440,
       "resources": [
         {
-          "name": "https://www.paomian233.com/0_zhuyeyangshi.css?v=20261230-01",
-          "transferSize": 300,
-          "encodedBodySize": 0,
-          "duration": 10
+          "name": "https://www.paomian233.com/0_zhuyeyangshi.css?v=20261230-02",
+          "transferSize": 17716,
+          "encodedBodySize": 17416,
+          "duration": 16
         },
         {
-          "name": "https://www.paomian233.com/workflow/1_workflow.css?v=20261230-01",
-          "transferSize": 300,
-          "encodedBodySize": 0,
-          "duration": 7
+          "name": "https://www.paomian233.com/workflow/1_workflow.css?v=20261230-02",
+          "transferSize": 5852,
+          "encodedBodySize": 5552,
+          "duration": 37
         },
         {
-          "name": "https://www.paomian233.com/background/background-effects.js?v=20261230-01",
-          "transferSize": 300,
-          "encodedBodySize": 0,
-          "duration": 21
+          "name": "https://www.paomian233.com/background/background-effects.js?v=20261230-02",
+          "transferSize": 1151,
+          "encodedBodySize": 851,
+          "duration": 67
         },
         {
-          "name": "https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-01",
-          "transferSize": 300,
-          "encodedBodySize": 0,
-          "duration": 5
+          "name": "https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02",
+          "transferSize": 153761,
+          "encodedBodySize": 153461,
+          "duration": 14
         }
       ]
     },
     "desktop_reload_after_off": {
-      "version": "20261230-01",
+      "version": "20261230-02",
       "body": {
-        "backgroundImage": "url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-01\")",
+        "backgroundImage": "url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02\")",
         "display": "block",
         "position": "relative",
         "zIndex": "auto"
@@ -282,12 +176,12 @@
         "zIndex": "auto"
       },
       "workflowBg": "radial-gradient(circle at 18% 12%, rgba(69, 169, 255, 0.18), rgba(0, 0, 0, 0) 30%), radial-gradient(circle at 88% 18%, rgba(166, 108, 255, 0.12), rgba(0, 0, 0, 0) 28%), linear-gradient(135deg, rgb(2, 5, 13) 0%, rgb(6, 20, 34) 48%, rgb(2, 7, 13) 100%)",
-      "wfContainerBg": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-01\")",
-      "wfPhoto": "url(\"../background/mmmbackground.jpg?v=20261230-01\")",
+      "wfContainerBg": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02\")",
+      "wfPhoto": "url(\"../background/mmmbackground.jpg?v=20261230-02\")",
       "maskDisplay": "none",
       "maskPref": false,
       "checkbox": false,
-      "hasCheckedAttr": false,
+      "hasCheckedAttr": true,
       "panelOpen": false,
       "storageV1": null,
       "storageV2": "off",
@@ -295,35 +189,141 @@
       "innerWidth": 1440,
       "resources": [
         {
-          "name": "https://www.paomian233.com/0_zhuyeyangshi.css?v=20261230-01",
+          "name": "https://www.paomian233.com/0_zhuyeyangshi.css?v=20261230-02",
           "transferSize": 300,
           "encodedBodySize": 0,
-          "duration": 7
+          "duration": 8
         },
         {
-          "name": "https://www.paomian233.com/workflow/1_workflow.css?v=20261230-01",
+          "name": "https://www.paomian233.com/workflow/1_workflow.css?v=20261230-02",
           "transferSize": 300,
           "encodedBodySize": 0,
           "duration": 6
         },
         {
-          "name": "https://www.paomian233.com/background/background-effects.js?v=20261230-01",
+          "name": "https://www.paomian233.com/background/background-effects.js?v=20261230-02",
           "transferSize": 300,
           "encodedBodySize": 0,
           "duration": 14
         },
         {
-          "name": "https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-01",
+          "name": "https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02",
+          "transferSize": 0,
+          "encodedBodySize": 153461,
+          "duration": 0
+        }
+      ]
+    },
+    "desktop_toggled_on": {
+      "version": "20261230-02",
+      "body": {
+        "backgroundImage": "url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02\")",
+        "display": "block",
+        "position": "relative",
+        "zIndex": "auto"
+      },
+      "bodyBefore": {
+        "backgroundImage": "none",
+        "display": "inline",
+        "position": "static",
+        "zIndex": "auto"
+      },
+      "workflowBg": "radial-gradient(circle at 18% 12%, rgba(69, 169, 255, 0.18), rgba(0, 0, 0, 0) 30%), radial-gradient(circle at 88% 18%, rgba(166, 108, 255, 0.12), rgba(0, 0, 0, 0) 28%), linear-gradient(135deg, rgb(2, 5, 13) 0%, rgb(6, 20, 34) 48%, rgb(2, 7, 13) 100%)",
+      "wfContainerBg": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02\")",
+      "wfPhoto": "url(\"../background/mmmbackground.jpg?v=20261230-02\")",
+      "maskDisplay": "block",
+      "maskPref": true,
+      "checkbox": true,
+      "hasCheckedAttr": true,
+      "panelOpen": true,
+      "storageV1": null,
+      "storageV2": "on",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "resources": [
+        {
+          "name": "https://www.paomian233.com/0_zhuyeyangshi.css?v=20261230-02",
           "transferSize": 300,
           "encodedBodySize": 0,
-          "duration": 4
+          "duration": 8
+        },
+        {
+          "name": "https://www.paomian233.com/workflow/1_workflow.css?v=20261230-02",
+          "transferSize": 300,
+          "encodedBodySize": 0,
+          "duration": 6
+        },
+        {
+          "name": "https://www.paomian233.com/background/background-effects.js?v=20261230-02",
+          "transferSize": 300,
+          "encodedBodySize": 0,
+          "duration": 14
+        },
+        {
+          "name": "https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02",
+          "transferSize": 0,
+          "encodedBodySize": 153461,
+          "duration": 0
+        }
+      ]
+    },
+    "desktop_reload_after_on": {
+      "version": "20261230-02",
+      "body": {
+        "backgroundImage": "url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02\")",
+        "display": "block",
+        "position": "relative",
+        "zIndex": "auto"
+      },
+      "bodyBefore": {
+        "backgroundImage": "none",
+        "display": "inline",
+        "position": "static",
+        "zIndex": "auto"
+      },
+      "workflowBg": "radial-gradient(circle at 18% 12%, rgba(69, 169, 255, 0.18), rgba(0, 0, 0, 0) 30%), radial-gradient(circle at 88% 18%, rgba(166, 108, 255, 0.12), rgba(0, 0, 0, 0) 28%), linear-gradient(135deg, rgb(2, 5, 13) 0%, rgb(6, 20, 34) 48%, rgb(2, 7, 13) 100%)",
+      "wfContainerBg": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02\")",
+      "wfPhoto": "url(\"../background/mmmbackground.jpg?v=20261230-02\")",
+      "maskDisplay": "block",
+      "maskPref": true,
+      "checkbox": true,
+      "hasCheckedAttr": true,
+      "panelOpen": false,
+      "storageV1": null,
+      "storageV2": "on",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "resources": [
+        {
+          "name": "https://www.paomian233.com/0_zhuyeyangshi.css?v=20261230-02",
+          "transferSize": 300,
+          "encodedBodySize": 0,
+          "duration": 7
+        },
+        {
+          "name": "https://www.paomian233.com/workflow/1_workflow.css?v=20261230-02",
+          "transferSize": 300,
+          "encodedBodySize": 0,
+          "duration": 6
+        },
+        {
+          "name": "https://www.paomian233.com/background/background-effects.js?v=20261230-02",
+          "transferSize": 300,
+          "encodedBodySize": 0,
+          "duration": 10
+        },
+        {
+          "name": "https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02",
+          "transferSize": 0,
+          "encodedBodySize": 153461,
+          "duration": 0
         }
       ]
     },
     "desktop_legacy_v1": {
-      "version": "20261230-01",
+      "version": "20261230-02",
       "body": {
-        "backgroundImage": "url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-01\")",
+        "backgroundImage": "url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02\")",
         "display": "block",
         "position": "relative",
         "zIndex": "auto"
@@ -335,12 +335,12 @@
         "zIndex": "auto"
       },
       "workflowBg": "radial-gradient(circle at 18% 12%, rgba(69, 169, 255, 0.18), rgba(0, 0, 0, 0) 30%), radial-gradient(circle at 88% 18%, rgba(166, 108, 255, 0.12), rgba(0, 0, 0, 0) 28%), linear-gradient(135deg, rgb(2, 5, 13) 0%, rgb(6, 20, 34) 48%, rgb(2, 7, 13) 100%)",
-      "wfContainerBg": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-01\")",
-      "wfPhoto": "url(\"../background/mmmbackground.jpg?v=20261230-01\")",
-      "maskDisplay": "none",
-      "maskPref": false,
-      "checkbox": false,
-      "hasCheckedAttr": false,
+      "wfContainerBg": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02\")",
+      "wfPhoto": "url(\"../background/mmmbackground.jpg?v=20261230-02\")",
+      "maskDisplay": "block",
+      "maskPref": true,
+      "checkbox": true,
+      "hasCheckedAttr": true,
       "panelOpen": false,
       "storageV1": null,
       "storageV2": null,
@@ -348,35 +348,35 @@
       "innerWidth": 1440,
       "resources": [
         {
-          "name": "https://www.paomian233.com/0_zhuyeyangshi.css?v=20261230-01",
-          "transferSize": 300,
-          "encodedBodySize": 0,
-          "duration": 11
-        },
-        {
-          "name": "https://www.paomian233.com/workflow/1_workflow.css?v=20261230-01",
-          "transferSize": 300,
-          "encodedBodySize": 0,
-          "duration": 11
-        },
-        {
-          "name": "https://www.paomian233.com/background/background-effects.js?v=20261230-01",
-          "transferSize": 300,
-          "encodedBodySize": 0,
-          "duration": 19
-        },
-        {
-          "name": "https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-01",
+          "name": "https://www.paomian233.com/0_zhuyeyangshi.css?v=20261230-02",
           "transferSize": 300,
           "encodedBodySize": 0,
           "duration": 8
+        },
+        {
+          "name": "https://www.paomian233.com/workflow/1_workflow.css?v=20261230-02",
+          "transferSize": 300,
+          "encodedBodySize": 0,
+          "duration": 10
+        },
+        {
+          "name": "https://www.paomian233.com/background/background-effects.js?v=20261230-02",
+          "transferSize": 300,
+          "encodedBodySize": 0,
+          "duration": 10
+        },
+        {
+          "name": "https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02",
+          "transferSize": 0,
+          "encodedBodySize": 153461,
+          "duration": 0
         }
       ]
     },
     "desktop_workflow": {
-      "version": "20261230-01",
+      "version": "20261230-02",
       "body": {
-        "backgroundImage": "url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-01\")",
+        "backgroundImage": "url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02\")",
         "display": "block",
         "position": "relative",
         "zIndex": "auto"
@@ -388,12 +388,12 @@
         "zIndex": "auto"
       },
       "workflowBg": "radial-gradient(circle at 18% 12%, rgba(69, 169, 255, 0.18), rgba(0, 0, 0, 0) 30%), radial-gradient(circle at 88% 18%, rgba(166, 108, 255, 0.12), rgba(0, 0, 0, 0) 28%), linear-gradient(135deg, rgb(2, 5, 13) 0%, rgb(6, 20, 34) 48%, rgb(2, 7, 13) 100%)",
-      "wfContainerBg": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-01\")",
-      "wfPhoto": "url(\"../background/mmmbackground.jpg?v=20261230-01\")",
-      "maskDisplay": "none",
-      "maskPref": false,
-      "checkbox": false,
-      "hasCheckedAttr": false,
+      "wfContainerBg": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02\")",
+      "wfPhoto": "url(\"../background/mmmbackground.jpg?v=20261230-02\")",
+      "maskDisplay": "block",
+      "maskPref": true,
+      "checkbox": true,
+      "hasCheckedAttr": true,
       "panelOpen": false,
       "storageV1": null,
       "storageV2": null,
@@ -401,33 +401,33 @@
       "innerWidth": 1440,
       "resources": [
         {
-          "name": "https://www.paomian233.com/0_zhuyeyangshi.css?v=20261230-01",
-          "transferSize": 300,
-          "encodedBodySize": 0,
-          "duration": 11
-        },
-        {
-          "name": "https://www.paomian233.com/workflow/1_workflow.css?v=20261230-01",
-          "transferSize": 300,
-          "encodedBodySize": 0,
-          "duration": 11
-        },
-        {
-          "name": "https://www.paomian233.com/background/background-effects.js?v=20261230-01",
-          "transferSize": 300,
-          "encodedBodySize": 0,
-          "duration": 19
-        },
-        {
-          "name": "https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-01",
+          "name": "https://www.paomian233.com/0_zhuyeyangshi.css?v=20261230-02",
           "transferSize": 300,
           "encodedBodySize": 0,
           "duration": 8
+        },
+        {
+          "name": "https://www.paomian233.com/workflow/1_workflow.css?v=20261230-02",
+          "transferSize": 300,
+          "encodedBodySize": 0,
+          "duration": 10
+        },
+        {
+          "name": "https://www.paomian233.com/background/background-effects.js?v=20261230-02",
+          "transferSize": 300,
+          "encodedBodySize": 0,
+          "duration": 10
+        },
+        {
+          "name": "https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02",
+          "transferSize": 0,
+          "encodedBodySize": 153461,
+          "duration": 0
         }
       ]
     },
     "mobile_fresh": {
-      "version": "20261230-01",
+      "version": "20261230-02",
       "body": {
         "backgroundImage": "none",
         "display": "block",
@@ -435,18 +435,18 @@
         "zIndex": "auto"
       },
       "bodyBefore": {
-        "backgroundImage": "url(\"https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-01\")",
+        "backgroundImage": "url(\"https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-02\")",
         "display": "block",
         "position": "fixed",
         "zIndex": "-2"
       },
       "workflowBg": "radial-gradient(circle at 18% 12%, rgba(69, 169, 255, 0.18), rgba(0, 0, 0, 0) 30%), radial-gradient(circle at 88% 18%, rgba(166, 108, 255, 0.12), rgba(0, 0, 0, 0) 28%), linear-gradient(135deg, rgb(2, 5, 13) 0%, rgb(6, 20, 34) 48%, rgb(2, 7, 13) 100%)",
-      "wfContainerBg": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-01\")",
-      "wfPhoto": "url(\"../background/mmmbackground-mobile.webp?v=20261230-01\")",
-      "maskDisplay": "none",
-      "maskPref": false,
-      "checkbox": false,
-      "hasCheckedAttr": false,
+      "wfContainerBg": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-02\")",
+      "wfPhoto": "url(\"../background/mmmbackground-mobile.webp?v=20261230-02\")",
+      "maskDisplay": "block",
+      "maskPref": true,
+      "checkbox": true,
+      "hasCheckedAttr": true,
       "panelOpen": false,
       "storageV1": null,
       "storageV2": null,
@@ -454,33 +454,33 @@
       "innerWidth": 390,
       "resources": [
         {
-          "name": "https://www.paomian233.com/0_zhuyeyangshi.css?v=20261230-01",
+          "name": "https://www.paomian233.com/0_zhuyeyangshi.css?v=20261230-02",
           "transferSize": 17716,
           "encodedBodySize": 17416,
-          "duration": 12
+          "duration": 10
         },
         {
-          "name": "https://www.paomian233.com/workflow/1_workflow.css?v=20261230-01",
+          "name": "https://www.paomian233.com/workflow/1_workflow.css?v=20261230-02",
           "transferSize": 5852,
           "encodedBodySize": 5552,
-          "duration": 41
+          "duration": 38
         },
         {
-          "name": "https://www.paomian233.com/background/background-effects.js?v=20261230-01",
-          "transferSize": 1128,
-          "encodedBodySize": 828,
-          "duration": 82
+          "name": "https://www.paomian233.com/background/background-effects.js?v=20261230-02",
+          "transferSize": 1151,
+          "encodedBodySize": 851,
+          "duration": 70
         },
         {
-          "name": "https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-01",
+          "name": "https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-02",
           "transferSize": 74426,
           "encodedBodySize": 74126,
-          "duration": 12
+          "duration": 11
         }
       ]
     },
     "mobile_panel_open": {
-      "version": "20261230-01",
+      "version": "20261230-02",
       "body": {
         "backgroundImage": "none",
         "display": "block",
@@ -488,18 +488,18 @@
         "zIndex": "auto"
       },
       "bodyBefore": {
-        "backgroundImage": "url(\"https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-01\")",
+        "backgroundImage": "url(\"https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-02\")",
         "display": "block",
         "position": "fixed",
         "zIndex": "-2"
       },
       "workflowBg": "radial-gradient(circle at 18% 12%, rgba(69, 169, 255, 0.18), rgba(0, 0, 0, 0) 30%), radial-gradient(circle at 88% 18%, rgba(166, 108, 255, 0.12), rgba(0, 0, 0, 0) 28%), linear-gradient(135deg, rgb(2, 5, 13) 0%, rgb(6, 20, 34) 48%, rgb(2, 7, 13) 100%)",
-      "wfContainerBg": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-01\")",
-      "wfPhoto": "url(\"../background/mmmbackground-mobile.webp?v=20261230-01\")",
-      "maskDisplay": "none",
-      "maskPref": false,
-      "checkbox": false,
-      "hasCheckedAttr": false,
+      "wfContainerBg": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-02\")",
+      "wfPhoto": "url(\"../background/mmmbackground-mobile.webp?v=20261230-02\")",
+      "maskDisplay": "block",
+      "maskPref": true,
+      "checkbox": true,
+      "hasCheckedAttr": true,
       "panelOpen": true,
       "storageV1": null,
       "storageV2": null,
@@ -507,33 +507,33 @@
       "innerWidth": 390,
       "resources": [
         {
-          "name": "https://www.paomian233.com/0_zhuyeyangshi.css?v=20261230-01",
+          "name": "https://www.paomian233.com/0_zhuyeyangshi.css?v=20261230-02",
           "transferSize": 17716,
           "encodedBodySize": 17416,
-          "duration": 12
+          "duration": 10
         },
         {
-          "name": "https://www.paomian233.com/workflow/1_workflow.css?v=20261230-01",
+          "name": "https://www.paomian233.com/workflow/1_workflow.css?v=20261230-02",
           "transferSize": 5852,
           "encodedBodySize": 5552,
-          "duration": 41
+          "duration": 38
         },
         {
-          "name": "https://www.paomian233.com/background/background-effects.js?v=20261230-01",
-          "transferSize": 1128,
-          "encodedBodySize": 828,
-          "duration": 82
+          "name": "https://www.paomian233.com/background/background-effects.js?v=20261230-02",
+          "transferSize": 1151,
+          "encodedBodySize": 851,
+          "duration": 70
         },
         {
-          "name": "https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-01",
+          "name": "https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-02",
           "transferSize": 74426,
           "encodedBodySize": 74126,
-          "duration": 12
+          "duration": 11
         }
       ]
     },
-    "mobile_toggled_on": {
-      "version": "20261230-01",
+    "mobile_toggled_off": {
+      "version": "20261230-02",
       "body": {
         "backgroundImage": "none",
         "display": "block",
@@ -541,52 +541,52 @@
         "zIndex": "auto"
       },
       "bodyBefore": {
-        "backgroundImage": "url(\"https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-01\")",
+        "backgroundImage": "url(\"https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-02\")",
         "display": "block",
         "position": "fixed",
         "zIndex": "-2"
       },
       "workflowBg": "radial-gradient(circle at 18% 12%, rgba(69, 169, 255, 0.18), rgba(0, 0, 0, 0) 30%), radial-gradient(circle at 88% 18%, rgba(166, 108, 255, 0.12), rgba(0, 0, 0, 0) 28%), linear-gradient(135deg, rgb(2, 5, 13) 0%, rgb(6, 20, 34) 48%, rgb(2, 7, 13) 100%)",
-      "wfContainerBg": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-01\")",
-      "wfPhoto": "url(\"../background/mmmbackground-mobile.webp?v=20261230-01\")",
-      "maskDisplay": "block",
-      "maskPref": true,
-      "checkbox": true,
-      "hasCheckedAttr": false,
+      "wfContainerBg": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-02\")",
+      "wfPhoto": "url(\"../background/mmmbackground-mobile.webp?v=20261230-02\")",
+      "maskDisplay": "none",
+      "maskPref": false,
+      "checkbox": false,
+      "hasCheckedAttr": true,
       "panelOpen": true,
       "storageV1": null,
-      "storageV2": "on",
+      "storageV2": "off",
       "scrollWidth": 390,
       "innerWidth": 390,
       "resources": [
         {
-          "name": "https://www.paomian233.com/0_zhuyeyangshi.css?v=20261230-01",
+          "name": "https://www.paomian233.com/0_zhuyeyangshi.css?v=20261230-02",
           "transferSize": 17716,
           "encodedBodySize": 17416,
-          "duration": 12
+          "duration": 10
         },
         {
-          "name": "https://www.paomian233.com/workflow/1_workflow.css?v=20261230-01",
+          "name": "https://www.paomian233.com/workflow/1_workflow.css?v=20261230-02",
           "transferSize": 5852,
           "encodedBodySize": 5552,
-          "duration": 41
+          "duration": 38
         },
         {
-          "name": "https://www.paomian233.com/background/background-effects.js?v=20261230-01",
-          "transferSize": 1128,
-          "encodedBodySize": 828,
-          "duration": 82
+          "name": "https://www.paomian233.com/background/background-effects.js?v=20261230-02",
+          "transferSize": 1151,
+          "encodedBodySize": 851,
+          "duration": 70
         },
         {
-          "name": "https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-01",
+          "name": "https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-02",
           "transferSize": 74426,
           "encodedBodySize": 74126,
-          "duration": 12
+          "duration": 11
         }
       ]
     },
     "mobile_workflow": {
-      "version": "20261230-01",
+      "version": "20261230-02",
       "body": {
         "backgroundImage": "none",
         "display": "block",
@@ -594,47 +594,47 @@
         "zIndex": "auto"
       },
       "bodyBefore": {
-        "backgroundImage": "url(\"https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-01\")",
+        "backgroundImage": "url(\"https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-02\")",
         "display": "block",
         "position": "fixed",
         "zIndex": "-2"
       },
       "workflowBg": "radial-gradient(circle at 18% 12%, rgba(69, 169, 255, 0.18), rgba(0, 0, 0, 0) 30%), radial-gradient(circle at 88% 18%, rgba(166, 108, 255, 0.12), rgba(0, 0, 0, 0) 28%), linear-gradient(135deg, rgb(2, 5, 13) 0%, rgb(6, 20, 34) 48%, rgb(2, 7, 13) 100%)",
-      "wfContainerBg": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-01\")",
-      "wfPhoto": "url(\"../background/mmmbackground-mobile.webp?v=20261230-01\")",
-      "maskDisplay": "block",
-      "maskPref": true,
-      "checkbox": true,
-      "hasCheckedAttr": false,
+      "wfContainerBg": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-02\")",
+      "wfPhoto": "url(\"../background/mmmbackground-mobile.webp?v=20261230-02\")",
+      "maskDisplay": "none",
+      "maskPref": false,
+      "checkbox": false,
+      "hasCheckedAttr": true,
       "panelOpen": false,
       "storageV1": null,
-      "storageV2": "on",
+      "storageV2": "off",
       "scrollWidth": 390,
       "innerWidth": 390,
       "resources": [
         {
-          "name": "https://www.paomian233.com/0_zhuyeyangshi.css?v=20261230-01",
+          "name": "https://www.paomian233.com/0_zhuyeyangshi.css?v=20261230-02",
           "transferSize": 17716,
           "encodedBodySize": 17416,
-          "duration": 12
+          "duration": 10
         },
         {
-          "name": "https://www.paomian233.com/workflow/1_workflow.css?v=20261230-01",
+          "name": "https://www.paomian233.com/workflow/1_workflow.css?v=20261230-02",
           "transferSize": 5852,
           "encodedBodySize": 5552,
-          "duration": 41
+          "duration": 38
         },
         {
-          "name": "https://www.paomian233.com/background/background-effects.js?v=20261230-01",
-          "transferSize": 1128,
-          "encodedBodySize": 828,
-          "duration": 82
+          "name": "https://www.paomian233.com/background/background-effects.js?v=20261230-02",
+          "transferSize": 1151,
+          "encodedBodySize": 851,
+          "duration": 70
         },
         {
-          "name": "https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-01",
+          "name": "https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-02",
           "transferSize": 74426,
           "encodedBodySize": 74126,
-          "duration": 12
+          "duration": 11
         }
       ]
     },
@@ -642,56 +642,56 @@
       "360": {
         "kind": "mobile",
         "bodyBg": "none",
-        "beforeBg": "url(\"https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-01\")",
-        "mask": "none",
+        "beforeBg": "url(\"https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-02\")",
+        "mask": "block",
         "scrollWidth": 360,
         "innerWidth": 360
       },
       "390": {
         "kind": "mobile",
         "bodyBg": "none",
-        "beforeBg": "url(\"https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-01\")",
-        "mask": "none",
+        "beforeBg": "url(\"https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-02\")",
+        "mask": "block",
         "scrollWidth": 390,
         "innerWidth": 390
       },
       "430": {
         "kind": "mobile",
         "bodyBg": "none",
-        "beforeBg": "url(\"https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-01\")",
-        "mask": "none",
+        "beforeBg": "url(\"https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-02\")",
+        "mask": "block",
         "scrollWidth": 430,
         "innerWidth": 430
       },
       "768": {
         "kind": "mobile",
         "bodyBg": "none",
-        "beforeBg": "url(\"https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-01\")",
-        "mask": "none",
+        "beforeBg": "url(\"https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-02\")",
+        "mask": "block",
         "scrollWidth": 768,
         "innerWidth": 768
       },
       "769": {
         "kind": "desktop",
-        "bodyBg": "url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-01\")",
+        "bodyBg": "url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02\")",
         "beforeBg": "none",
-        "mask": "none",
+        "mask": "block",
         "scrollWidth": 769,
         "innerWidth": 769
       },
       "1024": {
         "kind": "desktop",
-        "bodyBg": "url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-01\")",
+        "bodyBg": "url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02\")",
         "beforeBg": "none",
-        "mask": "none",
+        "mask": "block",
         "scrollWidth": 1024,
         "innerWidth": 1024
       },
       "1440": {
         "kind": "desktop",
-        "bodyBg": "url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-01\")",
+        "bodyBg": "url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02\")",
         "beforeBg": "none",
-        "mask": "none",
+        "mask": "block",
         "scrollWidth": 1440,
         "innerWidth": 1440
       }
@@ -700,11 +700,11 @@
   "errors": [],
   "responses": {
     "https://www.paomian233.com/index.html": 200,
-    "https://www.paomian233.com/0_zhuyeyangshi.css?v=20261230-01": 304,
-    "https://www.paomian233.com/workflow/1_workflow.css?v=20261230-01": 304,
-    "https://www.paomian233.com/modules.js?v=20261230-01": 304,
-    "https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-01": 304,
-    "https://www.paomian233.com/background/background-effects.js?v=20261230-01": 304,
-    "https://www.paomian233.com/0_sidebar_funtion.js?v=20261230-01": 304
+    "https://www.paomian233.com/0_zhuyeyangshi.css?v=20261230-02": 304,
+    "https://www.paomian233.com/workflow/1_workflow.css?v=20261230-02": 304,
+    "https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02": 200,
+    "https://www.paomian233.com/modules.js?v=20261230-02": 304,
+    "https://www.paomian233.com/background/background-effects.js?v=20261230-02": 304,
+    "https://www.paomian233.com/0_sidebar_funtion.js?v=20261230-02": 304
   }
 }

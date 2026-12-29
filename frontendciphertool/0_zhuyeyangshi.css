@@ -1201,7 +1201,7 @@ textarea {
 
 body {
   background-color: #000;
-  background-image: url("./background/mmmbackground.jpg?v=20261230-01");
+  background-image: url("./background/mmmbackground.jpg?v=20261230-02");
   background-size: cover;
   background-position: center center;
   background-repeat: no-repeat;
@@ -2019,7 +2019,7 @@ body {
     height: 100%;
     z-index: -2;
     pointer-events: none;
-    background: #000 url("./background/mmmbackground-mobile.webp?v=20261230-01") center center / cover no-repeat;
+    background: #000 url("./background/mmmbackground-mobile.webp?v=20261230-02") center center / cover no-repeat;
   }
 
   .sidebar:hover .sidebar-search,
