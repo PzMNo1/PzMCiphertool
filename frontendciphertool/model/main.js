@@ -2704,7 +2704,7 @@
                         if (!inputElement.dataset.defaultPlaceholder) {
                             inputElement.dataset.defaultPlaceholder = inputElement.placeholder || '';
                         }
-                        inputElement.placeholder = '描述你想创作的视频画面、动作与镜头...';
+                        inputElement.placeholder = '描述你视频画面、动作与镜头';
                     } else if (inputElement.dataset.defaultPlaceholder) {
                         inputElement.placeholder = inputElement.dataset.defaultPlaceholder;
                     }
