@@ -1,0 +1,938 @@
+{
+  "base": "https://www.paomian233.com/index.html#damoxing",
+  "label": "before",
+  "time": "2026-12-29 15:21:55 +0800",
+  "desktop": {
+    "step1": {
+      "version": "20261229-12",
+      "guideExists": true,
+      "guideActive": true,
+      "guideAriaHidden": "false",
+      "closeBtnCount": 1,
+      "closeCssRuleCount": 2,
+      "panel": {
+        "rect": [
+          1064,
+          415,
+          360,
+          173
+        ],
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1"
+      },
+      "panelText": "×\n\nAgent 使用说明 · 1/5\n\nAgentMaster 悬浮球\n\n长按 AgentMaster 悬浮球可以切换其他模块。\n\n上一步\n跳过\n下一步",
+      "kicker": "Agent 使用说明 · 1/5",
+      "title": "AgentMaster 悬浮球",
+      "body": "长按 AgentMaster 悬浮球可以切换其他模块。",
+      "buttons": [
+        {
+          "cls": "cipher-guide-close",
+          "text": "×",
+          "disabled": false
+        },
+        {
+          "cls": "cipher-guide-btn cipher-guide-prev",
+          "text": "上一步",
+          "disabled": true
+        },
+        {
+          "cls": "cipher-guide-btn cipher-guide-skip",
+          "text": "跳过",
+          "disabled": false
+        },
+        {
+          "cls": "cipher-guide-btn primary cipher-guide-next",
+          "text": "下一步",
+          "disabled": false
+        }
+      ],
+      "nextText": "下一步",
+      "prevDisabled": true,
+      "spotlight": {
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "display": "none",
+        "visibility": "visible",
+        "opacity": "1"
+      },
+      "radialOpen": true,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "activeEl": "agent-welcome-guide-btn usage-guide-btn"
+    },
+    "steps": [
+      {
+        "i": 1,
+        "kicker": "Agent 使用说明 · 1/5",
+        "title": "AgentMaster 悬浮球",
+        "nextText": "下一步",
+        "closeBtnCount": 1,
+        "closeCssRuleCount": 2,
+        "buttons": [
+          "×",
+          "上一步",
+          "跳过",
+          "下一步"
+        ]
+      },
+      {
+        "i": 2,
+        "kicker": "Agent 使用说明 · 2/5",
+        "title": "M 侧边栏胶囊",
+        "nextText": "下一步",
+        "closeBtnCount": 1,
+        "closeCssRuleCount": 2,
+        "buttons": [
+          "×",
+          "上一步",
+          "跳过",
+          "下一步"
+        ]
+      },
+      {
+        "i": 3,
+        "kicker": "Agent 使用说明 · 3/5",
+        "title": "进入工程模式",
+        "nextText": "下一步",
+        "closeBtnCount": 1,
+        "closeCssRuleCount": 2,
+        "buttons": [
+          "×",
+          "上一步",
+          "跳过",
+          "下一步"
+        ]
+      },
+      {
+        "i": 4,
+        "kicker": "Agent 使用说明 · 4/5",
+        "title": "插件切换",
+        "nextText": "下一步",
+        "closeBtnCount": 1,
+        "closeCssRuleCount": 2,
+        "buttons": [
+          "×",
+          "上一步",
+          "跳过",
+          "下一步"
+        ]
+      },
+      {
+        "i": 5,
+        "kicker": "Agent 使用说明 · 5/5",
+        "title": "聊天记录面板",
+        "nextText": "完成",
+        "closeBtnCount": 1,
+        "closeCssRuleCount": 2,
+        "buttons": [
+          "×",
+          "上一步",
+          "跳过",
+          "完成"
+        ]
+      }
+    ],
+    "after_finish": {
+      "version": "20261229-12",
+      "guideExists": true,
+      "guideActive": false,
+      "guideAriaHidden": "true",
+      "closeBtnCount": 1,
+      "closeCssRuleCount": 2,
+      "panel": {
+        "rect": [
+          684,
+          364,
+          360,
+          173
+        ],
+        "display": "block",
+        "visibility": "hidden",
+        "opacity": "1"
+      },
+      "panelText": "",
+      "kicker": "Agent 使用说明 · 5/5",
+      "title": "聊天记录面板",
+      "body": "可以预览和查看这里的聊天记录。",
+      "buttons": [
+        {
+          "cls": "cipher-guide-close",
+          "text": "×",
+          "disabled": false
+        },
+        {
+          "cls": "cipher-guide-btn cipher-guide-prev",
+          "text": "上一步",
+          "disabled": false
+        },
+        {
+          "cls": "cipher-guide-btn cipher-guide-skip",
+          "text": "跳过",
+          "disabled": false
+        },
+        {
+          "cls": "cipher-guide-btn primary cipher-guide-next",
+          "text": "完成",
+          "disabled": false
+        }
+      ],
+      "nextText": "完成",
+      "prevDisabled": false,
+      "spotlight": {
+        "rect": [
+          1058,
+          0,
+          382,
+          900
+        ],
+        "display": "block",
+        "visibility": "hidden",
+        "opacity": "1"
+      },
+      "radialOpen": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "activeEl": "BODY"
+    },
+    "after_skip": {
+      "version": "20261229-12",
+      "guideExists": true,
+      "guideActive": false,
+      "guideAriaHidden": "true",
+      "closeBtnCount": 1,
+      "closeCssRuleCount": 2,
+      "panel": {
+        "rect": [
+          1064,
+          415,
+          360,
+          173
+        ],
+        "display": "block",
+        "visibility": "hidden",
+        "opacity": "1"
+      },
+      "panelText": "",
+      "kicker": "Agent 使用说明 · 1/5",
+      "title": "AgentMaster 悬浮球",
+      "body": "长按 AgentMaster 悬浮球可以切换其他模块。",
+      "buttons": [
+        {
+          "cls": "cipher-guide-close",
+          "text": "×",
+          "disabled": false
+        },
+        {
+          "cls": "cipher-guide-btn cipher-guide-prev",
+          "text": "上一步",
+          "disabled": true
+        },
+        {
+          "cls": "cipher-guide-btn cipher-guide-skip",
+          "text": "跳过",
+          "disabled": false
+        },
+        {
+          "cls": "cipher-guide-btn primary cipher-guide-next",
+          "text": "下一步",
+          "disabled": false
+        }
+      ],
+      "nextText": "下一步",
+      "prevDisabled": true,
+      "spotlight": {
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "display": "none",
+        "visibility": "hidden",
+        "opacity": "1"
+      },
+      "radialOpen": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "activeEl": "BODY"
+    },
+    "after_escape": {
+      "version": "20261229-12",
+      "guideExists": true,
+      "guideActive": false,
+      "guideAriaHidden": "true",
+      "closeBtnCount": 1,
+      "closeCssRuleCount": 2,
+      "panel": {
+        "rect": [
+          1064,
+          415,
+          360,
+          173
+        ],
+        "display": "block",
+        "visibility": "hidden",
+        "opacity": "1"
+      },
+      "panelText": "",
+      "kicker": "Agent 使用说明 · 1/5",
+      "title": "AgentMaster 悬浮球",
+      "body": "长按 AgentMaster 悬浮球可以切换其他模块。",
+      "buttons": [
+        {
+          "cls": "cipher-guide-close",
+          "text": "×",
+          "disabled": false
+        },
+        {
+          "cls": "cipher-guide-btn cipher-guide-prev",
+          "text": "上一步",
+          "disabled": true
+        },
+        {
+          "cls": "cipher-guide-btn cipher-guide-skip",
+          "text": "跳过",
+          "disabled": false
+        },
+        {
+          "cls": "cipher-guide-btn primary cipher-guide-next",
+          "text": "下一步",
+          "disabled": false
+        }
+      ],
+      "nextText": "下一步",
+      "prevDisabled": true,
+      "spotlight": {
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "display": "none",
+        "visibility": "hidden",
+        "opacity": "1"
+      },
+      "radialOpen": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "activeEl": "agent-welcome-guide-btn usage-guide-btn"
+    },
+    "after_arrow_right": {
+      "version": "20261229-12",
+      "guideExists": true,
+      "guideActive": true,
+      "guideAriaHidden": "false",
+      "closeBtnCount": 1,
+      "closeCssRuleCount": 2,
+      "panel": {
+        "rect": [
+          16,
+          82,
+          360,
+          197
+        ],
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1"
+      },
+      "panelText": "×\n\nAgent 使用说明 · 2/5\n\nM 侧边栏胶囊\n\n点击左上角的 M 胶囊可以展开侧边栏，切换其他模块、查看登录状态和搜索知识图谱。\n\n上一步\n跳过\n下一步",
+      "kicker": "Agent 使用说明 · 2/5",
+      "title": "M 侧边栏胶囊",
+      "body": "点击左上角的 M 胶囊可以展开侧边栏，切换其他模块、查看登录状态和搜索知识图谱。",
+      "buttons": [
+        {
+          "cls": "cipher-guide-close",
+          "text": "×",
+          "disabled": false
+        },
+        {
+          "cls": "cipher-guide-btn cipher-guide-prev",
+          "text": "上一步",
+          "disabled": false
+        },
+        {
+          "cls": "cipher-guide-btn cipher-guide-skip",
+          "text": "跳过",
+          "disabled": false
+        },
+        {
+          "cls": "cipher-guide-btn primary cipher-guide-next",
+          "text": "下一步",
+          "disabled": false
+        }
+      ],
+      "nextText": "下一步",
+      "prevDisabled": false,
+      "spotlight": {
+        "rect": [
+          12,
+          4,
+          80,
+          64
+        ],
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1"
+      },
+      "radialOpen": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "activeEl": "agent-welcome-guide-btn usage-guide-btn"
+    },
+    "after_arrow_left": {
+      "version": "20261229-12",
+      "guideExists": true,
+      "guideActive": true,
+      "guideAriaHidden": "false",
+      "closeBtnCount": 1,
+      "closeCssRuleCount": 2,
+      "panel": {
+        "rect": [
+          1064,
+          415,
+          360,
+          173
+        ],
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1"
+      },
+      "panelText": "×\n\nAgent 使用说明 · 1/5\n\nAgentMaster 悬浮球\n\n长按 AgentMaster 悬浮球可以切换其他模块。\n\n上一步\n跳过\n下一步",
+      "kicker": "Agent 使用说明 · 1/5",
+      "title": "AgentMaster 悬浮球",
+      "body": "长按 AgentMaster 悬浮球可以切换其他模块。",
+      "buttons": [
+        {
+          "cls": "cipher-guide-close",
+          "text": "×",
+          "disabled": false
+        },
+        {
+          "cls": "cipher-guide-btn cipher-guide-prev",
+          "text": "上一步",
+          "disabled": true
+        },
+        {
+          "cls": "cipher-guide-btn cipher-guide-skip",
+          "text": "跳过",
+          "disabled": false
+        },
+        {
+          "cls": "cipher-guide-btn primary cipher-guide-next",
+          "text": "下一步",
+          "disabled": false
+        }
+      ],
+      "nextText": "下一步",
+      "prevDisabled": true,
+      "spotlight": {
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "display": "none",
+        "visibility": "visible",
+        "opacity": "1"
+      },
+      "radialOpen": true,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "activeEl": "agent-welcome-guide-btn usage-guide-btn"
+    },
+    "old_x_hit": {
+      "tag": "BUTTON",
+      "cls": "cipher-guide-close",
+      "text": "×"
+    },
+    "other_guides": {
+      "fenxiqu": {
+        "opened": true,
+        "closeBtnCount": 1,
+        "kicker": "分析区使用说明 · 1/7",
+        "skipText": "跳过"
+      },
+      "closedAfterSkip": true
+    },
+    "errors": [],
+    "final_guide_active": false
+  },
+  "mobile": {
+    "step1": {
+      "version": "20261229-12",
+      "guideExists": true,
+      "guideActive": true,
+      "guideAriaHidden": "false",
+      "closeBtnCount": 1,
+      "closeCssRuleCount": 2,
+      "panel": {
+        "rect": [
+          16,
+          384,
+          358,
+          169
+        ],
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1"
+      },
+      "panelText": "×\n\nAgent 使用说明 · 1/5\n\nAgentMaster 悬浮球\n\n长按 AgentMaster 悬浮球可以切换其他模块。\n\n上一步\n跳过\n下一步",
+      "kicker": "Agent 使用说明 · 1/5",
+      "title": "AgentMaster 悬浮球",
+      "body": "长按 AgentMaster 悬浮球可以切换其他模块。",
+      "buttons": [
+        {
+          "cls": "cipher-guide-close",
+          "text": "×",
+          "disabled": false
+        },
+        {
+          "cls": "cipher-guide-btn cipher-guide-prev",
+          "text": "上一步",
+          "disabled": true
+        },
+        {
+          "cls": "cipher-guide-btn cipher-guide-skip",
+          "text": "跳过",
+          "disabled": false
+        },
+        {
+          "cls": "cipher-guide-btn primary cipher-guide-next",
+          "text": "下一步",
+          "disabled": false
+        }
+      ],
+      "nextText": "下一步",
+      "prevDisabled": true,
+      "spotlight": {
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "display": "none",
+        "visibility": "visible",
+        "opacity": "1"
+      },
+      "radialOpen": true,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "activeEl": "agent-welcome-guide-btn usage-guide-btn"
+    },
+    "steps": [
+      {
+        "i": 1,
+        "kicker": "Agent 使用说明 · 1/5",
+        "title": "AgentMaster 悬浮球",
+        "nextText": "下一步",
+        "closeBtnCount": 1,
+        "closeCssRuleCount": 2,
+        "buttons": [
+          "×",
+          "上一步",
+          "跳过",
+          "下一步"
+        ]
+      },
+      {
+        "i": 2,
+        "kicker": "Agent 使用说明 · 2/5",
+        "title": "M 侧边栏胶囊",
+        "nextText": "下一步",
+        "closeBtnCount": 1,
+        "closeCssRuleCount": 2,
+        "buttons": [
+          "×",
+          "上一步",
+          "跳过",
+          "下一步"
+        ]
+      },
+      {
+        "i": 3,
+        "kicker": "Agent 使用说明 · 3/5",
+        "title": "进入工程模式",
+        "nextText": "下一步",
+        "closeBtnCount": 1,
+        "closeCssRuleCount": 2,
+        "buttons": [
+          "×",
+          "上一步",
+          "跳过",
+          "下一步"
+        ]
+      },
+      {
+        "i": 4,
+        "kicker": "Agent 使用说明 · 4/5",
+        "title": "插件切换",
+        "nextText": "下一步",
+        "closeBtnCount": 1,
+        "closeCssRuleCount": 2,
+        "buttons": [
+          "×",
+          "上一步",
+          "跳过",
+          "下一步"
+        ]
+      },
+      {
+        "i": 5,
+        "kicker": "Agent 使用说明 · 5/5",
+        "title": "聊天记录面板",
+        "nextText": "完成",
+        "closeBtnCount": 1,
+        "closeCssRuleCount": 2,
+        "buttons": [
+          "×",
+          "上一步",
+          "跳过",
+          "完成"
+        ]
+      }
+    ],
+    "after_finish": {
+      "version": "20261229-12",
+      "guideExists": true,
+      "guideActive": false,
+      "guideAriaHidden": "true",
+      "closeBtnCount": 1,
+      "closeCssRuleCount": 2,
+      "panel": {
+        "rect": [
+          16,
+          16,
+          358,
+          169
+        ],
+        "display": "block",
+        "visibility": "hidden",
+        "opacity": "1"
+      },
+      "panelText": "",
+      "kicker": "Agent 使用说明 · 5/5",
+      "title": "聊天记录面板",
+      "body": "可以预览和查看这里的聊天记录。",
+      "buttons": [
+        {
+          "cls": "cipher-guide-close",
+          "text": "×",
+          "disabled": false
+        },
+        {
+          "cls": "cipher-guide-btn cipher-guide-prev",
+          "text": "上一步",
+          "disabled": false
+        },
+        {
+          "cls": "cipher-guide-btn cipher-guide-skip",
+          "text": "跳过",
+          "disabled": false
+        },
+        {
+          "cls": "cipher-guide-btn primary cipher-guide-next",
+          "text": "完成",
+          "disabled": false
+        }
+      ],
+      "nextText": "完成",
+      "prevDisabled": false,
+      "spotlight": {
+        "rect": [
+          122,
+          0,
+          268,
+          844
+        ],
+        "display": "block",
+        "visibility": "hidden",
+        "opacity": "1"
+      },
+      "radialOpen": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "activeEl": "BODY"
+    },
+    "after_skip": {
+      "version": "20261229-12",
+      "guideExists": true,
+      "guideActive": false,
+      "guideAriaHidden": "true",
+      "closeBtnCount": 1,
+      "closeCssRuleCount": 2,
+      "panel": {
+        "rect": [
+          16,
+          384,
+          358,
+          169
+        ],
+        "display": "block",
+        "visibility": "hidden",
+        "opacity": "1"
+      },
+      "panelText": "",
+      "kicker": "Agent 使用说明 · 1/5",
+      "title": "AgentMaster 悬浮球",
+      "body": "长按 AgentMaster 悬浮球可以切换其他模块。",
+      "buttons": [
+        {
+          "cls": "cipher-guide-close",
+          "text": "×",
+          "disabled": false
+        },
+        {
+          "cls": "cipher-guide-btn cipher-guide-prev",
+          "text": "上一步",
+          "disabled": true
+        },
+        {
+          "cls": "cipher-guide-btn cipher-guide-skip",
+          "text": "跳过",
+          "disabled": false
+        },
+        {
+          "cls": "cipher-guide-btn primary cipher-guide-next",
+          "text": "下一步",
+          "disabled": false
+        }
+      ],
+      "nextText": "下一步",
+      "prevDisabled": true,
+      "spotlight": {
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "display": "none",
+        "visibility": "hidden",
+        "opacity": "1"
+      },
+      "radialOpen": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "activeEl": "BODY"
+    },
+    "after_escape": {
+      "version": "20261229-12",
+      "guideExists": true,
+      "guideActive": false,
+      "guideAriaHidden": "true",
+      "closeBtnCount": 1,
+      "closeCssRuleCount": 2,
+      "panel": {
+        "rect": [
+          16,
+          384,
+          358,
+          169
+        ],
+        "display": "block",
+        "visibility": "hidden",
+        "opacity": "1"
+      },
+      "panelText": "",
+      "kicker": "Agent 使用说明 · 1/5",
+      "title": "AgentMaster 悬浮球",
+      "body": "长按 AgentMaster 悬浮球可以切换其他模块。",
+      "buttons": [
+        {
+          "cls": "cipher-guide-close",
+          "text": "×",
+          "disabled": false
+        },
+        {
+          "cls": "cipher-guide-btn cipher-guide-prev",
+          "text": "上一步",
+          "disabled": true
+        },
+        {
+          "cls": "cipher-guide-btn cipher-guide-skip",
+          "text": "跳过",
+          "disabled": false
+        },
+        {
+          "cls": "cipher-guide-btn primary cipher-guide-next",
+          "text": "下一步",
+          "disabled": false
+        }
+      ],
+      "nextText": "下一步",
+      "prevDisabled": true,
+      "spotlight": {
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "display": "none",
+        "visibility": "hidden",
+        "opacity": "1"
+      },
+      "radialOpen": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "activeEl": "agent-welcome-guide-btn usage-guide-btn"
+    },
+    "after_arrow_right": {
+      "version": "20261229-12",
+      "guideExists": true,
+      "guideActive": true,
+      "guideAriaHidden": "false",
+      "closeBtnCount": 1,
+      "closeCssRuleCount": 2,
+      "panel": {
+        "rect": [
+          16,
+          82,
+          358,
+          193
+        ],
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1"
+      },
+      "panelText": "×\n\nAgent 使用说明 · 2/5\n\nM 侧边栏胶囊\n\n点击左上角的 M 胶囊可以展开侧边栏，切换其他模块、查看登录状态和搜索知识图谱。\n\n上一步\n跳过\n下一步",
+      "kicker": "Agent 使用说明 · 2/5",
+      "title": "M 侧边栏胶囊",
+      "body": "点击左上角的 M 胶囊可以展开侧边栏，切换其他模块、查看登录状态和搜索知识图谱。",
+      "buttons": [
+        {
+          "cls": "cipher-guide-close",
+          "text": "×",
+          "disabled": false
+        },
+        {
+          "cls": "cipher-guide-btn cipher-guide-prev",
+          "text": "上一步",
+          "disabled": false
+        },
+        {
+          "cls": "cipher-guide-btn cipher-guide-skip",
+          "text": "跳过",
+          "disabled": false
+        },
+        {
+          "cls": "cipher-guide-btn primary cipher-guide-next",
+          "text": "下一步",
+          "disabled": false
+        }
+      ],
+      "nextText": "下一步",
+      "prevDisabled": false,
+      "spotlight": {
+        "rect": [
+          12,
+          4,
+          80,
+          64
+        ],
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1"
+      },
+      "radialOpen": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "activeEl": "agent-welcome-guide-btn usage-guide-btn"
+    },
+    "after_arrow_left": {
+      "version": "20261229-12",
+      "guideExists": true,
+      "guideActive": true,
+      "guideAriaHidden": "false",
+      "closeBtnCount": 1,
+      "closeCssRuleCount": 2,
+      "panel": {
+        "rect": [
+          16,
+          384,
+          358,
+          169
+        ],
+        "display": "block",
+        "visibility": "visible",
+        "opacity": "1"
+      },
+      "panelText": "×\n\nAgent 使用说明 · 1/5\n\nAgentMaster 悬浮球\n\n长按 AgentMaster 悬浮球可以切换其他模块。\n\n上一步\n跳过\n下一步",
+      "kicker": "Agent 使用说明 · 1/5",
+      "title": "AgentMaster 悬浮球",
+      "body": "长按 AgentMaster 悬浮球可以切换其他模块。",
+      "buttons": [
+        {
+          "cls": "cipher-guide-close",
+          "text": "×",
+          "disabled": false
+        },
+        {
+          "cls": "cipher-guide-btn cipher-guide-prev",
+          "text": "上一步",
+          "disabled": true
+        },
+        {
+          "cls": "cipher-guide-btn cipher-guide-skip",
+          "text": "跳过",
+          "disabled": false
+        },
+        {
+          "cls": "cipher-guide-btn primary cipher-guide-next",
+          "text": "下一步",
+          "disabled": false
+        }
+      ],
+      "nextText": "下一步",
+      "prevDisabled": true,
+      "spotlight": {
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "display": "none",
+        "visibility": "visible",
+        "opacity": "1"
+      },
+      "radialOpen": true,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "activeEl": "agent-welcome-guide-btn usage-guide-btn"
+    },
+    "old_x_hit": {
+      "tag": "BUTTON",
+      "cls": "cipher-guide-close",
+      "text": "×"
+    },
+    "other_guides": {
+      "fenxiqu": {
+        "opened": true,
+        "closeBtnCount": 1,
+        "kicker": "分析区使用说明 · 1/7",
+        "skipText": "跳过"
+      },
+      "closedAfterSkip": true
+    },
+    "errors": [],
+    "final_guide_active": false
+  },
+  "errors": [],
+  "failed_requests": [],
+  "responses": {
+    "https://www.paomian233.com/index.html": 200,
+    "https://www.paomian233.com/cipher/shiyongshuoming/shiyongshuoming.css?v=20261219-09": 200,
+    "https://www.paomian233.com/modules.js?v=20261229-12": 200,
+    "https://www.paomian233.com/model/ChatUI.js?v=20261229-12": 200,
+    "https://www.paomian233.com/cipher/shiyongshuoming/shiyongshuoming.js?v=20261229-12": 200
+  }
+}
