@@ -1,0 +1,15 @@
+{
+  "info": {
+    "version": "20261229-05",
+    "buttons": [
+      "电路模拟",
+      "电路板布局"
+    ],
+    "activePanel": "electronic-submodule-pcb",
+    "pcbSrc": "./electronic/PCBLayout/index.html?v=20261027-16&prewarm=1",
+    "mask": false
+  },
+  "errors": [],
+  "failed": [],
+  "captured_at": "2026-12-29 08:55:34 +0800"
+}

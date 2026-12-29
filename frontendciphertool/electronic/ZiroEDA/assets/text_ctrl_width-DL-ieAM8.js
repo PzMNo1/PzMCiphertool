@@ -1,0 +1,1 @@
+function c(t,o){const e=o+10;return t<e?e:t}let n=null;function s(t,o){if(t==="")return 0;if(!n){const r=document.createElement("canvas").getContext("2d");if(!r)return 0;n=r}const e=getComputedStyle(o).font;return e&&(n.font=e),Math.ceil(n.measureText(t).width)}export{c as e,s as m};

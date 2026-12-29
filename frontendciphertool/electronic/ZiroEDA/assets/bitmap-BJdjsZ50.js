@@ -1,0 +1,1 @@
+import{uB as n}from"./outline_fonts-Dkz0ANjz.js";var i=(t=>(t[t.PNG=0]="PNG",t[t.JPG=1]="JPG",t[t.BMP=2]="BMP",t))(i||{});let e=null;function u(){return e||(e=new n),e}function o(t,r=-1){return u().GetBitmapBundle(t,r)}export{i as B,o as K};

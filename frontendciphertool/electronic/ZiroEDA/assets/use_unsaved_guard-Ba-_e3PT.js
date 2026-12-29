@@ -1,0 +1,1 @@
+import{J as o}from"./project_archiver-D2GbnpGF.js";function u(n){const e=n??(typeof window<"u"?window:null);if(!e)return()=>{};const r=t=>{t.preventDefault(),t.returnValue=""};return e.addEventListener("beforeunload",r),()=>e.removeEventListener("beforeunload",r)}function f(n,e){o.useEffect(()=>{if(n)return u(e)},[n,e])}export{f as u};

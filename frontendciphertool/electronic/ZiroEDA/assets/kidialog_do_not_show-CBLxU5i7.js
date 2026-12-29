@@ -1,0 +1,1 @@
+const o=new Map;function c(n){return o.get(n)}function t(n,e,a){a.checked&&(a.cancelMeansCancel&&e==="cancel"||o.set(n,e))}function i(){const n=o.size;return o.clear(),n}const r={symbolEditorPinClash:"eeschema/tools/symbol_editor_pin_tool.cpp:PlacePin"};export{r as D,i as c,c as d,t as r};

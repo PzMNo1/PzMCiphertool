@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="ZiroEDA is a browser-native, open-source PCB design environment for creating schematics and board layouts with KiCad-compatible workflows." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="ZiroEDA — Browser-native PCB design" />
+    <meta property="og:description" content="Design schematics and PCBs in your browser with an open-source, KiCad-compatible workflow." />
+    <!-- Always revalidate the entry document so a new deploy is picked up without
+         a manual hard-refresh. The hashed JS/CSS bundles it references are
+         immutable, and vercel.json says so in a Cache-Control header, so only this
+         file (and sw.js, which the browser revalidates on its own) is ever
+         re-fetched. -->
+    <meta http-equiv="Cache-Control" content="no-cache, must-revalidate" />
+    <!-- The tab icon. SVG so it stays sharp at every density the browser asks
+         for. Root-absolute, not `./`: on a deep route (/gh/..., /p/..., /demo/...)
+         a relative href resolves under that path and gets the SPA's HTML back,
+         so the tab shows no icon. Vite prefixes the base (VITE_BASE) at build
+         time, so a deploy under a repo subpath still finds it. -->
+    <link rel="icon" type="image/svg+xml" href="/electronic/ZiroEDA/favicon.svg" />
+    <script src="/electronic/ZiroEDA/pzma-prelude.js?v=20261230-09"></script>
+    <title>ZiroEDA 模板预览</title>
+    <style>
+      html, body, #root { height: 100%; margin: 0; }
+      body { font-family: system-ui, sans-serif; }
+    </style>
+    <script type="module" crossorigin src="/electronic/ZiroEDA/assets/main-C8a3pg8b.js?v=20261230-09"></script>
+    <link rel="modulepreload" crossorigin href="/electronic/ZiroEDA/assets/project_archiver-D2GbnpGF.js">
+    <link rel="modulepreload" crossorigin href="/electronic/ZiroEDA/assets/outline_fonts-Dkz0ANjz.js">
+    <link rel="modulepreload" crossorigin href="/electronic/ZiroEDA/assets/_commonjsHelpers-gnU0ypJ3.js">
+    <link rel="modulepreload" crossorigin href="/electronic/ZiroEDA/assets/libraryHosts-CD-kXPHJ.js">
+    <link rel="stylesheet" crossorigin href="/electronic/ZiroEDA/assets/main-0U1aTVyS.css">
+    <link rel="stylesheet" href="/electronic/ZiroEDA/pzma-overrides.css?v=20261230-09">
+</head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

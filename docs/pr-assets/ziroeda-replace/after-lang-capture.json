@@ -1,0 +1,90 @@
+{
+  "base": "https://www.paomian233.com/index.html",
+  "captured_at": "2026-12-29 23:35:46 +0800",
+  "desktop_direct": {
+    "version": null,
+    "lang": "zh-CN",
+    "langs": [
+      "zh-CN",
+      "zh"
+    ],
+    "htmlLang": "zh-CN",
+    "menus": [
+      "文件",
+      "编辑",
+      "视图",
+      "放置",
+      "检查",
+      "工具",
+      "偏好设置",
+      "文件",
+      "编辑",
+      "视图",
+      "放置",
+      "布线",
+      "检查",
+      "工具",
+      "偏好设置",
+      "文件",
+      "编辑",
+      "视图",
+      "放置",
+      "布线",
+      "检查",
+      "工具",
+      "偏好设置"
+    ],
+    "helpVisible": false,
+    "titlebarVisible": 0,
+    "common": null,
+    "hasGate": false,
+    "bodyText": "文件 | 编辑 | 视图 | 放置 | 布线 | 检查 | 工具 | 偏好设置 | < Default > | Order PCB | 走线: 使用网络类宽度 | 过孔: 使用网络类尺寸 | top_cu (PgUp) | 0.5000 mm (19.69 mils) | 缩放倍数 3.83 | 忽略锁定设置 | Demo project. Edits are not being "
+  },
+  "mobile": {
+    "version": "20261229-14",
+    "frameUrl": "https://www.paomian233.com/electronic/ZiroEDA/demo/ecc83/pcb?v=20261229-14",
+    "ui": {
+      "version": null,
+      "lang": "zh-CN",
+      "langs": [
+        "zh-CN",
+        "zh"
+      ],
+      "htmlLang": "zh-CN",
+      "menus": [
+        "文件",
+        "编辑",
+        "视图",
+        "放置",
+        "检查",
+        "工具",
+        "偏好设置",
+        "文件",
+        "编辑",
+        "视图",
+        "放置",
+        "布线",
+        "检查",
+        "工具",
+        "偏好设置",
+        "文件",
+        "编辑",
+        "视图",
+        "放置",
+        "布线",
+        "检查",
+        "工具",
+        "偏好设置"
+      ],
+      "helpVisible": false,
+      "titlebarVisible": 0,
+      "common": null,
+      "hasGate": false,
+      "bodyText": "文件 | 编辑 | 视图 | 放置 | 布线 | 检查 | 工具 | 偏好设置 | Order PCB | 走线: 使用网络类宽度 | 过孔: 使用网络类尺寸 | top_cu (PgUp) | 0.5000 mm (19.69 mils) | Demo project. Edits are not being saved. | 保存副本 | 1 个 WRL 3D 模型无法匹配"
+    }
+  },
+  "errors": [],
+  "mobile_errors": [
+    "console-error: Service Worker registration failed: TypeError: Cannot read properties of undefined (reading 'scope')\n    at https://www.paomian233.com/electronic/war/circuitjs.html?v=20261030-31&lang=zh:914:70"
+  ]
+}
