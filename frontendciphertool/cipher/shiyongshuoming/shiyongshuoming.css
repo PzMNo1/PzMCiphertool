@@ -1,7 +1,7 @@
 .cipher-guide {
   position: fixed;
   inset: 0;
-  z-index: 10000;
+  z-index: 13000;
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
@@ -95,25 +95,6 @@
 
 .cipher-guide-spacer {
   flex: 1;
-}
-
-.cipher-guide-close {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 28px;
-  height: 28px;
-  border: 1px solid rgba(234, 255, 255, 0.25);
-  border-radius: 50%;
-  background: transparent;
-  color: #eaffff;
-  cursor: pointer;
-}
-
-.cipher-guide-close:hover,
-.cipher-guide-close:focus-visible {
-  border-color: rgba(46, 204, 191, 0.9);
-  outline: none;
 }
 
 .cipher-guide-active-target {
