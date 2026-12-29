@@ -1490,15 +1490,32 @@
     pointer-events: auto;
     background: transparent;
     backdrop-filter: none;
-    border: 1px solid rgba(64, 224, 255, 0.4);
-    box-shadow: 0 0 8px rgba(64, 224, 255, 0.1);
+    border: none;
+    box-shadow: none;
     padding: 0;
     width: 40px;
     height: 40px;
     display: flex;
     align-items: center;
     justify-content: center;
-    text-shadow: 0 0 5px rgba(64, 224, 255, 0.8);
+    color: #fff;
+    overflow: visible;
+    text-shadow: 0 0 6px rgba(255, 255, 255, 0.85), 0 0 12px rgba(255, 255, 255, 0.45);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .chat-mobile-header .cyber-button::before {
+    display: none;
+  }
+
+  .chat-mobile-header .cyber-button:hover,
+  .chat-mobile-header .cyber-button:active {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    color: #fff;
+    transform: none;
+    text-shadow: 0 0 8px rgba(255, 255, 255, 0.95), 0 0 16px rgba(255, 255, 255, 0.5);
   }
 
   .chat-mobile-header .cyber-button .cyber-button__tag {
