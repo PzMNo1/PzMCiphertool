@@ -1,0 +1,4897 @@
+{
+  "mode": "live",
+  "expectedVersion": "20261230-11",
+  "base": "https://www.paomian233.com/index.html#damoxing",
+  "time": "2026-12-30 08:47:33 +0800",
+  "views": {
+    "desktop": {
+      "checks": [
+        {
+          "name": "version",
+          "ok": true,
+          "detail": "20261230-11"
+        },
+        {
+          "name": "custom api exposed",
+          "ok": true
+        },
+        {
+          "name": "panel option exists",
+          "ok": true,
+          "detail": "背景更换 点击选择本地图片作为背景"
+        },
+        {
+          "name": "default desc",
+          "ok": true,
+          "detail": "点击选择本地图片作为背景"
+        },
+        {
+          "name": "reset hidden default",
+          "ok": true,
+          "detail": {
+            "exists": true,
+            "text": "恢复默认背景",
+            "hidden": true,
+            "display": "none"
+          }
+        },
+        {
+          "name": "pick not active default",
+          "ok": true
+        },
+        {
+          "name": "no custom bg default",
+          "ok": true
+        },
+        {
+          "name": "mask default on",
+          "ok": true
+        },
+        {
+          "name": "no legacy mask key",
+          "ok": true,
+          "detail": {
+            "mask": null,
+            "legacy": null
+          }
+        },
+        {
+          "name": "no horizontal overflow default",
+          "ok": true,
+          "detail": [
+            1440,
+            1440
+          ]
+        },
+        {
+          "name": "desktop default bg on body",
+          "ok": true,
+          "detail": "url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02\")"
+        },
+        {
+          "name": "panel opens",
+          "ok": true
+        },
+        {
+          "name": "pick visible in panel",
+          "ok": true,
+          "detail": [
+            247,
+            175,
+            250,
+            55
+          ]
+        },
+        {
+          "name": "option inside panel rect",
+          "ok": true
+        },
+        {
+          "name": "panel open default desc",
+          "ok": true,
+          "detail": [
+            "点击选择本地图片作为背景",
+            true
+          ]
+        },
+        {
+          "name": "panel file accept",
+          "ok": true,
+          "detail": {
+            "accept": "image/*",
+            "type": "file"
+          }
+        },
+        {
+          "name": "mask toggle off works",
+          "ok": true,
+          "detail": [
+            "none",
+            {
+              "mask": "off",
+              "legacy": null
+            }
+          ]
+        },
+        {
+          "name": "mask toggle on works",
+          "ok": true,
+          "detail": [
+            "block",
+            {
+              "mask": "on",
+              "legacy": null
+            }
+          ]
+        },
+        {
+          "name": "custom applied flag",
+          "ok": true,
+          "detail": "url(\"blob:https://www.paomian233.com/44197e6b-8599-4812-93c2-aafbfa80c024\")"
+        },
+        {
+          "name": "panel stays open after pick",
+          "ok": true
+        },
+        {
+          "name": "pick active + desc",
+          "ok": true,
+          "detail": [
+            "已更换背景 · 点击可再次更换",
+            true
+          ]
+        },
+        {
+          "name": "reset visible",
+          "ok": true,
+          "detail": {
+            "exists": true,
+            "text": "恢复默认背景",
+            "hidden": false,
+            "display": "flex"
+          }
+        },
+        {
+          "name": "thumb preview uses custom bg",
+          "ok": true,
+          "detail": "url(\"blob:https://www.paomian233.com/44197e6b-8599-4812-93c2-aafbfa80c024\")"
+        },
+        {
+          "name": "state info 2560x1600",
+          "ok": true,
+          "detail": {
+            "name": "test-bg.jpg",
+            "width": 2560,
+            "height": 1600,
+            "updatedAt": 1798591662353
+          }
+        },
+        {
+          "name": "idb record stored",
+          "ok": true,
+          "detail": {
+            "exists": true,
+            "name": "test-bg.jpg",
+            "width": 2560,
+            "height": 1600,
+            "blobType": "image/webp",
+            "blobSize": 44778,
+            "updatedAt": 1798591662353
+          }
+        },
+        {
+          "name": "idb encoded image type",
+          "ok": true,
+          "detail": [
+            "image/webp",
+            44778
+          ]
+        },
+        {
+          "name": "desktop custom bg on body",
+          "ok": true,
+          "detail": "url(\"blob:https://www.paomian233.com/44197e6b-8599-4812-93c2-aafbfa80c024\")"
+        },
+        {
+          "name": "desktop custom bg cover",
+          "ok": true,
+          "detail": "cover"
+        },
+        {
+          "name": "panel closes via Esc",
+          "ok": true
+        },
+        {
+          "name": "no horizontal overflow custom",
+          "ok": true,
+          "detail": [
+            1440,
+            1440
+          ]
+        },
+        {
+          "name": "custom persists after reload",
+          "ok": true
+        },
+        {
+          "name": "desktop custom persists",
+          "ok": true,
+          "detail": "url(\"blob:https://www.paomian233.com/9d97c622-1df8-40ef-bd7a-2fa4a6c580fd\")"
+        },
+        {
+          "name": "reload panel shows active",
+          "ok": true,
+          "detail": [
+            true,
+            false,
+            "已更换背景 · 点击可再次更换"
+          ]
+        },
+        {
+          "name": "replace with png works",
+          "ok": true,
+          "detail": {
+            "exists": true,
+            "name": "test-bg.png",
+            "width": 1280,
+            "height": 800,
+            "blobType": "image/webp",
+            "blobSize": 15574,
+            "updatedAt": 1798591669046
+          }
+        },
+        {
+          "name": "replace keeps panel open & active",
+          "ok": true,
+          "detail": [
+            true,
+            "已更换背景 · 点击可再次更换"
+          ]
+        },
+        {
+          "name": "reset clears custom flag",
+          "ok": true,
+          "detail": [
+            false,
+            false,
+            ""
+          ]
+        },
+        {
+          "name": "reset clears idb",
+          "ok": true,
+          "detail": {
+            "exists": false
+          }
+        },
+        {
+          "name": "reset ui default",
+          "ok": true,
+          "detail": [
+            false,
+            true,
+            "点击选择本地图片作为背景",
+            true
+          ]
+        },
+        {
+          "name": "desktop reset restores default bg",
+          "ok": true,
+          "detail": "url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02\")"
+        },
+        {
+          "name": "non-image rejected",
+          "ok": true,
+          "detail": [
+            "请选择图片文件",
+            "rgb(255, 177, 177)",
+            true
+          ]
+        },
+        {
+          "name": "non-image keeps panel open",
+          "ok": true
+        },
+        {
+          "name": "corrupt image rejected",
+          "ok": true,
+          "detail": "图片读取失败，请选择 JPG/PNG/WebP 图片"
+        },
+        {
+          "name": "valid upload clears error",
+          "ok": true,
+          "detail": [
+            "已更换背景 · 点击可再次更换",
+            false
+          ]
+        },
+        {
+          "name": "workflow custom var",
+          "ok": true,
+          "detail": {
+            "bgPhotoVar": "url(\"blob:https://www.paomian233.com/1e4484cd-f83d-4bd5-b472-f3ab5e744e87\")",
+            "backgroundImage": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"blob:https://www.paomian233.com/1e4484cd-f83d-4bd5-b472-f3ab5e744e87\")",
+            "backgroundSize": "auto, auto, cover"
+          }
+        },
+        {
+          "name": "workflow custom background resolves",
+          "ok": true,
+          "detail": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"blob:https://www.paomian233.com/1e4484cd-f83d-4bd5-b472-f3ab5e744e87\")"
+        },
+        {
+          "name": "workflow custom bg cover",
+          "ok": true,
+          "detail": "auto, auto, cover"
+        },
+        {
+          "name": "workflow no overflow",
+          "ok": true,
+          "detail": [
+            1440,
+            1440
+          ]
+        },
+        {
+          "name": "workflow reset default var",
+          "ok": true,
+          "detail": {
+            "bgPhotoVar": "url(\"../background/mmmbackground.jpg?v=20261230-02\")",
+            "backgroundImage": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02\")",
+            "backgroundSize": "auto, auto, cover"
+          }
+        },
+        {
+          "name": "workflow reset default background",
+          "ok": true,
+          "detail": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02\")"
+        },
+        {
+          "name": "reset persists after reload",
+          "ok": true
+        },
+        {
+          "name": "no pageerrors",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "no failed local resources",
+          "ok": true,
+          "detail": []
+        }
+      ],
+      "states": {
+        "default": {
+          "version": "20261230-11",
+          "url": "https://www.paomian233.com/index.html#damoxing",
+          "panelOpen": false,
+          "panel": {
+            "rect": [
+              224,
+              64,
+              280,
+              179
+            ],
+            "backgroundImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundSize": "auto",
+            "backgroundPosition": "0% 0%",
+            "color": "rgb(236, 240, 241)",
+            "borderTopColor": "rgba(64, 224, 255, 0.16)",
+            "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+            "display": "block",
+            "position": "fixed"
+          },
+          "mask": {
+            "display": "block",
+            "background": "linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.3) 60%, rgba(0, 0, 0, 0.16) 100%), linear-gradient(rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.26) 50%, rgba(0, 0, 0, 0.16) 100%)"
+          },
+          "maskToggle": {
+            "checked": true,
+            "attrChecked": ""
+          },
+          "pick": {
+            "exists": true,
+            "text": "背景更换 点击选择本地图片作为背景",
+            "active": false,
+            "error": false,
+            "disabled": false,
+            "style": {
+              "rect": [
+                239,
+                175,
+                250,
+                55
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "backgroundSize": "auto",
+              "backgroundPosition": "0% 0%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgba(0, 0, 0, 0)",
+              "boxShadow": "none",
+              "display": "flex",
+              "position": "static"
+            }
+          },
+          "reset": {
+            "exists": true,
+            "text": "恢复默认背景",
+            "hidden": true,
+            "display": "none"
+          },
+          "desc": "点击选择本地图片作为背景",
+          "descColor": "rgba(170, 214, 228, 0.68)",
+          "thumb": {
+            "rect": [
+              248,
+              186,
+              34,
+              34
+            ],
+            "backgroundImage": "none",
+            "backgroundColor": "rgba(2, 10, 18, 0.45)",
+            "backgroundSize": "auto",
+            "backgroundPosition": "0% 0%",
+            "color": "rgba(142, 231, 255, 0.78)",
+            "borderTopColor": "rgba(64, 224, 255, 0.28)",
+            "boxShadow": "none",
+            "display": "grid",
+            "position": "static"
+          },
+          "fileInput": {
+            "accept": "image/*",
+            "type": "file"
+          },
+          "custom": {
+            "api": true,
+            "isCustom": false,
+            "state": {
+              "custom": false,
+              "info": null
+            },
+            "bodyClass": false,
+            "cssVar": "",
+            "body": {
+              "rect": [
+                0,
+                0,
+                1440,
+                900
+              ],
+              "backgroundImage": "url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02\")",
+              "backgroundColor": "rgb(0, 0, 0)",
+              "backgroundSize": "cover",
+              "backgroundPosition": "50% 50%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "block",
+              "position": "relative"
+            },
+            "bodyBefore": {
+              "rect": [
+                0,
+                0,
+                1440,
+                900
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "backgroundSize": "auto",
+              "backgroundPosition": "0% 0%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "inline",
+              "position": "static"
+            },
+            "bodyBeforeExists": false
+          },
+          "workflow": {
+            "bgPhotoVar": "url(\"../background/mmmbackground.jpg?v=20261230-02\")",
+            "backgroundImage": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02\")",
+            "backgroundSize": "auto, auto, cover"
+          },
+          "storage": {
+            "mask": null,
+            "legacy": null
+          },
+          "scrollWidth": 1440,
+          "innerWidth": 1440,
+          "matchMobile": false
+        },
+        "panel_open": {
+          "version": "20261230-11",
+          "url": "https://www.paomian233.com/index.html#damoxing",
+          "panelOpen": true,
+          "panel": {
+            "rect": [
+              232,
+              64,
+              280,
+              179
+            ],
+            "backgroundImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundSize": "auto",
+            "backgroundPosition": "0% 0%",
+            "color": "rgb(236, 240, 241)",
+            "borderTopColor": "rgba(64, 224, 255, 0.16)",
+            "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+            "display": "block",
+            "position": "fixed"
+          },
+          "mask": {
+            "display": "block",
+            "background": "linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.3) 60%, rgba(0, 0, 0, 0.16) 100%), linear-gradient(rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.26) 50%, rgba(0, 0, 0, 0.16) 100%)"
+          },
+          "maskToggle": {
+            "checked": true,
+            "attrChecked": ""
+          },
+          "pick": {
+            "exists": true,
+            "text": "背景更换 点击选择本地图片作为背景",
+            "active": false,
+            "error": false,
+            "disabled": false,
+            "style": {
+              "rect": [
+                247,
+                175,
+                250,
+                55
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "backgroundSize": "auto",
+              "backgroundPosition": "0% 0%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgba(0, 0, 0, 0)",
+              "boxShadow": "none",
+              "display": "flex",
+              "position": "static"
+            }
+          },
+          "reset": {
+            "exists": true,
+            "text": "恢复默认背景",
+            "hidden": true,
+            "display": "none"
+          },
+          "desc": "点击选择本地图片作为背景",
+          "descColor": "rgba(170, 214, 228, 0.68)",
+          "thumb": {
+            "rect": [
+              256,
+              186,
+              34,
+              34
+            ],
+            "backgroundImage": "none",
+            "backgroundColor": "rgba(2, 10, 18, 0.45)",
+            "backgroundSize": "auto",
+            "backgroundPosition": "0% 0%",
+            "color": "rgba(142, 231, 255, 0.78)",
+            "borderTopColor": "rgba(64, 224, 255, 0.28)",
+            "boxShadow": "none",
+            "display": "grid",
+            "position": "static"
+          },
+          "fileInput": {
+            "accept": "image/*",
+            "type": "file"
+          },
+          "custom": {
+            "api": true,
+            "isCustom": false,
+            "state": {
+              "custom": false,
+              "info": null
+            },
+            "bodyClass": false,
+            "cssVar": "",
+            "body": {
+              "rect": [
+                0,
+                0,
+                1440,
+                900
+              ],
+              "backgroundImage": "url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02\")",
+              "backgroundColor": "rgb(0, 0, 0)",
+              "backgroundSize": "cover",
+              "backgroundPosition": "50% 50%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "block",
+              "position": "relative"
+            },
+            "bodyBefore": {
+              "rect": [
+                0,
+                0,
+                1440,
+                900
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "backgroundSize": "auto",
+              "backgroundPosition": "0% 0%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "inline",
+              "position": "static"
+            },
+            "bodyBeforeExists": false
+          },
+          "workflow": {
+            "bgPhotoVar": "url(\"../background/mmmbackground.jpg?v=20261230-02\")",
+            "backgroundImage": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02\")",
+            "backgroundSize": "auto, auto, cover"
+          },
+          "storage": {
+            "mask": null,
+            "legacy": null
+          },
+          "scrollWidth": 1440,
+          "innerWidth": 1440,
+          "matchMobile": false
+        },
+        "custom_jpg": {
+          "version": "20261230-11",
+          "url": "https://www.paomian233.com/index.html#damoxing",
+          "panelOpen": true,
+          "panel": {
+            "rect": [
+              232,
+              64,
+              280,
+              218
+            ],
+            "backgroundImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundSize": "auto",
+            "backgroundPosition": "0% 0%",
+            "color": "rgb(236, 240, 241)",
+            "borderTopColor": "rgba(64, 224, 255, 0.16)",
+            "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+            "display": "block",
+            "position": "fixed"
+          },
+          "mask": {
+            "display": "block",
+            "background": "linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.3) 60%, rgba(0, 0, 0, 0.16) 100%), linear-gradient(rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.26) 50%, rgba(0, 0, 0, 0.16) 100%)"
+          },
+          "maskToggle": {
+            "checked": true,
+            "attrChecked": ""
+          },
+          "pick": {
+            "exists": true,
+            "text": "背景更换 已更换背景 · 点击可再次更换",
+            "active": true,
+            "error": false,
+            "disabled": false,
+            "style": {
+              "rect": [
+                247,
+                175,
+                250,
+                55
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgba(64, 224, 255, 0.06)",
+              "backgroundSize": "auto",
+              "backgroundPosition": "0% 0%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgba(64, 224, 255, 0.12)",
+              "boxShadow": "none",
+              "display": "flex",
+              "position": "static"
+            }
+          },
+          "reset": {
+            "exists": true,
+            "text": "恢复默认背景",
+            "hidden": false,
+            "display": "flex"
+          },
+          "desc": "已更换背景 · 点击可再次更换",
+          "descColor": "rgba(170, 214, 228, 0.68)",
+          "thumb": {
+            "rect": [
+              256,
+              186,
+              34,
+              34
+            ],
+            "backgroundImage": "url(\"blob:https://www.paomian233.com/44197e6b-8599-4812-93c2-aafbfa80c024\")",
+            "backgroundColor": "rgba(2, 10, 18, 0.45)",
+            "backgroundSize": "cover",
+            "backgroundPosition": "50% 50%",
+            "color": "rgba(142, 231, 255, 0.78)",
+            "borderTopColor": "rgba(46, 204, 113, 0.7)",
+            "boxShadow": "rgba(46, 204, 113, 0.35) 0px 0px 10px 0px",
+            "display": "grid",
+            "position": "static"
+          },
+          "fileInput": {
+            "accept": "image/*",
+            "type": "file"
+          },
+          "custom": {
+            "api": true,
+            "isCustom": true,
+            "state": {
+              "custom": true,
+              "info": {
+                "name": "test-bg.jpg",
+                "width": 2560,
+                "height": 1600,
+                "updatedAt": 1798591662353
+              }
+            },
+            "bodyClass": true,
+            "cssVar": "url(\"blob:https://www.paomian233.com/44197e6b-8599-4812-93c2-aafbfa80c024\")",
+            "body": {
+              "rect": [
+                0,
+                0,
+                1440,
+                900
+              ],
+              "backgroundImage": "url(\"blob:https://www.paomian233.com/44197e6b-8599-4812-93c2-aafbfa80c024\")",
+              "backgroundColor": "rgb(0, 0, 0)",
+              "backgroundSize": "cover",
+              "backgroundPosition": "50% 50%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "block",
+              "position": "relative"
+            },
+            "bodyBefore": {
+              "rect": [
+                0,
+                0,
+                1440,
+                900
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "backgroundSize": "auto",
+              "backgroundPosition": "0% 0%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "inline",
+              "position": "static"
+            },
+            "bodyBeforeExists": false
+          },
+          "workflow": {
+            "bgPhotoVar": "url(\"blob:https://www.paomian233.com/44197e6b-8599-4812-93c2-aafbfa80c024\")",
+            "backgroundImage": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"blob:https://www.paomian233.com/44197e6b-8599-4812-93c2-aafbfa80c024\")",
+            "backgroundSize": "auto, auto, cover"
+          },
+          "storage": {
+            "mask": "on",
+            "legacy": null
+          },
+          "scrollWidth": 1440,
+          "innerWidth": 1440,
+          "matchMobile": false
+        },
+        "idb_jpg": {
+          "exists": true,
+          "name": "test-bg.jpg",
+          "width": 2560,
+          "height": 1600,
+          "blobType": "image/webp",
+          "blobSize": 44778,
+          "updatedAt": 1798591662353
+        },
+        "agent_custom": {
+          "version": "20261230-11",
+          "url": "https://www.paomian233.com/index.html#damoxing",
+          "panelOpen": false,
+          "panel": {
+            "rect": [
+              224,
+              64,
+              280,
+              218
+            ],
+            "backgroundImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundSize": "auto",
+            "backgroundPosition": "0% 0%",
+            "color": "rgb(236, 240, 241)",
+            "borderTopColor": "rgba(64, 224, 255, 0.16)",
+            "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+            "display": "block",
+            "position": "fixed"
+          },
+          "mask": {
+            "display": "block",
+            "background": "linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.3) 60%, rgba(0, 0, 0, 0.16) 100%), linear-gradient(rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.26) 50%, rgba(0, 0, 0, 0.16) 100%)"
+          },
+          "maskToggle": {
+            "checked": true,
+            "attrChecked": ""
+          },
+          "pick": {
+            "exists": true,
+            "text": "背景更换 已更换背景 · 点击可再次更换",
+            "active": true,
+            "error": false,
+            "disabled": false,
+            "style": {
+              "rect": [
+                239,
+                175,
+                250,
+                55
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "backgroundSize": "auto",
+              "backgroundPosition": "0% 0%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgba(0, 0, 0, 0)",
+              "boxShadow": "none",
+              "display": "flex",
+              "position": "static"
+            }
+          },
+          "reset": {
+            "exists": true,
+            "text": "恢复默认背景",
+            "hidden": false,
+            "display": "flex"
+          },
+          "desc": "已更换背景 · 点击可再次更换",
+          "descColor": "rgba(170, 214, 228, 0.68)",
+          "thumb": {
+            "rect": [
+              248,
+              186,
+              34,
+              34
+            ],
+            "backgroundImage": "url(\"blob:https://www.paomian233.com/44197e6b-8599-4812-93c2-aafbfa80c024\")",
+            "backgroundColor": "rgba(2, 10, 18, 0.45)",
+            "backgroundSize": "cover",
+            "backgroundPosition": "50% 50%",
+            "color": "rgba(142, 231, 255, 0.78)",
+            "borderTopColor": "rgba(46, 204, 113, 0.7)",
+            "boxShadow": "rgba(46, 204, 113, 0.35) 0px 0px 10px 0px",
+            "display": "grid",
+            "position": "static"
+          },
+          "fileInput": {
+            "accept": "image/*",
+            "type": "file"
+          },
+          "custom": {
+            "api": true,
+            "isCustom": true,
+            "state": {
+              "custom": true,
+              "info": {
+                "name": "test-bg.jpg",
+                "width": 2560,
+                "height": 1600,
+                "updatedAt": 1798591662353
+              }
+            },
+            "bodyClass": true,
+            "cssVar": "url(\"blob:https://www.paomian233.com/44197e6b-8599-4812-93c2-aafbfa80c024\")",
+            "body": {
+              "rect": [
+                0,
+                0,
+                1440,
+                900
+              ],
+              "backgroundImage": "url(\"blob:https://www.paomian233.com/44197e6b-8599-4812-93c2-aafbfa80c024\")",
+              "backgroundColor": "rgb(0, 0, 0)",
+              "backgroundSize": "cover",
+              "backgroundPosition": "50% 50%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "block",
+              "position": "relative"
+            },
+            "bodyBefore": {
+              "rect": [
+                0,
+                0,
+                1440,
+                900
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "backgroundSize": "auto",
+              "backgroundPosition": "0% 0%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "inline",
+              "position": "static"
+            },
+            "bodyBeforeExists": false
+          },
+          "workflow": {
+            "bgPhotoVar": "url(\"blob:https://www.paomian233.com/44197e6b-8599-4812-93c2-aafbfa80c024\")",
+            "backgroundImage": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"blob:https://www.paomian233.com/44197e6b-8599-4812-93c2-aafbfa80c024\")",
+            "backgroundSize": "auto, auto, cover"
+          },
+          "storage": {
+            "mask": "on",
+            "legacy": null
+          },
+          "scrollWidth": 1440,
+          "innerWidth": 1440,
+          "matchMobile": false
+        },
+        "reload_persist": {
+          "version": "20261230-11",
+          "url": "https://www.paomian233.com/index.html#damoxing",
+          "panelOpen": false,
+          "panel": {
+            "rect": [
+              224,
+              64,
+              280,
+              218
+            ],
+            "backgroundImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundSize": "auto",
+            "backgroundPosition": "0% 0%",
+            "color": "rgb(236, 240, 241)",
+            "borderTopColor": "rgba(64, 224, 255, 0.16)",
+            "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+            "display": "block",
+            "position": "fixed"
+          },
+          "mask": {
+            "display": "block",
+            "background": "linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.3) 60%, rgba(0, 0, 0, 0.16) 100%), linear-gradient(rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.26) 50%, rgba(0, 0, 0, 0.16) 100%)"
+          },
+          "maskToggle": {
+            "checked": true,
+            "attrChecked": ""
+          },
+          "pick": {
+            "exists": true,
+            "text": "背景更换 已更换背景 · 点击可再次更换",
+            "active": true,
+            "error": false,
+            "disabled": false,
+            "style": {
+              "rect": [
+                239,
+                175,
+                250,
+                55
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "backgroundSize": "auto",
+              "backgroundPosition": "0% 0%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgba(0, 0, 0, 0)",
+              "boxShadow": "none",
+              "display": "flex",
+              "position": "static"
+            }
+          },
+          "reset": {
+            "exists": true,
+            "text": "恢复默认背景",
+            "hidden": false,
+            "display": "flex"
+          },
+          "desc": "已更换背景 · 点击可再次更换",
+          "descColor": "rgba(170, 214, 228, 0.68)",
+          "thumb": {
+            "rect": [
+              248,
+              186,
+              34,
+              34
+            ],
+            "backgroundImage": "url(\"blob:https://www.paomian233.com/9d97c622-1df8-40ef-bd7a-2fa4a6c580fd\")",
+            "backgroundColor": "rgba(2, 10, 18, 0.45)",
+            "backgroundSize": "cover",
+            "backgroundPosition": "50% 50%",
+            "color": "rgba(142, 231, 255, 0.78)",
+            "borderTopColor": "rgba(46, 204, 113, 0.7)",
+            "boxShadow": "rgba(46, 204, 113, 0.35) 0px 0px 10px 0px",
+            "display": "grid",
+            "position": "static"
+          },
+          "fileInput": {
+            "accept": "image/*",
+            "type": "file"
+          },
+          "custom": {
+            "api": true,
+            "isCustom": true,
+            "state": {
+              "custom": true,
+              "info": {
+                "name": "test-bg.jpg",
+                "width": 2560,
+                "height": 1600,
+                "updatedAt": 1798591662353
+              }
+            },
+            "bodyClass": true,
+            "cssVar": "url(\"blob:https://www.paomian233.com/9d97c622-1df8-40ef-bd7a-2fa4a6c580fd\")",
+            "body": {
+              "rect": [
+                0,
+                0,
+                1440,
+                900
+              ],
+              "backgroundImage": "url(\"blob:https://www.paomian233.com/9d97c622-1df8-40ef-bd7a-2fa4a6c580fd\")",
+              "backgroundColor": "rgb(0, 0, 0)",
+              "backgroundSize": "cover",
+              "backgroundPosition": "50% 50%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "block",
+              "position": "relative"
+            },
+            "bodyBefore": {
+              "rect": [
+                0,
+                0,
+                1440,
+                900
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "backgroundSize": "auto",
+              "backgroundPosition": "0% 0%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "inline",
+              "position": "static"
+            },
+            "bodyBeforeExists": false
+          },
+          "workflow": {
+            "bgPhotoVar": "url(\"blob:https://www.paomian233.com/9d97c622-1df8-40ef-bd7a-2fa4a6c580fd\")",
+            "backgroundImage": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"blob:https://www.paomian233.com/9d97c622-1df8-40ef-bd7a-2fa4a6c580fd\")",
+            "backgroundSize": "auto, auto, cover"
+          },
+          "storage": {
+            "mask": "on",
+            "legacy": null
+          },
+          "scrollWidth": 1440,
+          "innerWidth": 1440,
+          "matchMobile": false
+        },
+        "reload_panel": {
+          "version": "20261230-11",
+          "url": "https://www.paomian233.com/index.html#damoxing",
+          "panelOpen": true,
+          "panel": {
+            "rect": [
+              232,
+              64,
+              280,
+              218
+            ],
+            "backgroundImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundSize": "auto",
+            "backgroundPosition": "0% 0%",
+            "color": "rgb(236, 240, 241)",
+            "borderTopColor": "rgba(64, 224, 255, 0.16)",
+            "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+            "display": "block",
+            "position": "fixed"
+          },
+          "mask": {
+            "display": "block",
+            "background": "linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.3) 60%, rgba(0, 0, 0, 0.16) 100%), linear-gradient(rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.26) 50%, rgba(0, 0, 0, 0.16) 100%)"
+          },
+          "maskToggle": {
+            "checked": true,
+            "attrChecked": ""
+          },
+          "pick": {
+            "exists": true,
+            "text": "背景更换 已更换背景 · 点击可再次更换",
+            "active": true,
+            "error": false,
+            "disabled": false,
+            "style": {
+              "rect": [
+                247,
+                175,
+                250,
+                55
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "backgroundSize": "auto",
+              "backgroundPosition": "0% 0%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgba(0, 0, 0, 0)",
+              "boxShadow": "none",
+              "display": "flex",
+              "position": "static"
+            }
+          },
+          "reset": {
+            "exists": true,
+            "text": "恢复默认背景",
+            "hidden": false,
+            "display": "flex"
+          },
+          "desc": "已更换背景 · 点击可再次更换",
+          "descColor": "rgba(170, 214, 228, 0.68)",
+          "thumb": {
+            "rect": [
+              256,
+              186,
+              34,
+              34
+            ],
+            "backgroundImage": "url(\"blob:https://www.paomian233.com/9d97c622-1df8-40ef-bd7a-2fa4a6c580fd\")",
+            "backgroundColor": "rgba(2, 10, 18, 0.45)",
+            "backgroundSize": "cover",
+            "backgroundPosition": "50% 50%",
+            "color": "rgba(142, 231, 255, 0.78)",
+            "borderTopColor": "rgba(46, 204, 113, 0.7)",
+            "boxShadow": "rgba(46, 204, 113, 0.35) 0px 0px 10px 0px",
+            "display": "grid",
+            "position": "static"
+          },
+          "fileInput": {
+            "accept": "image/*",
+            "type": "file"
+          },
+          "custom": {
+            "api": true,
+            "isCustom": true,
+            "state": {
+              "custom": true,
+              "info": {
+                "name": "test-bg.jpg",
+                "width": 2560,
+                "height": 1600,
+                "updatedAt": 1798591662353
+              }
+            },
+            "bodyClass": true,
+            "cssVar": "url(\"blob:https://www.paomian233.com/9d97c622-1df8-40ef-bd7a-2fa4a6c580fd\")",
+            "body": {
+              "rect": [
+                0,
+                0,
+                1440,
+                900
+              ],
+              "backgroundImage": "url(\"blob:https://www.paomian233.com/9d97c622-1df8-40ef-bd7a-2fa4a6c580fd\")",
+              "backgroundColor": "rgb(0, 0, 0)",
+              "backgroundSize": "cover",
+              "backgroundPosition": "50% 50%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "block",
+              "position": "relative"
+            },
+            "bodyBefore": {
+              "rect": [
+                0,
+                0,
+                1440,
+                900
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "backgroundSize": "auto",
+              "backgroundPosition": "0% 0%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "inline",
+              "position": "static"
+            },
+            "bodyBeforeExists": false
+          },
+          "workflow": {
+            "bgPhotoVar": "url(\"blob:https://www.paomian233.com/9d97c622-1df8-40ef-bd7a-2fa4a6c580fd\")",
+            "backgroundImage": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"blob:https://www.paomian233.com/9d97c622-1df8-40ef-bd7a-2fa4a6c580fd\")",
+            "backgroundSize": "auto, auto, cover"
+          },
+          "storage": {
+            "mask": "on",
+            "legacy": null
+          },
+          "scrollWidth": 1440,
+          "innerWidth": 1440,
+          "matchMobile": false
+        },
+        "custom_png": {
+          "version": "20261230-11",
+          "url": "https://www.paomian233.com/index.html#damoxing",
+          "panelOpen": true,
+          "panel": {
+            "rect": [
+              232,
+              64,
+              280,
+              218
+            ],
+            "backgroundImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundSize": "auto",
+            "backgroundPosition": "0% 0%",
+            "color": "rgb(236, 240, 241)",
+            "borderTopColor": "rgba(64, 224, 255, 0.16)",
+            "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+            "display": "block",
+            "position": "fixed"
+          },
+          "mask": {
+            "display": "block",
+            "background": "linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.3) 60%, rgba(0, 0, 0, 0.16) 100%), linear-gradient(rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.26) 50%, rgba(0, 0, 0, 0.16) 100%)"
+          },
+          "maskToggle": {
+            "checked": true,
+            "attrChecked": ""
+          },
+          "pick": {
+            "exists": true,
+            "text": "背景更换 已更换背景 · 点击可再次更换",
+            "active": true,
+            "error": false,
+            "disabled": false,
+            "style": {
+              "rect": [
+                247,
+                175,
+                250,
+                55
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgba(64, 224, 255, 0.06)",
+              "backgroundSize": "auto",
+              "backgroundPosition": "0% 0%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgba(64, 224, 255, 0.12)",
+              "boxShadow": "none",
+              "display": "flex",
+              "position": "static"
+            }
+          },
+          "reset": {
+            "exists": true,
+            "text": "恢复默认背景",
+            "hidden": false,
+            "display": "flex"
+          },
+          "desc": "已更换背景 · 点击可再次更换",
+          "descColor": "rgba(170, 214, 228, 0.68)",
+          "thumb": {
+            "rect": [
+              256,
+              186,
+              34,
+              34
+            ],
+            "backgroundImage": "url(\"blob:https://www.paomian233.com/234e0ee6-6106-4409-bcdd-acf32b186f58\")",
+            "backgroundColor": "rgba(2, 10, 18, 0.45)",
+            "backgroundSize": "cover",
+            "backgroundPosition": "50% 50%",
+            "color": "rgba(142, 231, 255, 0.78)",
+            "borderTopColor": "rgba(46, 204, 113, 0.7)",
+            "boxShadow": "rgba(46, 204, 113, 0.35) 0px 0px 10px 0px",
+            "display": "grid",
+            "position": "static"
+          },
+          "fileInput": {
+            "accept": "image/*",
+            "type": "file"
+          },
+          "custom": {
+            "api": true,
+            "isCustom": true,
+            "state": {
+              "custom": true,
+              "info": {
+                "name": "test-bg.png",
+                "width": 1280,
+                "height": 800,
+                "updatedAt": 1798591669046
+              }
+            },
+            "bodyClass": true,
+            "cssVar": "url(\"blob:https://www.paomian233.com/234e0ee6-6106-4409-bcdd-acf32b186f58\")",
+            "body": {
+              "rect": [
+                0,
+                0,
+                1440,
+                900
+              ],
+              "backgroundImage": "url(\"blob:https://www.paomian233.com/234e0ee6-6106-4409-bcdd-acf32b186f58\")",
+              "backgroundColor": "rgb(0, 0, 0)",
+              "backgroundSize": "cover",
+              "backgroundPosition": "50% 50%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "block",
+              "position": "relative"
+            },
+            "bodyBefore": {
+              "rect": [
+                0,
+                0,
+                1440,
+                900
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "backgroundSize": "auto",
+              "backgroundPosition": "0% 0%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "inline",
+              "position": "static"
+            },
+            "bodyBeforeExists": false
+          },
+          "workflow": {
+            "bgPhotoVar": "url(\"blob:https://www.paomian233.com/234e0ee6-6106-4409-bcdd-acf32b186f58\")",
+            "backgroundImage": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"blob:https://www.paomian233.com/234e0ee6-6106-4409-bcdd-acf32b186f58\")",
+            "backgroundSize": "auto, auto, cover"
+          },
+          "storage": {
+            "mask": "on",
+            "legacy": null
+          },
+          "scrollWidth": 1440,
+          "innerWidth": 1440,
+          "matchMobile": false
+        },
+        "idb_png": {
+          "exists": true,
+          "name": "test-bg.png",
+          "width": 1280,
+          "height": 800,
+          "blobType": "image/webp",
+          "blobSize": 15574,
+          "updatedAt": 1798591669046
+        },
+        "reset": {
+          "version": "20261230-11",
+          "url": "https://www.paomian233.com/index.html#damoxing",
+          "panelOpen": true,
+          "panel": {
+            "rect": [
+              232,
+              64,
+              280,
+              179
+            ],
+            "backgroundImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundSize": "auto",
+            "backgroundPosition": "0% 0%",
+            "color": "rgb(236, 240, 241)",
+            "borderTopColor": "rgba(64, 224, 255, 0.16)",
+            "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+            "display": "block",
+            "position": "fixed"
+          },
+          "mask": {
+            "display": "block",
+            "background": "linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.3) 60%, rgba(0, 0, 0, 0.16) 100%), linear-gradient(rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.26) 50%, rgba(0, 0, 0, 0.16) 100%)"
+          },
+          "maskToggle": {
+            "checked": true,
+            "attrChecked": ""
+          },
+          "pick": {
+            "exists": true,
+            "text": "背景更换 点击选择本地图片作为背景",
+            "active": false,
+            "error": false,
+            "disabled": false,
+            "style": {
+              "rect": [
+                247,
+                175,
+                250,
+                55
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "backgroundSize": "auto",
+              "backgroundPosition": "0% 0%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgba(0, 0, 0, 0)",
+              "boxShadow": "none",
+              "display": "flex",
+              "position": "static"
+            }
+          },
+          "reset": {
+            "exists": true,
+            "text": "恢复默认背景",
+            "hidden": true,
+            "display": "none"
+          },
+          "desc": "点击选择本地图片作为背景",
+          "descColor": "rgba(170, 214, 228, 0.68)",
+          "thumb": {
+            "rect": [
+              256,
+              186,
+              34,
+              34
+            ],
+            "backgroundImage": "none",
+            "backgroundColor": "rgba(2, 10, 18, 0.45)",
+            "backgroundSize": "auto",
+            "backgroundPosition": "0% 0%",
+            "color": "rgba(142, 231, 255, 0.78)",
+            "borderTopColor": "rgba(64, 224, 255, 0.28)",
+            "boxShadow": "none",
+            "display": "grid",
+            "position": "static"
+          },
+          "fileInput": {
+            "accept": "image/*",
+            "type": "file"
+          },
+          "custom": {
+            "api": true,
+            "isCustom": false,
+            "state": {
+              "custom": false,
+              "info": null
+            },
+            "bodyClass": false,
+            "cssVar": "",
+            "body": {
+              "rect": [
+                0,
+                0,
+                1440,
+                900
+              ],
+              "backgroundImage": "url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02\")",
+              "backgroundColor": "rgb(0, 0, 0)",
+              "backgroundSize": "cover",
+              "backgroundPosition": "50% 50%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "block",
+              "position": "relative"
+            },
+            "bodyBefore": {
+              "rect": [
+                0,
+                0,
+                1440,
+                900
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "backgroundSize": "auto",
+              "backgroundPosition": "0% 0%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "inline",
+              "position": "static"
+            },
+            "bodyBeforeExists": false
+          },
+          "workflow": {
+            "bgPhotoVar": "url(\"../background/mmmbackground.jpg?v=20261230-02\")",
+            "backgroundImage": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02\")",
+            "backgroundSize": "auto, auto, cover"
+          },
+          "storage": {
+            "mask": "on",
+            "legacy": null
+          },
+          "scrollWidth": 1440,
+          "innerWidth": 1440,
+          "matchMobile": false
+        },
+        "idb_reset": {
+          "exists": false
+        },
+        "error_txt": {
+          "version": "20261230-11",
+          "url": "https://www.paomian233.com/index.html#damoxing",
+          "panelOpen": true,
+          "panel": {
+            "rect": [
+              232,
+              64,
+              280,
+              179
+            ],
+            "backgroundImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundSize": "auto",
+            "backgroundPosition": "0% 0%",
+            "color": "rgb(236, 240, 241)",
+            "borderTopColor": "rgba(64, 224, 255, 0.16)",
+            "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+            "display": "block",
+            "position": "fixed"
+          },
+          "mask": {
+            "display": "block",
+            "background": "linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.3) 60%, rgba(0, 0, 0, 0.16) 100%), linear-gradient(rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.26) 50%, rgba(0, 0, 0, 0.16) 100%)"
+          },
+          "maskToggle": {
+            "checked": true,
+            "attrChecked": ""
+          },
+          "pick": {
+            "exists": true,
+            "text": "背景更换 请选择图片文件",
+            "active": false,
+            "error": true,
+            "disabled": false,
+            "style": {
+              "rect": [
+                247,
+                175,
+                250,
+                55
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgba(64, 224, 255, 0.06)",
+              "backgroundSize": "auto",
+              "backgroundPosition": "0% 0%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgba(64, 224, 255, 0.12)",
+              "boxShadow": "none",
+              "display": "flex",
+              "position": "static"
+            }
+          },
+          "reset": {
+            "exists": true,
+            "text": "恢复默认背景",
+            "hidden": true,
+            "display": "none"
+          },
+          "desc": "请选择图片文件",
+          "descColor": "rgb(255, 177, 177)",
+          "thumb": {
+            "rect": [
+              256,
+              186,
+              34,
+              34
+            ],
+            "backgroundImage": "none",
+            "backgroundColor": "rgba(2, 10, 18, 0.45)",
+            "backgroundSize": "auto",
+            "backgroundPosition": "0% 0%",
+            "color": "rgba(142, 231, 255, 0.78)",
+            "borderTopColor": "rgba(64, 224, 255, 0.28)",
+            "boxShadow": "none",
+            "display": "grid",
+            "position": "static"
+          },
+          "fileInput": {
+            "accept": "image/*",
+            "type": "file"
+          },
+          "custom": {
+            "api": true,
+            "isCustom": false,
+            "state": {
+              "custom": false,
+              "info": null
+            },
+            "bodyClass": false,
+            "cssVar": "",
+            "body": {
+              "rect": [
+                0,
+                0,
+                1440,
+                900
+              ],
+              "backgroundImage": "url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02\")",
+              "backgroundColor": "rgb(0, 0, 0)",
+              "backgroundSize": "cover",
+              "backgroundPosition": "50% 50%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "block",
+              "position": "relative"
+            },
+            "bodyBefore": {
+              "rect": [
+                0,
+                0,
+                1440,
+                900
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "backgroundSize": "auto",
+              "backgroundPosition": "0% 0%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "inline",
+              "position": "static"
+            },
+            "bodyBeforeExists": false
+          },
+          "workflow": {
+            "bgPhotoVar": "url(\"../background/mmmbackground.jpg?v=20261230-02\")",
+            "backgroundImage": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02\")",
+            "backgroundSize": "auto, auto, cover"
+          },
+          "storage": {
+            "mask": "on",
+            "legacy": null
+          },
+          "scrollWidth": 1440,
+          "innerWidth": 1440,
+          "matchMobile": false
+        },
+        "error_fake": {
+          "version": "20261230-11",
+          "url": "https://www.paomian233.com/index.html#damoxing",
+          "panelOpen": true,
+          "panel": {
+            "rect": [
+              232,
+              64,
+              280,
+              195
+            ],
+            "backgroundImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundSize": "auto",
+            "backgroundPosition": "0% 0%",
+            "color": "rgb(236, 240, 241)",
+            "borderTopColor": "rgba(64, 224, 255, 0.16)",
+            "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+            "display": "block",
+            "position": "fixed"
+          },
+          "mask": {
+            "display": "block",
+            "background": "linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.3) 60%, rgba(0, 0, 0, 0.16) 100%), linear-gradient(rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.26) 50%, rgba(0, 0, 0, 0.16) 100%)"
+          },
+          "maskToggle": {
+            "checked": true,
+            "attrChecked": ""
+          },
+          "pick": {
+            "exists": true,
+            "text": "背景更换 图片读取失败，请选择 JPG/PNG/WebP 图片",
+            "active": false,
+            "error": true,
+            "disabled": false,
+            "style": {
+              "rect": [
+                247,
+                175,
+                250,
+                71
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgba(64, 224, 255, 0.06)",
+              "backgroundSize": "auto",
+              "backgroundPosition": "0% 0%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgba(64, 224, 255, 0.12)",
+              "boxShadow": "none",
+              "display": "flex",
+              "position": "static"
+            }
+          },
+          "reset": {
+            "exists": true,
+            "text": "恢复默认背景",
+            "hidden": true,
+            "display": "none"
+          },
+          "desc": "图片读取失败，请选择 JPG/PNG/WebP 图片",
+          "descColor": "rgb(255, 177, 177)",
+          "thumb": {
+            "rect": [
+              256,
+              194,
+              34,
+              34
+            ],
+            "backgroundImage": "none",
+            "backgroundColor": "rgba(2, 10, 18, 0.45)",
+            "backgroundSize": "auto",
+            "backgroundPosition": "0% 0%",
+            "color": "rgba(142, 231, 255, 0.78)",
+            "borderTopColor": "rgba(64, 224, 255, 0.28)",
+            "boxShadow": "none",
+            "display": "grid",
+            "position": "static"
+          },
+          "fileInput": {
+            "accept": "image/*",
+            "type": "file"
+          },
+          "custom": {
+            "api": true,
+            "isCustom": false,
+            "state": {
+              "custom": false,
+              "info": null
+            },
+            "bodyClass": false,
+            "cssVar": "",
+            "body": {
+              "rect": [
+                0,
+                0,
+                1440,
+                900
+              ],
+              "backgroundImage": "url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02\")",
+              "backgroundColor": "rgb(0, 0, 0)",
+              "backgroundSize": "cover",
+              "backgroundPosition": "50% 50%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "block",
+              "position": "relative"
+            },
+            "bodyBefore": {
+              "rect": [
+                0,
+                0,
+                1440,
+                900
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "backgroundSize": "auto",
+              "backgroundPosition": "0% 0%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "inline",
+              "position": "static"
+            },
+            "bodyBeforeExists": false
+          },
+          "workflow": {
+            "bgPhotoVar": "url(\"../background/mmmbackground.jpg?v=20261230-02\")",
+            "backgroundImage": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02\")",
+            "backgroundSize": "auto, auto, cover"
+          },
+          "storage": {
+            "mask": "on",
+            "legacy": null
+          },
+          "scrollWidth": 1440,
+          "innerWidth": 1440,
+          "matchMobile": false
+        },
+        "recovered": {
+          "version": "20261230-11",
+          "url": "https://www.paomian233.com/index.html#damoxing",
+          "panelOpen": true,
+          "panel": {
+            "rect": [
+              232,
+              64,
+              280,
+              218
+            ],
+            "backgroundImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundSize": "auto",
+            "backgroundPosition": "0% 0%",
+            "color": "rgb(236, 240, 241)",
+            "borderTopColor": "rgba(64, 224, 255, 0.16)",
+            "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+            "display": "block",
+            "position": "fixed"
+          },
+          "mask": {
+            "display": "block",
+            "background": "linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.3) 60%, rgba(0, 0, 0, 0.16) 100%), linear-gradient(rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.26) 50%, rgba(0, 0, 0, 0.16) 100%)"
+          },
+          "maskToggle": {
+            "checked": true,
+            "attrChecked": ""
+          },
+          "pick": {
+            "exists": true,
+            "text": "背景更换 已更换背景 · 点击可再次更换",
+            "active": true,
+            "error": false,
+            "disabled": false,
+            "style": {
+              "rect": [
+                247,
+                175,
+                250,
+                55
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgba(64, 224, 255, 0.06)",
+              "backgroundSize": "auto",
+              "backgroundPosition": "0% 0%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgba(64, 224, 255, 0.12)",
+              "boxShadow": "none",
+              "display": "flex",
+              "position": "static"
+            }
+          },
+          "reset": {
+            "exists": true,
+            "text": "恢复默认背景",
+            "hidden": false,
+            "display": "flex"
+          },
+          "desc": "已更换背景 · 点击可再次更换",
+          "descColor": "rgba(170, 214, 228, 0.68)",
+          "thumb": {
+            "rect": [
+              256,
+              186,
+              34,
+              34
+            ],
+            "backgroundImage": "url(\"blob:https://www.paomian233.com/1e4484cd-f83d-4bd5-b472-f3ab5e744e87\")",
+            "backgroundColor": "rgba(2, 10, 18, 0.45)",
+            "backgroundSize": "cover",
+            "backgroundPosition": "50% 50%",
+            "color": "rgba(142, 231, 255, 0.78)",
+            "borderTopColor": "rgba(46, 204, 113, 0.7)",
+            "boxShadow": "rgba(46, 204, 113, 0.35) 0px 0px 10px 0px",
+            "display": "grid",
+            "position": "static"
+          },
+          "fileInput": {
+            "accept": "image/*",
+            "type": "file"
+          },
+          "custom": {
+            "api": true,
+            "isCustom": true,
+            "state": {
+              "custom": true,
+              "info": {
+                "name": "test-bg.jpg",
+                "width": 2560,
+                "height": 1600,
+                "updatedAt": 1798591672394
+              }
+            },
+            "bodyClass": true,
+            "cssVar": "url(\"blob:https://www.paomian233.com/1e4484cd-f83d-4bd5-b472-f3ab5e744e87\")",
+            "body": {
+              "rect": [
+                0,
+                0,
+                1440,
+                900
+              ],
+              "backgroundImage": "url(\"blob:https://www.paomian233.com/1e4484cd-f83d-4bd5-b472-f3ab5e744e87\")",
+              "backgroundColor": "rgb(0, 0, 0)",
+              "backgroundSize": "cover",
+              "backgroundPosition": "50% 50%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "block",
+              "position": "relative"
+            },
+            "bodyBefore": {
+              "rect": [
+                0,
+                0,
+                1440,
+                900
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "backgroundSize": "auto",
+              "backgroundPosition": "0% 0%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "inline",
+              "position": "static"
+            },
+            "bodyBeforeExists": false
+          },
+          "workflow": {
+            "bgPhotoVar": "url(\"blob:https://www.paomian233.com/1e4484cd-f83d-4bd5-b472-f3ab5e744e87\")",
+            "backgroundImage": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"blob:https://www.paomian233.com/1e4484cd-f83d-4bd5-b472-f3ab5e744e87\")",
+            "backgroundSize": "auto, auto, cover"
+          },
+          "storage": {
+            "mask": "on",
+            "legacy": null
+          },
+          "scrollWidth": 1440,
+          "innerWidth": 1440,
+          "matchMobile": false
+        },
+        "workflow_custom": {
+          "version": "20261230-11",
+          "url": "https://www.paomian233.com/index.html#damoxing",
+          "panelOpen": false,
+          "panel": {
+            "rect": [
+              224,
+              64,
+              280,
+              218
+            ],
+            "backgroundImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundSize": "auto",
+            "backgroundPosition": "0% 0%",
+            "color": "rgb(236, 240, 241)",
+            "borderTopColor": "rgba(64, 224, 255, 0.16)",
+            "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+            "display": "block",
+            "position": "fixed"
+          },
+          "mask": {
+            "display": "block",
+            "background": "linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.3) 60%, rgba(0, 0, 0, 0.16) 100%), linear-gradient(rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.26) 50%, rgba(0, 0, 0, 0.16) 100%)"
+          },
+          "maskToggle": {
+            "checked": true,
+            "attrChecked": ""
+          },
+          "pick": {
+            "exists": true,
+            "text": "背景更换 已更换背景 · 点击可再次更换",
+            "active": true,
+            "error": false,
+            "disabled": false,
+            "style": {
+              "rect": [
+                239,
+                175,
+                250,
+                55
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "backgroundSize": "auto",
+              "backgroundPosition": "0% 0%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgba(0, 0, 0, 0)",
+              "boxShadow": "none",
+              "display": "flex",
+              "position": "static"
+            }
+          },
+          "reset": {
+            "exists": true,
+            "text": "恢复默认背景",
+            "hidden": false,
+            "display": "flex"
+          },
+          "desc": "已更换背景 · 点击可再次更换",
+          "descColor": "rgba(170, 214, 228, 0.68)",
+          "thumb": {
+            "rect": [
+              248,
+              186,
+              34,
+              34
+            ],
+            "backgroundImage": "url(\"blob:https://www.paomian233.com/1e4484cd-f83d-4bd5-b472-f3ab5e744e87\")",
+            "backgroundColor": "rgba(2, 10, 18, 0.45)",
+            "backgroundSize": "cover",
+            "backgroundPosition": "50% 50%",
+            "color": "rgba(142, 231, 255, 0.78)",
+            "borderTopColor": "rgba(46, 204, 113, 0.7)",
+            "boxShadow": "rgba(46, 204, 113, 0.35) 0px 0px 10px 0px",
+            "display": "grid",
+            "position": "static"
+          },
+          "fileInput": {
+            "accept": "image/*",
+            "type": "file"
+          },
+          "custom": {
+            "api": true,
+            "isCustom": true,
+            "state": {
+              "custom": true,
+              "info": {
+                "name": "test-bg.jpg",
+                "width": 2560,
+                "height": 1600,
+                "updatedAt": 1798591672394
+              }
+            },
+            "bodyClass": true,
+            "cssVar": "url(\"blob:https://www.paomian233.com/1e4484cd-f83d-4bd5-b472-f3ab5e744e87\")",
+            "body": {
+              "rect": [
+                0,
+                0,
+                1440,
+                900
+              ],
+              "backgroundImage": "url(\"blob:https://www.paomian233.com/1e4484cd-f83d-4bd5-b472-f3ab5e744e87\")",
+              "backgroundColor": "rgb(0, 0, 0)",
+              "backgroundSize": "cover",
+              "backgroundPosition": "50% 50%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "block",
+              "position": "relative"
+            },
+            "bodyBefore": {
+              "rect": [
+                0,
+                0,
+                1440,
+                900
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "backgroundSize": "auto",
+              "backgroundPosition": "0% 0%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "inline",
+              "position": "static"
+            },
+            "bodyBeforeExists": false
+          },
+          "workflow": {
+            "bgPhotoVar": "url(\"blob:https://www.paomian233.com/1e4484cd-f83d-4bd5-b472-f3ab5e744e87\")",
+            "backgroundImage": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"blob:https://www.paomian233.com/1e4484cd-f83d-4bd5-b472-f3ab5e744e87\")",
+            "backgroundSize": "auto, auto, cover"
+          },
+          "storage": {
+            "mask": "on",
+            "legacy": null
+          },
+          "scrollWidth": 1440,
+          "innerWidth": 1440,
+          "matchMobile": false
+        },
+        "workflow_reset": {
+          "version": "20261230-11",
+          "url": "https://www.paomian233.com/index.html#damoxing",
+          "panelOpen": true,
+          "panel": {
+            "rect": [
+              232,
+              64,
+              280,
+              179
+            ],
+            "backgroundImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundSize": "auto",
+            "backgroundPosition": "0% 0%",
+            "color": "rgb(236, 240, 241)",
+            "borderTopColor": "rgba(64, 224, 255, 0.16)",
+            "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+            "display": "block",
+            "position": "fixed"
+          },
+          "mask": {
+            "display": "block",
+            "background": "linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.3) 60%, rgba(0, 0, 0, 0.16) 100%), linear-gradient(rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.26) 50%, rgba(0, 0, 0, 0.16) 100%)"
+          },
+          "maskToggle": {
+            "checked": true,
+            "attrChecked": ""
+          },
+          "pick": {
+            "exists": true,
+            "text": "背景更换 点击选择本地图片作为背景",
+            "active": false,
+            "error": false,
+            "disabled": false,
+            "style": {
+              "rect": [
+                247,
+                175,
+                250,
+                55
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "backgroundSize": "auto",
+              "backgroundPosition": "0% 0%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgba(0, 0, 0, 0)",
+              "boxShadow": "none",
+              "display": "flex",
+              "position": "static"
+            }
+          },
+          "reset": {
+            "exists": true,
+            "text": "恢复默认背景",
+            "hidden": true,
+            "display": "none"
+          },
+          "desc": "点击选择本地图片作为背景",
+          "descColor": "rgba(170, 214, 228, 0.68)",
+          "thumb": {
+            "rect": [
+              256,
+              186,
+              34,
+              34
+            ],
+            "backgroundImage": "none",
+            "backgroundColor": "rgba(2, 10, 18, 0.45)",
+            "backgroundSize": "auto",
+            "backgroundPosition": "0% 0%",
+            "color": "rgba(142, 231, 255, 0.78)",
+            "borderTopColor": "rgba(64, 224, 255, 0.28)",
+            "boxShadow": "none",
+            "display": "grid",
+            "position": "static"
+          },
+          "fileInput": {
+            "accept": "image/*",
+            "type": "file"
+          },
+          "custom": {
+            "api": true,
+            "isCustom": false,
+            "state": {
+              "custom": false,
+              "info": null
+            },
+            "bodyClass": false,
+            "cssVar": "",
+            "body": {
+              "rect": [
+                0,
+                0,
+                1440,
+                900
+              ],
+              "backgroundImage": "url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02\")",
+              "backgroundColor": "rgb(0, 0, 0)",
+              "backgroundSize": "cover",
+              "backgroundPosition": "50% 50%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "block",
+              "position": "relative"
+            },
+            "bodyBefore": {
+              "rect": [
+                0,
+                0,
+                1440,
+                900
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "backgroundSize": "auto",
+              "backgroundPosition": "0% 0%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "inline",
+              "position": "static"
+            },
+            "bodyBeforeExists": false
+          },
+          "workflow": {
+            "bgPhotoVar": "url(\"../background/mmmbackground.jpg?v=20261230-02\")",
+            "backgroundImage": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02\")",
+            "backgroundSize": "auto, auto, cover"
+          },
+          "storage": {
+            "mask": "on",
+            "legacy": null
+          },
+          "scrollWidth": 1440,
+          "innerWidth": 1440,
+          "matchMobile": false
+        },
+        "reset_reload": {
+          "version": "20261230-11",
+          "url": "https://www.paomian233.com/index.html#damoxing",
+          "panelOpen": false,
+          "panel": {
+            "rect": [
+              224,
+              64,
+              280,
+              179
+            ],
+            "backgroundImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundSize": "auto",
+            "backgroundPosition": "0% 0%",
+            "color": "rgb(236, 240, 241)",
+            "borderTopColor": "rgba(64, 224, 255, 0.16)",
+            "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+            "display": "block",
+            "position": "fixed"
+          },
+          "mask": {
+            "display": "block",
+            "background": "linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.3) 60%, rgba(0, 0, 0, 0.16) 100%), linear-gradient(rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.26) 50%, rgba(0, 0, 0, 0.16) 100%)"
+          },
+          "maskToggle": {
+            "checked": true,
+            "attrChecked": ""
+          },
+          "pick": {
+            "exists": true,
+            "text": "背景更换 点击选择本地图片作为背景",
+            "active": false,
+            "error": false,
+            "disabled": false,
+            "style": {
+              "rect": [
+                239,
+                175,
+                250,
+                55
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "backgroundSize": "auto",
+              "backgroundPosition": "0% 0%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgba(0, 0, 0, 0)",
+              "boxShadow": "none",
+              "display": "flex",
+              "position": "static"
+            }
+          },
+          "reset": {
+            "exists": true,
+            "text": "恢复默认背景",
+            "hidden": true,
+            "display": "none"
+          },
+          "desc": "点击选择本地图片作为背景",
+          "descColor": "rgba(170, 214, 228, 0.68)",
+          "thumb": {
+            "rect": [
+              248,
+              186,
+              34,
+              34
+            ],
+            "backgroundImage": "none",
+            "backgroundColor": "rgba(2, 10, 18, 0.45)",
+            "backgroundSize": "auto",
+            "backgroundPosition": "0% 0%",
+            "color": "rgba(142, 231, 255, 0.78)",
+            "borderTopColor": "rgba(64, 224, 255, 0.28)",
+            "boxShadow": "none",
+            "display": "grid",
+            "position": "static"
+          },
+          "fileInput": {
+            "accept": "image/*",
+            "type": "file"
+          },
+          "custom": {
+            "api": true,
+            "isCustom": false,
+            "state": {
+              "custom": false,
+              "info": null
+            },
+            "bodyClass": false,
+            "cssVar": "",
+            "body": {
+              "rect": [
+                0,
+                0,
+                1440,
+                900
+              ],
+              "backgroundImage": "url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02\")",
+              "backgroundColor": "rgb(0, 0, 0)",
+              "backgroundSize": "cover",
+              "backgroundPosition": "50% 50%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "block",
+              "position": "relative"
+            },
+            "bodyBefore": {
+              "rect": [
+                0,
+                0,
+                1440,
+                900
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "backgroundSize": "auto",
+              "backgroundPosition": "0% 0%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "inline",
+              "position": "static"
+            },
+            "bodyBeforeExists": false
+          },
+          "workflow": {
+            "bgPhotoVar": "url(\"../background/mmmbackground.jpg?v=20261230-02\")",
+            "backgroundImage": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"https://www.paomian233.com/background/mmmbackground.jpg?v=20261230-02\")",
+            "backgroundSize": "auto, auto, cover"
+          },
+          "storage": {
+            "mask": "on",
+            "legacy": null
+          },
+          "scrollWidth": 1440,
+          "innerWidth": 1440,
+          "matchMobile": false
+        }
+      },
+      "errors": [],
+      "failedRequests": [
+        [
+          "https://www.paomian233.com/electronic/war/lz-string.min.js",
+          "net::ERR_ABORTED"
+        ],
+        [
+          "https://www.paomian233.com/electronic/war/circuitjs1/circuitjs1.nocache.js",
+          "net::ERR_ABORTED"
+        ]
+      ],
+      "overridden": []
+    },
+    "mobile": {
+      "checks": [
+        {
+          "name": "version",
+          "ok": true,
+          "detail": "20261230-11"
+        },
+        {
+          "name": "custom api exposed",
+          "ok": true
+        },
+        {
+          "name": "panel option exists",
+          "ok": true,
+          "detail": "背景更换 点击选择本地图片作为背景"
+        },
+        {
+          "name": "default desc",
+          "ok": true,
+          "detail": "点击选择本地图片作为背景"
+        },
+        {
+          "name": "reset hidden default",
+          "ok": true,
+          "detail": {
+            "exists": true,
+            "text": "恢复默认背景",
+            "hidden": true,
+            "display": "none"
+          }
+        },
+        {
+          "name": "pick not active default",
+          "ok": true
+        },
+        {
+          "name": "no custom bg default",
+          "ok": true
+        },
+        {
+          "name": "mask default on",
+          "ok": true
+        },
+        {
+          "name": "no legacy mask key",
+          "ok": true,
+          "detail": {
+            "mask": null,
+            "legacy": null
+          }
+        },
+        {
+          "name": "no horizontal overflow default",
+          "ok": true,
+          "detail": [
+            390,
+            390
+          ]
+        },
+        {
+          "name": "mobile default bg on body::before",
+          "ok": true,
+          "detail": "url(\"https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-02\")"
+        },
+        {
+          "name": "mobile body bg none default",
+          "ok": true,
+          "detail": "none"
+        },
+        {
+          "name": "panel opens",
+          "ok": true
+        },
+        {
+          "name": "pick visible in panel",
+          "ok": true,
+          "detail": [
+            27,
+            175,
+            270,
+            55
+          ]
+        },
+        {
+          "name": "option inside panel rect",
+          "ok": true
+        },
+        {
+          "name": "panel open default desc",
+          "ok": true,
+          "detail": [
+            "点击选择本地图片作为背景",
+            true
+          ]
+        },
+        {
+          "name": "panel file accept",
+          "ok": true,
+          "detail": {
+            "accept": "image/*",
+            "type": "file"
+          }
+        },
+        {
+          "name": "mask toggle off works",
+          "ok": true,
+          "detail": [
+            "none",
+            {
+              "mask": "off",
+              "legacy": null
+            }
+          ]
+        },
+        {
+          "name": "mask toggle on works",
+          "ok": true,
+          "detail": [
+            "block",
+            {
+              "mask": "on",
+              "legacy": null
+            }
+          ]
+        },
+        {
+          "name": "custom applied flag",
+          "ok": true,
+          "detail": "url(\"blob:https://www.paomian233.com/f94fa4ea-7d0d-4737-8a85-5892875ccc5b\")"
+        },
+        {
+          "name": "panel stays open after pick",
+          "ok": true
+        },
+        {
+          "name": "pick active + desc",
+          "ok": true,
+          "detail": [
+            "已更换背景 · 点击可再次更换",
+            true
+          ]
+        },
+        {
+          "name": "reset visible",
+          "ok": true,
+          "detail": {
+            "exists": true,
+            "text": "恢复默认背景",
+            "hidden": false,
+            "display": "flex"
+          }
+        },
+        {
+          "name": "thumb preview uses custom bg",
+          "ok": true,
+          "detail": "url(\"blob:https://www.paomian233.com/f94fa4ea-7d0d-4737-8a85-5892875ccc5b\")"
+        },
+        {
+          "name": "state info 2560x1600",
+          "ok": true,
+          "detail": {
+            "name": "test-bg.jpg",
+            "width": 2560,
+            "height": 1600,
+            "updatedAt": 1798591687927
+          }
+        },
+        {
+          "name": "idb record stored",
+          "ok": true,
+          "detail": {
+            "exists": true,
+            "name": "test-bg.jpg",
+            "width": 2560,
+            "height": 1600,
+            "blobType": "image/webp",
+            "blobSize": 44778,
+            "updatedAt": 1798591687927
+          }
+        },
+        {
+          "name": "idb encoded image type",
+          "ok": true,
+          "detail": [
+            "image/webp",
+            44778
+          ]
+        },
+        {
+          "name": "mobile custom bg on body::before",
+          "ok": true,
+          "detail": "url(\"blob:https://www.paomian233.com/f94fa4ea-7d0d-4737-8a85-5892875ccc5b\")"
+        },
+        {
+          "name": "mobile custom body bg none",
+          "ok": true,
+          "detail": "none"
+        },
+        {
+          "name": "mobile custom bg cover fixed",
+          "ok": true,
+          "detail": [
+            "cover",
+            "fixed"
+          ]
+        },
+        {
+          "name": "panel closes via Esc",
+          "ok": true
+        },
+        {
+          "name": "no horizontal overflow custom",
+          "ok": true,
+          "detail": [
+            390,
+            390
+          ]
+        },
+        {
+          "name": "custom persists after reload",
+          "ok": true
+        },
+        {
+          "name": "mobile custom persists",
+          "ok": true,
+          "detail": "url(\"blob:https://www.paomian233.com/b0cf1711-bc9f-463d-bee5-54ebfaf1b413\")"
+        },
+        {
+          "name": "reload panel shows active",
+          "ok": true,
+          "detail": [
+            true,
+            false,
+            "已更换背景 · 点击可再次更换"
+          ]
+        },
+        {
+          "name": "replace with png works",
+          "ok": true,
+          "detail": {
+            "exists": true,
+            "name": "test-bg.png",
+            "width": 1280,
+            "height": 800,
+            "blobType": "image/webp",
+            "blobSize": 15574,
+            "updatedAt": 1798591694872
+          }
+        },
+        {
+          "name": "replace keeps panel open & active",
+          "ok": true,
+          "detail": [
+            true,
+            "已更换背景 · 点击可再次更换"
+          ]
+        },
+        {
+          "name": "reset clears custom flag",
+          "ok": true,
+          "detail": [
+            false,
+            false,
+            ""
+          ]
+        },
+        {
+          "name": "reset clears idb",
+          "ok": true,
+          "detail": {
+            "exists": false
+          }
+        },
+        {
+          "name": "reset ui default",
+          "ok": true,
+          "detail": [
+            false,
+            true,
+            "点击选择本地图片作为背景",
+            true
+          ]
+        },
+        {
+          "name": "mobile reset restores default bg",
+          "ok": true,
+          "detail": "url(\"https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-02\")"
+        },
+        {
+          "name": "non-image rejected",
+          "ok": true,
+          "detail": [
+            "请选择图片文件",
+            "rgb(255, 177, 177)",
+            true
+          ]
+        },
+        {
+          "name": "non-image keeps panel open",
+          "ok": true
+        },
+        {
+          "name": "corrupt image rejected",
+          "ok": true,
+          "detail": "图片读取失败，请选择 JPG/PNG/WebP 图片"
+        },
+        {
+          "name": "valid upload clears error",
+          "ok": true,
+          "detail": [
+            "已更换背景 · 点击可再次更换",
+            false
+          ]
+        },
+        {
+          "name": "workflow custom var",
+          "ok": true,
+          "detail": {
+            "bgPhotoVar": "url(\"blob:https://www.paomian233.com/056ff03a-1492-4f34-a45f-6690889ac272\")",
+            "backgroundImage": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"blob:https://www.paomian233.com/056ff03a-1492-4f34-a45f-6690889ac272\")",
+            "backgroundSize": "auto, auto, cover"
+          }
+        },
+        {
+          "name": "workflow custom background resolves",
+          "ok": true,
+          "detail": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"blob:https://www.paomian233.com/056ff03a-1492-4f34-a45f-6690889ac272\")"
+        },
+        {
+          "name": "workflow custom bg cover",
+          "ok": true,
+          "detail": "auto, auto, cover"
+        },
+        {
+          "name": "workflow no overflow",
+          "ok": true,
+          "detail": [
+            390,
+            390
+          ]
+        },
+        {
+          "name": "workflow reset default var",
+          "ok": true,
+          "detail": {
+            "bgPhotoVar": "url(\"../background/mmmbackground-mobile.webp?v=20261230-02\")",
+            "backgroundImage": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-02\")",
+            "backgroundSize": "auto, auto, cover"
+          }
+        },
+        {
+          "name": "workflow reset default background",
+          "ok": true,
+          "detail": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-02\")"
+        },
+        {
+          "name": "reset persists after reload",
+          "ok": true
+        },
+        {
+          "name": "no pageerrors",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "no failed local resources",
+          "ok": true,
+          "detail": []
+        }
+      ],
+      "states": {
+        "default": {
+          "version": "20261230-11",
+          "url": "https://www.paomian233.com/index.html#damoxing",
+          "panelOpen": false,
+          "panel": {
+            "rect": [
+              4,
+              64,
+              300,
+              179
+            ],
+            "backgroundImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundSize": "auto",
+            "backgroundPosition": "0% 0%",
+            "color": "rgb(236, 240, 241)",
+            "borderTopColor": "rgba(64, 224, 255, 0.16)",
+            "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+            "display": "block",
+            "position": "fixed"
+          },
+          "mask": {
+            "display": "block",
+            "background": "linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.3) 60%, rgba(0, 0, 0, 0.16) 100%), linear-gradient(rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.26) 50%, rgba(0, 0, 0, 0.16) 100%)"
+          },
+          "maskToggle": {
+            "checked": true,
+            "attrChecked": ""
+          },
+          "pick": {
+            "exists": true,
+            "text": "背景更换 点击选择本地图片作为背景",
+            "active": false,
+            "error": false,
+            "disabled": false,
+            "style": {
+              "rect": [
+                19,
+                175,
+                270,
+                55
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "backgroundSize": "auto",
+              "backgroundPosition": "0% 0%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgba(0, 0, 0, 0)",
+              "boxShadow": "none",
+              "display": "flex",
+              "position": "static"
+            }
+          },
+          "reset": {
+            "exists": true,
+            "text": "恢复默认背景",
+            "hidden": true,
+            "display": "none"
+          },
+          "desc": "点击选择本地图片作为背景",
+          "descColor": "rgba(170, 214, 228, 0.68)",
+          "thumb": {
+            "rect": [
+              28,
+              186,
+              34,
+              34
+            ],
+            "backgroundImage": "none",
+            "backgroundColor": "rgba(2, 10, 18, 0.45)",
+            "backgroundSize": "auto",
+            "backgroundPosition": "0% 0%",
+            "color": "rgba(142, 231, 255, 0.78)",
+            "borderTopColor": "rgba(64, 224, 255, 0.28)",
+            "boxShadow": "none",
+            "display": "grid",
+            "position": "static"
+          },
+          "fileInput": {
+            "accept": "image/*",
+            "type": "file"
+          },
+          "custom": {
+            "api": true,
+            "isCustom": false,
+            "state": {
+              "custom": false,
+              "info": null
+            },
+            "bodyClass": false,
+            "cssVar": "",
+            "body": {
+              "rect": [
+                0,
+                0,
+                390,
+                844
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgb(0, 0, 0)",
+              "backgroundSize": "cover",
+              "backgroundPosition": "50% 50%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "block",
+              "position": "relative"
+            },
+            "bodyBefore": {
+              "rect": [
+                0,
+                0,
+                390,
+                844
+              ],
+              "backgroundImage": "url(\"https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-02\")",
+              "backgroundColor": "rgb(0, 0, 0)",
+              "backgroundSize": "cover",
+              "backgroundPosition": "50% 50%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "block",
+              "position": "fixed"
+            },
+            "bodyBeforeExists": true
+          },
+          "workflow": {
+            "bgPhotoVar": "url(\"../background/mmmbackground-mobile.webp?v=20261230-02\")",
+            "backgroundImage": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-02\")",
+            "backgroundSize": "auto, auto, cover"
+          },
+          "storage": {
+            "mask": null,
+            "legacy": null
+          },
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "matchMobile": true
+        },
+        "panel_open": {
+          "version": "20261230-11",
+          "url": "https://www.paomian233.com/index.html#damoxing",
+          "panelOpen": true,
+          "panel": {
+            "rect": [
+              12,
+              64,
+              300,
+              179
+            ],
+            "backgroundImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundSize": "auto",
+            "backgroundPosition": "0% 0%",
+            "color": "rgb(236, 240, 241)",
+            "borderTopColor": "rgba(64, 224, 255, 0.16)",
+            "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+            "display": "block",
+            "position": "fixed"
+          },
+          "mask": {
+            "display": "block",
+            "background": "linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.3) 60%, rgba(0, 0, 0, 0.16) 100%), linear-gradient(rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.26) 50%, rgba(0, 0, 0, 0.16) 100%)"
+          },
+          "maskToggle": {
+            "checked": true,
+            "attrChecked": ""
+          },
+          "pick": {
+            "exists": true,
+            "text": "背景更换 点击选择本地图片作为背景",
+            "active": false,
+            "error": false,
+            "disabled": false,
+            "style": {
+              "rect": [
+                27,
+                175,
+                270,
+                55
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "backgroundSize": "auto",
+              "backgroundPosition": "0% 0%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgba(0, 0, 0, 0)",
+              "boxShadow": "none",
+              "display": "flex",
+              "position": "static"
+            }
+          },
+          "reset": {
+            "exists": true,
+            "text": "恢复默认背景",
+            "hidden": true,
+            "display": "none"
+          },
+          "desc": "点击选择本地图片作为背景",
+          "descColor": "rgba(170, 214, 228, 0.68)",
+          "thumb": {
+            "rect": [
+              36,
+              186,
+              34,
+              34
+            ],
+            "backgroundImage": "none",
+            "backgroundColor": "rgba(2, 10, 18, 0.45)",
+            "backgroundSize": "auto",
+            "backgroundPosition": "0% 0%",
+            "color": "rgba(142, 231, 255, 0.78)",
+            "borderTopColor": "rgba(64, 224, 255, 0.28)",
+            "boxShadow": "none",
+            "display": "grid",
+            "position": "static"
+          },
+          "fileInput": {
+            "accept": "image/*",
+            "type": "file"
+          },
+          "custom": {
+            "api": true,
+            "isCustom": false,
+            "state": {
+              "custom": false,
+              "info": null
+            },
+            "bodyClass": false,
+            "cssVar": "",
+            "body": {
+              "rect": [
+                0,
+                0,
+                390,
+                844
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgb(0, 0, 0)",
+              "backgroundSize": "cover",
+              "backgroundPosition": "50% 50%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "block",
+              "position": "relative"
+            },
+            "bodyBefore": {
+              "rect": [
+                0,
+                0,
+                390,
+                844
+              ],
+              "backgroundImage": "url(\"https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-02\")",
+              "backgroundColor": "rgb(0, 0, 0)",
+              "backgroundSize": "cover",
+              "backgroundPosition": "50% 50%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "block",
+              "position": "fixed"
+            },
+            "bodyBeforeExists": true
+          },
+          "workflow": {
+            "bgPhotoVar": "url(\"../background/mmmbackground-mobile.webp?v=20261230-02\")",
+            "backgroundImage": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-02\")",
+            "backgroundSize": "auto, auto, cover"
+          },
+          "storage": {
+            "mask": null,
+            "legacy": null
+          },
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "matchMobile": true
+        },
+        "custom_jpg": {
+          "version": "20261230-11",
+          "url": "https://www.paomian233.com/index.html#damoxing",
+          "panelOpen": true,
+          "panel": {
+            "rect": [
+              12,
+              64,
+              300,
+              218
+            ],
+            "backgroundImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundSize": "auto",
+            "backgroundPosition": "0% 0%",
+            "color": "rgb(236, 240, 241)",
+            "borderTopColor": "rgba(64, 224, 255, 0.16)",
+            "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+            "display": "block",
+            "position": "fixed"
+          },
+          "mask": {
+            "display": "block",
+            "background": "linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.3) 60%, rgba(0, 0, 0, 0.16) 100%), linear-gradient(rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.26) 50%, rgba(0, 0, 0, 0.16) 100%)"
+          },
+          "maskToggle": {
+            "checked": true,
+            "attrChecked": ""
+          },
+          "pick": {
+            "exists": true,
+            "text": "背景更换 已更换背景 · 点击可再次更换",
+            "active": true,
+            "error": false,
+            "disabled": false,
+            "style": {
+              "rect": [
+                27,
+                175,
+                270,
+                55
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgba(64, 224, 255, 0.06)",
+              "backgroundSize": "auto",
+              "backgroundPosition": "0% 0%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgba(64, 224, 255, 0.12)",
+              "boxShadow": "none",
+              "display": "flex",
+              "position": "static"
+            }
+          },
+          "reset": {
+            "exists": true,
+            "text": "恢复默认背景",
+            "hidden": false,
+            "display": "flex"
+          },
+          "desc": "已更换背景 · 点击可再次更换",
+          "descColor": "rgba(170, 214, 228, 0.68)",
+          "thumb": {
+            "rect": [
+              36,
+              186,
+              34,
+              34
+            ],
+            "backgroundImage": "url(\"blob:https://www.paomian233.com/f94fa4ea-7d0d-4737-8a85-5892875ccc5b\")",
+            "backgroundColor": "rgba(2, 10, 18, 0.45)",
+            "backgroundSize": "cover",
+            "backgroundPosition": "50% 50%",
+            "color": "rgba(142, 231, 255, 0.78)",
+            "borderTopColor": "rgba(46, 204, 113, 0.7)",
+            "boxShadow": "rgba(46, 204, 113, 0.35) 0px 0px 10px 0px",
+            "display": "grid",
+            "position": "static"
+          },
+          "fileInput": {
+            "accept": "image/*",
+            "type": "file"
+          },
+          "custom": {
+            "api": true,
+            "isCustom": true,
+            "state": {
+              "custom": true,
+              "info": {
+                "name": "test-bg.jpg",
+                "width": 2560,
+                "height": 1600,
+                "updatedAt": 1798591687927
+              }
+            },
+            "bodyClass": true,
+            "cssVar": "url(\"blob:https://www.paomian233.com/f94fa4ea-7d0d-4737-8a85-5892875ccc5b\")",
+            "body": {
+              "rect": [
+                0,
+                0,
+                390,
+                844
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgb(0, 0, 0)",
+              "backgroundSize": "cover",
+              "backgroundPosition": "50% 50%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "block",
+              "position": "relative"
+            },
+            "bodyBefore": {
+              "rect": [
+                0,
+                0,
+                390,
+                844
+              ],
+              "backgroundImage": "url(\"blob:https://www.paomian233.com/f94fa4ea-7d0d-4737-8a85-5892875ccc5b\")",
+              "backgroundColor": "rgb(0, 0, 0)",
+              "backgroundSize": "cover",
+              "backgroundPosition": "50% 50%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "block",
+              "position": "fixed"
+            },
+            "bodyBeforeExists": true
+          },
+          "workflow": {
+            "bgPhotoVar": "url(\"blob:https://www.paomian233.com/f94fa4ea-7d0d-4737-8a85-5892875ccc5b\")",
+            "backgroundImage": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"blob:https://www.paomian233.com/f94fa4ea-7d0d-4737-8a85-5892875ccc5b\")",
+            "backgroundSize": "auto, auto, cover"
+          },
+          "storage": {
+            "mask": "on",
+            "legacy": null
+          },
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "matchMobile": true
+        },
+        "idb_jpg": {
+          "exists": true,
+          "name": "test-bg.jpg",
+          "width": 2560,
+          "height": 1600,
+          "blobType": "image/webp",
+          "blobSize": 44778,
+          "updatedAt": 1798591687927
+        },
+        "agent_custom": {
+          "version": "20261230-11",
+          "url": "https://www.paomian233.com/index.html#damoxing",
+          "panelOpen": false,
+          "panel": {
+            "rect": [
+              4,
+              64,
+              300,
+              218
+            ],
+            "backgroundImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundSize": "auto",
+            "backgroundPosition": "0% 0%",
+            "color": "rgb(236, 240, 241)",
+            "borderTopColor": "rgba(64, 224, 255, 0.16)",
+            "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+            "display": "block",
+            "position": "fixed"
+          },
+          "mask": {
+            "display": "block",
+            "background": "linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.3) 60%, rgba(0, 0, 0, 0.16) 100%), linear-gradient(rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.26) 50%, rgba(0, 0, 0, 0.16) 100%)"
+          },
+          "maskToggle": {
+            "checked": true,
+            "attrChecked": ""
+          },
+          "pick": {
+            "exists": true,
+            "text": "背景更换 已更换背景 · 点击可再次更换",
+            "active": true,
+            "error": false,
+            "disabled": false,
+            "style": {
+              "rect": [
+                19,
+                175,
+                270,
+                55
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "backgroundSize": "auto",
+              "backgroundPosition": "0% 0%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgba(0, 0, 0, 0)",
+              "boxShadow": "none",
+              "display": "flex",
+              "position": "static"
+            }
+          },
+          "reset": {
+            "exists": true,
+            "text": "恢复默认背景",
+            "hidden": false,
+            "display": "flex"
+          },
+          "desc": "已更换背景 · 点击可再次更换",
+          "descColor": "rgba(170, 214, 228, 0.68)",
+          "thumb": {
+            "rect": [
+              28,
+              186,
+              34,
+              34
+            ],
+            "backgroundImage": "url(\"blob:https://www.paomian233.com/f94fa4ea-7d0d-4737-8a85-5892875ccc5b\")",
+            "backgroundColor": "rgba(2, 10, 18, 0.45)",
+            "backgroundSize": "cover",
+            "backgroundPosition": "50% 50%",
+            "color": "rgba(142, 231, 255, 0.78)",
+            "borderTopColor": "rgba(46, 204, 113, 0.7)",
+            "boxShadow": "rgba(46, 204, 113, 0.35) 0px 0px 10px 0px",
+            "display": "grid",
+            "position": "static"
+          },
+          "fileInput": {
+            "accept": "image/*",
+            "type": "file"
+          },
+          "custom": {
+            "api": true,
+            "isCustom": true,
+            "state": {
+              "custom": true,
+              "info": {
+                "name": "test-bg.jpg",
+                "width": 2560,
+                "height": 1600,
+                "updatedAt": 1798591687927
+              }
+            },
+            "bodyClass": true,
+            "cssVar": "url(\"blob:https://www.paomian233.com/f94fa4ea-7d0d-4737-8a85-5892875ccc5b\")",
+            "body": {
+              "rect": [
+                0,
+                0,
+                390,
+                844
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgb(0, 0, 0)",
+              "backgroundSize": "cover",
+              "backgroundPosition": "50% 50%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "block",
+              "position": "relative"
+            },
+            "bodyBefore": {
+              "rect": [
+                0,
+                0,
+                390,
+                844
+              ],
+              "backgroundImage": "url(\"blob:https://www.paomian233.com/f94fa4ea-7d0d-4737-8a85-5892875ccc5b\")",
+              "backgroundColor": "rgb(0, 0, 0)",
+              "backgroundSize": "cover",
+              "backgroundPosition": "50% 50%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "block",
+              "position": "fixed"
+            },
+            "bodyBeforeExists": true
+          },
+          "workflow": {
+            "bgPhotoVar": "url(\"blob:https://www.paomian233.com/f94fa4ea-7d0d-4737-8a85-5892875ccc5b\")",
+            "backgroundImage": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"blob:https://www.paomian233.com/f94fa4ea-7d0d-4737-8a85-5892875ccc5b\")",
+            "backgroundSize": "auto, auto, cover"
+          },
+          "storage": {
+            "mask": "on",
+            "legacy": null
+          },
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "matchMobile": true
+        },
+        "reload_persist": {
+          "version": "20261230-11",
+          "url": "https://www.paomian233.com/index.html#damoxing",
+          "panelOpen": false,
+          "panel": {
+            "rect": [
+              4,
+              64,
+              300,
+              218
+            ],
+            "backgroundImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundSize": "auto",
+            "backgroundPosition": "0% 0%",
+            "color": "rgb(236, 240, 241)",
+            "borderTopColor": "rgba(64, 224, 255, 0.16)",
+            "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+            "display": "block",
+            "position": "fixed"
+          },
+          "mask": {
+            "display": "block",
+            "background": "linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.3) 60%, rgba(0, 0, 0, 0.16) 100%), linear-gradient(rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.26) 50%, rgba(0, 0, 0, 0.16) 100%)"
+          },
+          "maskToggle": {
+            "checked": true,
+            "attrChecked": ""
+          },
+          "pick": {
+            "exists": true,
+            "text": "背景更换 已更换背景 · 点击可再次更换",
+            "active": true,
+            "error": false,
+            "disabled": false,
+            "style": {
+              "rect": [
+                19,
+                175,
+                270,
+                55
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "backgroundSize": "auto",
+              "backgroundPosition": "0% 0%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgba(0, 0, 0, 0)",
+              "boxShadow": "none",
+              "display": "flex",
+              "position": "static"
+            }
+          },
+          "reset": {
+            "exists": true,
+            "text": "恢复默认背景",
+            "hidden": false,
+            "display": "flex"
+          },
+          "desc": "已更换背景 · 点击可再次更换",
+          "descColor": "rgba(170, 214, 228, 0.68)",
+          "thumb": {
+            "rect": [
+              28,
+              186,
+              34,
+              34
+            ],
+            "backgroundImage": "url(\"blob:https://www.paomian233.com/b0cf1711-bc9f-463d-bee5-54ebfaf1b413\")",
+            "backgroundColor": "rgba(2, 10, 18, 0.45)",
+            "backgroundSize": "cover",
+            "backgroundPosition": "50% 50%",
+            "color": "rgba(142, 231, 255, 0.78)",
+            "borderTopColor": "rgba(46, 204, 113, 0.7)",
+            "boxShadow": "rgba(46, 204, 113, 0.35) 0px 0px 10px 0px",
+            "display": "grid",
+            "position": "static"
+          },
+          "fileInput": {
+            "accept": "image/*",
+            "type": "file"
+          },
+          "custom": {
+            "api": true,
+            "isCustom": true,
+            "state": {
+              "custom": true,
+              "info": {
+                "name": "test-bg.jpg",
+                "width": 2560,
+                "height": 1600,
+                "updatedAt": 1798591687927
+              }
+            },
+            "bodyClass": true,
+            "cssVar": "url(\"blob:https://www.paomian233.com/b0cf1711-bc9f-463d-bee5-54ebfaf1b413\")",
+            "body": {
+              "rect": [
+                0,
+                0,
+                390,
+                844
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgb(0, 0, 0)",
+              "backgroundSize": "cover",
+              "backgroundPosition": "50% 50%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "block",
+              "position": "relative"
+            },
+            "bodyBefore": {
+              "rect": [
+                0,
+                0,
+                390,
+                844
+              ],
+              "backgroundImage": "url(\"blob:https://www.paomian233.com/b0cf1711-bc9f-463d-bee5-54ebfaf1b413\")",
+              "backgroundColor": "rgb(0, 0, 0)",
+              "backgroundSize": "cover",
+              "backgroundPosition": "50% 50%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "block",
+              "position": "fixed"
+            },
+            "bodyBeforeExists": true
+          },
+          "workflow": {
+            "bgPhotoVar": "url(\"blob:https://www.paomian233.com/b0cf1711-bc9f-463d-bee5-54ebfaf1b413\")",
+            "backgroundImage": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"blob:https://www.paomian233.com/b0cf1711-bc9f-463d-bee5-54ebfaf1b413\")",
+            "backgroundSize": "auto, auto, cover"
+          },
+          "storage": {
+            "mask": "on",
+            "legacy": null
+          },
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "matchMobile": true
+        },
+        "reload_panel": {
+          "version": "20261230-11",
+          "url": "https://www.paomian233.com/index.html#damoxing",
+          "panelOpen": true,
+          "panel": {
+            "rect": [
+              12,
+              64,
+              300,
+              218
+            ],
+            "backgroundImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundSize": "auto",
+            "backgroundPosition": "0% 0%",
+            "color": "rgb(236, 240, 241)",
+            "borderTopColor": "rgba(64, 224, 255, 0.16)",
+            "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+            "display": "block",
+            "position": "fixed"
+          },
+          "mask": {
+            "display": "block",
+            "background": "linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.3) 60%, rgba(0, 0, 0, 0.16) 100%), linear-gradient(rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.26) 50%, rgba(0, 0, 0, 0.16) 100%)"
+          },
+          "maskToggle": {
+            "checked": true,
+            "attrChecked": ""
+          },
+          "pick": {
+            "exists": true,
+            "text": "背景更换 已更换背景 · 点击可再次更换",
+            "active": true,
+            "error": false,
+            "disabled": false,
+            "style": {
+              "rect": [
+                27,
+                175,
+                270,
+                55
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "backgroundSize": "auto",
+              "backgroundPosition": "0% 0%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgba(0, 0, 0, 0)",
+              "boxShadow": "none",
+              "display": "flex",
+              "position": "static"
+            }
+          },
+          "reset": {
+            "exists": true,
+            "text": "恢复默认背景",
+            "hidden": false,
+            "display": "flex"
+          },
+          "desc": "已更换背景 · 点击可再次更换",
+          "descColor": "rgba(170, 214, 228, 0.68)",
+          "thumb": {
+            "rect": [
+              36,
+              186,
+              34,
+              34
+            ],
+            "backgroundImage": "url(\"blob:https://www.paomian233.com/b0cf1711-bc9f-463d-bee5-54ebfaf1b413\")",
+            "backgroundColor": "rgba(2, 10, 18, 0.45)",
+            "backgroundSize": "cover",
+            "backgroundPosition": "50% 50%",
+            "color": "rgba(142, 231, 255, 0.78)",
+            "borderTopColor": "rgba(46, 204, 113, 0.7)",
+            "boxShadow": "rgba(46, 204, 113, 0.35) 0px 0px 10px 0px",
+            "display": "grid",
+            "position": "static"
+          },
+          "fileInput": {
+            "accept": "image/*",
+            "type": "file"
+          },
+          "custom": {
+            "api": true,
+            "isCustom": true,
+            "state": {
+              "custom": true,
+              "info": {
+                "name": "test-bg.jpg",
+                "width": 2560,
+                "height": 1600,
+                "updatedAt": 1798591687927
+              }
+            },
+            "bodyClass": true,
+            "cssVar": "url(\"blob:https://www.paomian233.com/b0cf1711-bc9f-463d-bee5-54ebfaf1b413\")",
+            "body": {
+              "rect": [
+                0,
+                0,
+                390,
+                844
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgb(0, 0, 0)",
+              "backgroundSize": "cover",
+              "backgroundPosition": "50% 50%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "block",
+              "position": "relative"
+            },
+            "bodyBefore": {
+              "rect": [
+                0,
+                0,
+                390,
+                844
+              ],
+              "backgroundImage": "url(\"blob:https://www.paomian233.com/b0cf1711-bc9f-463d-bee5-54ebfaf1b413\")",
+              "backgroundColor": "rgb(0, 0, 0)",
+              "backgroundSize": "cover",
+              "backgroundPosition": "50% 50%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "block",
+              "position": "fixed"
+            },
+            "bodyBeforeExists": true
+          },
+          "workflow": {
+            "bgPhotoVar": "url(\"blob:https://www.paomian233.com/b0cf1711-bc9f-463d-bee5-54ebfaf1b413\")",
+            "backgroundImage": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"blob:https://www.paomian233.com/b0cf1711-bc9f-463d-bee5-54ebfaf1b413\")",
+            "backgroundSize": "auto, auto, cover"
+          },
+          "storage": {
+            "mask": "on",
+            "legacy": null
+          },
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "matchMobile": true
+        },
+        "custom_png": {
+          "version": "20261230-11",
+          "url": "https://www.paomian233.com/index.html#damoxing",
+          "panelOpen": true,
+          "panel": {
+            "rect": [
+              12,
+              64,
+              300,
+              218
+            ],
+            "backgroundImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundSize": "auto",
+            "backgroundPosition": "0% 0%",
+            "color": "rgb(236, 240, 241)",
+            "borderTopColor": "rgba(64, 224, 255, 0.16)",
+            "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+            "display": "block",
+            "position": "fixed"
+          },
+          "mask": {
+            "display": "block",
+            "background": "linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.3) 60%, rgba(0, 0, 0, 0.16) 100%), linear-gradient(rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.26) 50%, rgba(0, 0, 0, 0.16) 100%)"
+          },
+          "maskToggle": {
+            "checked": true,
+            "attrChecked": ""
+          },
+          "pick": {
+            "exists": true,
+            "text": "背景更换 已更换背景 · 点击可再次更换",
+            "active": true,
+            "error": false,
+            "disabled": false,
+            "style": {
+              "rect": [
+                27,
+                175,
+                270,
+                55
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgba(64, 224, 255, 0.06)",
+              "backgroundSize": "auto",
+              "backgroundPosition": "0% 0%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgba(64, 224, 255, 0.12)",
+              "boxShadow": "none",
+              "display": "flex",
+              "position": "static"
+            }
+          },
+          "reset": {
+            "exists": true,
+            "text": "恢复默认背景",
+            "hidden": false,
+            "display": "flex"
+          },
+          "desc": "已更换背景 · 点击可再次更换",
+          "descColor": "rgba(170, 214, 228, 0.68)",
+          "thumb": {
+            "rect": [
+              36,
+              186,
+              34,
+              34
+            ],
+            "backgroundImage": "url(\"blob:https://www.paomian233.com/2af2d627-158e-4d8c-a45b-3b5291f3b411\")",
+            "backgroundColor": "rgba(2, 10, 18, 0.45)",
+            "backgroundSize": "cover",
+            "backgroundPosition": "50% 50%",
+            "color": "rgba(142, 231, 255, 0.78)",
+            "borderTopColor": "rgba(46, 204, 113, 0.7)",
+            "boxShadow": "rgba(46, 204, 113, 0.35) 0px 0px 10px 0px",
+            "display": "grid",
+            "position": "static"
+          },
+          "fileInput": {
+            "accept": "image/*",
+            "type": "file"
+          },
+          "custom": {
+            "api": true,
+            "isCustom": true,
+            "state": {
+              "custom": true,
+              "info": {
+                "name": "test-bg.png",
+                "width": 1280,
+                "height": 800,
+                "updatedAt": 1798591694872
+              }
+            },
+            "bodyClass": true,
+            "cssVar": "url(\"blob:https://www.paomian233.com/2af2d627-158e-4d8c-a45b-3b5291f3b411\")",
+            "body": {
+              "rect": [
+                0,
+                0,
+                390,
+                844
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgb(0, 0, 0)",
+              "backgroundSize": "cover",
+              "backgroundPosition": "50% 50%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "block",
+              "position": "relative"
+            },
+            "bodyBefore": {
+              "rect": [
+                0,
+                0,
+                390,
+                844
+              ],
+              "backgroundImage": "url(\"blob:https://www.paomian233.com/2af2d627-158e-4d8c-a45b-3b5291f3b411\")",
+              "backgroundColor": "rgb(0, 0, 0)",
+              "backgroundSize": "cover",
+              "backgroundPosition": "50% 50%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "block",
+              "position": "fixed"
+            },
+            "bodyBeforeExists": true
+          },
+          "workflow": {
+            "bgPhotoVar": "url(\"blob:https://www.paomian233.com/2af2d627-158e-4d8c-a45b-3b5291f3b411\")",
+            "backgroundImage": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"blob:https://www.paomian233.com/2af2d627-158e-4d8c-a45b-3b5291f3b411\")",
+            "backgroundSize": "auto, auto, cover"
+          },
+          "storage": {
+            "mask": "on",
+            "legacy": null
+          },
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "matchMobile": true
+        },
+        "idb_png": {
+          "exists": true,
+          "name": "test-bg.png",
+          "width": 1280,
+          "height": 800,
+          "blobType": "image/webp",
+          "blobSize": 15574,
+          "updatedAt": 1798591694872
+        },
+        "reset": {
+          "version": "20261230-11",
+          "url": "https://www.paomian233.com/index.html#damoxing",
+          "panelOpen": true,
+          "panel": {
+            "rect": [
+              12,
+              64,
+              300,
+              179
+            ],
+            "backgroundImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundSize": "auto",
+            "backgroundPosition": "0% 0%",
+            "color": "rgb(236, 240, 241)",
+            "borderTopColor": "rgba(64, 224, 255, 0.16)",
+            "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+            "display": "block",
+            "position": "fixed"
+          },
+          "mask": {
+            "display": "block",
+            "background": "linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.3) 60%, rgba(0, 0, 0, 0.16) 100%), linear-gradient(rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.26) 50%, rgba(0, 0, 0, 0.16) 100%)"
+          },
+          "maskToggle": {
+            "checked": true,
+            "attrChecked": ""
+          },
+          "pick": {
+            "exists": true,
+            "text": "背景更换 点击选择本地图片作为背景",
+            "active": false,
+            "error": false,
+            "disabled": false,
+            "style": {
+              "rect": [
+                27,
+                175,
+                270,
+                55
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "backgroundSize": "auto",
+              "backgroundPosition": "0% 0%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgba(0, 0, 0, 0)",
+              "boxShadow": "none",
+              "display": "flex",
+              "position": "static"
+            }
+          },
+          "reset": {
+            "exists": true,
+            "text": "恢复默认背景",
+            "hidden": true,
+            "display": "none"
+          },
+          "desc": "点击选择本地图片作为背景",
+          "descColor": "rgba(170, 214, 228, 0.68)",
+          "thumb": {
+            "rect": [
+              36,
+              186,
+              34,
+              34
+            ],
+            "backgroundImage": "none",
+            "backgroundColor": "rgba(2, 10, 18, 0.45)",
+            "backgroundSize": "auto",
+            "backgroundPosition": "0% 0%",
+            "color": "rgba(142, 231, 255, 0.78)",
+            "borderTopColor": "rgba(64, 224, 255, 0.28)",
+            "boxShadow": "none",
+            "display": "grid",
+            "position": "static"
+          },
+          "fileInput": {
+            "accept": "image/*",
+            "type": "file"
+          },
+          "custom": {
+            "api": true,
+            "isCustom": false,
+            "state": {
+              "custom": false,
+              "info": null
+            },
+            "bodyClass": false,
+            "cssVar": "",
+            "body": {
+              "rect": [
+                0,
+                0,
+                390,
+                844
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgb(0, 0, 0)",
+              "backgroundSize": "cover",
+              "backgroundPosition": "50% 50%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "block",
+              "position": "relative"
+            },
+            "bodyBefore": {
+              "rect": [
+                0,
+                0,
+                390,
+                844
+              ],
+              "backgroundImage": "url(\"https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-02\")",
+              "backgroundColor": "rgb(0, 0, 0)",
+              "backgroundSize": "cover",
+              "backgroundPosition": "50% 50%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "block",
+              "position": "fixed"
+            },
+            "bodyBeforeExists": true
+          },
+          "workflow": {
+            "bgPhotoVar": "url(\"../background/mmmbackground-mobile.webp?v=20261230-02\")",
+            "backgroundImage": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-02\")",
+            "backgroundSize": "auto, auto, cover"
+          },
+          "storage": {
+            "mask": "on",
+            "legacy": null
+          },
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "matchMobile": true
+        },
+        "idb_reset": {
+          "exists": false
+        },
+        "error_txt": {
+          "version": "20261230-11",
+          "url": "https://www.paomian233.com/index.html#damoxing",
+          "panelOpen": true,
+          "panel": {
+            "rect": [
+              12,
+              64,
+              300,
+              179
+            ],
+            "backgroundImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundSize": "auto",
+            "backgroundPosition": "0% 0%",
+            "color": "rgb(236, 240, 241)",
+            "borderTopColor": "rgba(64, 224, 255, 0.16)",
+            "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+            "display": "block",
+            "position": "fixed"
+          },
+          "mask": {
+            "display": "block",
+            "background": "linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.3) 60%, rgba(0, 0, 0, 0.16) 100%), linear-gradient(rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.26) 50%, rgba(0, 0, 0, 0.16) 100%)"
+          },
+          "maskToggle": {
+            "checked": true,
+            "attrChecked": ""
+          },
+          "pick": {
+            "exists": true,
+            "text": "背景更换 请选择图片文件",
+            "active": false,
+            "error": true,
+            "disabled": false,
+            "style": {
+              "rect": [
+                27,
+                175,
+                270,
+                55
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "backgroundSize": "auto",
+              "backgroundPosition": "0% 0%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgba(0, 0, 0, 0)",
+              "boxShadow": "none",
+              "display": "flex",
+              "position": "static"
+            }
+          },
+          "reset": {
+            "exists": true,
+            "text": "恢复默认背景",
+            "hidden": true,
+            "display": "none"
+          },
+          "desc": "请选择图片文件",
+          "descColor": "rgb(255, 177, 177)",
+          "thumb": {
+            "rect": [
+              36,
+              186,
+              34,
+              34
+            ],
+            "backgroundImage": "none",
+            "backgroundColor": "rgba(2, 10, 18, 0.45)",
+            "backgroundSize": "auto",
+            "backgroundPosition": "0% 0%",
+            "color": "rgba(142, 231, 255, 0.78)",
+            "borderTopColor": "rgba(64, 224, 255, 0.28)",
+            "boxShadow": "none",
+            "display": "grid",
+            "position": "static"
+          },
+          "fileInput": {
+            "accept": "image/*",
+            "type": "file"
+          },
+          "custom": {
+            "api": true,
+            "isCustom": false,
+            "state": {
+              "custom": false,
+              "info": null
+            },
+            "bodyClass": false,
+            "cssVar": "",
+            "body": {
+              "rect": [
+                0,
+                0,
+                390,
+                844
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgb(0, 0, 0)",
+              "backgroundSize": "cover",
+              "backgroundPosition": "50% 50%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "block",
+              "position": "relative"
+            },
+            "bodyBefore": {
+              "rect": [
+                0,
+                0,
+                390,
+                844
+              ],
+              "backgroundImage": "url(\"https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-02\")",
+              "backgroundColor": "rgb(0, 0, 0)",
+              "backgroundSize": "cover",
+              "backgroundPosition": "50% 50%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "block",
+              "position": "fixed"
+            },
+            "bodyBeforeExists": true
+          },
+          "workflow": {
+            "bgPhotoVar": "url(\"../background/mmmbackground-mobile.webp?v=20261230-02\")",
+            "backgroundImage": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-02\")",
+            "backgroundSize": "auto, auto, cover"
+          },
+          "storage": {
+            "mask": "on",
+            "legacy": null
+          },
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "matchMobile": true
+        },
+        "error_fake": {
+          "version": "20261230-11",
+          "url": "https://www.paomian233.com/index.html#damoxing",
+          "panelOpen": true,
+          "panel": {
+            "rect": [
+              12,
+              64,
+              300,
+              195
+            ],
+            "backgroundImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundSize": "auto",
+            "backgroundPosition": "0% 0%",
+            "color": "rgb(236, 240, 241)",
+            "borderTopColor": "rgba(64, 224, 255, 0.16)",
+            "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+            "display": "block",
+            "position": "fixed"
+          },
+          "mask": {
+            "display": "block",
+            "background": "linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.3) 60%, rgba(0, 0, 0, 0.16) 100%), linear-gradient(rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.26) 50%, rgba(0, 0, 0, 0.16) 100%)"
+          },
+          "maskToggle": {
+            "checked": true,
+            "attrChecked": ""
+          },
+          "pick": {
+            "exists": true,
+            "text": "背景更换 图片读取失败，请选择 JPG/PNG/WebP 图片",
+            "active": false,
+            "error": true,
+            "disabled": false,
+            "style": {
+              "rect": [
+                27,
+                175,
+                270,
+                71
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgba(64, 224, 255, 0.06)",
+              "backgroundSize": "auto",
+              "backgroundPosition": "0% 0%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgba(64, 224, 255, 0.12)",
+              "boxShadow": "none",
+              "display": "flex",
+              "position": "static"
+            }
+          },
+          "reset": {
+            "exists": true,
+            "text": "恢复默认背景",
+            "hidden": true,
+            "display": "none"
+          },
+          "desc": "图片读取失败，请选择 JPG/PNG/WebP 图片",
+          "descColor": "rgb(255, 177, 177)",
+          "thumb": {
+            "rect": [
+              36,
+              194,
+              34,
+              34
+            ],
+            "backgroundImage": "none",
+            "backgroundColor": "rgba(2, 10, 18, 0.45)",
+            "backgroundSize": "auto",
+            "backgroundPosition": "0% 0%",
+            "color": "rgba(142, 231, 255, 0.78)",
+            "borderTopColor": "rgba(64, 224, 255, 0.28)",
+            "boxShadow": "none",
+            "display": "grid",
+            "position": "static"
+          },
+          "fileInput": {
+            "accept": "image/*",
+            "type": "file"
+          },
+          "custom": {
+            "api": true,
+            "isCustom": false,
+            "state": {
+              "custom": false,
+              "info": null
+            },
+            "bodyClass": false,
+            "cssVar": "",
+            "body": {
+              "rect": [
+                0,
+                0,
+                390,
+                844
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgb(0, 0, 0)",
+              "backgroundSize": "cover",
+              "backgroundPosition": "50% 50%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "block",
+              "position": "relative"
+            },
+            "bodyBefore": {
+              "rect": [
+                0,
+                0,
+                390,
+                844
+              ],
+              "backgroundImage": "url(\"https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-02\")",
+              "backgroundColor": "rgb(0, 0, 0)",
+              "backgroundSize": "cover",
+              "backgroundPosition": "50% 50%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "block",
+              "position": "fixed"
+            },
+            "bodyBeforeExists": true
+          },
+          "workflow": {
+            "bgPhotoVar": "url(\"../background/mmmbackground-mobile.webp?v=20261230-02\")",
+            "backgroundImage": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-02\")",
+            "backgroundSize": "auto, auto, cover"
+          },
+          "storage": {
+            "mask": "on",
+            "legacy": null
+          },
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "matchMobile": true
+        },
+        "recovered": {
+          "version": "20261230-11",
+          "url": "https://www.paomian233.com/index.html#damoxing",
+          "panelOpen": true,
+          "panel": {
+            "rect": [
+              12,
+              64,
+              300,
+              218
+            ],
+            "backgroundImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundSize": "auto",
+            "backgroundPosition": "0% 0%",
+            "color": "rgb(236, 240, 241)",
+            "borderTopColor": "rgba(64, 224, 255, 0.16)",
+            "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+            "display": "block",
+            "position": "fixed"
+          },
+          "mask": {
+            "display": "block",
+            "background": "linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.3) 60%, rgba(0, 0, 0, 0.16) 100%), linear-gradient(rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.26) 50%, rgba(0, 0, 0, 0.16) 100%)"
+          },
+          "maskToggle": {
+            "checked": true,
+            "attrChecked": ""
+          },
+          "pick": {
+            "exists": true,
+            "text": "背景更换 已更换背景 · 点击可再次更换",
+            "active": true,
+            "error": false,
+            "disabled": false,
+            "style": {
+              "rect": [
+                27,
+                175,
+                270,
+                55
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgba(64, 224, 255, 0.06)",
+              "backgroundSize": "auto",
+              "backgroundPosition": "0% 0%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgba(64, 224, 255, 0.12)",
+              "boxShadow": "none",
+              "display": "flex",
+              "position": "static"
+            }
+          },
+          "reset": {
+            "exists": true,
+            "text": "恢复默认背景",
+            "hidden": false,
+            "display": "flex"
+          },
+          "desc": "已更换背景 · 点击可再次更换",
+          "descColor": "rgba(170, 214, 228, 0.68)",
+          "thumb": {
+            "rect": [
+              36,
+              186,
+              34,
+              34
+            ],
+            "backgroundImage": "url(\"blob:https://www.paomian233.com/056ff03a-1492-4f34-a45f-6690889ac272\")",
+            "backgroundColor": "rgba(2, 10, 18, 0.45)",
+            "backgroundSize": "cover",
+            "backgroundPosition": "50% 50%",
+            "color": "rgba(142, 231, 255, 0.78)",
+            "borderTopColor": "rgba(46, 204, 113, 0.7)",
+            "boxShadow": "rgba(46, 204, 113, 0.35) 0px 0px 10px 0px",
+            "display": "grid",
+            "position": "static"
+          },
+          "fileInput": {
+            "accept": "image/*",
+            "type": "file"
+          },
+          "custom": {
+            "api": true,
+            "isCustom": true,
+            "state": {
+              "custom": true,
+              "info": {
+                "name": "test-bg.jpg",
+                "width": 2560,
+                "height": 1600,
+                "updatedAt": 1798591697861
+              }
+            },
+            "bodyClass": true,
+            "cssVar": "url(\"blob:https://www.paomian233.com/056ff03a-1492-4f34-a45f-6690889ac272\")",
+            "body": {
+              "rect": [
+                0,
+                0,
+                390,
+                844
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgb(0, 0, 0)",
+              "backgroundSize": "cover",
+              "backgroundPosition": "50% 50%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "block",
+              "position": "relative"
+            },
+            "bodyBefore": {
+              "rect": [
+                0,
+                0,
+                390,
+                844
+              ],
+              "backgroundImage": "url(\"blob:https://www.paomian233.com/056ff03a-1492-4f34-a45f-6690889ac272\")",
+              "backgroundColor": "rgb(0, 0, 0)",
+              "backgroundSize": "cover",
+              "backgroundPosition": "50% 50%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "block",
+              "position": "fixed"
+            },
+            "bodyBeforeExists": true
+          },
+          "workflow": {
+            "bgPhotoVar": "url(\"blob:https://www.paomian233.com/056ff03a-1492-4f34-a45f-6690889ac272\")",
+            "backgroundImage": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"blob:https://www.paomian233.com/056ff03a-1492-4f34-a45f-6690889ac272\")",
+            "backgroundSize": "auto, auto, cover"
+          },
+          "storage": {
+            "mask": "on",
+            "legacy": null
+          },
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "matchMobile": true
+        },
+        "workflow_custom": {
+          "version": "20261230-11",
+          "url": "https://www.paomian233.com/index.html#damoxing",
+          "panelOpen": false,
+          "panel": {
+            "rect": [
+              4,
+              64,
+              300,
+              218
+            ],
+            "backgroundImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundSize": "auto",
+            "backgroundPosition": "0% 0%",
+            "color": "rgb(236, 240, 241)",
+            "borderTopColor": "rgba(64, 224, 255, 0.16)",
+            "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+            "display": "block",
+            "position": "fixed"
+          },
+          "mask": {
+            "display": "block",
+            "background": "linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.3) 60%, rgba(0, 0, 0, 0.16) 100%), linear-gradient(rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.26) 50%, rgba(0, 0, 0, 0.16) 100%)"
+          },
+          "maskToggle": {
+            "checked": true,
+            "attrChecked": ""
+          },
+          "pick": {
+            "exists": true,
+            "text": "背景更换 已更换背景 · 点击可再次更换",
+            "active": true,
+            "error": false,
+            "disabled": false,
+            "style": {
+              "rect": [
+                19,
+                175,
+                270,
+                55
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "backgroundSize": "auto",
+              "backgroundPosition": "0% 0%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgba(0, 0, 0, 0)",
+              "boxShadow": "none",
+              "display": "flex",
+              "position": "static"
+            }
+          },
+          "reset": {
+            "exists": true,
+            "text": "恢复默认背景",
+            "hidden": false,
+            "display": "flex"
+          },
+          "desc": "已更换背景 · 点击可再次更换",
+          "descColor": "rgba(170, 214, 228, 0.68)",
+          "thumb": {
+            "rect": [
+              28,
+              186,
+              34,
+              34
+            ],
+            "backgroundImage": "url(\"blob:https://www.paomian233.com/056ff03a-1492-4f34-a45f-6690889ac272\")",
+            "backgroundColor": "rgba(2, 10, 18, 0.45)",
+            "backgroundSize": "cover",
+            "backgroundPosition": "50% 50%",
+            "color": "rgba(142, 231, 255, 0.78)",
+            "borderTopColor": "rgba(46, 204, 113, 0.7)",
+            "boxShadow": "rgba(46, 204, 113, 0.35) 0px 0px 10px 0px",
+            "display": "grid",
+            "position": "static"
+          },
+          "fileInput": {
+            "accept": "image/*",
+            "type": "file"
+          },
+          "custom": {
+            "api": true,
+            "isCustom": true,
+            "state": {
+              "custom": true,
+              "info": {
+                "name": "test-bg.jpg",
+                "width": 2560,
+                "height": 1600,
+                "updatedAt": 1798591697861
+              }
+            },
+            "bodyClass": true,
+            "cssVar": "url(\"blob:https://www.paomian233.com/056ff03a-1492-4f34-a45f-6690889ac272\")",
+            "body": {
+              "rect": [
+                0,
+                0,
+                390,
+                844
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgb(0, 0, 0)",
+              "backgroundSize": "cover",
+              "backgroundPosition": "50% 50%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "block",
+              "position": "relative"
+            },
+            "bodyBefore": {
+              "rect": [
+                0,
+                0,
+                390,
+                844
+              ],
+              "backgroundImage": "url(\"blob:https://www.paomian233.com/056ff03a-1492-4f34-a45f-6690889ac272\")",
+              "backgroundColor": "rgb(0, 0, 0)",
+              "backgroundSize": "cover",
+              "backgroundPosition": "50% 50%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "block",
+              "position": "fixed"
+            },
+            "bodyBeforeExists": true
+          },
+          "workflow": {
+            "bgPhotoVar": "url(\"blob:https://www.paomian233.com/056ff03a-1492-4f34-a45f-6690889ac272\")",
+            "backgroundImage": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"blob:https://www.paomian233.com/056ff03a-1492-4f34-a45f-6690889ac272\")",
+            "backgroundSize": "auto, auto, cover"
+          },
+          "storage": {
+            "mask": "on",
+            "legacy": null
+          },
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "matchMobile": true
+        },
+        "workflow_reset": {
+          "version": "20261230-11",
+          "url": "https://www.paomian233.com/index.html#damoxing",
+          "panelOpen": true,
+          "panel": {
+            "rect": [
+              12,
+              64,
+              300,
+              179
+            ],
+            "backgroundImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundSize": "auto",
+            "backgroundPosition": "0% 0%",
+            "color": "rgb(236, 240, 241)",
+            "borderTopColor": "rgba(64, 224, 255, 0.16)",
+            "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+            "display": "block",
+            "position": "fixed"
+          },
+          "mask": {
+            "display": "block",
+            "background": "linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.3) 60%, rgba(0, 0, 0, 0.16) 100%), linear-gradient(rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.26) 50%, rgba(0, 0, 0, 0.16) 100%)"
+          },
+          "maskToggle": {
+            "checked": true,
+            "attrChecked": ""
+          },
+          "pick": {
+            "exists": true,
+            "text": "背景更换 点击选择本地图片作为背景",
+            "active": false,
+            "error": false,
+            "disabled": false,
+            "style": {
+              "rect": [
+                27,
+                175,
+                270,
+                55
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "backgroundSize": "auto",
+              "backgroundPosition": "0% 0%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgba(0, 0, 0, 0)",
+              "boxShadow": "none",
+              "display": "flex",
+              "position": "static"
+            }
+          },
+          "reset": {
+            "exists": true,
+            "text": "恢复默认背景",
+            "hidden": true,
+            "display": "none"
+          },
+          "desc": "点击选择本地图片作为背景",
+          "descColor": "rgba(170, 214, 228, 0.68)",
+          "thumb": {
+            "rect": [
+              36,
+              186,
+              34,
+              34
+            ],
+            "backgroundImage": "none",
+            "backgroundColor": "rgba(2, 10, 18, 0.45)",
+            "backgroundSize": "auto",
+            "backgroundPosition": "0% 0%",
+            "color": "rgba(142, 231, 255, 0.78)",
+            "borderTopColor": "rgba(64, 224, 255, 0.28)",
+            "boxShadow": "none",
+            "display": "grid",
+            "position": "static"
+          },
+          "fileInput": {
+            "accept": "image/*",
+            "type": "file"
+          },
+          "custom": {
+            "api": true,
+            "isCustom": false,
+            "state": {
+              "custom": false,
+              "info": null
+            },
+            "bodyClass": false,
+            "cssVar": "",
+            "body": {
+              "rect": [
+                0,
+                0,
+                390,
+                844
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgb(0, 0, 0)",
+              "backgroundSize": "cover",
+              "backgroundPosition": "50% 50%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "block",
+              "position": "relative"
+            },
+            "bodyBefore": {
+              "rect": [
+                0,
+                0,
+                390,
+                844
+              ],
+              "backgroundImage": "url(\"https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-02\")",
+              "backgroundColor": "rgb(0, 0, 0)",
+              "backgroundSize": "cover",
+              "backgroundPosition": "50% 50%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "block",
+              "position": "fixed"
+            },
+            "bodyBeforeExists": true
+          },
+          "workflow": {
+            "bgPhotoVar": "url(\"../background/mmmbackground-mobile.webp?v=20261230-02\")",
+            "backgroundImage": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-02\")",
+            "backgroundSize": "auto, auto, cover"
+          },
+          "storage": {
+            "mask": "on",
+            "legacy": null
+          },
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "matchMobile": true
+        },
+        "reset_reload": {
+          "version": "20261230-11",
+          "url": "https://www.paomian233.com/index.html#damoxing",
+          "panelOpen": false,
+          "panel": {
+            "rect": [
+              4,
+              64,
+              300,
+              179
+            ],
+            "backgroundImage": "linear-gradient(160deg, rgba(8, 22, 36, 0.34), rgba(3, 10, 18, 0.5))",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundSize": "auto",
+            "backgroundPosition": "0% 0%",
+            "color": "rgb(236, 240, 241)",
+            "borderTopColor": "rgba(64, 224, 255, 0.16)",
+            "boxShadow": "rgba(12, 153, 134, 0.718) 5px 0px 15px 0px, rgba(0, 0, 0, 0.35) 0px 16px 36px 0px",
+            "display": "block",
+            "position": "fixed"
+          },
+          "mask": {
+            "display": "block",
+            "background": "linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.3) 60%, rgba(0, 0, 0, 0.16) 100%), linear-gradient(rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.26) 50%, rgba(0, 0, 0, 0.16) 100%)"
+          },
+          "maskToggle": {
+            "checked": true,
+            "attrChecked": ""
+          },
+          "pick": {
+            "exists": true,
+            "text": "背景更换 点击选择本地图片作为背景",
+            "active": false,
+            "error": false,
+            "disabled": false,
+            "style": {
+              "rect": [
+                19,
+                175,
+                270,
+                55
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "backgroundSize": "auto",
+              "backgroundPosition": "0% 0%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgba(0, 0, 0, 0)",
+              "boxShadow": "none",
+              "display": "flex",
+              "position": "static"
+            }
+          },
+          "reset": {
+            "exists": true,
+            "text": "恢复默认背景",
+            "hidden": true,
+            "display": "none"
+          },
+          "desc": "点击选择本地图片作为背景",
+          "descColor": "rgba(170, 214, 228, 0.68)",
+          "thumb": {
+            "rect": [
+              28,
+              186,
+              34,
+              34
+            ],
+            "backgroundImage": "none",
+            "backgroundColor": "rgba(2, 10, 18, 0.45)",
+            "backgroundSize": "auto",
+            "backgroundPosition": "0% 0%",
+            "color": "rgba(142, 231, 255, 0.78)",
+            "borderTopColor": "rgba(64, 224, 255, 0.28)",
+            "boxShadow": "none",
+            "display": "grid",
+            "position": "static"
+          },
+          "fileInput": {
+            "accept": "image/*",
+            "type": "file"
+          },
+          "custom": {
+            "api": true,
+            "isCustom": false,
+            "state": {
+              "custom": false,
+              "info": null
+            },
+            "bodyClass": false,
+            "cssVar": "",
+            "body": {
+              "rect": [
+                0,
+                0,
+                390,
+                844
+              ],
+              "backgroundImage": "none",
+              "backgroundColor": "rgb(0, 0, 0)",
+              "backgroundSize": "cover",
+              "backgroundPosition": "50% 50%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "block",
+              "position": "relative"
+            },
+            "bodyBefore": {
+              "rect": [
+                0,
+                0,
+                390,
+                844
+              ],
+              "backgroundImage": "url(\"https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-02\")",
+              "backgroundColor": "rgb(0, 0, 0)",
+              "backgroundSize": "cover",
+              "backgroundPosition": "50% 50%",
+              "color": "rgb(236, 240, 241)",
+              "borderTopColor": "rgb(236, 240, 241)",
+              "boxShadow": "none",
+              "display": "block",
+              "position": "fixed"
+            },
+            "bodyBeforeExists": true
+          },
+          "workflow": {
+            "bgPhotoVar": "url(\"../background/mmmbackground-mobile.webp?v=20261230-02\")",
+            "backgroundImage": "linear-gradient(90deg, rgba(2, 8, 15, 0.18) 0px, rgba(2, 8, 15, 0.18) 220px, rgba(2, 8, 15, 0.7) 430px, rgba(3, 10, 18, 0.88) 100%), radial-gradient(circle at 56% 46%, rgba(46, 204, 113, 0.06), rgba(0, 0, 0, 0) 42%), url(\"https://www.paomian233.com/background/mmmbackground-mobile.webp?v=20261230-02\")",
+            "backgroundSize": "auto, auto, cover"
+          },
+          "storage": {
+            "mask": "on",
+            "legacy": null
+          },
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "matchMobile": true
+        }
+      },
+      "errors": [],
+      "failedRequests": [
+        [
+          "https://www.paomian233.com/electronic/war/circuitjs1/circuitjs1.nocache.js",
+          "net::ERR_ABORTED"
+        ],
+        [
+          "https://www.paomian233.com/electronic/war/circuitjs1/circuitjs1.nocache.js",
+          "net::ERR_ABORTED"
+        ],
+        [
+          "https://www.paomian233.com/electronic/war/lz-string.min.js",
+          "net::ERR_ABORTED"
+        ],
+        [
+          "https://www.paomian233.com/electronic/war/font/fontello.css",
+          "net::ERR_ABORTED"
+        ],
+        [
+          "https://www.paomian233.com/electronic/war/lz-string.min.js",
+          "net::ERR_ABORTED"
+        ],
+        [
+          "https://www.paomian233.com/electronic/war/circuitjs1/circuitjs1.nocache.js",
+          "net::ERR_ABORTED"
+        ]
+      ],
+      "overridden": []
+    }
+  },
+  "breakpoints": {
+    "cases": {
+      "360": {
+        "isCustom": true,
+        "bodyClass": true,
+        "bodyBg": "none",
+        "beforeBg": "url(\"blob:https://www.paomian233.com/f80fd689-de80-4317-bcdb-93fe2a6348b4\")",
+        "matchMobile": true,
+        "scrollWidth": 360,
+        "innerWidth": 360,
+        "errors": []
+      },
+      "768": {
+        "isCustom": true,
+        "bodyClass": true,
+        "bodyBg": "none",
+        "beforeBg": "url(\"blob:https://www.paomian233.com/b71b0257-5499-4b45-a0e3-e571d52bcfc3\")",
+        "matchMobile": true,
+        "scrollWidth": 768,
+        "innerWidth": 768,
+        "errors": []
+      },
+      "769": {
+        "isCustom": true,
+        "bodyClass": true,
+        "bodyBg": "url(\"blob:https://www.paomian233.com/d26ce8ad-ac9e-47fa-8f32-be9ac103b411\")",
+        "beforeBg": "none",
+        "matchMobile": false,
+        "scrollWidth": 769,
+        "innerWidth": 769,
+        "errors": []
+      },
+      "1024": {
+        "isCustom": true,
+        "bodyClass": true,
+        "bodyBg": "url(\"blob:https://www.paomian233.com/e5f44ba4-e854-4ae1-9527-aaa0dff9ef65\")",
+        "beforeBg": "none",
+        "matchMobile": false,
+        "scrollWidth": 1024,
+        "innerWidth": 1024,
+        "errors": []
+      }
+    },
+    "checks": [
+      {
+        "name": "breakpoint 360 uses mobile body::before with custom bg",
+        "ok": true
+      },
+      {
+        "name": "breakpoint 768 uses mobile body::before with custom bg",
+        "ok": true
+      },
+      {
+        "name": "breakpoint 769 uses desktop body with custom bg",
+        "ok": true
+      },
+      {
+        "name": "breakpoint 1024 uses desktop body with custom bg",
+        "ok": true
+      },
+      {
+        "name": "breakpoint 360 no pageerror",
+        "ok": true
+      },
+      {
+        "name": "breakpoint 768 no pageerror",
+        "ok": true
+      },
+      {
+        "name": "breakpoint 769 no pageerror",
+        "ok": true
+      },
+      {
+        "name": "breakpoint 1024 no pageerror",
+        "ok": true
+      }
+    ]
+  },
+  "summary": {
+    "total": 114,
+    "passed": 114,
+    "failed": 0,
+    "failures": []
+  }
+}
