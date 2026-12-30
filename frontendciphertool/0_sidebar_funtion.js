@@ -18,11 +18,298 @@ if (sidebar && sidebarPinBtn) {
         gestureStartedOutsidePin = false;
         if (ignoreClick) return;
         const pinned = sidebar.classList.toggle('sidebar-pinned');
+        if (pinned) sidebar.classList.remove('sidebar-suppressed');
         sidebarPinBtn.setAttribute('aria-pressed', String(pinned));
     });
+
+    // 触屏上点击侧边栏以外区域时收起侧边栏，避免 :hover 粘滞或 preventDefault 导致无法收起。
+    document.addEventListener('pointerdown', function (event) {
+        if (sidebar.contains(event.target) || (event.target.closest && event.target.closest('#custom-panel'))) {
+            sidebar.classList.remove('sidebar-suppressed');
+            return;
+        }
+        const pointerType = event.pointerType || '';
+        if (pointerType && pointerType !== 'mouse' && !sidebar.classList.contains('sidebar-pinned')) {
+            sidebar.classList.add('sidebar-suppressed');
+        }
+    }, true);
+}
+
+// 手机上点按收起状态的侧边栏会先触发 :hover 展开。展开动画期间搜索框会
+// 移动到手指落点附近，浏览器随后补发的 mousedown/click 可能落到搜索框上，
+// 导致同一次点按误聚焦搜索框并弹出键盘。手势从收起状态开始时先锁住搜索框
+// 的指针事件，等展开动画结束后再放开；已展开时的点按不受影响。
+if (sidebar) {
+    const sidebarSearchWrap = sidebar.querySelector('.sidebar-search');
+    if (sidebarSearchWrap) {
+        let searchGuardTimer = 0;
+        const releaseSearchGuard = () => {
+            sidebar.classList.remove('sidebar-search-guard');
+            clearTimeout(searchGuardTimer);
+        };
+        sidebar.addEventListener('pointerdown', function () {
+            // 搜索框已经可见（侧边栏已展开）时，尊重用户对搜索框的直接点按。
+            if (parseFloat(window.getComputedStyle(sidebarSearchWrap).opacity) > 0.05) {
+                releaseSearchGuard();
+                return;
+            }
+            sidebar.classList.add('sidebar-search-guard');
+            clearTimeout(searchGuardTimer);
+            searchGuardTimer = setTimeout(releaseSearchGuard, 480);
+        }, true);
+    }
 }
 
 
+
+
+// 手机上点按收起状态的侧边栏会先触发 :hover 展开：展开刚开始时，第一个
+// 「Agent」菜单项仍停在手指落点附近，浏览器随后补发的 mousedown/click 会
+// 落到它上面，导致同一次点按误切换模块。手势从收起状态开始时先锁住菜单项的
+// 指针事件，等展开动画结束后再放开；已展开时的点按不受影响。
+if (sidebar) {
+    const sidebarSearchWrap = sidebar.querySelector('.sidebar-search');
+    if (sidebarSearchWrap) {
+        let menuGuardTimer = 0;
+        const releaseMenuGuard = () => {
+            sidebar.classList.remove('sidebar-expand-guard');
+            clearTimeout(menuGuardTimer);
+        };
+        sidebar.addEventListener('pointerdown', function () {
+            // 搜索框已经可见（侧边栏已展开）时，尊重用户对菜单项的直接点按。
+            const expanded = sidebar.classList.contains('sidebar-pinned') ||
+                parseFloat(window.getComputedStyle(sidebarSearchWrap).opacity) > 0.05;
+            if (expanded) {
+                releaseMenuGuard();
+                return;
+            }
+            sidebar.classList.add('sidebar-expand-guard');
+            clearTimeout(menuGuardTimer);
+            menuGuardTimer = setTimeout(releaseMenuGuard, 480);
+        }, true);
+    }
+}
+
+
+// 自定义面板：侧边栏第二个圆形按钮打开/关闭面板，面板里提供背景遮罩开关。
+// 开关状态由 background/background-effects.js 持久化到 localStorage。
+if (sidebar) {
+    const sidebarExtraBtn = document.getElementById('sidebar-extra-btn');
+    const customPanel = document.getElementById('custom-panel');
+    if (sidebarExtraBtn && customPanel) {
+        const bgMaskToggle = document.getElementById('custom-bg-mask-toggle');
+        const BG_MASK_STORAGE_KEY = 'CIPHERTOOL_BG_MASK_V2';
+        const customBgPick = document.getElementById('custom-bg-pick');
+        const customBgFile = document.getElementById('custom-bg-file');
+        const customBgReset = document.getElementById('custom-bg-reset');
+        const customBgDesc = document.getElementById('custom-bg-desc');
+        const BG_DEFAULT_DESC = '点击选择本地图片作为背景';
+        const BG_ACTIVE_DESC = '已更换背景 · 点击可再次更换';
+        let bgBusy = false;
+        let bgError = '';
+        let bgRequestId = 0;
+
+        // 与置顶按钮相同：手机上点按收起状态的侧边栏展开后，浏览器补发的
+        // click 可能落到新出现的圆形按钮上，忽略不是从按钮上开始的手势。
+        let gestureStartedOutsideExtra = false;
+        sidebar.addEventListener('pointerdown', function (event) {
+            gestureStartedOutsideExtra = !sidebarExtraBtn.contains(event.target);
+        }, true);
+
+        function getBgMaskPref() {
+            return window.PzBackgroundMask && typeof window.PzBackgroundMask.isEnabled === 'function'
+                ? window.PzBackgroundMask
+                : null;
+        }
+
+        function getBgMaskEnabled() {
+            const pref = getBgMaskPref();
+            if (pref) return pref.isEnabled();
+            const mask = document.querySelector('.bg-fx-mask');
+            if (!mask) {
+                try {
+                    return localStorage.getItem(BG_MASK_STORAGE_KEY) !== 'off';
+                } catch (e) {
+                    return true;
+                }
+            }
+            return mask.style.display !== 'none';
+        }
+
+        function setBgMaskEnabled(enabled) {
+            const pref = getBgMaskPref();
+            if (pref) {
+                pref.setEnabled(enabled);
+                return;
+            }
+            const mask = document.querySelector('.bg-fx-mask');
+            if (mask) mask.style.display = enabled ? '' : 'none';
+            try {
+                localStorage.setItem(BG_MASK_STORAGE_KEY, enabled ? 'on' : 'off');
+            } catch (e) {}
+        }
+
+        function syncBgMaskOption() {
+            if (bgMaskToggle) bgMaskToggle.checked = getBgMaskEnabled();
+        }
+
+        function getBgPref() {
+            return window.PzBackground && typeof window.PzBackground.setCustomFile === 'function'
+                ? window.PzBackground
+                : null;
+        }
+
+        function syncBgOption() {
+            const pref = getBgPref();
+            const active = !!(pref && typeof pref.isCustom === 'function' && pref.isCustom());
+            if (customBgPick) {
+                customBgPick.classList.toggle('is-active', active);
+                customBgPick.classList.toggle('is-error', !!bgError && !bgBusy);
+                customBgPick.disabled = !pref;
+            }
+            if (customBgReset) customBgReset.hidden = !active || !pref;
+            if (customBgDesc) {
+                if (bgBusy) customBgDesc.textContent = '正在处理图片...';
+                else if (bgError) customBgDesc.textContent = bgError;
+                else customBgDesc.textContent = active ? BG_ACTIVE_DESC : BG_DEFAULT_DESC;
+            }
+        }
+
+        let sidebarOpenHoldTimer = 0;
+        function clearSidebarOpenHold() {
+            if (sidebarOpenHoldTimer) {
+                clearTimeout(sidebarOpenHoldTimer);
+                sidebarOpenHoldTimer = 0;
+            }
+        }
+
+        // 触屏点按侧边栏关闭面板时，浏览器可能先派发 pointerdown 再把 :hover
+        // 落到侧边栏上；若立即移除 sidebar-custom-open，侧边栏会先收缩再被
+        // :hover 展开，出现瞬间收缩又展开的闪烁。先保持展开态，等 :hover 接管。
+        function keepSidebarOpenBriefly() {
+            clearSidebarOpenHold();
+            sidebarOpenHoldTimer = setTimeout(function () {
+                sidebarOpenHoldTimer = 0;
+                if (!customPanel.classList.contains('open')) {
+                    sidebar.classList.remove('sidebar-custom-open');
+                }
+            }, 480);
+        }
+
+        function setCustomPanelOpen(open, keepSidebarOpen) {
+            clearSidebarOpenHold();
+            if (open) {
+                if (!bgBusy) bgError = '';
+                syncBgMaskOption();
+                syncBgOption();
+                sidebar.classList.remove('sidebar-suppressed');
+                sidebar.classList.add('sidebar-custom-open');
+            } else if (keepSidebarOpen) {
+                keepSidebarOpenBriefly();
+            } else {
+                sidebar.classList.remove('sidebar-custom-open');
+            }
+            customPanel.classList.toggle('open', open);
+            customPanel.setAttribute('aria-hidden', String(!open));
+            sidebarExtraBtn.setAttribute('aria-expanded', String(open));
+        }
+
+        sidebarExtraBtn.addEventListener('click', function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            const ignoreClick = gestureStartedOutsideExtra && event.detail > 0;
+            gestureStartedOutsideExtra = false;
+            if (ignoreClick) return;
+            const open = !customPanel.classList.contains('open');
+            const touchClose = !open && event.detail > 0 && event.pointerType !== 'mouse';
+            setCustomPanelOpen(open, touchClose);
+        });
+
+        if (bgMaskToggle) {
+            bgMaskToggle.addEventListener('change', function () {
+                setBgMaskEnabled(bgMaskToggle.checked);
+            });
+        }
+
+        if (customBgPick && customBgFile) {
+            customBgPick.addEventListener('click', function (event) {
+                event.preventDefault();
+                if (!getBgPref() || bgBusy) return;
+                bgError = '';
+                if (customBgFile.value) customBgFile.value = '';
+                syncBgOption();
+                customBgFile.click();
+            });
+        }
+
+        if (customBgFile) {
+            customBgFile.addEventListener('change', function () {
+                const file = customBgFile.files && customBgFile.files[0];
+                if (!file) return;
+                const pref = getBgPref();
+                if (!pref) {
+                    customBgFile.value = '';
+                    bgError = '当前浏览器不支持更换背景';
+                    syncBgOption();
+                    return;
+                }
+                const requestId = ++bgRequestId;
+                bgBusy = true;
+                bgError = '';
+                syncBgOption();
+                pref.setCustomFile(file).then(function () {
+                    if (requestId !== bgRequestId) return;
+                    bgBusy = false;
+                    bgError = '';
+                    syncBgOption();
+                }, function (error) {
+                    if (requestId !== bgRequestId) return;
+                    bgBusy = false;
+                    bgError = (error && error.message) || '图片处理失败，请重试';
+                    syncBgOption();
+                }).then(function () {
+                    customBgFile.value = '';
+                });
+            });
+        }
+
+        if (customBgReset) {
+            customBgReset.addEventListener('click', function () {
+                const pref = getBgPref();
+                if (!pref) return;
+                bgRequestId += 1;
+                bgBusy = false;
+                bgError = '';
+                if (typeof pref.clearCustom === 'function') pref.clearCustom();
+                syncBgOption();
+            });
+        }
+
+        const bgPref = getBgPref();
+        if (bgPref && typeof bgPref.onChange === 'function') {
+            bgPref.onChange(function () {
+                syncBgOption();
+            });
+        }
+
+        // 点击面板与入口按钮以外的区域时关闭面板。
+        document.addEventListener('pointerdown', function (event) {
+            if (!customPanel.classList.contains('open')) return;
+            if (customPanel.contains(event.target) || sidebarExtraBtn.contains(event.target)) return;
+            const touchOnSidebar = sidebar.contains(event.target) && event.pointerType !== 'mouse';
+            setCustomPanelOpen(false, touchOnSidebar);
+        }, true);
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape' || !customPanel.classList.contains('open')) return;
+            setCustomPanelOpen(false);
+            sidebarExtraBtn.focus();
+        });
+
+        syncBgMaskOption();
+        syncBgOption();
+    }
+}
 
 
 // 这是子模块滑动切换的交互作用函数
