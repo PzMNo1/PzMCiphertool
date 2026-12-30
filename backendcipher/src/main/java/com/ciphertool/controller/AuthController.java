@@ -1,11 +1,15 @@
 package com.ciphertool.controller;
 
 import com.ciphertool.dto.ApiResponse;
+import com.ciphertool.dto.CaptchaResponse;
 import com.ciphertool.dto.DeveloperLoginRequest;
 import com.ciphertool.dto.LoginRequest;
 import com.ciphertool.dto.LoginResponse;
 import com.ciphertool.dto.SendCodeRequest;
 import com.ciphertool.service.AuthService;
+import com.ciphertool.service.CaptchaService;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -21,6 +25,22 @@ import org.springframework.web.bind.annotation.*;
 public class AuthController {
 
     private final AuthService authService;
+    private final CaptchaService captchaService;
+
+    /**
+     * Create a slider captcha challenge for sending an SMS code
+     */
+    @GetMapping("/captcha")
+    public ApiResponse<CaptchaResponse> captcha(HttpServletRequest request, HttpServletResponse response) {
+        response.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+        response.setHeader("Pragma", "no-cache");
+
+        String clientIp = resolveClientIp(request);
+        if (!captchaService.tryAcquireGenerationQuota(clientIp)) {
+            return ApiResponse.error("请求过于频繁，请稍后再试");
+        }
+        return ApiResponse.success("OK", captchaService.createCaptcha());
+    }
 
     /**
      * Send verification code
@@ -29,7 +49,7 @@ public class AuthController {
     public ApiResponse<Void> sendCode(@Valid @RequestBody SendCodeRequest request) {
         log.debug("Send code request: phone={}", maskPhone(request.getPhone()));
 
-        String error = authService.sendCode(request.getPhone());
+        String error = authService.sendCode(request.getPhone(), request.getCaptchaId(), request.getCaptchaOffset());
 
         if (error != null) {
             return ApiResponse.error(error);
@@ -76,6 +96,14 @@ public class AuthController {
     @GetMapping("/health")
     public ApiResponse<String> health() {
         return ApiResponse.success("OK", "Service is running");
+    }
+
+    private String resolveClientIp(HttpServletRequest request) {
+        String realIp = request.getHeader("X-Real-IP");
+        if (realIp != null && !realIp.isBlank()) {
+            return realIp.trim();
+        }
+        return request.getRemoteAddr();
     }
 
     private String maskPhone(String phone) {

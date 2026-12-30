@@ -28,6 +28,7 @@ public class AuthService {
 
     private final StringRedisTemplate redisTemplate;
     private final SmsService smsService;
+    private final CaptchaService captchaService;
 
     private static final String CODE_KEY_PREFIX = "auth:code:";
     private static final String LOCK_KEY_PREFIX = "auth:lock:";
@@ -62,13 +63,23 @@ public class AuthService {
     /**
      * Send verification code
      *
-     * @param phone phone number
+     * @param phone         phone number
+     * @param captchaId     slider captcha challenge id
+     * @param captchaOffset horizontal offset of the puzzle piece in image pixels
      * @return error message, null if success
      */
-    public String sendCode(String phone) {
+    public String sendCode(String phone, String captchaId, Integer captchaOffset) {
         String normalizedPhone = normalizePhone(phone);
         if (!isValidPhone(normalizedPhone)) {
             return "手机号格式不正确";
+        }
+
+        if (captchaId == null || captchaId.isBlank() || captchaOffset == null) {
+            return "请完成滑块验证";
+        }
+        if (!captchaService.verify(captchaId, captchaOffset)) {
+            log.warn("Captcha verification failed: phone={}", maskPhone(normalizedPhone));
+            return "滑块验证失败，请重试";
         }
 
         // Check send lock (60s interval)

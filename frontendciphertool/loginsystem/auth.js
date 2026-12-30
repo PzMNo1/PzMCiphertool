@@ -8,6 +8,19 @@
     const API_BASE = window.CIPHERTOOL_API_BASE || 'http://127.0.0.1:8080';
     const STORAGE_KEY = 'cipher_toolbox_user';
 
+    // === 滑块验证码状态 ===
+    let captcha = null;
+    let captchaLoading = false;
+    let captchaSubmitting = false;
+    let captchaRequestSeq = 0;
+    let pendingPhone = '';
+    let captchaDragging = false;
+    let captchaDragPointerId = null;
+    let captchaDragStartX = 0;
+    let captchaDragStartCss = 0;
+    let captchaDragMaxCss = 0;
+    let captchaDragOffsetCss = 0;
+
     // === HTML 模板 ===
     const modalHTML = `
         <div class="auth-modal-overlay" id="authModal" style="display: none;">
@@ -26,6 +39,29 @@
                     </div>
                     <button class="auth-btn-submit" id="authLoginBtn">登 录</button>
                     <div class="auth-message" id="authMessage"></div>
+                </div>
+            </div>
+            <div class="auth-captcha-overlay" id="authCaptchaOverlay" hidden>
+                <div class="auth-captcha-panel" role="dialog" aria-modal="true" aria-labelledby="authCaptchaTitle">
+                    <div class="auth-captcha-head">
+                        <span class="auth-captcha-title" id="authCaptchaTitle">安全验证</span>
+                        <button type="button" class="auth-captcha-close" id="authCaptchaClose" aria-label="关闭验证">&times;</button>
+                    </div>
+                    <p class="auth-captcha-tip">拖动滑块，使拼图对齐缺口</p>
+                    <div class="auth-captcha-stage" id="authCaptchaStage">
+                        <img class="auth-captcha-bg" id="authCaptchaBg" alt="滑块验证背景" draggable="false">
+                        <img class="auth-captcha-piece" id="authCaptchaPiece" alt="" draggable="false">
+                        <div class="auth-captcha-loading" id="authCaptchaLoading">加载中…</div>
+                    </div>
+                    <div class="auth-captcha-track" id="authCaptchaTrack">
+                        <div class="auth-captcha-fill" id="authCaptchaFill"></div>
+                        <span class="auth-captcha-track-text" id="authCaptchaTrackText">向右拖动滑块</span>
+                        <button type="button" class="auth-captcha-handle" id="authCaptchaHandle" aria-label="拖动滑块完成拼图">›</button>
+                    </div>
+                    <div class="auth-captcha-foot">
+                        <span class="auth-captcha-error" id="authCaptchaError"></span>
+                        <button type="button" class="auth-captcha-reload" id="authCaptchaReload">换一张</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -90,16 +126,37 @@
         const sendCodeBtn = document.getElementById('authSendCode');
         const loginBtn = document.getElementById('authLoginBtn');
         const accountInput = document.getElementById('authPhone');
+        const captchaOverlay = document.getElementById('authCaptchaOverlay');
+        const captchaCloseBtn = document.getElementById('authCaptchaClose');
+        const captchaReloadBtn = document.getElementById('authCaptchaReload');
+        const captchaHandle = document.getElementById('authCaptchaHandle');
         const inputs = document.querySelectorAll('.auth-input');
 
         // 关闭模态框
         if(closeBtn) closeBtn.addEventListener('click', closeModal);
 
-        // 发送验证码
+        // 发送验证码（点击后才弹出滑块验证）
         if(sendCodeBtn) sendCodeBtn.addEventListener('click', handleSendCode);
 
         // 登录
         if(loginBtn) loginBtn.addEventListener('click', handleLogin);
+
+        // 滑块验证码事件
+        if(captchaCloseBtn) captchaCloseBtn.addEventListener('click', closeCaptchaOverlay);
+        if(captchaReloadBtn) captchaReloadBtn.addEventListener('click', () => loadCaptcha(false));
+        if(captchaOverlay) {
+            captchaOverlay.addEventListener('click', (e) => {
+                if (e.target === captchaOverlay) closeCaptchaOverlay();
+            });
+        }
+        if(captchaHandle) {
+            captchaHandle.addEventListener('pointerdown', handleCaptchaPointerDown);
+            captchaHandle.addEventListener('pointermove', handleCaptchaPointerMove);
+            captchaHandle.addEventListener('pointerup', handleCaptchaPointerUp);
+            captchaHandle.addEventListener('pointercancel', handleCaptchaPointerCancel);
+            captchaHandle.addEventListener('keydown', handleCaptchaKeyDown);
+        }
+        window.addEventListener('resize', handleCaptchaResize);
 
         // 账号输入时切换验证码/密码输入态
         if(accountInput) accountInput.addEventListener('input', syncSecretInputMode);
@@ -126,14 +183,16 @@
         const modal = document.getElementById('authModal');
         if (modal) {
             modal.classList.remove('active');
+            closeCaptchaOverlay();
             setTimeout(() => {
                 modal.style.display = 'none';
             }, 300); // 等待动画结束
         }
     }
 
-    async function handleSendCode() {
-        const phone = document.getElementById('authPhone').value.trim();
+    function handleSendCode() {
+        const phoneInput = document.getElementById('authPhone');
+        const phone = phoneInput ? phoneInput.value.trim() : '';
         const btn = document.getElementById('authSendCode');
 
         const phoneRegex = /^1[3-9]\d{9}$/;
@@ -141,32 +200,367 @@
             showMessage('请输入有效的手机号', 'error');
             return;
         }
+        if (btn && btn.disabled) return;
+
+        showMessage('');
+        openCaptchaOverlay(phone);
+    }
+
+    function openCaptchaOverlay(phone) {
+        const overlay = document.getElementById('authCaptchaOverlay');
+        if (!overlay) {
+            showMessage('验证组件加载失败，请刷新页面重试', 'error');
+            return;
+        }
+        pendingPhone = phone;
+        overlay.hidden = false;
+        setCaptchaError('');
+        setCaptchaBusy(false);
+        resetCaptchaSlider();
+        loadCaptcha(false);
+    }
+
+    function closeCaptchaOverlay() {
+        const overlay = document.getElementById('authCaptchaOverlay');
+        if (!overlay) return;
+        overlay.hidden = true;
+        captchaRequestSeq++;
+        captcha = null;
+        captchaLoading = false;
+        captchaSubmitting = false;
+        pendingPhone = '';
+        setCaptchaError('');
+        resetCaptchaSlider();
+
+        const bg = document.getElementById('authCaptchaBg');
+        const piece = document.getElementById('authCaptchaPiece');
+        const loading = document.getElementById('authCaptchaLoading');
+        if (bg) {
+            bg.removeAttribute('src');
+            bg.style.visibility = 'hidden';
+        }
+        if (piece) {
+            piece.removeAttribute('src');
+            piece.style.display = 'none';
+        }
+        if (loading) {
+            loading.hidden = false;
+            loading.textContent = '加载中…';
+        }
+        const handle = document.getElementById('authCaptchaHandle');
+        if (handle) {
+            handle.disabled = true;
+            handle.classList.remove('is-dragging');
+            handle.style.left = '0px';
+        }
+        const reload = document.getElementById('authCaptchaReload');
+        if (reload) reload.disabled = false;
+        const close = document.getElementById('authCaptchaClose');
+        if (close) close.disabled = false;
+        const track = document.getElementById('authCaptchaTrack');
+        if (track) track.classList.remove('is-busy');
+    }
+
+    function setCaptchaError(message) {
+        const el = document.getElementById('authCaptchaError');
+        if (el) el.textContent = message || '';
+    }
+
+    function resetCaptchaSlider() {
+        captchaDragOffsetCss = 0;
+        const handle = document.getElementById('authCaptchaHandle');
+        const fill = document.getElementById('authCaptchaFill');
+        const piece = document.getElementById('authCaptchaPiece');
+        const trackText = document.getElementById('authCaptchaTrackText');
+        if (handle) handle.style.left = '0px';
+        if (fill) fill.style.width = '0px';
+        if (piece) piece.style.left = '0px';
+        if (trackText) trackText.style.opacity = '1';
+    }
+
+    function setCaptchaBusy(busy) {
+        captchaSubmitting = busy;
+        const handle = document.getElementById('authCaptchaHandle');
+        if (handle) handle.disabled = busy || !captcha || captchaLoading;
+        const reload = document.getElementById('authCaptchaReload');
+        if (reload) reload.disabled = busy || captchaLoading;
+        const close = document.getElementById('authCaptchaClose');
+        if (close) close.disabled = busy;
+        const track = document.getElementById('authCaptchaTrack');
+        if (track) track.classList.toggle('is-busy', busy);
+    }
+
+    function loadImageElement(img, src) {
+        return new Promise((resolve, reject) => {
+            if (!img) {
+                resolve();
+                return;
+            }
+            img.onload = () => {
+                img.onload = null;
+                img.onerror = null;
+                resolve();
+            };
+            img.onerror = () => {
+                img.onload = null;
+                img.onerror = null;
+                reject(new Error('captcha image load failed'));
+            };
+            img.src = src;
+            if (img.complete && img.naturalWidth > 0) {
+                img.onload = null;
+                img.onerror = null;
+                resolve();
+            }
+        });
+    }
+
+    async function loadCaptcha(keepError) {
+        const overlay = document.getElementById('authCaptchaOverlay');
+        if (!overlay || overlay.hidden) return false;
+        if (captchaLoading || captchaSubmitting) return false;
+
+        const bg = document.getElementById('authCaptchaBg');
+        const piece = document.getElementById('authCaptchaPiece');
+        const loading = document.getElementById('authCaptchaLoading');
+        const reload = document.getElementById('authCaptchaReload');
+        const handle = document.getElementById('authCaptchaHandle');
+        const seq = ++captchaRequestSeq;
+
+        captchaLoading = true;
+        captcha = null;
+        if (!keepError) setCaptchaError('');
+        if (reload) reload.disabled = true;
+        if (handle) handle.disabled = true;
+        if (loading) {
+            loading.hidden = false;
+            loading.textContent = '加载中…';
+        }
+        if (bg) bg.style.visibility = 'hidden';
+        if (piece) piece.style.display = 'none';
+        resetCaptchaSlider();
+        captchaDragMaxCss = 0;
 
         try {
-            btn.disabled = true;
-            btn.textContent = '发送中...';
+            const response = await fetch(`${API_BASE}/api/auth/captcha`, {
+                method: 'GET',
+                cache: 'no-store'
+            });
+            const result = await response.json();
+            if (seq !== captchaRequestSeq) return false;
+            if (!result.success || !result.data || !result.data.captchaId || !result.data.image || !result.data.pieceImage) {
+                throw new Error(result.message || 'captcha load failed');
+            }
+            const data = result.data;
+            await Promise.all([
+                loadImageElement(bg, data.image),
+                loadImageElement(piece, data.pieceImage)
+            ]);
+            if (seq !== captchaRequestSeq) return false;
+            captcha = data;
+            if (bg) bg.style.visibility = 'visible';
+            if (piece) {
+                piece.style.display = 'block';
+                piece.style.left = '0px';
+            }
+            if (loading) loading.hidden = true;
+            layoutCaptchaPiece(0);
+            if (handle) handle.disabled = false;
+            return true;
+        } catch (error) {
+            console.error('Captcha load error:', error);
+            if (seq !== captchaRequestSeq) return false;
+            captcha = null;
+            if (bg) bg.style.visibility = 'hidden';
+            if (piece) piece.style.display = 'none';
+            if (loading) {
+                loading.hidden = false;
+                loading.textContent = '验证码加载失败';
+            }
+            setCaptchaError('验证码加载失败，请点击“换一张”重试');
+            return false;
+        } finally {
+            if (seq === captchaRequestSeq) {
+                captchaLoading = false;
+                if (reload) reload.disabled = false;
+                if (handle) handle.disabled = !captcha || captchaSubmitting;
+            }
+        }
+    }
 
+    function layoutCaptchaPiece(ratio) {
+        if (!captcha) return;
+        const bg = document.getElementById('authCaptchaBg');
+        const piece = document.getElementById('authCaptchaPiece');
+        const track = document.getElementById('authCaptchaTrack');
+        const handle = document.getElementById('authCaptchaHandle');
+        if (!bg || !piece || !track || !handle) return;
+
+        const stageWidth = bg.clientWidth || captcha.imageWidth;
+        const scale = stageWidth / captcha.imageWidth;
+        const pieceSizeCss = captcha.pieceSize * scale;
+        piece.style.width = `${pieceSizeCss}px`;
+        piece.style.height = `${pieceSizeCss}px`;
+        piece.style.top = `${captcha.pieceY * scale}px`;
+
+        captchaDragMaxCss = Math.max(0, track.clientWidth - handle.offsetWidth);
+        setCaptchaSlider(ratio);
+    }
+
+    function setCaptchaSlider(ratio) {
+        if (!captcha) return;
+        const bg = document.getElementById('authCaptchaBg');
+        const piece = document.getElementById('authCaptchaPiece');
+        const handle = document.getElementById('authCaptchaHandle');
+        const fill = document.getElementById('authCaptchaFill');
+        const trackText = document.getElementById('authCaptchaTrackText');
+        if (!bg || !piece || !handle || !fill) return;
+
+        const clamped = Math.min(Math.max(ratio, 0), 1);
+        captchaDragOffsetCss = clamped * captchaDragMaxCss;
+        const scale = (bg.clientWidth || captcha.imageWidth) / captcha.imageWidth;
+        handle.style.left = `${captchaDragOffsetCss}px`;
+        piece.style.left = `${(clamped * captcha.maxOffset) * scale}px`;
+        fill.style.width = `${captchaDragOffsetCss + handle.offsetWidth / 2}px`;
+        if (trackText) trackText.style.opacity = captchaDragOffsetCss > 8 ? '0' : '1';
+    }
+
+    function handleCaptchaResize() {
+        const overlay = document.getElementById('authCaptchaOverlay');
+        if (!overlay || overlay.hidden || !captcha) return;
+        const ratio = captchaDragMaxCss > 0 ? captchaDragOffsetCss / captchaDragMaxCss : 0;
+        layoutCaptchaPiece(ratio);
+    }
+
+    function handleCaptchaPointerDown(e) {
+        if (!captcha || captchaLoading || captchaSubmitting) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        captchaDragging = true;
+        captchaDragPointerId = e.pointerId;
+        captchaDragStartX = e.clientX;
+        captchaDragStartCss = captchaDragOffsetCss;
+        const handle = e.currentTarget;
+        handle.classList.add('is-dragging');
+        try {
+            handle.setPointerCapture(e.pointerId);
+        } catch (err) {
+            /* ignore */
+        }
+        e.preventDefault();
+    }
+
+    function handleCaptchaPointerMove(e) {
+        if (!captchaDragging || e.pointerId !== captchaDragPointerId || captchaDragMaxCss <= 0) return;
+        const dx = e.clientX - captchaDragStartX;
+        const next = Math.min(Math.max(captchaDragStartCss + dx, 0), captchaDragMaxCss);
+        setCaptchaSlider(next / captchaDragMaxCss);
+    }
+
+    function handleCaptchaPointerUp(e) {
+        if (!captchaDragging || e.pointerId !== captchaDragPointerId) return;
+        finishCaptchaDrag(e.pointerId, true);
+    }
+
+    function handleCaptchaPointerCancel(e) {
+        if (!captchaDragging || e.pointerId !== captchaDragPointerId) return;
+        finishCaptchaDrag(e.pointerId, false);
+    }
+
+    function finishCaptchaDrag(pointerId, shouldSubmit) {
+        const handle = document.getElementById('authCaptchaHandle');
+        captchaDragging = false;
+        captchaDragPointerId = null;
+        if (handle) {
+            handle.classList.remove('is-dragging');
+            try {
+                handle.releasePointerCapture(pointerId);
+            } catch (err) {
+                /* ignore */
+            }
+        }
+        const ratio = captchaDragMaxCss > 0 ? captchaDragOffsetCss / captchaDragMaxCss : 0;
+        if (!shouldSubmit || ratio < 0.02) {
+            setCaptchaSlider(0);
+            return;
+        }
+        submitCaptcha(ratio);
+    }
+
+    function handleCaptchaKeyDown(e) {
+        if (!captcha || captchaLoading || captchaSubmitting) return;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+            e.preventDefault();
+            const step = e.key === 'ArrowRight' ? 0.05 : -0.05;
+            const current = captchaDragMaxCss > 0 ? captchaDragOffsetCss / captchaDragMaxCss : 0;
+            setCaptchaSlider(current + step);
+        } else if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            submitCaptcha();
+        }
+    }
+
+    async function submitCaptcha(ratioArg) {
+        if (!captcha || captchaLoading || captchaSubmitting) return;
+        const ratio = typeof ratioArg === 'number'
+            ? ratioArg
+            : (captchaDragMaxCss > 0 ? captchaDragOffsetCss / captchaDragMaxCss : 0);
+        if (!pendingPhone || ratio <= 0) {
+            if (ratio <= 0) setCaptchaSlider(0);
+            return;
+        }
+        const offset = Math.round(ratio * captcha.maxOffset);
+        if (offset <= 0) {
+            setCaptchaSlider(0);
+            return;
+        }
+
+        const requestPhone = pendingPhone;
+        const requestCaptchaId = captcha.captchaId;
+        setCaptchaError('');
+        setCaptchaBusy(true);
+
+        try {
             const response = await fetch(`${API_BASE}/api/auth/send-code`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ phone: phone })
+                body: JSON.stringify({
+                    phone: requestPhone,
+                    captchaId: requestCaptchaId,
+                    captchaOffset: offset
+                })
             });
-
             const result = await response.json();
-
             if (result.success) {
+                captchaSubmitting = false;
+                closeCaptchaOverlay();
                 showMessage('验证码已发送，请查收短信', 'success');
                 startCountdown(60);
-            } else {
-                showMessage(result.message || '发送失败', 'error');
-                btn.disabled = false;
-                btn.textContent = '获取验证码';
+                return;
             }
+            const message = result.message || '发送失败';
+            const isCaptchaFailure = /滑块验证|验证失败/.test(message);
+            const overlay = document.getElementById('authCaptchaOverlay');
+            if (isCaptchaFailure && overlay && !overlay.hidden) {
+                setCaptchaBusy(false);
+                setCaptchaError(message);
+                await loadCaptcha(true);
+                return;
+            }
+            captchaSubmitting = false;
+            closeCaptchaOverlay();
+            showMessage(message, 'error');
         } catch (error) {
             console.error('Send code error:', error);
+            captchaSubmitting = false;
+            closeCaptchaOverlay();
             showMessage('网络错误，请检查后端服务', 'error');
-            btn.disabled = false;
-            btn.textContent = '获取验证码';
+        } finally {
+            const overlay = document.getElementById('authCaptchaOverlay');
+            if (overlay && !overlay.hidden) {
+                setCaptchaBusy(false);
+                const handle = document.getElementById('authCaptchaHandle');
+                if (handle) handle.disabled = !captcha || captchaLoading;
+            }
         }
     }
 
