@@ -11,6 +11,7 @@ import java.util.concurrent.TimeUnit;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -45,40 +46,40 @@ class AuthServiceCaptchaTest {
 
     @Test
     void invalidPhoneIsRejectedBeforeCaptcha() {
-        String error = authService.sendCode("12345", "id", "CODE");
+        String error = authService.sendCode("12345", "id", 100);
         assertEquals("手机号格式不正确", error);
-        verify(captchaService, never()).verify(anyString(), anyString());
+        verify(captchaService, never()).verify(anyString(), anyInt());
         verify(smsService, never()).sendSmsCode(anyString(), anyString());
     }
 
     @Test
-    void missingCaptchaFieldsAreRejectedWithRefreshHint() {
-        assertEquals("请刷新页面后完成图形验证", authService.sendCode("13800138000", null, null));
-        assertEquals("请刷新页面后完成图形验证", authService.sendCode("13800138000", "id", " "));
-        verify(captchaService, never()).verify(anyString(), anyString());
+    void missingCaptchaFieldsAreRejectedWithSliderHint() {
+        assertEquals("请完成滑块验证", authService.sendCode("13800138000", null, 100));
+        assertEquals("请完成滑块验证", authService.sendCode("13800138000", "id", null));
+        verify(captchaService, never()).verify(anyString(), anyInt());
         verify(redisTemplate, never()).hasKey(anyString());
         verify(smsService, never()).sendSmsCode(anyString(), anyString());
     }
 
     @Test
-    void wrongCaptchaIsRejectedWithoutCallingSms() {
-        when(captchaService.verify("captcha-id", "WRONG")).thenReturn(false);
+    void wrongSliderOffsetIsRejectedWithoutCallingSms() {
+        when(captchaService.verify("captcha-id", 100)).thenReturn(false);
 
-        String error = authService.sendCode("13800138000", "captcha-id", "WRONG");
+        String error = authService.sendCode("13800138000", "captcha-id", 100);
 
-        assertEquals("图形验证码错误或已过期", error);
-        verify(captchaService).verify("captcha-id", "WRONG");
+        assertEquals("滑块验证失败，请重试", error);
+        verify(captchaService).verify("captcha-id", 100);
         verify(redisTemplate, never()).hasKey(anyString());
         verify(smsService, never()).sendSmsCode(anyString(), anyString());
     }
 
     @Test
     void validCaptchaStillRespectsPhoneSendLock() {
-        when(captchaService.verify("captcha-id", "A7K9")).thenReturn(true);
+        when(captchaService.verify("captcha-id", 100)).thenReturn(true);
         when(redisTemplate.hasKey("auth:lock:13800138000")).thenReturn(true);
         when(redisTemplate.getExpire("auth:lock:13800138000", TimeUnit.SECONDS)).thenReturn(42L);
 
-        String error = authService.sendCode("13800138000", "captcha-id", "A7K9");
+        String error = authService.sendCode("13800138000", "captcha-id", 100);
 
         assertEquals("发送过于频繁，请42秒后重试", error);
         verify(smsService, never()).sendSmsCode(anyString(), anyString());
@@ -86,12 +87,12 @@ class AuthServiceCaptchaTest {
 
     @Test
     void validCaptchaAllowsSmsWhenNoLimitsApply() {
-        when(captchaService.verify("captcha-id", "A7K9")).thenReturn(true);
+        when(captchaService.verify("captcha-id", 100)).thenReturn(true);
         when(redisTemplate.hasKey("auth:lock:13800138000")).thenReturn(false);
         when(valueOps.get("auth:limit:13800138000")).thenReturn(null);
         when(smsService.sendSmsCode(eq("13800138000"), anyString())).thenReturn(true);
 
-        String error = authService.sendCode("13800138000", "captcha-id", "A7K9");
+        String error = authService.sendCode("13800138000", "captcha-id", 100);
 
         assertNull(error);
         verify(smsService).sendSmsCode(eq("13800138000"), anyString());
@@ -102,12 +103,12 @@ class AuthServiceCaptchaTest {
 
     @Test
     void failedSmsReturnsErrorAndKeepsCaptchaConsumed() {
-        when(captchaService.verify("captcha-id", "A7K9")).thenReturn(true);
+        when(captchaService.verify("captcha-id", 100)).thenReturn(true);
         when(redisTemplate.hasKey("auth:lock:13800138000")).thenReturn(false);
         when(valueOps.get("auth:limit:13800138000")).thenReturn(null);
         when(smsService.sendSmsCode(eq("13800138000"), anyString())).thenReturn(false);
 
-        String error = authService.sendCode("13800138000", "captcha-id", "A7K9");
+        String error = authService.sendCode("13800138000", "captcha-id", 100);
 
         assertEquals("短信发送失败，请稍后重试", error);
         verify(valueOps, never()).set(eq("auth:code:13800138000"), anyString(), anyLong(), any(TimeUnit.class));

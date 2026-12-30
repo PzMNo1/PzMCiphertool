@@ -18,8 +18,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -40,59 +38,74 @@ class CaptchaServiceTest {
         valueOps = mock(ValueOperations.class);
         when(redisTemplate.opsForValue()).thenReturn(valueOps);
         captchaService = new CaptchaService(redisTemplate);
-        ReflectionTestUtils.setField(captchaService, "captchaLength", 4);
         ReflectionTestUtils.setField(captchaService, "expireSeconds", 120L);
         ReflectionTestUtils.setField(captchaService, "generatePerMinute", 60);
+        ReflectionTestUtils.setField(captchaService, "tolerance", 3);
     }
 
     @Test
-    void createCaptchaStoresAnswerAndReturnsPngDataUrl() throws Exception {
+    void createCaptchaStoresTargetAndReturnsBackgroundAndPiecePng() throws Exception {
         CaptchaResponse response = captchaService.createCaptcha();
 
         assertNotNull(response.getCaptchaId());
         assertEquals(32, response.getCaptchaId().length());
-        assertTrue(response.getImage().startsWith("data:image/png;base64,"));
+        assertEquals(300, response.getImageWidth());
+        assertEquals(150, response.getImageHeight());
+        assertEquals(56, response.getPieceSize());
+        assertEquals(244, response.getMaxOffset());
+        assertTrue(response.getPieceY() >= 14 && response.getPieceY() <= 80);
 
-        byte[] png = Base64.getDecoder().decode(response.getImage().substring("data:image/png;base64,".length()));
-        assertEquals((byte) 0x89, png[0]);
-        assertEquals('P', png[1]);
-        assertEquals('N', png[2]);
-        assertEquals('G', png[3]);
-        BufferedImage image = ImageIO.read(new ByteArrayInputStream(png));
-        assertNotNull(image);
-        assertEquals(132, image.getWidth());
-        assertEquals(44, image.getHeight());
+        assertTrue(response.getImage().startsWith("data:image/png;base64,"));
+        assertTrue(response.getPieceImage().startsWith("data:image/png;base64,"));
+
+        BufferedImage background = decode(response.getImage());
+        assertNotNull(background);
+        assertEquals(300, background.getWidth());
+        assertEquals(150, background.getHeight());
+        BufferedImage piece = decode(response.getPieceImage());
+        assertNotNull(piece);
+        assertEquals(56, piece.getWidth());
+        assertEquals(56, piece.getHeight());
 
         ArgumentCaptor<String> keyCaptor = ArgumentCaptor.forClass(String.class);
-        ArgumentCaptor<String> answerCaptor = ArgumentCaptor.forClass(String.class);
-        verify(valueOps).set(keyCaptor.capture(), answerCaptor.capture(), eq(120L), eq(TimeUnit.SECONDS));
+        ArgumentCaptor<String> targetCaptor = ArgumentCaptor.forClass(String.class);
+        verify(valueOps).set(keyCaptor.capture(), targetCaptor.capture(), eq(120L), eq(TimeUnit.SECONDS));
         assertEquals("auth:captcha:" + response.getCaptchaId(), keyCaptor.getValue());
-        String answer = answerCaptor.getValue();
-        assertEquals(4, answer.length());
-        assertTrue(answer.matches("[2-9a-hj-np-z]+"), "answer should be lowercase and avoid ambiguous characters: " + answer);
+        int targetX = Integer.parseInt(targetCaptor.getValue());
+        assertTrue(targetX >= 70 && targetX <= 224, "target must stay inside the image: " + targetX);
     }
 
     @Test
-    void verifyIsCaseInsensitiveAndConsumesChallenge() {
-        when(valueOps.getAndDelete("auth:captcha:abc")).thenReturn("a7k9", (String) null);
+    void verifyChecksToleranceAndConsumesChallenge() {
+        when(valueOps.getAndDelete("auth:captcha:abc"))
+                .thenReturn("150", "147", "153", "146", (String) null);
 
-        assertTrue(captchaService.verify("abc", " A7K9 "));
-        assertFalse(captchaService.verify("abc", "A7K9"));
-        assertFalse(captchaService.verify("missing", "A7K9"));
+        assertTrue(captchaService.verify("abc", 150));
+        assertTrue(captchaService.verify("abc", 150));
+        assertTrue(captchaService.verify("abc", 150));
+        assertFalse(captchaService.verify("abc", 150));
+        assertFalse(captchaService.verify("abc", 150));
+    }
+
+    @Test
+    void verifyRejectsOutOfRangeOffset() {
+        when(valueOps.getAndDelete("auth:captcha:range")).thenReturn("150", "150");
+        assertFalse(captchaService.verify("range", -1));
+        assertFalse(captchaService.verify("range", 245));
     }
 
     @Test
     void verifyRejectsBlankInputWithoutTouchingRedis() {
-        assertFalse(captchaService.verify(null, "A7K9"));
-        assertFalse(captchaService.verify("", "A7K9"));
-        assertFalse(captchaService.verify("abc", ""));
+        assertFalse(captchaService.verify(null, 100));
+        assertFalse(captchaService.verify("", 100));
+        assertFalse(captchaService.verify("abc", null));
         verify(valueOps, never()).getAndDelete(anyString());
     }
 
     @Test
     void verifyFailsClosedWhenRedisThrows() {
         when(valueOps.getAndDelete(anyString())).thenThrow(new RuntimeException("redis down"));
-        assertFalse(captchaService.verify("abc", "A7K9"));
+        assertFalse(captchaService.verify("abc", 100));
     }
 
     @Test
@@ -111,5 +124,14 @@ class CaptchaServiceTest {
         ReflectionTestUtils.setField(captchaService, "generatePerMinute", 0);
         assertTrue(captchaService.tryAcquireGenerationQuota("1.2.3.4"));
         verify(valueOps, never()).increment(anyString());
+    }
+
+    private BufferedImage decode(String dataUrl) throws Exception {
+        byte[] png = Base64.getDecoder().decode(dataUrl.substring("data:image/png;base64,".length()));
+        assertEquals((byte) 0x89, png[0]);
+        assertEquals('P', png[1]);
+        assertEquals('N', png[2]);
+        assertEquals('G', png[3]);
+        return ImageIO.read(new ByteArrayInputStream(png));
     }
 }

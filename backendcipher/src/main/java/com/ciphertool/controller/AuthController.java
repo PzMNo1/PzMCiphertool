@@ -28,7 +28,7 @@ public class AuthController {
     private final CaptchaService captchaService;
 
     /**
-     * Create a graphical captcha challenge for sending an SMS code
+     * Create a slider captcha challenge for sending an SMS code
      */
     @GetMapping("/captcha")
     public ApiResponse<CaptchaResponse> captcha(HttpServletRequest request, HttpServletResponse response) {
@@ -49,7 +49,7 @@ public class AuthController {
     public ApiResponse<Void> sendCode(@Valid @RequestBody SendCodeRequest request) {
         log.debug("Send code request: phone={}", maskPhone(request.getPhone()));
 
-        String error = authService.sendCode(request.getPhone(), request.getCaptchaId(), request.getCaptchaCode());
+        String error = authService.sendCode(request.getPhone(), request.getCaptchaId(), request.getCaptchaOffset());
 
         if (error != null) {
             return ApiResponse.error(error);
