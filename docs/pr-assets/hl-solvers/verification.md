@@ -37,7 +37,7 @@ https://www.paomian233.com/puzzlehl-56c7d81e/solvers.html
 ## PR 分支回归
 
 - 将同样的 20 个逻辑/空间文件以三方合并方式应用到 `main` 后，在本地 `http://127.0.0.1:8899` 重新运行上述
-  空间 UI 测试与 Nonogram UI 测试（`logs` 由本轮执行保留）。结果：`Pyraminx、Clock、Square-1、华容道、Pentomino、Skewb、Cube、Nonogram 的完整 UI 测试全部通过。本地测试时为消除 main 上一个与本 PR 无关的 404，临时从线上补齐了 `frontendciphertool/model/VoiceInputClient.js`（未纳入本 PR）。`。
+  空间 UI 测试与 Nonogram UI 测试（`logs` 由本轮执行保留）。结果：Pyraminx、Clock、Square-1、华容道、Pentomino、Skewb、Cube、Nonogram 的完整 UI 测试全部通过。本地测试时为消除 main 上一个与本 PR 无关的 404，临时从线上补齐了 `frontendciphertool/model/VoiceInputClient.js`（未纳入本 PR）。
 
 ## 线上冒烟（20261231-01）
 
