@@ -1,0 +1,588 @@
+{
+  "base": "https://www.paomian233.com/index.html#damoxing",
+  "expectedVersion": "20261230-11",
+  "time": "2026-12-30 08:48:48 +0800",
+  "views": {
+    "desktop": {
+      "version": "20261230-11",
+      "rows": [
+        {
+          "row": {
+            "x": 247,
+            "y": 120.42,
+            "w": 250,
+            "h": 54.81
+          },
+          "icon": {
+            "x": 256,
+            "y": 130.83,
+            "w": 34,
+            "h": 34
+          },
+          "text": {
+            "x": 300,
+            "y": 129.42,
+            "w": 188,
+            "h": 36.81
+          },
+          "title": {
+            "x": 300,
+            "y": 129.42,
+            "w": 188,
+            "h": 18.58
+          },
+          "desc": {
+            "x": 300,
+            "y": 150,
+            "w": 188,
+            "h": 16.23
+          },
+          "checkbox": {
+            "x": 263,
+            "y": 137.83,
+            "w": 20,
+            "h": 20
+          },
+          "titleStyle": {
+            "fontSize": "13.76px",
+            "fontWeight": "400",
+            "fontFamily": "\"Segoe UI\", system-ui",
+            "lineHeight": "18.576px",
+            "color": "rgb(237, 250, 255)",
+            "letterSpacing": "normal"
+          },
+          "descStyle": {
+            "fontSize": "11.2px",
+            "fontWeight": "400",
+            "fontFamily": "\"Segoe UI\", system-ui",
+            "lineHeight": "16.24px",
+            "color": "rgba(170, 214, 228, 0.68)",
+            "letterSpacing": "normal"
+          },
+          "label": "背景遮罩"
+        },
+        {
+          "row": {
+            "x": 247,
+            "y": 175.23,
+            "w": 250,
+            "h": 54.81
+          },
+          "icon": {
+            "x": 256,
+            "y": 185.64,
+            "w": 34,
+            "h": 34
+          },
+          "text": {
+            "x": 300,
+            "y": 184.23,
+            "w": 188,
+            "h": 36.81
+          },
+          "title": {
+            "x": 300,
+            "y": 184.23,
+            "w": 188,
+            "h": 18.58
+          },
+          "desc": {
+            "x": 300,
+            "y": 204.81,
+            "w": 188,
+            "h": 16.23
+          },
+          "checkbox": null,
+          "titleStyle": {
+            "fontSize": "13.76px",
+            "fontWeight": "400",
+            "fontFamily": "\"Segoe UI\", system-ui",
+            "lineHeight": "18.576px",
+            "color": "rgb(237, 250, 255)",
+            "letterSpacing": "normal"
+          },
+          "descStyle": {
+            "fontSize": "11.2px",
+            "fontWeight": "400",
+            "fontFamily": "\"Segoe UI\", system-ui",
+            "lineHeight": "16.24px",
+            "color": "rgba(170, 214, 228, 0.68)",
+            "letterSpacing": "normal"
+          },
+          "label": "背景更换"
+        }
+      ],
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "mobile": {
+      "version": "20261230-11",
+      "rows": [
+        {
+          "row": {
+            "x": 27,
+            "y": 120.42,
+            "w": 270,
+            "h": 54.81
+          },
+          "icon": {
+            "x": 36,
+            "y": 130.83,
+            "w": 34,
+            "h": 34
+          },
+          "text": {
+            "x": 80,
+            "y": 129.42,
+            "w": 208,
+            "h": 36.81
+          },
+          "title": {
+            "x": 80,
+            "y": 129.42,
+            "w": 208,
+            "h": 18.58
+          },
+          "desc": {
+            "x": 80,
+            "y": 150,
+            "w": 208,
+            "h": 16.23
+          },
+          "checkbox": {
+            "x": 43,
+            "y": 137.83,
+            "w": 20,
+            "h": 20
+          },
+          "titleStyle": {
+            "fontSize": "13.76px",
+            "fontWeight": "400",
+            "fontFamily": "\"Segoe UI\", system-ui",
+            "lineHeight": "18.576px",
+            "color": "rgb(237, 250, 255)",
+            "letterSpacing": "normal"
+          },
+          "descStyle": {
+            "fontSize": "11.2px",
+            "fontWeight": "400",
+            "fontFamily": "\"Segoe UI\", system-ui",
+            "lineHeight": "16.24px",
+            "color": "rgba(170, 214, 228, 0.68)",
+            "letterSpacing": "normal"
+          },
+          "label": "背景遮罩"
+        },
+        {
+          "row": {
+            "x": 27,
+            "y": 175.23,
+            "w": 270,
+            "h": 54.81
+          },
+          "icon": {
+            "x": 36,
+            "y": 185.64,
+            "w": 34,
+            "h": 34
+          },
+          "text": {
+            "x": 80,
+            "y": 184.23,
+            "w": 208,
+            "h": 36.81
+          },
+          "title": {
+            "x": 80,
+            "y": 184.23,
+            "w": 208,
+            "h": 18.58
+          },
+          "desc": {
+            "x": 80,
+            "y": 204.81,
+            "w": 208,
+            "h": 16.23
+          },
+          "checkbox": null,
+          "titleStyle": {
+            "fontSize": "13.76px",
+            "fontWeight": "400",
+            "fontFamily": "\"Segoe UI\", system-ui",
+            "lineHeight": "18.576px",
+            "color": "rgb(237, 250, 255)",
+            "letterSpacing": "normal"
+          },
+          "descStyle": {
+            "fontSize": "11.2px",
+            "fontWeight": "400",
+            "fontFamily": "\"Segoe UI\", system-ui",
+            "lineHeight": "16.24px",
+            "color": "rgba(170, 214, 228, 0.68)",
+            "letterSpacing": "normal"
+          },
+          "label": "背景更换"
+        }
+      ],
+      "scrollWidth": 390,
+      "innerWidth": 390
+    }
+  },
+  "checks": [
+    {
+      "name": "desktop version",
+      "ok": true,
+      "detail": "20261230-11"
+    },
+    {
+      "name": "desktop two rows",
+      "ok": true,
+      "detail": 2
+    },
+    {
+      "name": "desktop row rects equal",
+      "ok": true,
+      "detail": [
+        {
+          "x": 247,
+          "y": 120.42,
+          "w": 250,
+          "h": 54.81
+        },
+        {
+          "x": 247,
+          "y": 175.23,
+          "w": 250,
+          "h": 54.81
+        }
+      ]
+    },
+    {
+      "name": "desktop icon columns aligned",
+      "ok": true,
+      "detail": [
+        {
+          "x": 256,
+          "y": 130.83,
+          "w": 34,
+          "h": 34
+        },
+        {
+          "x": 256,
+          "y": 185.64,
+          "w": 34,
+          "h": 34
+        }
+      ]
+    },
+    {
+      "name": "desktop icon/row vertical centered",
+      "ok": true,
+      "detail": [
+        10.41000000000001,
+        10.409999999999997
+      ]
+    },
+    {
+      "name": "desktop text columns aligned",
+      "ok": true,
+      "detail": [
+        {
+          "x": 300,
+          "y": 129.42,
+          "w": 188,
+          "h": 36.81
+        },
+        {
+          "x": 300,
+          "y": 184.23,
+          "w": 188,
+          "h": 36.81
+        }
+      ]
+    },
+    {
+      "name": "desktop titles aligned",
+      "ok": true,
+      "detail": [
+        {
+          "x": 300,
+          "y": 129.42,
+          "w": 188,
+          "h": 18.58
+        },
+        {
+          "x": 300,
+          "y": 184.23,
+          "w": 188,
+          "h": 18.58
+        }
+      ]
+    },
+    {
+      "name": "desktop descs aligned",
+      "ok": true,
+      "detail": [
+        {
+          "x": 300,
+          "y": 150,
+          "w": 188,
+          "h": 16.23
+        },
+        {
+          "x": 300,
+          "y": 204.81,
+          "w": 188,
+          "h": 16.23
+        }
+      ]
+    },
+    {
+      "name": "desktop title typography identical",
+      "ok": true,
+      "detail": [
+        {
+          "fontSize": "13.76px",
+          "fontWeight": "400",
+          "fontFamily": "\"Segoe UI\", system-ui",
+          "lineHeight": "18.576px",
+          "color": "rgb(237, 250, 255)",
+          "letterSpacing": "normal"
+        },
+        {
+          "fontSize": "13.76px",
+          "fontWeight": "400",
+          "fontFamily": "\"Segoe UI\", system-ui",
+          "lineHeight": "18.576px",
+          "color": "rgb(237, 250, 255)",
+          "letterSpacing": "normal"
+        }
+      ]
+    },
+    {
+      "name": "desktop desc typography identical",
+      "ok": true,
+      "detail": [
+        {
+          "fontSize": "11.2px",
+          "fontWeight": "400",
+          "fontFamily": "\"Segoe UI\", system-ui",
+          "lineHeight": "16.24px",
+          "color": "rgba(170, 214, 228, 0.68)",
+          "letterSpacing": "normal"
+        },
+        {
+          "fontSize": "11.2px",
+          "fontWeight": "400",
+          "fontFamily": "\"Segoe UI\", system-ui",
+          "lineHeight": "16.24px",
+          "color": "rgba(170, 214, 228, 0.68)",
+          "letterSpacing": "normal"
+        }
+      ]
+    },
+    {
+      "name": "desktop checkbox centered in icon slot",
+      "ok": true,
+      "detail": [
+        273.0,
+        147.83,
+        273.0,
+        147.83
+      ]
+    },
+    {
+      "name": "desktop no horizontal overflow",
+      "ok": true,
+      "detail": [
+        1440,
+        1440
+      ]
+    },
+    {
+      "name": "desktop no pageerrors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "mobile version",
+      "ok": true,
+      "detail": "20261230-11"
+    },
+    {
+      "name": "mobile two rows",
+      "ok": true,
+      "detail": 2
+    },
+    {
+      "name": "mobile row rects equal",
+      "ok": true,
+      "detail": [
+        {
+          "x": 27,
+          "y": 120.42,
+          "w": 270,
+          "h": 54.81
+        },
+        {
+          "x": 27,
+          "y": 175.23,
+          "w": 270,
+          "h": 54.81
+        }
+      ]
+    },
+    {
+      "name": "mobile icon columns aligned",
+      "ok": true,
+      "detail": [
+        {
+          "x": 36,
+          "y": 130.83,
+          "w": 34,
+          "h": 34
+        },
+        {
+          "x": 36,
+          "y": 185.64,
+          "w": 34,
+          "h": 34
+        }
+      ]
+    },
+    {
+      "name": "mobile icon/row vertical centered",
+      "ok": true,
+      "detail": [
+        10.41000000000001,
+        10.409999999999997
+      ]
+    },
+    {
+      "name": "mobile text columns aligned",
+      "ok": true,
+      "detail": [
+        {
+          "x": 80,
+          "y": 129.42,
+          "w": 208,
+          "h": 36.81
+        },
+        {
+          "x": 80,
+          "y": 184.23,
+          "w": 208,
+          "h": 36.81
+        }
+      ]
+    },
+    {
+      "name": "mobile titles aligned",
+      "ok": true,
+      "detail": [
+        {
+          "x": 80,
+          "y": 129.42,
+          "w": 208,
+          "h": 18.58
+        },
+        {
+          "x": 80,
+          "y": 184.23,
+          "w": 208,
+          "h": 18.58
+        }
+      ]
+    },
+    {
+      "name": "mobile descs aligned",
+      "ok": true,
+      "detail": [
+        {
+          "x": 80,
+          "y": 150,
+          "w": 208,
+          "h": 16.23
+        },
+        {
+          "x": 80,
+          "y": 204.81,
+          "w": 208,
+          "h": 16.23
+        }
+      ]
+    },
+    {
+      "name": "mobile title typography identical",
+      "ok": true,
+      "detail": [
+        {
+          "fontSize": "13.76px",
+          "fontWeight": "400",
+          "fontFamily": "\"Segoe UI\", system-ui",
+          "lineHeight": "18.576px",
+          "color": "rgb(237, 250, 255)",
+          "letterSpacing": "normal"
+        },
+        {
+          "fontSize": "13.76px",
+          "fontWeight": "400",
+          "fontFamily": "\"Segoe UI\", system-ui",
+          "lineHeight": "18.576px",
+          "color": "rgb(237, 250, 255)",
+          "letterSpacing": "normal"
+        }
+      ]
+    },
+    {
+      "name": "mobile desc typography identical",
+      "ok": true,
+      "detail": [
+        {
+          "fontSize": "11.2px",
+          "fontWeight": "400",
+          "fontFamily": "\"Segoe UI\", system-ui",
+          "lineHeight": "16.24px",
+          "color": "rgba(170, 214, 228, 0.68)",
+          "letterSpacing": "normal"
+        },
+        {
+          "fontSize": "11.2px",
+          "fontWeight": "400",
+          "fontFamily": "\"Segoe UI\", system-ui",
+          "lineHeight": "16.24px",
+          "color": "rgba(170, 214, 228, 0.68)",
+          "letterSpacing": "normal"
+        }
+      ]
+    },
+    {
+      "name": "mobile checkbox centered in icon slot",
+      "ok": true,
+      "detail": [
+        53.0,
+        147.83,
+        53.0,
+        147.83
+      ]
+    },
+    {
+      "name": "mobile no horizontal overflow",
+      "ok": true,
+      "detail": [
+        390,
+        390
+      ]
+    },
+    {
+      "name": "mobile no pageerrors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "summary": {
+    "total": 26,
+    "passed": 26,
+    "failed": 0
+  }
+}
