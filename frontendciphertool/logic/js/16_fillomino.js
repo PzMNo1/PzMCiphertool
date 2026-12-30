@@ -14,7 +14,6 @@
         const grid = new Int32Array(N);
         const fixed = new Uint8Array(N);
 
-        let maxClue = 0;
         for (let r = 0; r < R; r++) {
             for (let c = 0; c < C; c++) {
                 const v = gridData[r][c].value;
@@ -22,11 +21,10 @@
                     const i = r * C + c;
                     grid[i] = v;
                     fixed[i] = 1;
-                    if (v > maxClue) maxClue = v;
                 }
             }
         }
-        const maxVal = Math.max(maxClue, Math.min(N, 9));
+        const maxVal = N;
         const adj = new Array(N);
         for (let i = 0; i < N; i++) {
             const r = (i / C) | 0, c2 = i % C, a = [];

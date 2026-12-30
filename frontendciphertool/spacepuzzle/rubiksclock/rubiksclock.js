@@ -500,6 +500,177 @@
         return normalized;
     }
 
+    // Atlas general solver: clock moves are linear over Z/12Z, so an arbitrary
+    // dial state is solved by CRT from Gaussian elimination mod 4 and mod 3.
+    // The site's manual pin/wheel turns reach states outside the 18 standard
+    // Atlas pattern moves, so one site-valid manual turn is added as a 19th
+    // column; states inside the pattern span still get the Atlas solution.
+    function getClockAffectedCells(pinList, selectedPin) {
+        const pins = new Set(pinList);
+        if (!pins.has(selectedPin)) return [CORNER_INDEX[selectedPin]];
+
+        const queue = [selectedPin];
+        const seen = new Set(queue);
+        while (queue.length) {
+            const current = queue.shift();
+            PIN_GRAPH[current].forEach(next => {
+                if (pins.has(next) && !seen.has(next)) {
+                    seen.add(next);
+                    queue.push(next);
+                }
+            });
+        }
+        return Array.from(new Set(Array.from(seen).flatMap(pin => PIN_CELLS[pin]))).sort((a, b) => a - b);
+    }
+
+    function buildClockTurnVector(side, pinList, selectedPin) {
+        const otherSide = getOtherSide(side);
+        const otherPinList = PIN_KEYS.filter(pin => !pinList.includes(MIRROR_PIN[pin]));
+        const vector = new Array(18).fill(0);
+        getClockAffectedCells(pinList, selectedPin).forEach(cell => {
+            vector[(side === 'front' ? 0 : 9) + cell] += 1;
+        });
+        getClockAffectedCells(otherPinList, MIRROR_PIN[selectedPin]).forEach(cell => {
+            vector[(otherSide === 'front' ? 0 : 9) + cell] -= 1;
+        });
+        return vector;
+    }
+
+    const CLOCK_SOLVER_MOVES = [];
+    ['front', 'back'].forEach(side => {
+        Object.keys(PIN_PATTERNS).forEach(pattern => {
+            CLOCK_SOLVER_MOVES.push({
+                side,
+                pattern,
+                pins: PIN_PATTERNS[pattern],
+                selectedPin: WHEEL_FOR_PATTERN[pattern]
+            });
+        });
+    });
+    CLOCK_SOLVER_MOVES.push({ side: 'front', pins: [], selectedPin: 'UR' });
+    const CLOCK_SOLVER_VECTORS = CLOCK_SOLVER_MOVES.map(move => buildClockTurnVector(move.side, move.pins, move.selectedPin));
+    const CLOCK_SOLVER_MATRIX = Array.from({ length: 18 }, (_, row) => CLOCK_SOLVER_VECTORS.map(vector => vector[row]));
+
+    function solveClockGF(matrix, rhs, prime) {
+        const rowCount = matrix.length;
+        const columnCount = matrix[0].length;
+        const table = matrix.map((row, index) => row
+            .map(value => ((value % prime) + prime) % prime)
+            .concat([((rhs[index] % prime) + prime) % prime]));
+        const pivotColumns = [];
+        let currentRow = 0;
+
+        for (let column = 0; column < columnCount && currentRow < rowCount; column++) {
+            let pivotRow = -1;
+            for (let row = currentRow; row < rowCount; row++) {
+                if (table[row][column] % prime) {
+                    pivotRow = row;
+                    break;
+                }
+            }
+            if (pivotRow < 0) continue;
+
+            [table[currentRow], table[pivotRow]] = [table[pivotRow], table[currentRow]];
+            const inverse = prime === 2 ? 1 : (table[currentRow][column] === 1 ? 1 : 2);
+            table[currentRow] = table[currentRow].map(value => (value * inverse) % prime);
+            for (let row = 0; row < rowCount; row++) {
+                if (row === currentRow || !table[row][column]) continue;
+                const factor = table[row][column];
+                table[row] = table[row].map((value, index) => (value - factor * table[currentRow][index] + prime * prime) % prime);
+            }
+            pivotColumns.push(column);
+            currentRow++;
+        }
+
+        for (let row = currentRow; row < rowCount; row++) {
+            if (table[row][columnCount] % prime) return null;
+        }
+
+        const solution = new Array(columnCount).fill(0);
+        pivotColumns.forEach((column, index) => {
+            solution[column] = table[index][columnCount] % prime;
+        });
+        const pivotSet = new Set(pivotColumns);
+        const freeColumns = [];
+        for (let column = 0; column < columnCount; column++) {
+            if (!pivotSet.has(column)) freeColumns.push(column);
+        }
+        const nullBasis = freeColumns.map(freeColumn => {
+            const vector = new Array(columnCount).fill(0);
+            vector[freeColumn] = 1;
+            pivotColumns.forEach((column, index) => {
+                vector[column] = (prime - table[index][freeColumn]) % prime;
+            });
+            return vector;
+        });
+        return { solution, nullBasis };
+    }
+
+    function multiplyClockMatrix(matrix, vector) {
+        return matrix.map(row => row.reduce((sum, value, index) => sum + value * vector[index], 0));
+    }
+
+    function solveClockMod4(rhs) {
+        const mod2 = solveClockGF(CLOCK_SOLVER_MATRIX, rhs, 2);
+        if (!mod2) return null;
+
+        const candidates = [mod2.solution];
+        mod2.nullBasis.forEach(nullVector => {
+            candidates.push(mod2.solution.map((value, index) => (value + nullVector[index]) % 2));
+        });
+        for (const liftBase of candidates) {
+            const applied = multiplyClockMatrix(CLOCK_SOLVER_MATRIX, liftBase);
+            const difference = rhs.map((value, index) => value - applied[index]);
+            if (difference.some(value => ((value % 2) + 2) % 2 !== 0)) continue;
+            const halfRhs = difference.map(value => (((value / 2) % 2) + 2) % 2);
+            const lift = solveClockGF(CLOCK_SOLVER_MATRIX, halfRhs, 2);
+            if (!lift) continue;
+            return liftBase.map((value, index) => ((value + 2 * lift.solution[index]) % 4 + 4) % 4);
+        }
+        return null;
+    }
+
+    function solveClockLinear() {
+        const state = faces.front.concat(faces.back);
+        const rhs = state.map(value => ((-value % 12) + 12) % 12);
+        const mod4 = solveClockMod4(rhs);
+        const mod3 = solveClockGF(CLOCK_SOLVER_MATRIX, rhs, 3);
+        if (!mod4 || !mod3) return null;
+
+        const moves = [];
+        for (let index = 0; index < CLOCK_SOLVER_MOVES.length; index++) {
+            const lift = (mod3.solution[index] - mod4[index]) % 3;
+            const amount = normalizeSignedAmount(mod4[index] + 4 * ((lift + 3) % 3));
+            if (amount !== 0) {
+                moves.push({
+                    side: CLOCK_SOLVER_MOVES[index].side,
+                    pattern: CLOCK_SOLVER_MOVES[index].pattern,
+                    pins: CLOCK_SOLVER_MOVES[index].pins,
+                    selectedPin: CLOCK_SOLVER_MOVES[index].selectedPin,
+                    amount
+                });
+            }
+        }
+        return moves;
+    }
+
+    function getClockPatternSolution() {
+        const moves = solveClockLinear();
+        if (!moves) return null;
+        return moves.map(move => {
+            const pinMap = Object.fromEntries(PIN_KEYS.map(pin => [pin, move.pins.includes(pin)]));
+            return {
+                side: move.side,
+                selectedPin: move.selectedPin,
+                amount: move.amount,
+                pins: move.pins.slice(),
+                label: move.pattern
+                    ? formatPatternMove(move.pattern, move.amount, move.side)
+                    : formatManualMove(move.selectedPin, move.amount, pinMap, move.side)
+            };
+        });
+    }
+
     function applyPatternMove(pattern, amount, options = {}) {
         if (!PIN_PATTERNS[pattern]) return false;
         const side = options.side || activeSide;
@@ -792,7 +963,7 @@
             <div class="grid-container card space-control-panel rubiks-clock-control">
                 <button class="cyber-button space-back-btn" onclick="window.backSpacePuzzle()"><span class="cyber-button__tag">← 返回空间类</span></button>
                 <h2 class="space-title">Rubik's Clock</h2>
-                <div class="space-subtitle">双面时钟 / 针位联动 / 历史反向求解</div>
+                <div class="space-subtitle">双面时钟 / 针位联动 / 状态线性求解</div>
 
                 <textarea id="clock-formula-input" class="space-formula-input" placeholder="输入公式，例如：UR4+ DR3+ DL5- UL3+ U2- R3- D1+ L0+ ALL4- y2 U4+ R0+ D4+ L4- ALL2-"></textarea>
 
@@ -833,7 +1004,7 @@
                     <h3>系统规则:</h3>
                     <p>支持 WCA 风格记号：UR、DR、DL、UL、U、R、D、L、ALL，加 0-11 和 +/-，可用 y2 翻面。</p>
                     <p>手动模式先点击针位，再在棋盘上拖动对应角落转动齿轮，或点击棋盘单步旋转（Shift+点击反向）；正反面会按针位联动。</p>
-                    <p>求解会反向执行本模块记录的扰乱历史，适合随机扰乱、公式输入和手动操作后的复原。</p>
+                    <p>求解器根据当前表盘状态解线性方程得到还原步骤，不依赖操作历史，随机扰乱、公式输入或手动转动后均可使用。</p>
                 </div>
             </div>
 
@@ -941,22 +1112,29 @@
             rawHistoryLength = 0;
             clearSolution();
         } else {
-            lastSolution = history.slice().reverse().map(record => ({
-                side: record.side,
-                selectedPin: record.selectedPin,
-                amount: -record.amount,
-                pins: record.pins.slice(),
-                label: `${SIDE_SHORT[record.side]}:${record.selectedPin}${formatTurnAmount(-record.amount)} [${record.pins.join('+') || 'DOWN'}]`
-            }));
+            let records = null;
+            try {
+                records = getClockPatternSolution();
+            } catch (error) {
+                records = null;
+            }
+            if (!records) {
+                clearSolution();
+                solutionElapsed = Math.max(1, Math.round(performance.now() - started));
+                renderRubiksClock();
+                setText('clock-status', '当前表盘状态无解，请检查表盘数值');
+                return;
+            }
+            lastSolution = records;
             solutionIndex = 0;
             solutionElapsed = Math.max(1, Math.round(performance.now() - started));
         }
 
         renderRubiksClock();
         if (lastSolution.length) {
-            setText('clock-status', `已生成规约解法：共 ${lastSolution.length} 步，下一步 ${lastSolution[0].label}`);
+            setText('clock-status', `已生成解法：共 ${lastSolution.length} 步，下一步 ${lastSolution[0].label}`);
         } else {
-            setText('clock-status', isSolved() ? '无需求解，当前时钟已处于还原态' : '缺少可回溯的扰乱历史');
+            setText('clock-status', isSolved() ? '无需求解，当前时钟已处于还原态' : '当前表盘状态无解，请检查表盘数值');
         }
     };
 

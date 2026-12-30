@@ -120,13 +120,14 @@
 
         let solutions = [];
         let timeoutFlag = false;
+        let nodeCount = 0;
         const start = performance.now();
 
         function solve(gridCopy, idx) {
             if (timeoutFlag) return false;
             
             // Limit execution time to 3 seconds safely
-            if ((idx & 0xFF) === 0 && performance.now() - start > 3000) {
+            if ((++nodeCount & 0x3FF) === 0 && performance.now() - start > 3000) {
                 timeoutFlag = true;
                 return false;
             }

@@ -93,6 +93,7 @@
         pathGrid[startPos.r][startPos.c] = '.';
 
         let visitCount = 1; // start is visited
+        let nodeCount = 0;
         
         // Fast Unvisited Counter
         let totalCells = R * C;
@@ -100,7 +101,7 @@
         function solve(currR, currC) {
             if (isTimeout || solutions.length >= maxSolutions) return;
 
-            if (visitCount % 10000 === 0 && performance.now() - startTime > timeoutLimit) {
+            if ((++nodeCount & 0x3FF) === 0 && performance.now() - startTime > timeoutLimit) {
                 isTimeout = true;
                 return;
             }

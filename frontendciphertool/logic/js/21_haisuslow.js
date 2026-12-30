@@ -93,12 +93,13 @@
         pathGrid[startPos.r][startPos.c] = '.';
 
         let visitCount = 1;
+        let nodeCount = 0;
         let totalCells = R * C;
         
         function solve(currR, currC) {
             if (isTimeout || solutions.length >= maxSolutions) return;
 
-            if (visitCount % 10000 === 0 && performance.now() - startTime > timeoutLimit) {
+            if ((++nodeCount & 0x3FF) === 0 && performance.now() - startTime > timeoutLimit) {
                 isTimeout = true;
                 return;
             }

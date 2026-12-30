@@ -39,7 +39,10 @@
 
         if (cnt !== total) return false;
         solutions.push(Array.from({ length: R }, (_, r) =>
-            Array.from({ length: C }, (_, c) => g[r * C + c])
+            Array.from({ length: C }, (_, c) => {
+                const v = g[r * C + c];
+                return v > 0 ? v : 0;
+            })
         ));
         return solutions.length >= 10;
     }
@@ -52,6 +55,7 @@
 
         let solutions = [];
         let timeoutFlag = false;
+        let nodeCount = 0;
         const start = performance.now();
 
         const N = R * C;
@@ -154,7 +158,7 @@
         // ── Backtracking with constraint propagation & pruning ──
         function bt(idx) {
             if (timeoutFlag) return false;
-            if ((idx & 0xFF) === 0 && performance.now() - start > 4000) {
+            if ((++nodeCount & 0x3FF) === 0 && performance.now() - start > 4000) {
                 timeoutFlag = true;
                 return false;
             }

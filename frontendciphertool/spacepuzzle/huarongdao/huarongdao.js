@@ -200,51 +200,6 @@
             .map(item => item.tile);
     }
 
-    function getSlidingBoardKey(board) {
-        return board.join(',');
-    }
-
-    function moveTileOnSlidingBoard(board, tile, size = slidingSize) {
-        const numericTile = Number(tile);
-        const tileIndex = board.indexOf(numericTile);
-        const blankIndex = board.indexOf(0);
-        if (tileIndex < 0 || blankIndex < 0 || !areSlidingNeighbors(tileIndex, blankIndex, size)) {
-            return null;
-        }
-
-        const next = board.slice();
-        next[blankIndex] = numericTile;
-        next[tileIndex] = 0;
-        return next;
-    }
-
-    function compactSlidingMovePath(moves, size = slidingSize) {
-        const path = [];
-        const states = [createSolvedSlidingBoard(size)];
-        const seen = new Map([[getSlidingBoardKey(states[0]), 0]]);
-
-        moves.forEach(tile => {
-            const next = moveTileOnSlidingBoard(states[states.length - 1], tile, size);
-            if (!next) return;
-
-            path.push(tile);
-            states.push(next);
-            const key = getSlidingBoardKey(next);
-            if (!seen.has(key)) {
-                seen.set(key, path.length);
-                return;
-            }
-
-            const keepLength = seen.get(key);
-            path.length = keepLength;
-            states.length = keepLength + 1;
-            seen.clear();
-            states.forEach((state, index) => seen.set(getSlidingBoardKey(state), index));
-        });
-
-        return path;
-    }
-
     function getSlidingHeuristic(board, size = slidingSize) {
         let distance = 0;
         let conflicts = 0;
@@ -293,170 +248,119 @@
         return distance + conflicts;
     }
 
-    function getSlidingCandidateMoves(board, blankIndex, previousTile, size = slidingSize) {
-        const row = Math.floor(blankIndex / size);
-        const col = blankIndex % size;
-        const candidates = [];
-        const neighborIndexes = [
-            row > 0 ? blankIndex - size : -1,
-            row < size - 1 ? blankIndex + size : -1,
-            col > 0 ? blankIndex - 1 : -1,
-            col < size - 1 ? blankIndex + 1 : -1
-        ];
-
-        neighborIndexes.forEach(index => {
-            if (index < 0) return;
-            const tile = board[index];
-            if (!tile || tile === previousTile) return;
-            const next = board.slice();
-            next[blankIndex] = tile;
-            next[index] = 0;
-            candidates.push({
-                tile,
-                next,
-                blankIndex: index,
-                score: getSlidingHeuristic(next, size)
-            });
-        });
-
-        candidates.sort((a, b) => a.score - b.score);
-        return candidates;
+    function getSlidingNeighborIndexes(size, index) {
+        const row = Math.floor(index / size);
+        const col = index % size;
+        const out = [];
+        if (row > 0) out.push(index - size);
+        if (row < size - 1) out.push(index + size);
+        if (col > 0) out.push(index - 1);
+        if (col < size - 1) out.push(index + 1);
+        return out;
     }
 
-    function findSlidingSearchSolution(board, size, fallbackLength) {
-        if (size > 4 || fallbackLength <= 1) return null;
-        const start = board.slice();
-        const timeLimit = size === 3 ? 900 : 650;
-        const maxDepth = Math.min(fallbackLength - 1, size === 3 ? 80 : 64);
-        let bound = getSlidingHeuristic(start, size);
-        if (bound > maxDepth) return null;
-
-        const started = performance.now();
-        const path = [];
-        const pathSet = new Set([getSlidingBoardKey(start)]);
-        const FOUND = Symbol('found');
-        const TIMEOUT = Symbol('timeout');
-
-        function dfs(state, blankIndex, depth, currentBound, previousTile) {
-            if (performance.now() - started > timeLimit) return TIMEOUT;
-
-            const estimate = getSlidingHeuristic(state, size);
-            const score = depth + estimate;
-            if (score > currentBound) return score;
-            if (estimate === 0) return FOUND;
-            if (depth >= maxDepth) return Infinity;
-
-            let min = Infinity;
-            const candidates = getSlidingCandidateMoves(state, blankIndex, previousTile, size);
-            for (const candidate of candidates) {
-                const key = getSlidingBoardKey(candidate.next);
-                if (pathSet.has(key)) continue;
-
-                path.push(candidate.tile);
-                pathSet.add(key);
-                const result = dfs(candidate.next, candidate.blankIndex, depth + 1, currentBound, candidate.tile);
-                if (result === FOUND) return FOUND;
-                if (result === TIMEOUT) return TIMEOUT;
-                if (result < min) min = result;
-                path.pop();
-                pathSet.delete(key);
+    function validateSlidingBoard(board, size) {
+        if (!SLIDING_SIZES.includes(size)) return `不支持的棋盘尺寸：${size}x${size}`;
+        if (!Array.isArray(board) || board.length !== size * size) return '棋盘数据长度不正确';
+        const sorted = board.slice().sort((a, b) => a - b);
+        if (sorted.some((tile, index) => tile !== index)) return '棋盘数字不是有效排列';
+        const tiles = board.filter(tile => tile !== 0);
+        let inversions = 0;
+        for (let i = 0; i < tiles.length; i++) {
+            for (let j = i + 1; j < tiles.length; j++) {
+                if (tiles[i] > tiles[j]) inversions++;
             }
-
-            return min;
         }
-
-        while (bound <= maxDepth) {
-            const result = dfs(start, start.indexOf(0), 0, bound, null);
-            if (result === FOUND) return path.slice();
-            if (result === TIMEOUT || result === Infinity) return null;
-            bound = result;
-        }
-
-        return null;
+        const solvable = size % 2 === 1
+            ? inversions % 2 === 0
+            : (inversions + (size - 1 - Math.floor(board.indexOf(0) / size))) % 2 === 0;
+        return solvable ? '' : '当前棋盘无解（排列奇偶性不匹配）';
     }
 
-    function heapPush(heap, node) {
-        heap.push(node);
-        let index = heap.length - 1;
-        while (index > 0) {
-            const parent = Math.floor((index - 1) / 2);
-            if (heap[parent].score <= node.score) break;
-            heap[index] = heap[parent];
-            index = parent;
+    // Ported from the Atlas solver (puzzle-hl-bench/atlas/puzzles/huarongdao.js):
+    // weighted A* with Manhattan distance + linear conflicts, from the board alone.
+    // Atlas's 1.5/2.5 weights are kept for 3x3/4x4; the site-only 5x5 uses a
+    // greedier weight so it stays well inside the Atlas node/time limits.
+    function findSlidingPath(start, size) {
+        const weight = size <= 3 ? 1.5 : size === 4 ? 2.5 : 8;
+        const nodeLimit = 500000;
+        const deadline = Date.now() + 7000;
+        const open = [];
+        const seen = new Map();
+        function push(node) {
+            open.push(node);
+            let index = open.length - 1;
+            while (index > 0) {
+                const parent = (index - 1) >> 1;
+                if (open[parent].f <= node.f) break;
+                open[index] = open[parent];
+                index = parent;
+            }
+            open[index] = node;
         }
-        heap[index] = node;
-    }
-
-    function heapPop(heap) {
-        if (!heap.length) return null;
-        const top = heap[0];
-        const last = heap.pop();
-        if (!heap.length) return top;
-
-        let index = 0;
-        while (true) {
-            let child = index * 2 + 1;
-            if (child >= heap.length) break;
-            if (child + 1 < heap.length && heap[child + 1].score < heap[child].score) child++;
-            if (heap[child].score >= last.score) break;
-            heap[index] = heap[child];
-            index = child;
+        function pop() {
+            const top = open[0];
+            const last = open.pop();
+            if (open.length) {
+                let index = 0;
+                for (;;) {
+                    let child = index * 2 + 1;
+                    if (child >= open.length) break;
+                    if (child + 1 < open.length && open[child + 1].f < open[child].f) child++;
+                    if (open[child].f >= last.f) break;
+                    open[index] = open[child];
+                    index = child;
+                }
+                open[index] = last;
+            }
+            return top;
         }
-        heap[index] = last;
-        return top;
-    }
-
-    function findSlidingAStarSolution(board, size, fallbackLength) {
-        if (size > 4 || fallbackLength <= 1) return null;
-        const start = board.slice();
-        const maxDepth = Math.min(fallbackLength - 1, size === 3 ? 80 : 72);
-        const timeLimit = size === 3 ? 700 : 1100;
-        const nodeLimit = size === 3 ? 45000 : 65000;
-        const weight = size === 3 ? 1 : 1.35;
-        const started = performance.now();
         const startHeuristic = getSlidingHeuristic(start, size);
-        if (startHeuristic > maxDepth) return null;
-
-        const heap = [];
-        const bestDepth = new Map();
-        const startKey = getSlidingBoardKey(start);
-        bestDepth.set(startKey, 0);
-        heapPush(heap, {
-            board: start,
-            blankIndex: start.indexOf(0),
-            previousTile: null,
-            depth: 0,
-            path: [],
-            heuristic: startHeuristic,
-            score: startHeuristic * weight
+        seen.set(start.join(','), 0);
+        push({
+            board: start.slice(),
+            blank: start.indexOf(0),
+            g: 0,
+            h: startHeuristic,
+            f: startHeuristic * weight,
+            parent: null,
+            move: 0
         });
-
         let nodes = 0;
-        while (heap.length && nodes < nodeLimit) {
-            if (performance.now() - started > timeLimit) return null;
-            const node = heapPop(heap);
+        while (open.length) {
+            if ((nodes & 1023) === 0 && Date.now() > deadline) break;
+            const current = pop();
             nodes++;
-            if (node.heuristic === 0) return node.path;
-            if (node.depth >= maxDepth) continue;
-
-            const candidates = getSlidingCandidateMoves(node.board, node.blankIndex, node.previousTile, size);
-            for (const candidate of candidates) {
-                const nextDepth = node.depth + 1;
-                const key = getSlidingBoardKey(candidate.next);
-                if (bestDepth.has(key) && bestDepth.get(key) <= nextDepth) continue;
-                bestDepth.set(key, nextDepth);
-                heapPush(heap, {
-                    board: candidate.next,
-                    blankIndex: candidate.blankIndex,
-                    previousTile: candidate.tile,
-                    depth: nextDepth,
-                    path: [...node.path, candidate.tile],
-                    heuristic: candidate.score,
-                    score: nextDepth + candidate.score * weight
+            if (nodes > nodeLimit) break;
+            if (current.h === 0) {
+                const path = [];
+                for (let node = current; node.parent; node = node.parent) path.push(node.move);
+                path.reverse();
+                return path;
+            }
+            for (const neighborIndex of getSlidingNeighborIndexes(size, current.blank)) {
+                const tile = current.board[neighborIndex];
+                if (!tile) continue;
+                const nextBoard = current.board.slice();
+                nextBoard[current.blank] = tile;
+                nextBoard[neighborIndex] = 0;
+                const nextG = current.g + 1;
+                const key = nextBoard.join(',');
+                const knownG = seen.get(key);
+                if (knownG !== undefined && knownG <= nextG) continue;
+                seen.set(key, nextG);
+                const h = getSlidingHeuristic(nextBoard, size);
+                push({
+                    board: nextBoard,
+                    blank: neighborIndex,
+                    g: nextG,
+                    h,
+                    f: nextG + weight * h,
+                    parent: current,
+                    move: tile
                 });
             }
         }
-
         return null;
     }
 
@@ -627,7 +531,7 @@
                         <div class="instructions space-instructions">
                             <h3>系统法则:</h3>
                             <p>数字块只能滑入相邻空格，目标是按从小到大顺序还原棋盘。</p>
-                            <p>求解器会先压缩历史路径，再尝试启发式搜索生成更短解法。</p>
+                            <p>求解器从当前棋盘状态直接搜索还原路径（加权 A* + 曼哈顿距离/线性冲突启发式），不依赖操作历史。</p>
                             <p>可切换 3x3、4x4、5x5 尺寸；切换尺寸会重置当前棋盘。</p>
                         </div>
                     </div>
@@ -725,28 +629,40 @@
             slidingSolutionIndex = 0;
             slidingHistory = [];
             slidingRawHistoryLength = 0;
-        } else {
-            const compactPath = compactSlidingMovePath(slidingHistory, slidingSize);
-            const fallbackSolution = compactPath.slice().reverse();
-            const searchSolution =
-                findSlidingAStarSolution(slidingBoard, slidingSize, fallbackSolution.length) ||
-                findSlidingSearchSolution(slidingBoard, slidingSize, fallbackSolution.length);
-            slidingHistory = compactPath;
-            slidingLastSolution = searchSolution && searchSolution.length < fallbackSolution.length
-                ? searchSolution
-                : fallbackSolution;
-            slidingSolutionIndex = 0;
+            slidingSolutionElapsed = Math.max(1, Math.round(performance.now() - started));
+            updateSlidingSolutionPanel(slidingLastSolution, slidingSolutionElapsed);
+            renderSlidingPuzzle();
+            setSlidingStatus('无需求解，当前棋盘已处于还原态');
+            return;
+        }
+
+        const validationError = validateSlidingBoard(slidingBoard, slidingSize);
+        let solution = null;
+        let searchError = '';
+        if (!validationError) {
+            try {
+                solution = findSlidingPath(slidingBoard, slidingSize);
+            } catch (error) {
+                searchError = error && error.message ? error.message : '求解器异常';
+            }
         }
 
         const elapsed = Math.max(1, Math.round(performance.now() - started));
+        if (!solution || !solution.length) {
+            slidingLastSolution = [];
+            slidingSolutionIndex = 0;
+            slidingSolutionElapsed = elapsed;
+            updateSlidingSolutionPanel(slidingLastSolution, elapsed);
+            renderSlidingPuzzle();
+            setSlidingStatus(validationError || searchError || '求解失败：当前状态超出 Atlas 搜索限制');
+            return;
+        }
+
+        slidingLastSolution = solution;
+        slidingSolutionIndex = 0;
         updateSlidingSolutionPanel(slidingLastSolution, elapsed);
         renderSlidingPuzzle();
-        if (slidingLastSolution.length) {
-            const mode = slidingLastSolution.length < slidingHistory.length ? '搜索优化解法' : '历史规约解法';
-            setSlidingStatus(`已生成${mode}：共 ${slidingLastSolution.length} 步，下一步移动 ${slidingLastSolution[0]}`);
-        } else {
-            setSlidingStatus(isSlidingSolved() ? '无需求解，当前棋盘已处于还原态' : '缺少可回溯的移动历史');
-        }
+        setSlidingStatus(`已生成解法：共 ${slidingLastSolution.length} 步，下一步移动 ${slidingLastSolution[0]}`);
     };
 
     window.browseNumberHuarongSolution = function (delta) {

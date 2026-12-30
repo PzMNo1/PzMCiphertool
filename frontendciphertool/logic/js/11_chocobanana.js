@@ -63,7 +63,10 @@
 
                 if (clues[curr] > 0) {
                     if (clueVal === -1) clueVal = clues[curr];
-                    else if (clueVal !== clues[curr]) return false; // Conflicting clues in same region
+                    else if (clueVal !== clues[curr]) {
+                        for (let i = 0; i < qT; i++) visited[queue[i]] = 0;
+                        return false; // Conflicting clues in same region
+                    }
                 }
 
                 // Neighbors

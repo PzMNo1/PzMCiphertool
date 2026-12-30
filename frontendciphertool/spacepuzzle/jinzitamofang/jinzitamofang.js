@@ -699,7 +699,7 @@
                         <h3>系统法则:</h3>
                         <p>支持金字塔魔方基础记号：U L R B，可加 ' 或 2。</p>
                         <p>U L R B 分别绕四个角块转动两层，角尖不随转动改变。</p>
-                        <p>求解器会压缩连续同面转动，并按当前历史生成还原路径。</p>
+                        <p>求解器从当前状态直接搜索还原路径（双向 BFS），不依赖操作历史。</p>
                         <p>可用右侧转动面板单步操作，也可直接输入完整公式。</p>
                     </div>
                 </div>
@@ -783,6 +783,89 @@
         applyMove(move);
     };
 
+    const PYRAMINX_SOLVER_MOVES = [];
+    FACE_NAMES.forEach(face => ['', "'", '2'].forEach(suffix => PYRAMINX_SOLVER_MOVES.push(face + suffix)));
+    const PYRAMINX_FACE_INDEX = { U: 0, L: 1, R: 2, B: 3 };
+    const PYRAMINX_COLOR_TO_FACE = Object.fromEntries(FACE_NAMES.map(face => [FACE_COLORS[face], face]));
+    const PYRAMINX_SOLVED_STATE = FACE_NAMES.map(face => face.repeat(9)).join('');
+
+    function pyraminxStateKey(state = faces) {
+        return FACE_NAMES.map(face => state[face].map(color => {
+            const token = PYRAMINX_COLOR_TO_FACE[color];
+            if (!token) throw new Error('无法识别金字塔魔方颜色');
+            return token;
+        }).join('')).join('');
+    }
+
+    function applySolverMove(state, move) {
+        const face = move.charAt(0);
+        const out = state.split('');
+        const turns = move.endsWith("'") || move.endsWith('2') ? 2 : 1;
+        for (let step = 0; step < turns; step++) {
+            const snapshot = out.slice();
+            MOVE_CYCLES[face].forEach(cycle => {
+                cycle.forEach((source, index) => {
+                    const target = cycle[(index + 1) % cycle.length];
+                    out[PYRAMINX_FACE_INDEX[target[0]] * 9 + target[1]] = snapshot[PYRAMINX_FACE_INDEX[source[0]] * 9 + source[1]];
+                });
+            });
+        }
+        return out.join('');
+    }
+
+    function bfsPyraminx(state, maxDepth) {
+        const dist = new Map([[state, 0]]);
+        const parent = new Map();
+        const pmove = new Map();
+        let frontier = [state];
+        for (let depth = 0; depth < maxDepth && frontier.length; depth++) {
+            const next = [];
+            for (const cur of frontier) {
+                const lastMove = pmove.get(cur);
+                for (const move of PYRAMINX_SOLVER_MOVES) {
+                    if (lastMove && move.charAt(0) === lastMove.charAt(0)) continue;
+                    const nxt = applySolverMove(cur, move);
+                    if (dist.has(nxt)) continue;
+                    dist.set(nxt, depth + 1);
+                    parent.set(nxt, cur);
+                    pmove.set(nxt, move);
+                    next.push(nxt);
+                }
+            }
+            frontier = next;
+        }
+        return { dist, parent, pmove };
+    }
+
+    let pyraminxSolvedTable = null;
+
+    function solvePyraminxState(state) {
+        if (!pyraminxSolvedTable) pyraminxSolvedTable = bfsPyraminx(PYRAMINX_SOLVED_STATE, 5);
+        const fromStart = bfsPyraminx(state, 5);
+        let meet = null;
+        for (const candidate of fromStart.dist.keys()) {
+            if (pyraminxSolvedTable.dist.has(candidate)) {
+                meet = candidate;
+                break;
+            }
+        }
+        if (!meet) throw new Error('当前金字塔魔方状态超出求解范围');
+        const first = [];
+        let cur = meet;
+        while (cur !== state) {
+            first.push(fromStart.pmove.get(cur));
+            cur = fromStart.parent.get(cur);
+        }
+        first.reverse();
+        const second = [];
+        cur = meet;
+        while (cur !== PYRAMINX_SOLVED_STATE) {
+            second.push(invertMove(pyraminxSolvedTable.pmove.get(cur)));
+            cur = pyraminxSolvedTable.parent.get(cur);
+        }
+        return first.concat(second);
+    }
+
     window.solvePyraminx = function () {
         const started = performance.now();
         if (isSolved()) {
@@ -791,13 +874,22 @@
             rawHistoryLength = 0;
             solutionIndex = 0;
         } else {
-            lastSolution = normalizeMoveSequence(inverseSequence(history));
+            try {
+                lastSolution = normalizeMoveSequence(solvePyraminxState(pyraminxStateKey()));
+            } catch (error) {
+                lastSolution = [];
+                solutionIndex = 0;
+                solutionElapsed = Math.max(1, Math.round(performance.now() - started));
+                updateSolutionPanel();
+                setStatus(error.message);
+                return;
+            }
             solutionIndex = 0;
         }
         solutionElapsed = Math.max(1, Math.round(performance.now() - started));
         updateSolutionPanel();
         if (lastSolution.length) {
-            setStatus(`已生成规约解法：共 ${lastSolution.length} 步，下一步执行 ${lastSolution[0]}`);
+            setStatus(`已生成解法：共 ${lastSolution.length} 步，下一步执行 ${lastSolution[0]}`);
         } else {
             setStatus('无需求解，当前金字塔魔方已处于还原态');
         }

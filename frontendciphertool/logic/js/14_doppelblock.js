@@ -75,6 +75,30 @@
             return foundFirst ? sum : 0;
         }
 
+        function rowSumKnown(r) {
+            let first = -1, second = -1;
+            for (let c = 0; c < N; c++) {
+                if (grid[r][c] !== 0) continue;
+                if (first === -1) first = c;
+                else { second = c; break; }
+            }
+            if (second === -1) return false;
+            for (let c = first + 1; c < second; c++) if (grid[r][c] === null) return false;
+            return true;
+        }
+
+        function colSumKnown(c) {
+            let first = -1, second = -1;
+            for (let r = 0; r < N; r++) {
+                if (grid[r][c] !== 0) continue;
+                if (first === -1) first = r;
+                else { second = r; break; }
+            }
+            if (second === -1) return false;
+            for (let r = first + 1; r < second; r++) if (grid[r][c] === null) return false;
+            return true;
+        }
+
         function solve(idx) {
             if (solutions.length >= maxSolutions) return;
 
@@ -111,12 +135,12 @@
                 colBlacks[c]++;
 
                 let valid = true;
-                if (rowBlacks[r] === 2) {
+                if (rowBlacks[r] === 2 && rowSumKnown(r)) {
                     const s = getRowSum(r);
                     if (clues.left[r] !== null && s !== clues.left[r]) valid = false;
                     if (clues.right[r] !== null && s !== clues.right[r]) valid = false;
                 }
-                if (valid && colBlacks[c] === 2) {
+                if (valid && colBlacks[c] === 2 && colSumKnown(c)) {
                     const s = getColSum(c);
                     if (clues.top[c] !== null && s !== clues.top[c]) valid = false;
                     if (clues.bottom[c] !== null && s !== clues.bottom[c]) valid = false;

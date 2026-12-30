@@ -6,8 +6,17 @@ window.solveYinYang = function(p) {
     for (let i = 0; i < S; i++) if (!f[i]) order.push(i);
     function ok(p, v) {
         const r = (p / N) | 0, c = p % N;
-        return !(r > 0 && c > 0 && b[(r-1)*N+c-1] === v && b[(r-1)*N+c] === v && b[r*N+c-1] === v) &&
-               !(r > 0 && c < N-1 && b[(r-1)*N+c] === v && b[(r-1)*N+c+1] === v && b[r*N+c+1] === v);
+        return !(r > 0 && c > 0 && b[(r-1)*N+c-1] === v && b[(r-1)*N+c] === v && b[p-1] === v) &&
+               !(r > 0 && c < N-1 && b[(r-1)*N+c] === v && b[(r-1)*N+c+1] === v && b[p+1] === v) &&
+               !(r < N-1 && c > 0 && b[p-1] === v && b[p+N-1] === v && b[p+N] === v) &&
+               !(r < N-1 && c < N-1 && b[p+1] === v && b[p+N] === v && b[p+N+1] === v);
+    }
+    function mono() {
+        for (let r = 0; r < N - 1; r++) for (let c = 0; c < N - 1; c++) {
+            const v = b[r*N+c];
+            if (b[r*N+c+1] === v && b[(r+1)*N+c] === v && b[(r+1)*N+c+1] === v) return true;
+        }
+        return false;
     }
     function conn(cl) {
         let s = -1, n = 0;
@@ -24,7 +33,7 @@ window.solveYinYang = function(p) {
     (function dfs(i) {
         if (to || R.length >= MX) return;
         if (!(i & 31) && performance.now() - t0 > TL) { to = true; return; }
-        if (i >= order.length) { if (conn(1) && conn(2)) { const s = []; for (let r = 0; r < N; r++) { const w = []; for (let c = 0; c < N; c++) w.push(b[r*N+c]); s.push(w); } R.push(s); } return; }
+        if (i >= order.length) { if (!mono() && conn(1) && conn(2)) { const s = []; for (let r = 0; r < N; r++) { const w = []; for (let c = 0; c < N; c++) w.push(b[r*N+c]); s.push(w); } R.push(s); } return; }
         const p = order[i];
         for (let v = 1; v <= 2; v++) { b[p] = v; if (ok(p, v)) { dfs(i+1); if (to || R.length >= MX) { b[p] = 0; return; } } }
         b[p] = 0;

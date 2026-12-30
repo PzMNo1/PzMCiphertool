@@ -99,18 +99,6 @@
                 const s = g[idx - C - 1] + g[idx - C] + g[idx - 1] + g[idx];
                 if (s === 3) return false;
             }
-            if (r > 0 && c < C - 1) {
-                const s = g[idx - C] + g[idx - C + 1] + g[idx] + g[idx + 1];
-                if (s === 3) return false;
-            }
-            if (r < R - 1 && c > 0) {
-                const s = g[idx - 1] + g[idx] + g[idx + C - 1] + g[idx + C];
-                if (s === 3) return false;
-            }
-            if (r < R - 1 && c < C - 1) {
-                const s = g[idx] + g[idx + 1] + g[idx + C] + g[idx + C + 1];
-                if (s === 3) return false;
-            }
             return true;
         }
 
@@ -175,10 +163,10 @@
                         regionBlacks[rid]--;
                         continue;
                     }
-                    if (!check2x2(idx)) {
-                        regionBlacks[rid]--;
-                        continue;
-                    }
+                }
+                if (!check2x2(idx)) {
+                    if (t === 1) regionBlacks[rid]--;
+                    continue;
                 }
 
                 let pruned = false;

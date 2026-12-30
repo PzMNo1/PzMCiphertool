@@ -3,6 +3,7 @@
         const startTime = performance.now();
         const timeoutLimit = 3500;
         let isTimeout = false;
+        let nodeCount = 0;
 
         const R = puzzle.rows || puzzle.R;
         const C = puzzle.cols || puzzle.C;
@@ -25,7 +26,7 @@
         function solve(idx) {
             if (isTimeout || solutions.length >= maxSolutions) return;
 
-            if (idx % 1000 === 0 && performance.now() - startTime > timeoutLimit) {
+            if ((++nodeCount & 0x3FF) === 0 && performance.now() - startTime > timeoutLimit) {
                 isTimeout = true;
                 return;
             }

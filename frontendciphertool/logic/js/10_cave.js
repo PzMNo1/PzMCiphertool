@@ -13,6 +13,7 @@
 
         let solutions = [];
         let timeoutFlag = false;
+        let nodeCount = 0;
         const start = performance.now();
 
         // Collect clues
@@ -105,7 +106,7 @@
 
         function bt(fIdx) {
             if (timeoutFlag) return false;
-            if ((fIdx & 0xFF) === 0 && performance.now() - start > 4000) {
+            if ((++nodeCount & 0x3FF) === 0 && performance.now() - start > 4000) {
                 timeoutFlag = true;
                 return false;
             }

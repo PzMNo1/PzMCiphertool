@@ -223,18 +223,29 @@
         I: [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4]],
         L: [[0, 0], [0, 1], [0, 2], [0, 3], [1, 3]],
         P: [[0, 0], [1, 0], [0, 1], [1, 1], [0, 2]],
-        N: [[1, 0], [2, 0], [0, 1], [1, 1], [0, 2]],
+        N: [[0, 0], [0, 1], [0, 2], [1, 2], [1, 3]],
         T: [[0, 0], [1, 0], [2, 0], [1, 1], [1, 2]],
         U: [[0, 0], [2, 0], [0, 1], [1, 1], [2, 1]],
         V: [[0, 0], [0, 1], [0, 2], [1, 2], [2, 2]],
         W: [[0, 0], [0, 1], [1, 1], [1, 2], [2, 2]],
         X: [[1, 0], [0, 1], [1, 1], [2, 1], [1, 2]],
         Y: [[0, 0], [0, 1], [0, 2], [0, 3], [1, 1]],
-        Z: [[0, 0], [1, 0], [1, 1], [2, 1], [2, 2]]
+        Z: [[0, 0], [0, 1], [1, 1], [2, 1], [2, 2]]
     };
 
     const VARIANTS = Object.fromEntries(PIECE_ORDER.map(id => [id, buildVariants(BASE_SHAPES[id])]));
     const PLACEMENTS = Object.fromEntries(PIECE_ORDER.map(id => [id, buildPlacements(id)]));
+    const ALL_PLACEMENTS_FLAT = [];
+    const PLACEMENTS_BY_CELL = Array.from({ length: CELL_COUNT }, () => []);
+    for (const pieceId of PIECE_ORDER) {
+        for (const placement of PLACEMENTS[pieceId]) {
+            let mask = 0n;
+            for (const cell of placement.cells) mask |= 1n << BigInt(cell);
+            placement.mask = mask;
+            ALL_PLACEMENTS_FLAT.push(placement);
+            for (const cell of placement.cells) PLACEMENTS_BY_CELL[cell].push(placement);
+        }
+    }
     let selectedPiece = 'F';
     let variantIndex = 0;
     let placedPieces = {};
@@ -467,93 +478,65 @@
         setText('pentomino-status', isSolved() ? 'Pentomino 棋盘已完整铺满' : '选择一个五连方后点击棋盘放置');
     }
 
-    function getFixedBoardAndRemaining() {
-        const fixedBoard = Array(CELL_COUNT).fill('');
-        const remaining = PIECE_ORDER.filter(pieceId => !placedPieces[pieceId]);
-
-        for (const placement of Object.values(placedPieces)) {
-            for (const cell of placement.cells) {
-                if (fixedBoard[cell]) return null;
-                fixedBoard[cell] = placement.pieceId;
-            }
-        }
-
-        return { fixedBoard, remaining };
+    function placementCells(placement) {
+        if (!placement || !PIECE_ORDER.includes(placement.pieceId)) return null;
+        const check = getPlacementForAnchor(placement.pieceId, placement.variant, placement.row, placement.col);
+        if (!check) return null;
+        if (!Array.isArray(placement.cells) || placement.cells.length !== 5) return null;
+        const cellKey = cells => cells.slice().sort((a, b) => a - b).join(',');
+        if (cellKey(check.cells) !== cellKey(placement.cells)) return null;
+        return check.cells;
     }
 
     function solveExactCover() {
-        const setup = getFixedBoardAndRemaining();
-        if (!setup) return null;
+        const fixed = Object.values(placedPieces).map(copyPlacement);
         const started = performance.now();
-        const deadline = started + 1800;
-        const board = setup.fixedBoard.slice();
-        const remaining = new Set(setup.remaining);
-        const chosen = [];
-
-        function fits(placement) {
-            return placement.cells.every(cell => !board[cell]);
-        }
-
-        function place(placement, value) {
-            placement.cells.forEach(cell => {
-                board[cell] = value ? placement.pieceId : '';
-            });
-        }
-
-        function candidatePlacementsForCell(cell) {
-            const result = [];
-            remaining.forEach(pieceId => {
-                PLACEMENTS[pieceId].forEach(placement => {
-                    if (placement.cells.includes(cell) && fits(placement)) result.push(placement);
-                });
-            });
-            result.sort((a, b) => VARIANTS[a.pieceId].length - VARIANTS[b.pieceId].length || a.pieceId.localeCompare(b.pieceId));
-            return result;
-        }
-
-        function pickBestCell() {
-            let bestCell = -1;
-            let bestCandidates = null;
-            for (let cell = 0; cell < CELL_COUNT; cell++) {
-                if (board[cell]) continue;
-                const candidates = candidatePlacementsForCell(cell);
-                if (!candidates.length) return { cell, candidates };
-                if (!bestCandidates || candidates.length < bestCandidates.length) {
-                    bestCell = cell;
-                    bestCandidates = candidates;
-                    if (candidates.length === 1) break;
-                }
+        const deadline = started + 7000;
+        const board = Array(CELL_COUNT).fill('');
+        const remaining = new Set(PIECE_ORDER);
+        let occupied = 0n;
+        for (const placement of fixed) {
+            const cells = placementCells(placement);
+            if (!cells || !remaining.has(placement.pieceId)) return null;
+            for (const cell of cells) {
+                if (board[cell]) return null;
+                board[cell] = placement.pieceId;
+                occupied |= 1n << BigInt(cell);
             }
-            return { cell: bestCell, candidates: bestCandidates || [] };
+            remaining.delete(placement.pieceId);
         }
 
-        function search() {
-            if (performance.now() > deadline) return false;
-            if (!remaining.size) return board.every(Boolean);
+        const chosen = [];
+        const fullMask = (1n << BigInt(CELL_COUNT)) - 1n;
+        let nodes = 0;
+        let timedOut = false;
 
-            const { cell, candidates } = pickBestCell();
-            if (cell < 0) return false;
-            if (!candidates.length) return false;
-
+        function search(rem, occ) {
+            if (timedOut) return false;
+            nodes++;
+            if ((nodes & 1023) === 0 && performance.now() > deadline) {
+                timedOut = true;
+                return false;
+            }
+            if (rem.size === 0) return occ === fullMask;
+            let cell = 0;
+            while (cell < CELL_COUNT && (occ & (1n << BigInt(cell)))) cell++;
+            if (cell >= CELL_COUNT) return false;
+            const candidates = PLACEMENTS_BY_CELL[cell];
             for (const placement of candidates) {
-                if (!remaining.has(placement.pieceId) || !fits(placement)) continue;
-                remaining.delete(placement.pieceId);
-                place(placement, true);
+                if (timedOut) return false;
+                if (!rem.has(placement.pieceId) || (placement.mask & occ) !== 0n) continue;
+                rem.delete(placement.pieceId);
                 chosen.push(placement);
-                if (search()) return true;
+                if (search(rem, occ | placement.mask)) return true;
                 chosen.pop();
-                place(placement, false);
-                remaining.add(placement.pieceId);
+                rem.add(placement.pieceId);
             }
             return false;
         }
 
-        return search()
-            ? {
-                fixed: Object.values(placedPieces).map(copyPlacement),
-                additions: chosen.map(copyPlacement)
-            }
-            : null;
+        if (!search(remaining, occupied)) return null;
+        return { fixed, additions: chosen.map(copyPlacement) };
     }
 
     function applySolutionPrefix(count) {

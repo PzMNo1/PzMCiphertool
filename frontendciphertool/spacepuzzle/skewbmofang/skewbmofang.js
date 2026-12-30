@@ -469,8 +469,267 @@
         return result;
     }
 
-    function inverseSequence(moves) {
-        return moves.slice().reverse().map(invertMove).filter(Boolean);
+    const SKEWB_SOLVER_MOVES = [];
+    MOVE_FACES.forEach(face => {
+        SKEWB_SOLVER_MOVES.push(face, `${face}'`);
+    });
+    const SKEWB_SOLVER_CORNERS = [];
+    for (const x of [-1, 1]) {
+        for (const y of [-1, 1]) {
+            for (const z of [-1, 1]) SKEWB_SOLVER_CORNERS.push([x, y, z]);
+        }
+    }
+    const SKEWB_CORNER_INDEX = new Map(SKEWB_SOLVER_CORNERS.map((pos, index) => [pos.join(','), index]));
+    const SKEWB_CORNER_FACES = SKEWB_SOLVER_CORNERS.map(pos =>
+        FACE_NAMES.filter(face => dot(pos, FACE_GEOMETRY[face].normal) > 0.5)
+    );
+    const SKEWB_CORNER_SLOTS = [];
+    const SKEWB_SLOT_INDEX = new Map();
+    SKEWB_CORNER_FACES.forEach((faces, cornerIndex) => {
+        faces.forEach(face => {
+            SKEWB_SLOT_INDEX.set(`${cornerIndex}|${face}`, SKEWB_CORNER_SLOTS.length);
+            SKEWB_CORNER_SLOTS.push({ corner: cornerIndex, face });
+        });
+    });
+    const SKEWB_COLOR_FACE = {};
+    FACE_NAMES.forEach(face => {
+        SKEWB_COLOR_FACE[FACE_COLORS[face]] = face;
+    });
+    let skewbSolverCache = null;
+
+    function skewbCornerKey(state) {
+        return String.fromCharCode(...state);
+    }
+
+    function skewbCenterKey(state) {
+        return state.join(',');
+    }
+
+    function applySkewbPermutation(state, perm) {
+        const next = new Array(state.length);
+        for (let index = 0; index < state.length; index++) next[perm[index]] = state[index];
+        return next;
+    }
+
+    function buildSkewbCornerPerms() {
+        return SKEWB_SOLVER_MOVES.map(move => {
+            const face = move.charAt(0);
+            const axis = MOVE_DEFS[face].axis;
+            const dir = move.endsWith("'") ? 2 : 1;
+            return SKEWB_CORNER_SLOTS.map(slot => {
+                const pos = SKEWB_SOLVER_CORNERS[slot.corner];
+                if (dot(pos, axis) <= 0.5) return SKEWB_SLOT_INDEX.get(`${slot.corner}|${slot.face}`);
+                const nextPos = rotateByBodyAxis(pos, axis, dir);
+                const nextNormal = rotateByBodyAxis(FACE_GEOMETRY[slot.face].normal, axis, dir);
+                const nextCorner = SKEWB_CORNER_INDEX.get(nextPos.join(','));
+                return SKEWB_SLOT_INDEX.get(`${nextCorner}|${normalToFace(nextNormal)}`);
+            });
+        });
+    }
+
+    function buildSkewbCenterPerms() {
+        return SKEWB_SOLVER_MOVES.map(move => {
+            const face = move.charAt(0);
+            const axis = MOVE_DEFS[face].axis;
+            const dir = move.endsWith("'") ? 2 : 1;
+            return FACE_NAMES.map(currentFace => {
+                const normal = FACE_GEOMETRY[currentFace].normal;
+                if (dot(normal, axis) <= 0.5) return FACE_NAMES.indexOf(currentFace);
+                return FACE_NAMES.indexOf(normalToFace(rotateByBodyAxis(normal, axis, dir)));
+            });
+        });
+    }
+
+    function ensureSkewbSolver() {
+        if (skewbSolverCache) return skewbSolverCache;
+
+        const cornerPerms = buildSkewbCornerPerms();
+        const centerPerms = buildSkewbCenterPerms();
+
+        const cornerStart = Array.from({ length: 24 }, (_, index) => index);
+        const cornerStartKey = skewbCornerKey(cornerStart);
+        const cornerMap = new Map([[cornerStartKey, 0]]);
+        const cornerKeys = [cornerStartKey];
+        const cornerTransitions = [];
+        for (let index = 0; index < cornerKeys.length; index++) {
+            const state = Array.from(cornerKeys[index], char => char.charCodeAt(0));
+            for (let moveIndex = 0; moveIndex < 8; moveIndex++) {
+                const key = skewbCornerKey(applySkewbPermutation(state, cornerPerms[moveIndex]));
+                let child = cornerMap.get(key);
+                if (child === undefined) {
+                    child = cornerKeys.length;
+                    cornerMap.set(key, child);
+                    cornerKeys.push(key);
+                }
+                cornerTransitions.push(child);
+            }
+        }
+        const cornerTransitionTable = Int32Array.from(cornerTransitions);
+
+        const centerStart = [0, 1, 2, 3, 4, 5];
+        const centerStartKey = skewbCenterKey(centerStart);
+        const centerMap = new Map([[centerStartKey, 0]]);
+        const centerStates = [centerStart];
+        const centerTransitions = [];
+        for (let index = 0; index < centerStates.length; index++) {
+            const state = centerStates[index];
+            for (let moveIndex = 0; moveIndex < 8; moveIndex++) {
+                const next = applySkewbPermutation(state, centerPerms[moveIndex]);
+                const key = skewbCenterKey(next);
+                let child = centerMap.get(key);
+                if (child === undefined) {
+                    child = centerStates.length;
+                    centerMap.set(key, child);
+                    centerStates.push(next);
+                }
+                centerTransitions.push(child);
+            }
+        }
+        const centerTransitionTable = Int32Array.from(centerTransitions);
+
+        const centerCount = centerStates.length;
+        const solvedProduct = cornerMap.get(cornerStartKey) * centerCount + centerMap.get(centerStartKey);
+        const nextProduct = (product, moveIndex) => {
+            const corner = Math.floor(product / centerCount);
+            const center = product % centerCount;
+            return cornerTransitionTable[corner * 8 + moveIndex] * centerCount
+                + centerTransitionTable[center * 8 + moveIndex];
+        };
+
+        const solvedTable = new Map([[solvedProduct, { prev: -1, move: -1 }]]);
+        let frontier = [solvedProduct];
+        for (let depth = 0; depth < 6; depth++) {
+            const next = [];
+            frontier.forEach(state => {
+                for (let moveIndex = 0; moveIndex < 8; moveIndex++) {
+                    const child = nextProduct(state, moveIndex);
+                    if (solvedTable.has(child)) continue;
+                    solvedTable.set(child, { prev: state, move: moveIndex });
+                    next.push(child);
+                }
+            });
+            frontier = next;
+        }
+
+        skewbSolverCache = {
+            cornerMap,
+            centerMap,
+            centerCount,
+            solvedProduct,
+            nextProduct,
+            solvedTable
+        };
+        return skewbSolverCache;
+    }
+
+    function encodeSkewbStickers() {
+        const cornerState = new Array(24).fill(-1);
+        const centerState = new Array(6).fill(-1);
+        const cornerGroups = new Map();
+        let centerStickers = 0;
+
+        stickers.forEach(sticker => {
+            const face = normalToFace(sticker.normal);
+            if (Math.abs(sticker.pos[0]) === 1 && Math.abs(sticker.pos[1]) === 1 && Math.abs(sticker.pos[2]) === 1) {
+                const cornerIndex = SKEWB_CORNER_INDEX.get(sticker.pos.join(','));
+                if (cornerIndex === undefined) throw new Error('无法识别当前 Skewb 角块位置');
+                if (!cornerGroups.has(cornerIndex)) cornerGroups.set(cornerIndex, []);
+                cornerGroups.get(cornerIndex).push(sticker);
+                return;
+            }
+            const currentFace = FACE_NAMES.indexOf(face);
+            const homeFace = SKEWB_COLOR_FACE[sticker.color];
+            if (currentFace < 0 || !homeFace) throw new Error('无法识别当前 Skewb 中心块');
+            centerState[currentFace] = FACE_NAMES.indexOf(homeFace);
+            centerStickers++;
+        });
+
+        if (centerStickers !== 6 || cornerGroups.size !== 8) throw new Error('当前 Skewb 状态不完整');
+
+        cornerGroups.forEach((group, cornerIndex) => {
+            if (group.length !== 3) throw new Error('当前 Skewb 角块贴纸数量异常');
+            const homeFaces = group.map(sticker => SKEWB_COLOR_FACE[sticker.color]);
+            if (homeFaces.some(face => !face)) throw new Error('无法识别当前 Skewb 角块颜色');
+            const homeFaceSet = homeFaces.slice().sort().join('');
+            const homeCorner = SKEWB_CORNER_FACES.findIndex(faces => faces.slice().sort().join('') === homeFaceSet);
+            if (homeCorner < 0) throw new Error('无法识别当前 Skewb 角块组合');
+            group.forEach(sticker => {
+                const currentFace = normalToFace(sticker.normal);
+                const homeFace = SKEWB_COLOR_FACE[sticker.color];
+                const slot = SKEWB_SLOT_INDEX.get(`${cornerIndex}|${currentFace}`);
+                const homeSlot = SKEWB_SLOT_INDEX.get(`${homeCorner}|${homeFace}`);
+                if (slot === undefined || homeSlot === undefined || cornerState[slot] !== -1) {
+                    throw new Error('无法映射当前 Skewb 角块贴纸');
+                }
+                cornerState[slot] = homeSlot;
+            });
+        });
+
+        if (cornerState.some(value => value < 0) || centerState.some(value => value < 0)) {
+            throw new Error('当前 Skewb 状态映射不完整');
+        }
+        return { cornerState, centerState };
+    }
+
+    function skewbProductState() {
+        const solver = ensureSkewbSolver();
+        const { cornerState, centerState } = encodeSkewbStickers();
+        const corner = solver.cornerMap.get(skewbCornerKey(cornerState));
+        const center = solver.centerMap.get(skewbCenterKey(centerState));
+        if (corner === undefined || center === undefined) throw new Error('当前 Skewb 状态不可达');
+        return corner * solver.centerCount + center;
+    }
+
+    function solveSkewbProduct(start) {
+        const solver = ensureSkewbSolver();
+        if (start === solver.solvedProduct) return [];
+        if (solver.solvedTable.has(start)) {
+            const moves = [];
+            let cursor = start;
+            while (cursor !== solver.solvedProduct) {
+                const record = solver.solvedTable.get(cursor);
+                moves.push(record.move ^ 1);
+                cursor = record.prev;
+            }
+            return moves;
+        }
+
+        const parent = new Map([[start, { prev: -1, move: -1, prevFace: -1 }]]);
+        let frontier = [start];
+        for (let depth = 0; depth < 6 && frontier.length; depth++) {
+            const next = [];
+            for (const current of frontier) {
+                const prevFace = parent.get(current).prevFace;
+                for (let moveIndex = 0; moveIndex < 8; moveIndex++) {
+                    const faceIndex = moveIndex >> 1;
+                    if (faceIndex === prevFace) continue;
+                    const child = solver.nextProduct(current, moveIndex);
+                    if (parent.has(child)) continue;
+                    parent.set(child, { prev: current, move: moveIndex, prevFace: faceIndex });
+                    if (solver.solvedTable.has(child)) {
+                        const forward = [];
+                        let cursor = child;
+                        while (cursor !== start) {
+                            const record = parent.get(cursor);
+                            forward.push(record.move);
+                            cursor = record.prev;
+                        }
+                        forward.reverse();
+                        const back = [];
+                        cursor = child;
+                        while (cursor !== solver.solvedProduct) {
+                            const record = solver.solvedTable.get(cursor);
+                            back.push(record.move ^ 1);
+                            cursor = record.prev;
+                        }
+                        return forward.concat(back);
+                    }
+                    next.push(child);
+                }
+            }
+            frontier = next;
+        }
+        throw new Error('当前 Skewb 状态超出求解范围');
     }
 
     function parseFormula(formula) {
@@ -613,7 +872,7 @@
             <div class="grid-container card space-control-panel skewb-control-panel">
                 <button class="cyber-button space-back-btn" onclick="window.backSpacePuzzle()"><span class="cyber-button__tag">← 返回空间类</span></button>
                 <h2 class="space-title">Skewb 魔方</h2>
-                <div class="space-subtitle">斜转魔方 / R L U B 记号 / 历史求解</div>
+                <div class="space-subtitle">斜转魔方 / R L U B 记号 / 状态求解</div>
 
                 <textarea id="skewb-formula-input" class="space-formula-input" placeholder="输入扰乱公式，例如：R U R' B L' U"></textarea>
 
@@ -653,7 +912,7 @@
                     <h3>系统规则:</h3>
                     <p>支持 Skewb 常用记号 R、L、U、B，可加撇号表示反向；2 会按两次 120 度转动处理。</p>
                     <p>右侧展开图显示六个面的四个角块与中心块，空位代表 Skewb 面上的斜切边线。</p>
-                    <p>求解器会反向执行本模块记录的公式、随机扰乱和手动操作，适合演示与复原练习。</p>
+                    <p>求解器会从当前状态直接搜索还原路径（双向 BFS），不依赖操作历史，适合演示与复原练习。</p>
                 </div>
             </div>
 
@@ -748,22 +1007,33 @@
 
     window.solveSkewb = function () {
         const started = performance.now();
-        if (isSolved()) {
-            history = [];
-            rawHistoryLength = 0;
+        try {
+            if (isSolved()) {
+                history = [];
+                rawHistoryLength = 0;
+                lastSolution = [];
+                solutionIndex = 0;
+            } else {
+                const start = skewbProductState();
+                lastSolution = normalizeMoveSequence(
+                    solveSkewbProduct(start).map(index => SKEWB_SOLVER_MOVES[index])
+                );
+                solutionIndex = 0;
+            }
+        } catch (error) {
             lastSolution = [];
             solutionIndex = 0;
-        } else {
-            history = normalizeMoveSequence(history);
-            lastSolution = inverseSequence(history);
-            solutionIndex = 0;
+            solutionElapsed = Math.max(1, Math.round(performance.now() - started));
+            renderSkewb();
+            setText('skewb-status', error && error.message ? error.message : '当前 Skewb 状态无法求解');
+            return;
         }
         solutionElapsed = Math.max(1, Math.round(performance.now() - started));
         renderSkewb();
         if (lastSolution.length) {
-            setText('skewb-status', `已生成规约解法：共 ${lastSolution.length} 步，下一步 ${lastSolution[0]}`);
+            setText('skewb-status', `已生成解法：共 ${lastSolution.length} 步，下一步执行 ${lastSolution[0]}`);
         } else {
-            setText('skewb-status', isSolved() ? '无需求解，当前 Skewb 已处于还原态' : '缺少可回溯的扰乱历史');
+            setText('skewb-status', '无需求解，当前 Skewb 已处于还原态');
         }
     };
 
