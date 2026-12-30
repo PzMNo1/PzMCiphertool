@@ -8,6 +8,13 @@
     const API_BASE = window.CIPHERTOOL_API_BASE || 'http://127.0.0.1:8080';
     const STORAGE_KEY = 'cipher_toolbox_user';
 
+    // === 验证码发送 / 倒计时状态 ===
+    // 倒计时只绑定到已发送验证码的手机号；改成其他手机号后可立即重新获取。
+    let sendingPhone = '';
+    let countdownPhone = '';
+    let countdownEndAt = 0;
+    let countdownTimer = null;
+
     // === HTML 模板 ===
     const modalHTML = `
         <div class="auth-modal-overlay" id="authModal" style="display: none;">
@@ -101,8 +108,8 @@
         // 登录
         if(loginBtn) loginBtn.addEventListener('click', handleLogin);
 
-        // 账号输入时切换验证码/密码输入态
-        if(accountInput) accountInput.addEventListener('input', syncSecretInputMode);
+        // 账号输入时切换验证码/密码输入态，并同步验证码按钮的倒计时状态
+        if(accountInput) accountInput.addEventListener('input', handlePhoneInput);
 
         // 输入框聚焦清除错误信息
         inputs.forEach(input => {
@@ -119,6 +126,7 @@
             modal.offsetHeight;
             modal.classList.add('active');
             showMessage('');
+            syncSendButton();
         }
     }
 
@@ -132,20 +140,80 @@
         }
     }
 
-    async function handleSendCode() {
-        const phone = document.getElementById('authPhone').value.trim();
+    function getPhoneInputValue() {
+        const input = document.getElementById('authPhone');
+        return input ? input.value.trim() : '';
+    }
+
+    function handlePhoneInput() {
+        syncSecretInputMode();
+        if (countdownPhone && getPhoneInputValue() !== countdownPhone) {
+            showMessage('');
+        }
+        syncSendButton();
+    }
+
+    function syncSendButton() {
         const btn = document.getElementById('authSendCode');
+        if (!btn) return;
+
+        if (sendingPhone) {
+            btn.disabled = true;
+            btn.textContent = '发送中...';
+            return;
+        }
+
+        const phone = getPhoneInputValue();
+        const remaining = countdownPhone && phone === countdownPhone && countdownEndAt > Date.now()
+            ? Math.ceil((countdownEndAt - Date.now()) / 1000)
+            : 0;
+
+        if (remaining > 0) {
+            btn.disabled = true;
+            btn.textContent = `${remaining}s 后重发`;
+        } else {
+            btn.disabled = false;
+            btn.textContent = '获取验证码';
+        }
+    }
+
+    function startCountdown(phone, seconds) {
+        stopCountdownTimer();
+        countdownPhone = phone;
+        countdownEndAt = Date.now() + seconds * 1000;
+        syncSendButton();
+
+        countdownTimer = setInterval(() => {
+            if (Date.now() >= countdownEndAt) {
+                stopCountdownTimer();
+                countdownPhone = '';
+                countdownEndAt = 0;
+            }
+            syncSendButton();
+        }, 250);
+    }
+
+    function stopCountdownTimer() {
+        if (countdownTimer) {
+            clearInterval(countdownTimer);
+            countdownTimer = null;
+        }
+    }
+
+    async function handleSendCode() {
+        const phone = getPhoneInputValue();
 
         const phoneRegex = /^1[3-9]\d{9}$/;
         if (!phoneRegex.test(phone)) {
             showMessage('请输入有效的手机号', 'error');
             return;
         }
+        if (sendingPhone) return;
+
+        sendingPhone = phone;
+        syncSendButton();
 
         try {
-            btn.disabled = true;
-            btn.textContent = '发送中...';
-
             const response = await fetch(`${API_BASE}/api/auth/send-code`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -153,40 +221,25 @@
             });
 
             const result = await response.json();
+            const phoneUnchanged = getPhoneInputValue() === phone;
 
             if (result.success) {
-                showMessage('验证码已发送，请查收短信', 'success');
-                startCountdown(60);
-            } else {
+                if (phoneUnchanged) {
+                    showMessage('验证码已发送，请查收短信', 'success');
+                }
+                startCountdown(phone, 60);
+            } else if (phoneUnchanged) {
                 showMessage(result.message || '发送失败', 'error');
-                btn.disabled = false;
-                btn.textContent = '获取验证码';
             }
         } catch (error) {
             console.error('Send code error:', error);
-            showMessage('网络错误，请检查后端服务', 'error');
-            btn.disabled = false;
-            btn.textContent = '获取验证码';
-        }
-    }
-
-    function startCountdown(seconds) {
-        const btn = document.getElementById('authSendCode');
-        let left = seconds;
-
-        btn.textContent = `${left}s 后重发`;
-        btn.disabled = true;
-
-        const timer = setInterval(() => {
-            left--;
-            if (left <= 0) {
-                clearInterval(timer);
-                btn.textContent = '获取验证码';
-                btn.disabled = false;
-            } else {
-                btn.textContent = `${left}s 后重发`;
+            if (getPhoneInputValue() === phone) {
+                showMessage('网络错误，请检查后端服务', 'error');
             }
-        }, 1000);
+        } finally {
+            sendingPhone = '';
+            syncSendButton();
+        }
     }
 
     async function handleLogin() {

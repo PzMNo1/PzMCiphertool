@@ -1,0 +1,292 @@
+{
+  "before_mobile": {
+    "after_send_wrong_phone": {
+      "phone": "13460000004",
+      "buttonText": "60s 后重发",
+      "buttonDisabled": true,
+      "message": "验证码已发送，请查收短信",
+      "messageClass": "auth-message success",
+      "codePlaceholder": "验证码",
+      "codeMaxLength": 6,
+      "modalVisible": true
+    },
+    "after_correct_phone_edit": {
+      "phone": "13800138000",
+      "buttonText": "58s 后重发",
+      "buttonDisabled": true,
+      "message": "",
+      "messageClass": "auth-message error",
+      "codePlaceholder": "验证码",
+      "codeMaxLength": 6,
+      "modalVisible": true
+    },
+    "clicked_resend_after_edit": false,
+    "after_resend_correct_phone": {
+      "phone": "13800138000",
+      "buttonText": "57s 后重发",
+      "buttonDisabled": true,
+      "message": "",
+      "messageClass": "auth-message error",
+      "codePlaceholder": "验证码",
+      "codeMaxLength": 6,
+      "modalVisible": true
+    },
+    "back_to_first_phone": {
+      "phone": "13460000004",
+      "buttonText": "54s 后重发",
+      "buttonDisabled": true,
+      "message": "",
+      "messageClass": "auth-message error",
+      "codePlaceholder": "验证码",
+      "codeMaxLength": 6,
+      "modalVisible": true
+    },
+    "requests": [
+      {
+        "phone": "13460000004"
+      }
+    ],
+    "pageErrors": []
+  },
+  "after_mobile": {
+    "after_send_wrong_phone": {
+      "phone": "13460000004",
+      "buttonText": "60s 后重发",
+      "buttonDisabled": true,
+      "message": "验证码已发送，请查收短信",
+      "messageClass": "auth-message success",
+      "codePlaceholder": "验证码",
+      "codeMaxLength": 6,
+      "modalVisible": true
+    },
+    "after_correct_phone_edit": {
+      "phone": "13800138000",
+      "buttonText": "获取验证码",
+      "buttonDisabled": false,
+      "message": "",
+      "messageClass": "auth-message error",
+      "codePlaceholder": "验证码",
+      "codeMaxLength": 6,
+      "modalVisible": true
+    },
+    "clicked_resend_after_edit": true,
+    "after_resend_correct_phone": {
+      "phone": "13800138000",
+      "buttonText": "60s 后重发",
+      "buttonDisabled": true,
+      "message": "验证码已发送，请查收短信",
+      "messageClass": "auth-message success",
+      "codePlaceholder": "验证码",
+      "codeMaxLength": 6,
+      "modalVisible": true
+    },
+    "back_to_first_phone": {
+      "phone": "13460000004",
+      "buttonText": "获取验证码",
+      "buttonDisabled": false,
+      "message": "",
+      "messageClass": "auth-message error",
+      "codePlaceholder": "验证码",
+      "codeMaxLength": 6,
+      "modalVisible": true
+    },
+    "requests": [
+      {
+        "phone": "13460000004"
+      },
+      {
+        "phone": "13800138000"
+      }
+    ],
+    "pageErrors": []
+  },
+  "before_desktop": {
+    "after_correct_phone_edit": {
+      "phone": "13800138000",
+      "buttonText": "58s 后重发",
+      "buttonDisabled": true,
+      "message": "",
+      "messageClass": "auth-message error",
+      "codePlaceholder": "验证码",
+      "codeMaxLength": 6,
+      "modalVisible": true
+    },
+    "requests": [
+      {
+        "phone": "13460000004"
+      }
+    ],
+    "pageErrors": []
+  },
+  "after_desktop": {
+    "after_correct_phone_edit": {
+      "phone": "13800138000",
+      "buttonText": "获取验证码",
+      "buttonDisabled": false,
+      "message": "",
+      "messageClass": "auth-message error",
+      "codePlaceholder": "验证码",
+      "codeMaxLength": 6,
+      "modalVisible": true
+    },
+    "requests": [
+      {
+        "phone": "13460000004"
+      }
+    ],
+    "pageErrors": []
+  },
+  "after_checks": {
+    "invalid_phone": {
+      "state": {
+        "phone": "12345",
+        "buttonText": "获取验证码",
+        "buttonDisabled": false,
+        "message": "请输入有效的手机号",
+        "messageClass": "auth-message error",
+        "codePlaceholder": "验证码",
+        "codeMaxLength": 6,
+        "modalVisible": true
+      },
+      "requests": [],
+      "pageErrors": []
+    },
+    "secret_mode_dev": {
+      "phone": "dev_account",
+      "buttonText": "获取验证码",
+      "buttonDisabled": false,
+      "message": "",
+      "messageClass": "auth-message error",
+      "codePlaceholder": "密码",
+      "codeMaxLength": 64,
+      "modalVisible": true
+    },
+    "secret_mode_phone": {
+      "phone": "13800138000",
+      "buttonText": "获取验证码",
+      "buttonDisabled": false,
+      "message": "",
+      "messageClass": "auth-message error",
+      "codePlaceholder": "验证码",
+      "codeMaxLength": 6,
+      "modalVisible": true
+    },
+    "server_error": {
+      "state": {
+        "phone": "13800138000",
+        "buttonText": "获取验证码",
+        "buttonDisabled": false,
+        "message": "发送过于频繁，请42秒后重试",
+        "messageClass": "auth-message error",
+        "codePlaceholder": "验证码",
+        "codeMaxLength": 6,
+        "modalVisible": true
+      },
+      "requests": [
+        {
+          "phone": "13800138000"
+        }
+      ],
+      "pageErrors": []
+    },
+    "network_error": {
+      "state": {
+        "phone": "13800138000",
+        "buttonText": "获取验证码",
+        "buttonDisabled": false,
+        "message": "网络错误，请检查后端服务",
+        "messageClass": "auth-message error",
+        "codePlaceholder": "验证码",
+        "codeMaxLength": 6,
+        "modalVisible": true
+      },
+      "pageErrors": []
+    },
+    "in_flight_state": {
+      "phone": "13460000004",
+      "buttonText": "发送中...",
+      "buttonDisabled": true,
+      "message": "",
+      "messageClass": "auth-message error",
+      "codePlaceholder": "验证码",
+      "codeMaxLength": 6,
+      "modalVisible": true
+    },
+    "in_flight_after_response": {
+      "state": {
+        "phone": "13800138000",
+        "buttonText": "获取验证码",
+        "buttonDisabled": false,
+        "message": "",
+        "messageClass": "auth-message error",
+        "codePlaceholder": "验证码",
+        "codeMaxLength": 6,
+        "modalVisible": true
+      },
+      "requests": [
+        {
+          "phone": "13460000004"
+        }
+      ],
+      "pageErrors": []
+    },
+    "in_flight_back_to_sent_phone": {
+      "phone": "13460000004",
+      "buttonText": "60s 后重发",
+      "buttonDisabled": true,
+      "message": "",
+      "messageClass": "auth-message error",
+      "codePlaceholder": "验证码",
+      "codeMaxLength": 6,
+      "modalVisible": true
+    },
+    "clock_at_send": {
+      "phone": "13800138000",
+      "buttonText": "60s 后重发",
+      "buttonDisabled": true,
+      "message": "验证码已发送，请查收短信",
+      "messageClass": "auth-message success",
+      "codePlaceholder": "验证码",
+      "codeMaxLength": 6,
+      "modalVisible": true
+    },
+    "clock_after_1s": {
+      "phone": "13800138000",
+      "buttonText": "59s 后重发",
+      "buttonDisabled": true,
+      "message": "验证码已发送，请查收短信",
+      "messageClass": "auth-message success",
+      "codePlaceholder": "验证码",
+      "codeMaxLength": 6,
+      "modalVisible": true
+    },
+    "clock_after_31s": {
+      "phone": "13800138000",
+      "buttonText": "29s 后重发",
+      "buttonDisabled": true,
+      "message": "验证码已发送，请查收短信",
+      "messageClass": "auth-message success",
+      "codePlaceholder": "验证码",
+      "codeMaxLength": 6,
+      "modalVisible": true
+    },
+    "clock_after_61s": {
+      "phone": "13800138000",
+      "buttonText": "获取验证码",
+      "buttonDisabled": false,
+      "message": "验证码已发送，请查收短信",
+      "messageClass": "auth-message success",
+      "codePlaceholder": "验证码",
+      "codeMaxLength": 6,
+      "modalVisible": true
+    },
+    "clock": {
+      "requests": [
+        {
+          "phone": "13800138000"
+        }
+      ],
+      "pageErrors": []
+    }
+  }
+}
