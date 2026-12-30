@@ -1,0 +1,741 @@
+{
+  "scenario": "打开 https://www.paomian233.com/index.html 登录面板，输入手机号 13800138000（深色主题，Playwright Chromium）",
+  "before": {
+    "baseline": "main 6de0ecd / live auth.js v20261204-06 / auth.css v20261204-06",
+    "screenshots": {
+      "desktop": {
+        "metrics": {
+          "modal": {
+            "x": 545,
+            "y": 296.84375,
+            "width": 350,
+            "height": 306.296875
+          },
+          "phone": {
+            "x": 574,
+            "y": 376.5625,
+            "width": 292,
+            "height": 44.59375
+          },
+          "send": {
+            "x": 776,
+            "y": 436.15625,
+            "width": 90,
+            "height": 44.59375
+          },
+          "captchaInput": null,
+          "captchaBtn": null,
+          "captchaImg": null,
+          "captchaSrcPrefix": null,
+          "captchaGroupHidden": null,
+          "modalClass": "auth-modal-overlay active",
+          "bodyClass": "pzm-auth-modal-open"
+        },
+        "pageErrors": [],
+        "screenshot": "/srv/wxbot/sa-home/state/superagent/work/sms-captcha-d042df882e20/evidence/before-desktop.png"
+      },
+      "mobile": {
+        "metrics": {
+          "modal": {
+            "x": 20,
+            "y": 268.84375,
+            "width": 350,
+            "height": 306.296875
+          },
+          "phone": {
+            "x": 49,
+            "y": 348.5625,
+            "width": 292,
+            "height": 44.59375
+          },
+          "send": {
+            "x": 251,
+            "y": 408.15625,
+            "width": 90,
+            "height": 44.59375
+          },
+          "captchaInput": null,
+          "captchaBtn": null,
+          "captchaImg": null,
+          "captchaSrcPrefix": null,
+          "captchaGroupHidden": null,
+          "modalClass": "auth-modal-overlay active",
+          "bodyClass": "pzm-auth-modal-open"
+        },
+        "pageErrors": [],
+        "screenshot": "/srv/wxbot/sa-home/state/superagent/work/sms-captcha-d042df882e20/evidence/before-mobile.png"
+      }
+    }
+  },
+  "after": {
+    "changed": "branch agent/sms-captcha-d042df882e20 / live auth.js v20261230-13 / auth.css v20261230-13 (preserves production pzm-auth-modal-open and z-index 13000)",
+    "screenshots": {
+      "visual_desktop": {
+        "state": {
+          "phone": "13800138000",
+          "buttonText": "获取验证码",
+          "buttonDisabled": false,
+          "message": "",
+          "messageClass": "auth-message error",
+          "captchaInput": "",
+          "captchaGroupHidden": false,
+          "captchaGroupDisplay": "flex",
+          "captchaBtnClass": "auth-captcha-btn",
+          "captchaBtnDisabled": false,
+          "captchaImgLoaded": true,
+          "captchaImgSrcLen": 8394,
+          "captchaImgSrcHead": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA",
+          "secretPlaceholder": "验证码",
+          "secretMaxLength": 6,
+          "modalVisible": true,
+          "modal": {
+            "x": 545,
+            "y": 266.34375,
+            "width": 350,
+            "height": 367.296875
+          },
+          "captchaInputRect": {
+            "x": 574,
+            "y": 405.65625,
+            "width": 156,
+            "height": 46
+          },
+          "captchaBtnRect": {
+            "x": 740,
+            "y": 405.65625,
+            "width": 126,
+            "height": 46
+          },
+          "captchaImgRect": {
+            "x": 741,
+            "y": 406.65625,
+            "width": 124,
+            "height": 44
+          },
+          "bodyClass": "pzm-auth-modal-open",
+          "authVersion": "https://www.paomian233.com/loginsystem/auth.js?v=20261230-13",
+          "captchaCssLoaded": true
+        },
+        "pageErrors": []
+      },
+      "visual_mobile": {
+        "state": {
+          "phone": "13800138000",
+          "buttonText": "获取验证码",
+          "buttonDisabled": false,
+          "message": "",
+          "messageClass": "auth-message error",
+          "captchaInput": "",
+          "captchaGroupHidden": false,
+          "captchaGroupDisplay": "flex",
+          "captchaBtnClass": "auth-captcha-btn",
+          "captchaBtnDisabled": false,
+          "captchaImgLoaded": true,
+          "captchaImgSrcLen": 8710,
+          "captchaImgSrcHead": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA",
+          "secretPlaceholder": "验证码",
+          "secretMaxLength": 6,
+          "modalVisible": true,
+          "modal": {
+            "x": 20,
+            "y": 238.34375,
+            "width": 350,
+            "height": 367.296875
+          },
+          "captchaInputRect": {
+            "x": 49,
+            "y": 377.65625,
+            "width": 156,
+            "height": 46
+          },
+          "captchaBtnRect": {
+            "x": 215,
+            "y": 377.65625,
+            "width": 126,
+            "height": 46
+          },
+          "captchaImgRect": {
+            "x": 216,
+            "y": 378.65625,
+            "width": 124,
+            "height": 44
+          },
+          "bodyClass": "pzm-auth-modal-open",
+          "authVersion": "https://www.paomian233.com/loginsystem/auth.js?v=20261230-13",
+          "captchaCssLoaded": true
+        },
+        "pageErrors": []
+      },
+      "live_checks": {
+        "empty_captcha": {
+          "state": {
+            "phone": "13800138000",
+            "buttonText": "获取验证码",
+            "buttonDisabled": false,
+            "message": "请输入图形验证码",
+            "messageClass": "auth-message error",
+            "captchaInput": "",
+            "captchaGroupHidden": false,
+            "captchaGroupDisplay": "flex",
+            "captchaBtnClass": "auth-captcha-btn",
+            "captchaBtnDisabled": false,
+            "captchaImgLoaded": true,
+            "captchaImgSrcLen": 8186,
+            "captchaImgSrcHead": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA",
+            "secretPlaceholder": "验证码",
+            "secretMaxLength": 6,
+            "modalVisible": true,
+            "modal": {
+              "x": 20,
+              "y": 235.953125,
+              "width": 350,
+              "height": 372.09375
+            },
+            "captchaInputRect": {
+              "x": 49,
+              "y": 375.265625,
+              "width": 156,
+              "height": 46
+            },
+            "captchaBtnRect": {
+              "x": 215,
+              "y": 375.265625,
+              "width": 126,
+              "height": 46
+            },
+            "captchaImgRect": {
+              "x": 216,
+              "y": 376.265625,
+              "width": 124,
+              "height": 44
+            },
+            "bodyClass": "pzm-auth-modal-open",
+            "authVersion": "https://www.paomian233.com/loginsystem/auth.js?v=20261230-13",
+            "captchaCssLoaded": true
+          },
+          "sendRequests": []
+        },
+        "wrong_captcha": {
+          "state": {
+            "phone": "13800138000",
+            "buttonText": "获取验证码",
+            "buttonDisabled": false,
+            "message": "图形验证码错误或已过期",
+            "messageClass": "auth-message error",
+            "captchaInput": "",
+            "captchaGroupHidden": false,
+            "captchaGroupDisplay": "flex",
+            "captchaBtnClass": "auth-captcha-btn",
+            "captchaBtnDisabled": false,
+            "captchaImgLoaded": true,
+            "captchaImgSrcLen": 7878,
+            "captchaImgSrcHead": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA",
+            "secretPlaceholder": "验证码",
+            "secretMaxLength": 6,
+            "modalVisible": true,
+            "modal": {
+              "x": 20,
+              "y": 235.953125,
+              "width": 350,
+              "height": 372.09375
+            },
+            "captchaInputRect": {
+              "x": 49,
+              "y": 375.265625,
+              "width": 156,
+              "height": 46
+            },
+            "captchaBtnRect": {
+              "x": 215,
+              "y": 375.265625,
+              "width": 126,
+              "height": 46
+            },
+            "captchaImgRect": {
+              "x": 216,
+              "y": 376.265625,
+              "width": 124,
+              "height": 44
+            },
+            "bodyClass": "pzm-auth-modal-open",
+            "authVersion": "https://www.paomian233.com/loginsystem/auth.js?v=20261230-13",
+            "captchaCssLoaded": true
+          },
+          "sendRequests": [
+            {
+              "phone": "13800138000",
+              "captchaId": "30a6afaac9844c5db23f0e3da00c7d6a",
+              "captchaCode": "ZZZZ"
+            }
+          ],
+          "captchaRefreshed": true
+        },
+        "developer_mode": {
+          "devCaptchaHidden": true,
+          "devPlaceholder": "密码",
+          "devMaxLength": 64,
+          "phoneCaptchaVisible": true,
+          "phonePlaceholder": "验证码",
+          "phoneMaxLength": 6
+        },
+        "refresh_button": {
+          "state": {
+            "phone": "13800138000",
+            "buttonText": "获取验证码",
+            "buttonDisabled": false,
+            "message": "",
+            "messageClass": "auth-message error",
+            "captchaInput": "",
+            "captchaGroupHidden": false,
+            "captchaGroupDisplay": "flex",
+            "captchaBtnClass": "auth-captcha-btn",
+            "captchaBtnDisabled": false,
+            "captchaImgLoaded": true,
+            "captchaImgSrcLen": 8562,
+            "captchaImgSrcHead": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA",
+            "secretPlaceholder": "验证码",
+            "secretMaxLength": 6,
+            "modalVisible": true,
+            "modal": {
+              "x": 20,
+              "y": 238.34375,
+              "width": 350,
+              "height": 367.296875
+            },
+            "captchaInputRect": {
+              "x": 49,
+              "y": 377.65625,
+              "width": 156,
+              "height": 46
+            },
+            "captchaBtnRect": {
+              "x": 215,
+              "y": 377.65625,
+              "width": 126,
+              "height": 46
+            },
+            "captchaImgRect": {
+              "x": 216,
+              "y": 378.65625,
+              "width": 124,
+              "height": 44
+            },
+            "bodyClass": "pzm-auth-modal-open",
+            "authVersion": "https://www.paomian233.com/loginsystem/auth.js?v=20261230-13",
+            "captchaCssLoaded": true
+          },
+          "captchaChanged": true
+        },
+        "pageErrors": []
+      }
+    }
+  },
+  "local_backend_checks": {
+    "visual_desktop": {
+      "state": {
+        "phone": "13800138000",
+        "buttonText": "获取验证码",
+        "buttonDisabled": false,
+        "message": "",
+        "messageClass": "auth-message error",
+        "captchaInput": "",
+        "captchaGroupHidden": false,
+        "captchaGroupDisplay": "flex",
+        "captchaBtnClass": "auth-captcha-btn",
+        "captchaBtnDisabled": false,
+        "captchaImgLoaded": true,
+        "captchaImgSrcLen": 8606,
+        "captchaImgSrcHead": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA",
+        "secretPlaceholder": "验证码",
+        "secretMaxLength": 6,
+        "modalVisible": true,
+        "modal": {
+          "x": 545,
+          "y": 266.34375,
+          "width": 350,
+          "height": 367.296875
+        },
+        "captchaInputRect": {
+          "x": 574,
+          "y": 405.65625,
+          "width": 156,
+          "height": 46
+        },
+        "captchaBtnRect": {
+          "x": 740,
+          "y": 405.65625,
+          "width": 126,
+          "height": 46
+        },
+        "captchaImgRect": {
+          "x": 741,
+          "y": 406.65625,
+          "width": 124,
+          "height": 44
+        },
+        "bodyClass": ""
+      },
+      "pageErrors": [],
+      "captchaRequests": 1
+    },
+    "visual_mobile": {
+      "state": {
+        "phone": "13800138000",
+        "buttonText": "获取验证码",
+        "buttonDisabled": false,
+        "message": "",
+        "messageClass": "auth-message error",
+        "captchaInput": "",
+        "captchaGroupHidden": false,
+        "captchaGroupDisplay": "flex",
+        "captchaBtnClass": "auth-captcha-btn",
+        "captchaBtnDisabled": false,
+        "captchaImgLoaded": true,
+        "captchaImgSrcLen": 8194,
+        "captchaImgSrcHead": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA",
+        "secretPlaceholder": "验证码",
+        "secretMaxLength": 6,
+        "modalVisible": true,
+        "modal": {
+          "x": 20,
+          "y": 238.34375,
+          "width": 350,
+          "height": 367.296875
+        },
+        "captchaInputRect": {
+          "x": 49,
+          "y": 377.65625,
+          "width": 156,
+          "height": 46
+        },
+        "captchaBtnRect": {
+          "x": 215,
+          "y": 377.65625,
+          "width": 126,
+          "height": 46
+        },
+        "captchaImgRect": {
+          "x": 216,
+          "y": 378.65625,
+          "width": 124,
+          "height": 44
+        },
+        "bodyClass": ""
+      },
+      "pageErrors": [],
+      "captchaRequests": 1
+    },
+    "real_backend_checks": {
+      "empty_captcha": {
+        "state": {
+          "phone": "13800138000",
+          "buttonText": "获取验证码",
+          "buttonDisabled": false,
+          "message": "请输入图形验证码",
+          "messageClass": "auth-message error",
+          "captchaInput": "",
+          "captchaGroupHidden": false,
+          "captchaGroupDisplay": "flex",
+          "captchaBtnClass": "auth-captcha-btn",
+          "captchaBtnDisabled": false,
+          "captchaImgLoaded": true,
+          "captchaImgSrcLen": 8166,
+          "captchaImgSrcHead": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA",
+          "secretPlaceholder": "验证码",
+          "secretMaxLength": 6,
+          "modalVisible": true,
+          "modal": {
+            "x": 20,
+            "y": 235.953125,
+            "width": 350,
+            "height": 372.09375
+          },
+          "captchaInputRect": {
+            "x": 49,
+            "y": 375.265625,
+            "width": 156,
+            "height": 46
+          },
+          "captchaBtnRect": {
+            "x": 215,
+            "y": 375.265625,
+            "width": 126,
+            "height": 46
+          },
+          "captchaImgRect": {
+            "x": 216,
+            "y": 376.265625,
+            "width": 124,
+            "height": 44
+          },
+          "bodyClass": ""
+        },
+        "sendRequests": 0
+      },
+      "wrong_captcha": {
+        "state": {
+          "phone": "13800138000",
+          "buttonText": "获取验证码",
+          "buttonDisabled": false,
+          "message": "图形验证码错误或已过期",
+          "messageClass": "auth-message error",
+          "captchaInput": "",
+          "captchaGroupHidden": false,
+          "captchaGroupDisplay": "flex",
+          "captchaBtnClass": "auth-captcha-btn",
+          "captchaBtnDisabled": false,
+          "captchaImgLoaded": true,
+          "captchaImgSrcLen": 8366,
+          "captchaImgSrcHead": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA",
+          "secretPlaceholder": "验证码",
+          "secretMaxLength": 6,
+          "modalVisible": true,
+          "modal": {
+            "x": 20,
+            "y": 235.953125,
+            "width": 350,
+            "height": 372.09375
+          },
+          "captchaInputRect": {
+            "x": 49,
+            "y": 375.265625,
+            "width": 156,
+            "height": 46
+          },
+          "captchaBtnRect": {
+            "x": 215,
+            "y": 375.265625,
+            "width": 126,
+            "height": 46
+          },
+          "captchaImgRect": {
+            "x": 216,
+            "y": 376.265625,
+            "width": 124,
+            "height": 44
+          },
+          "bodyClass": ""
+        },
+        "sendRequests": [
+          {
+            "phone": "13800138000",
+            "captchaId": "7d24c4fa781e4a70a972f4cda818db7e",
+            "captchaCode": "ZZZZ"
+          }
+        ],
+        "captchaRefreshed": true,
+        "oldCaptchaStillInRedis": false,
+        "newCaptchaInRedis": true
+      },
+      "valid_captcha_rate_limited": {
+        "answerLength": 4,
+        "state": {
+          "phone": "13800138000",
+          "buttonText": "获取验证码",
+          "buttonDisabled": false,
+          "message": "发送过于频繁，请44秒后重试",
+          "messageClass": "auth-message error",
+          "captchaInput": "",
+          "captchaGroupHidden": false,
+          "captchaGroupDisplay": "flex",
+          "captchaBtnClass": "auth-captcha-btn",
+          "captchaBtnDisabled": false,
+          "captchaImgLoaded": true,
+          "captchaImgSrcLen": 8822,
+          "captchaImgSrcHead": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA",
+          "secretPlaceholder": "验证码",
+          "secretMaxLength": 6,
+          "modalVisible": true,
+          "modal": {
+            "x": 20,
+            "y": 235.953125,
+            "width": 350,
+            "height": 372.09375
+          },
+          "captchaInputRect": {
+            "x": 49,
+            "y": 375.265625,
+            "width": 156,
+            "height": 46
+          },
+          "captchaBtnRect": {
+            "x": 215,
+            "y": 375.265625,
+            "width": 126,
+            "height": 46
+          },
+          "captchaImgRect": {
+            "x": 216,
+            "y": 376.265625,
+            "width": 124,
+            "height": 44
+          },
+          "bodyClass": ""
+        },
+        "sendRequests": [
+          {
+            "phone": "13800138000",
+            "captchaId": "7d24c4fa781e4a70a972f4cda818db7e",
+            "captchaCode": "ZZZZ"
+          },
+          {
+            "phone": "13800138000",
+            "captchaId": "77f707fce838416eb1afb28022a6c2bb",
+            "captchaCode": "3XF7"
+          }
+        ],
+        "consumedCaptchaDeleted": true
+      },
+      "developer_mode": {
+        "devCaptchaHidden": true,
+        "devPlaceholder": "密码",
+        "devMaxLength": 64,
+        "phoneCaptchaVisible": true,
+        "phonePlaceholder": "验证码",
+        "phoneMaxLength": 6
+      },
+      "refresh_button": {
+        "state": {
+          "phone": "13800138000",
+          "buttonText": "获取验证码",
+          "buttonDisabled": false,
+          "message": "",
+          "messageClass": "auth-message error",
+          "captchaInput": "",
+          "captchaGroupHidden": false,
+          "captchaGroupDisplay": "flex",
+          "captchaBtnClass": "auth-captcha-btn",
+          "captchaBtnDisabled": false,
+          "captchaImgLoaded": true,
+          "captchaImgSrcLen": 9022,
+          "captchaImgSrcHead": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA",
+          "secretPlaceholder": "验证码",
+          "secretMaxLength": 6,
+          "modalVisible": true,
+          "modal": {
+            "x": 20,
+            "y": 238.34375,
+            "width": 350,
+            "height": 367.296875
+          },
+          "captchaInputRect": {
+            "x": 49,
+            "y": 377.65625,
+            "width": 156,
+            "height": 46
+          },
+          "captchaBtnRect": {
+            "x": 215,
+            "y": 377.65625,
+            "width": 126,
+            "height": 46
+          },
+          "captchaImgRect": {
+            "x": 216,
+            "y": 378.65625,
+            "width": 124,
+            "height": 44
+          },
+          "bodyClass": ""
+        },
+        "captchaChanged": true
+      },
+      "pageErrors": []
+    },
+    "success_countdown": {
+      "state": {
+        "phone": "13800138000",
+        "buttonText": "60s 后重发",
+        "buttonDisabled": true,
+        "message": "验证码已发送，请查收短信",
+        "messageClass": "auth-message success",
+        "captchaInput": "",
+        "captchaGroupHidden": false,
+        "captchaGroupDisplay": "flex",
+        "captchaBtnClass": "auth-captcha-btn",
+        "captchaBtnDisabled": false,
+        "captchaImgLoaded": true,
+        "captchaImgSrcLen": 8366,
+        "captchaImgSrcHead": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA",
+        "secretPlaceholder": "验证码",
+        "secretMaxLength": 6,
+        "modalVisible": true,
+        "modal": {
+          "x": 20,
+          "y": 235.953125,
+          "width": 350,
+          "height": 372.09375
+        },
+        "captchaInputRect": {
+          "x": 49,
+          "y": 375.265625,
+          "width": 156,
+          "height": 46
+        },
+        "captchaBtnRect": {
+          "x": 215,
+          "y": 375.265625,
+          "width": 126,
+          "height": 46
+        },
+        "captchaImgRect": {
+          "x": 216,
+          "y": 376.265625,
+          "width": 124,
+          "height": 44
+        },
+        "bodyClass": ""
+      },
+      "captchaRefreshed": true,
+      "pageErrors": []
+    },
+    "captcha_load_failure": {
+      "state": {
+        "phone": "",
+        "buttonText": "获取验证码",
+        "buttonDisabled": false,
+        "message": "图形验证码加载失败，点击图片重试",
+        "messageClass": "auth-message error",
+        "captchaInput": "",
+        "captchaGroupHidden": false,
+        "captchaGroupDisplay": "flex",
+        "captchaBtnClass": "auth-captcha-btn is-error",
+        "captchaBtnDisabled": false,
+        "captchaImgLoaded": false,
+        "captchaImgSrcLen": 0,
+        "captchaImgSrcHead": "",
+        "secretPlaceholder": "验证码",
+        "secretMaxLength": 6,
+        "modalVisible": true,
+        "modal": {
+          "x": 20,
+          "y": 236.65625,
+          "width": 350,
+          "height": 370.6875
+        },
+        "captchaInputRect": {
+          "x": 49,
+          "y": 375.96875,
+          "width": 156,
+          "height": 44.59375
+        },
+        "captchaBtnRect": {
+          "x": 215,
+          "y": 375.96875,
+          "width": 126,
+          "height": 44.59375
+        },
+        "captchaImgRect": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "bodyClass": ""
+      },
+      "messageAfterManualRefreshClick": "请先输入图形验证码",
+      "sendRequests": [],
+      "pageErrors": []
+    }
+  }
+}

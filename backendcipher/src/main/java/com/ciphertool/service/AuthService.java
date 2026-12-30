@@ -28,6 +28,7 @@ public class AuthService {
 
     private final StringRedisTemplate redisTemplate;
     private final SmsService smsService;
+    private final CaptchaService captchaService;
 
     private static final String CODE_KEY_PREFIX = "auth:code:";
     private static final String LOCK_KEY_PREFIX = "auth:lock:";
@@ -62,13 +63,23 @@ public class AuthService {
     /**
      * Send verification code
      *
-     * @param phone phone number
+     * @param phone       phone number
+     * @param captchaId   graphical captcha challenge id
+     * @param captchaCode user-entered graphical captcha text
      * @return error message, null if success
      */
-    public String sendCode(String phone) {
+    public String sendCode(String phone, String captchaId, String captchaCode) {
         String normalizedPhone = normalizePhone(phone);
         if (!isValidPhone(normalizedPhone)) {
             return "手机号格式不正确";
+        }
+
+        if (captchaId == null || captchaId.isBlank() || captchaCode == null || captchaCode.isBlank()) {
+            return "请刷新页面后完成图形验证";
+        }
+        if (!captchaService.verify(captchaId, captchaCode)) {
+            log.warn("Captcha verification failed: phone={}", maskPhone(normalizedPhone));
+            return "图形验证码错误或已过期";
         }
 
         // Check send lock (60s interval)

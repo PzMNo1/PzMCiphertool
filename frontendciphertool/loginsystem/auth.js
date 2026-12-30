@@ -8,6 +8,11 @@
     const API_BASE = window.CIPHERTOOL_API_BASE || 'http://127.0.0.1:8080';
     const STORAGE_KEY = 'cipher_toolbox_user';
 
+    // === 图形验证码状态 ===
+    let captchaId = '';
+    let captchaLoading = false;
+    let captchaRequestSeq = 0;
+
     // === HTML 模板 ===
     const modalHTML = `
         <div class="auth-modal-overlay" id="authModal" style="display: none;">
@@ -19,6 +24,12 @@
                 <div class="auth-form">
                     <div class="auth-form-group">
                         <input type="tel" class="auth-input" id="authPhone" placeholder="请输入手机号" maxlength="11" inputmode="numeric" autocomplete="tel">
+                    </div>
+                    <div class="auth-form-group auth-captcha-container" id="authCaptchaGroup">
+                        <input type="text" class="auth-input" id="authCaptcha" placeholder="图形验证码" maxlength="4" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false">
+                        <button type="button" class="auth-captcha-btn" id="authCaptchaRefresh" title="点击更换图形验证码" aria-label="点击更换图形验证码">
+                            <img id="authCaptchaImg" alt="图形验证码">
+                        </button>
                     </div>
                     <div class="auth-form-group auth-code-container">
                         <input type="text" class="auth-input" id="authCode" placeholder="验证码" maxlength="6" inputmode="numeric" autocomplete="one-time-code">
@@ -90,6 +101,7 @@
         const sendCodeBtn = document.getElementById('authSendCode');
         const loginBtn = document.getElementById('authLoginBtn');
         const accountInput = document.getElementById('authPhone');
+        const captchaRefreshBtn = document.getElementById('authCaptchaRefresh');
         const inputs = document.querySelectorAll('.auth-input');
 
         // 关闭模态框
@@ -101,8 +113,11 @@
         // 登录
         if(loginBtn) loginBtn.addEventListener('click', handleLogin);
 
+        // 更换图形验证码
+        if(captchaRefreshBtn) captchaRefreshBtn.addEventListener('click', handleCaptchaRefresh);
+
         // 账号输入时切换验证码/密码输入态
-        if(accountInput) accountInput.addEventListener('input', syncSecretInputMode);
+        if(accountInput) accountInput.addEventListener('input', handlePhoneInput);
 
         // 输入框聚焦清除错误信息
         inputs.forEach(input => {
@@ -119,6 +134,8 @@
             modal.offsetHeight;
             modal.classList.add('active');
             showMessage('');
+            syncSecretInputMode();
+            loadCaptcha(false);
         }
     }
 
@@ -132,6 +149,72 @@
         }
     }
 
+    function handlePhoneInput() {
+        syncSecretInputMode();
+        const captchaGroup = document.getElementById('authCaptchaGroup');
+        if (captchaGroup && !captchaGroup.hidden && !captchaId && !captchaLoading) {
+            loadCaptcha(false);
+        }
+    }
+
+    function handleCaptchaRefresh() {
+        if (captchaLoading) return;
+        const input = document.getElementById('authCaptcha');
+        if (input) input.value = '';
+        loadCaptcha(true);
+        if (input) input.focus();
+    }
+
+    async function loadCaptcha(showError) {
+        if (captchaLoading) return false;
+        const img = document.getElementById('authCaptchaImg');
+        const refreshBtn = document.getElementById('authCaptchaRefresh');
+        const input = document.getElementById('authCaptcha');
+        const seq = ++captchaRequestSeq;
+
+        captchaLoading = true;
+        captchaId = '';
+        if (refreshBtn) {
+            refreshBtn.disabled = true;
+            refreshBtn.classList.remove('is-error');
+            refreshBtn.classList.add('is-loading');
+            refreshBtn.setAttribute('aria-busy', 'true');
+        }
+
+        try {
+            const response = await fetch(`${API_BASE}/api/auth/captcha`, {
+                method: 'GET',
+                cache: 'no-store'
+            });
+            const result = await response.json();
+            if (seq !== captchaRequestSeq) return false;
+            if (!result.success || !result.data || !result.data.captchaId || !result.data.image) {
+                throw new Error(result.message || 'captcha load failed');
+            }
+            captchaId = result.data.captchaId;
+            if (img) img.src = result.data.image;
+            if (input) input.value = '';
+            return true;
+        } catch (error) {
+            console.error('Captcha load error:', error);
+            if (seq !== captchaRequestSeq) return false;
+            captchaId = '';
+            if (img) img.removeAttribute('src');
+            if (refreshBtn) refreshBtn.classList.add('is-error');
+            if (showError) showMessage('图形验证码加载失败，点击图片重试', 'error');
+            return false;
+        } finally {
+            if (seq === captchaRequestSeq) {
+                captchaLoading = false;
+                if (refreshBtn) {
+                    refreshBtn.disabled = false;
+                    refreshBtn.classList.remove('is-loading');
+                    refreshBtn.removeAttribute('aria-busy');
+                }
+            }
+        }
+    }
+
     async function handleSendCode() {
         const phone = document.getElementById('authPhone').value.trim();
         const btn = document.getElementById('authSendCode');
@@ -142,6 +225,27 @@
             return;
         }
 
+        const captchaInput = document.getElementById('authCaptcha');
+        const captchaCode = captchaInput ? captchaInput.value.trim() : '';
+        if (!captchaId) {
+            if (captchaLoading) {
+                showMessage('图形验证码加载中，请稍候', 'error');
+            } else {
+                if (captchaInput) captchaInput.focus();
+                showMessage('请先输入图形验证码', 'error');
+                loadCaptcha(false);
+            }
+            return;
+        }
+        if (!captchaCode) {
+            if (captchaInput) captchaInput.focus();
+            showMessage('请输入图形验证码', 'error');
+            return;
+        }
+
+        const requestCaptchaId = captchaId;
+        const requestCaptchaCode = captchaCode;
+
         try {
             btn.disabled = true;
             btn.textContent = '发送中...';
@@ -149,7 +253,11 @@
             const response = await fetch(`${API_BASE}/api/auth/send-code`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ phone: phone })
+                body: JSON.stringify({
+                    phone: phone,
+                    captchaId: requestCaptchaId,
+                    captchaCode: requestCaptchaCode
+                })
             });
 
             const result = await response.json();
@@ -157,16 +265,27 @@
             if (result.success) {
                 showMessage('验证码已发送，请查收短信', 'success');
                 startCountdown(60);
+                if (captchaInput) captchaInput.value = '';
+                loadCaptcha(false);
             } else {
-                showMessage(result.message || '发送失败', 'error');
                 btn.disabled = false;
                 btn.textContent = '获取验证码';
+                if (captchaInput) {
+                    captchaInput.value = '';
+                    // 先聚焦再提示：聚焦事件会清空旧的提示信息。
+                    captchaInput.focus();
+                }
+                showMessage(result.message || '发送失败', 'error');
+                // 图形验证码一次有效，失败后换一张新的。
+                loadCaptcha(false);
             }
         } catch (error) {
             console.error('Send code error:', error);
             showMessage('网络错误，请检查后端服务', 'error');
             btn.disabled = false;
             btn.textContent = '获取验证码';
+            if (captchaInput) captchaInput.value = '';
+            loadCaptcha(false);
         }
     }
 
@@ -266,7 +385,9 @@
 
         const account = accountInput.value.trim();
         const phoneMode = !account || /^\d+$/.test(account);
+        const captchaGroup = document.getElementById('authCaptchaGroup');
 
+        if (captchaGroup) captchaGroup.hidden = !phoneMode;
         secretInput.maxLength = phoneMode ? 6 : 64;
         secretInput.setAttribute('inputmode', phoneMode ? 'numeric' : 'text');
         secretInput.setAttribute('autocomplete', phoneMode ? 'one-time-code' : 'current-password');

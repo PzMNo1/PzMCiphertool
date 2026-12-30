@@ -62,6 +62,10 @@ auth:
     expire-minutes: 5
     send-interval-seconds: 60
     max-send-per-hour: 5
+  captcha:
+    length: ${AUTH_CAPTCHA_LENGTH:4}
+    expire-seconds: ${AUTH_CAPTCHA_EXPIRE_SECONDS:120}
+    generate-per-minute: ${AUTH_CAPTCHA_GENERATE_PER_MINUTE:60}
   session:
     expire-hours: ${AUTH_SESSION_EXPIRE_HOURS:168}
   developer:
