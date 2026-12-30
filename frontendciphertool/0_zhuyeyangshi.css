@@ -2796,7 +2796,7 @@ body {
 
 .custom-panel-option {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 10px;
   padding: 8px 8px;
   border: 1px solid transparent;
@@ -2810,13 +2810,21 @@ body {
   border-color: rgba(64, 224, 255, 0.12);
 }
 
+.custom-panel-option-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+}
+
 .custom-panel-checkbox {
   -webkit-appearance: none;
   appearance: none;
   flex: 0 0 auto;
   width: 20px;
   height: 20px;
-  margin-top: 1px;
+  margin: 0;
   padding: 0;
   border: 1.5px solid rgba(64, 224, 255, 0.45);
   border-radius: 5px;
@@ -2858,6 +2866,7 @@ body {
 
 .custom-panel-option-text {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
@@ -2865,27 +2874,30 @@ body {
 
 .custom-panel-option-title {
   color: #edfaff;
+  font-family: inherit;
   font-size: 0.86rem;
+  font-weight: 400;
   line-height: 1.35;
 }
 
 .custom-panel-option-desc {
   color: rgba(170, 214, 228, 0.68);
+  font-family: inherit;
   font-size: 0.7rem;
+  font-weight: 400;
   line-height: 1.45;
 }
 
 .custom-panel-bg-option {
+  -webkit-appearance: none;
+  appearance: none;
   align-items: center;
   width: 100%;
+  margin: 0;
   background: transparent;
   color: inherit;
   font: inherit;
   text-align: left;
-}
-
-.custom-panel-bg-option .custom-panel-option-text {
-  flex: 1 1 auto;
 }
 
 .custom-panel-bg-option:focus-visible {
