@@ -1,4 +1,14 @@
+/* 6_balanceloop.js — Balance Loop solver
+ *
+ * Cell-order search with incremental clue pruning: for every clue cell that
+ * has already been assigned, the two arms have a current run length and a
+ * maximum possible run length. Colour and sum constraints are checked against
+ * those intervals, so impossible branches are rejected before the whole grid
+ * is filled. Local edge matching and the final independent rules check are
+ * unchanged; timeout and solution limits are unchanged.
+ */
 (function () {
+'use strict';
     const SHAPES = {
         0: { u: 0, r: 0, d: 0, l: 0, name: '' },
         1: { u: 1, r: 0, d: 1, l: 0, name: '│' },
@@ -123,6 +133,69 @@
         let nodeCount = 0;
         const start = performance.now();
 
+        const clueCells = [];
+        for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) if (startGrid[r][c].clue) clueCells.push({ r, c, pos: r * C + c, clue: startGrid[r][c].clue });
+        clueCells.sort((a, b) => a.pos - b.pos);
+
+        function armBounds(grid, r, c, dr, dc, idx) {
+            let lo = 0, hi = 0;
+            // Current run: stop at the first cell that is not a straight tile.
+            let y = r + dr, x = c + dc;
+            while (y >= 0 && y < R && x >= 0 && x < C) {
+                const type = grid[y][x].type;
+                if (type !== 1 && type !== 2) break;
+                lo++;
+                y += dr; x += dc;
+            }
+            // Possible run: unassigned cells can still become straight tiles;
+            // assigned non-straight cells and the board edge are hard stops.
+            y = r + dr; x = c + dc;
+            while (y >= 0 && y < R && x >= 0 && x < C) {
+                const type = grid[y][x].type;
+                const pos = y * C + x;
+                if (pos < idx) {
+                    if (type !== 1 && type !== 2) break;
+                    hi++;
+                } else {
+                    hi++;
+                }
+                y += dr; x += dc;
+            }
+            return [lo + 1, hi + 1];
+        }
+
+        function partialCluesOK(gridCopy, idx) {
+            for (const cc of clueCells) {
+                if (cc.pos >= idx) break;
+                const { r, c, clue } = cc;
+                const type = gridCopy[r][c].type;
+                if (!type) return false;
+                const s = SHAPES[type];
+                const dirs = [];
+                if (s.u) dirs.push([-1, 0]);
+                if (s.d) dirs.push([1, 0]);
+                if (s.l) dirs.push([0, -1]);
+                if (s.r) dirs.push([0, 1]);
+                if (dirs.length !== 2) return false;
+                const a = armBounds(gridCopy, r, c, dirs[0][0], dirs[0][1], idx);
+                const b = armBounds(gridCopy, r, c, dirs[1][0], dirs[1][1], idx);
+                if (clue.color === 'b') {
+                    if (Math.max(a[0], b[0]) > Math.min(a[1], b[1])) return false;
+                } else if (clue.color === 'w') {
+                    if (a[0] === a[1] && b[0] === b[1] && a[0] === b[0]) return false;
+                } else return false;
+                if (clue.val !== null) {
+                    if (a[0] + b[0] > clue.val || a[1] + b[1] < clue.val) return false;
+                    if (clue.color === 'b') {
+                        if (clue.val % 2 !== 0) return false;
+                        const half = clue.val / 2;
+                        if (half < Math.max(a[0], b[0]) || half > Math.min(a[1], b[1])) return false;
+                    }
+                }
+            }
+            return true;
+        }
+
         function solve(gridCopy, idx) {
             if (timeoutFlag) return false;
             
@@ -133,6 +206,7 @@
             }
 
             if (solutions.length >= 10) return true;
+            if (!partialCluesOK(gridCopy, idx)) return false;
 
             if (idx === R * C) {
                 if (checkGlobalConstraints(gridCopy, R, C)) {
@@ -184,5 +258,6 @@
     }
 
     window.solveBalanceloop = solveBalanceloopBT;
+
 
 })();
