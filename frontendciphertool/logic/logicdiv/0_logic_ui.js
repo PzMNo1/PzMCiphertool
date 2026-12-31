@@ -68,8 +68,10 @@ window.LogicUI = (function () {
 
     observeElapsedNodes();
     function statsPanel(prefix, opts) {
-        const o = Object.assign({ countLabel: '解记录数', timeLabel: 'AI thinking耗时', accent: '#00e5ff' }, opts);
-        return `<div class="stats" style="padding:1rem;background:rgba(0,0,0,0.4);border-left:3px solid ${o.accent};border-radius:4px;"><div style="margin-bottom:0.5rem;font-size:0.95rem;">${o.countLabel}: <span id="${prefix}-solutionsCount" style="color:${o.accent};font-weight:bold;text-shadow:0 0 5px ${o.accent};font-size:1.1rem;">0</span></div><div style="font-size:0.95rem;">${o.timeLabel}: <span id="${prefix}-timeElapsed" style="color:${o.accent};font-weight:bold;text-shadow:0 0 5px ${o.accent};font-size:1.1rem;">0 ms</span></div></div>`;
+        const o = Object.assign({ timeLabel: 'AI thinking耗时', accent: '#00e5ff' }, opts);
+        // Panels show only the AI thinking time. Keep the solution-count span
+        // hidden so the existing solver scripts can still update it safely.
+        return `<div class="stats" style="padding:1rem;background:rgba(0,0,0,0.4);border-left:3px solid ${o.accent};border-radius:4px;"><div style="font-size:0.95rem;">${o.timeLabel}: <span id="${prefix}-timeElapsed" style="color:${o.accent};font-weight:bold;text-shadow:0 0 5px ${o.accent};font-size:1.1rem;">0 ms</span></div><span id="${prefix}-solutionsCount" style="display:none;">0</span></div>`;
     }
 
     /* ── 翻解导航 ── */
