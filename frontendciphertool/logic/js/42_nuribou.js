@@ -62,8 +62,9 @@ window.solveNuribou = function (puzzle) {
             const sz = [0,0,0,0], rd = [-1,-1,-1,-1];
             for (let d = 0; d < 4; d++) { const y = r+DR[d], x = c+DC[d]; if (y >= 0 && y < R && x >= 0 && x < C && G[y*C+x] === 1) { sz[d] = rs[ri[y*C+x]]; rd[d] = ri[y*C+x]; } }
             for (let d = 0; d < 4; d++) { if (!sz[d]) continue;
-                if (sz[(d+1)&3] && rd[(d+1)&3] !== rd[d] && sz[(d+1)&3] === sz[d]) return false;
-                if (sz[(d+3)&3] && rd[(d+3)&3] !== rd[d] && sz[(d+3)&3] === sz[d]) return false;
+                for (let e = d + 1; e < 4; e++) {
+                    if (sz[e] && rd[e] !== rd[d] && sz[e] === sz[d]) return false;
+                }
             }
         } return true;
     }

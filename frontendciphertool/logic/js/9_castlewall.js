@@ -155,6 +155,17 @@
             return true;
         }
 
+        // Final safety net: verify every hint against the completed grid.
+        function allHintsOK() {
+            for (let di = 0; di < dirHints.length; di++) if (dhCnt[di] !== dirHints[di].num) return false;
+            for (const ch of colorHints) {
+                let cross = 0;
+                for (const ci of ch.cells) if (g[ci] > 0 && (TILE[g[ci]] & DOWN)) cross++;
+                if ((ch.color === 'w') !== ((cross & 1) === 1)) return false;
+            }
+            return true;
+        }
+
         // ── Backtracking with constraint propagation & pruning ──
         function bt(idx) {
             if (timeoutFlag) return false;
@@ -163,8 +174,14 @@
                 return false;
             }
             if (solutions.length >= 10) return true;
-            if (idx === N) return lineTotal > 0 && verifyLoop(g, lineTotal, R, C, solutions);
-            if (isClue[idx]) return bt(idx + 1);
+            if (idx === N) {
+                if (!allHintsOK()) return false;
+                return lineTotal > 0 && verifyLoop(g, lineTotal, R, C, solutions);
+            }
+            if (isClue[idx]) {
+                if (!checkDone(idx)) return false;
+                return bt(idx + 1);
+            }
 
             const r = (idx / C) | 0, c = idx - r * C;
             const reqU = r > 0 && g[idx - C] > 0 && !!(TILE[g[idx - C]] & DOWN);

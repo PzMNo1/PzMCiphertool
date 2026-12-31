@@ -43,6 +43,18 @@ window.solveLITS = function ({ rows: R, cols: C, hBorders: hB, vBorders: vB }) {
         opts.push(o);
     }
     const G = new Int8Array(N), TG = new Array(N).fill(null), res = [];
+    function no2x2At(cs) {
+        for (const p of cs) {
+            const r = p / C | 0, c = p % C;
+            for (let y = Math.max(0, r - 1); y <= Math.min(R - 2, r); y++) {
+                for (let x = Math.max(0, c - 1); x <= Math.min(C - 2, c); x++) {
+                    const i0 = y * C + x;
+                    if (G[i0] && G[i0 + 1] && G[i0 + C] && G[i0 + C + 1]) return false;
+                }
+            }
+        }
+        return true;
+    }
     function valid(cs, tp) {
         for (const p of cs) {
             const r = p/C|0, c = p%C;
@@ -71,7 +83,9 @@ window.solveLITS = function ({ rows: R, cols: C, hBorders: hB, vBorders: vB }) {
         if (i===opts.length){if(conn())res.push(G.slice());return;}
         for (const o of opts[i]) {
             if (!valid(o.cs,o.t)) continue;
-            for(const p of o.cs){G[p]=1;TG[p]=o.t;} solve(i+1); for(const p of o.cs){G[p]=0;TG[p]=null;}
+            for(const p of o.cs){G[p]=1;TG[p]=o.t;}
+            if (!no2x2At(o.cs)) { for(const p of o.cs){G[p]=0;TG[p]=null;} continue; }
+            solve(i+1); for(const p of o.cs){G[p]=0;TG[p]=null;}
             if(out||res.length>=MX)return;
         }
     }

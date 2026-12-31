@@ -6,7 +6,8 @@ window.solveYajisanKazusan = function (puzzle) {
     const { rows: R, cols: C, clues } = puzzle;
     const TL = 3500, MX = 50, t0 = performance.now(), N = R * C;
     let timeout = false;
-    const G = new Int8Array(N);
+    // -1 = undecided, 0 = unshaded, 1 = shaded
+    const G = new Int8Array(N).fill(-1);
 
     // 预处理线索 → [{ pos, val, seen: Int32Array }]
     const cls = [];
@@ -51,11 +52,14 @@ window.solveYajisanKazusan = function (puzzle) {
 
     function prune(idx) {
         for (const cl of cls) {
-            if (G[cl.pos]) continue;
+            // A clue only counts while its own cell is confirmed unshaded.
+            // An undecided (or shaded) arrow may still be ignored later.
+            if (G[cl.pos] !== 0) continue;
             let cnt = 0, rem = 0;
             for (let i = 0; i < cl.seen.length; i++) {
-                if (G[cl.seen[i]]) cnt++;
-                else if (cl.seen[i] > idx) rem++;
+                const v = G[cl.seen[i]];
+                if (v === 1) cnt++;
+                else if (v === -1) rem++;
             }
             if (cnt > cl.val || cnt + rem < cl.val) return false;
         }
@@ -79,7 +83,7 @@ window.solveYajisanKazusan = function (puzzle) {
         if (timeout || res.length >= MX) return;
         G[idx] = 1;
         if (noAdj(idx) && prune(idx)) dfs(idx + 1);
-        G[idx] = 0;
+        G[idx] = -1;
     })(0);
 
     return { solutions: res, timeout };

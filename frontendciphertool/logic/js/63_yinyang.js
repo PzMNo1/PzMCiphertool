@@ -29,13 +29,34 @@ window.solveYinYang = function(p) {
                 if (np >= 0 && !v[np] && b[np] === cl) { v[np] = 1; q[t++] = np; c++; }
         } return c === n;
     }
+    // Sound incremental prune: assigned cells of a colour must still be able to
+    // connect through cells of that colour or still-undecided cells.
+    function connPossible(cl) {
+        let s = -1, n = 0;
+        for (let i = 0; i < S; i++) if (b[i] === cl) { if (s < 0) s = i; n++; }
+        if (n <= 1) return true;
+        const v = new Uint8Array(S), q = new Int32Array(S); let h = 0, t = 0;
+        q[t++] = s; v[s] = 1;
+        while (h < t) { const p = q[h++], r = (p/N)|0, x = p%N;
+            for (const np of [r>0?p-N:-1,r<N-1?p+N:-1,x>0?p-1:-1,x<N-1?p+1:-1])
+                if (np >= 0 && !v[np] && (b[np] === cl || b[np] === 0)) { v[np] = 1; q[t++] = np; }
+        }
+        for (let i = 0; i < S; i++) if (b[i] === cl && !v[i]) return false;
+        return true;
+    }
     const R = [];
     (function dfs(i) {
         if (to || R.length >= MX) return;
         if (!(i & 31) && performance.now() - t0 > TL) { to = true; return; }
         if (i >= order.length) { if (!mono() && conn(1) && conn(2)) { const s = []; for (let r = 0; r < N; r++) { const w = []; for (let c = 0; c < N; c++) w.push(b[r*N+c]); s.push(w); } R.push(s); } return; }
         const p = order[i];
-        for (let v = 1; v <= 2; v++) { b[p] = v; if (ok(p, v)) { dfs(i+1); if (to || R.length >= MX) { b[p] = 0; return; } } }
+        for (let v = 1; v <= 2; v++) {
+            b[p] = v;
+            if (ok(p, v) && connPossible(1) && connPossible(2)) {
+                dfs(i+1);
+                if (to || R.length >= MX) { b[p] = 0; return; }
+            }
+        }
         b[p] = 0;
     })(0);
     return { solutions: R, timeout: to };

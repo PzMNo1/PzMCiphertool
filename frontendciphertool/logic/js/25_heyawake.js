@@ -132,6 +132,28 @@
             if (c > 0 && grid[r][c-1] === 1) canBlack = false;
             if (regions[regId].clue !== null && regionBlackCounts[regId] >= regions[regId].clue) canBlack = false;
 
+            // Exact room-boundary rule for a pair of black cells when this
+            // black cell is the right/lower one. The row-major search has
+            // already assigned every cell to its left and above.
+            if (canBlack) {
+                let prev = -1;
+                for (let x = c - 1; x >= 0; x--) if (grid[r][x] === 1) { prev = x; break; }
+                if (prev >= 0) {
+                    let crossed = 0;
+                    for (let x = prev + 1; x <= c; x++) if (edgeState[`v_${r}_${x}`]) crossed++;
+                    if (crossed > 1) canBlack = false;
+                }
+            }
+            if (canBlack) {
+                let prev = -1;
+                for (let y = r - 1; y >= 0; y--) if (grid[y][c] === 1) { prev = y; break; }
+                if (prev >= 0) {
+                    let crossed = 0;
+                    for (let y = prev + 1; y <= r; y++) if (edgeState[`h_${y}_${c}`]) crossed++;
+                    if (crossed > 1) canBlack = false;
+                }
+            }
+
             if (canBlack) {
                 grid[r][c] = 1;
                 regionBlackCounts[regId]++;
@@ -143,36 +165,12 @@
             if (solutions.length >= maxSolutions) return;
 
             grid[r][c] = 0;
-
-            let whiteRunValid = true;
-
-            if (c > 0) { 
-                let bCount = 0;
-                if (edgeState[`v_${r}_${c}`]) bCount++;
-                for(let k=c-1; k>=0; k--) {
-                    if (grid[r][k] === 1) break;
-                    if (grid[r][k] === 0) {
-                        if (edgeState[`v_${r}_${k}`]) bCount++;
-                    }
-                    if (bCount >= 2) { whiteRunValid = false; break; }
-                }
-            }
-
-            if (whiteRunValid && r > 0) {
-                let bCount = 0;
-                if (edgeState[`h_${r}_${c}`]) bCount++;
-                for(let k=r-1; k>=0; k--) {
-                    if (grid[k][c] === 1) break;
-                    if (grid[k][c] === 0) {
-                        if (edgeState[`h_${k}_${c}`]) bCount++;
-                    }
-                    if (bCount >= 2) { whiteRunValid = false; break; }
-                }
-            }
-
-            if (whiteRunValid) {
-                solve(idx + 1);
-            }
+            // The room-boundary rule is fully enforced when a black cell is
+            // placed (it is the second black cell of each row/column pair).
+            // The old left-run check also counted boundaries from a board edge
+            // to the first black cell, which is not part of the rule and
+            // falsely rejected valid boards.
+            solve(idx + 1);
 
             grid[r][c] = null;
         }

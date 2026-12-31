@@ -87,8 +87,12 @@
         const visited = Array(R).fill().map(() => Array(C).fill(false));
         const pathGrid = Array(R).fill().map(() => Array(C).fill(null));
         const regionSegments = new Int32Array(regionCount).fill(0);
+        const regionVisited = new Int32Array(regionCount);
+        const regionSize = new Int32Array(regionCount);
+        for (let ri = 0; ri < regionCount; ri++) regionSize[ri] = regions[ri].cells.length;
 
         regionSegments[regionMap[startPos.r][startPos.c]] = 1;
+        regionVisited[regionMap[startPos.r][startPos.c]] = 1;
         visited[startPos.r][startPos.c] = true;
         pathGrid[startPos.r][startPos.c] = '.';
 
@@ -128,27 +132,42 @@
                 const nc = currC + d.c;
                 if (nr >= 0 && nr < R && nc >= 0 && nc < C && !visited[nr][nc]) {
                     reachableCount++;
+                    let onward = 0;
+                    for (const d2 of dirs) {
+                        const ar = nr + d2.r, ac = nc + d2.c;
+                        if (ar >= 0 && ar < R && ac >= 0 && ac < C && !visited[ar][ac]) onward++;
+                    }
                     validNeighbors.push({
                         nr, nc,
                         dr: d.r, dc: d.c,
-                        dist: Math.abs(nr - goalPos.r) + Math.abs(nc - goalPos.c)
+                        dist: Math.abs(nr - goalPos.r) + Math.abs(nc - goalPos.c),
+                        onward
                     });
                 }
             }
 
             if (reachableCount === 0) return;
 
-            validNeighbors.sort((a,b) => a.dist - b.dist);
+            // Search order only: Warnsdorff (fewest unvisited onward moves first), with
+            // distance-to-goal as a tie-breaker. This changes no rule or acceptance check.
+            validNeighbors.sort((a,b) => a.onward - b.onward || a.dist - b.dist);
 
             for (const neighbor of validNeighbors) {
                 const nr = neighbor.nr;
                 const nc = neighbor.nc;
+                if (nr === goalPos.r && nc === goalPos.c && visitCount + 1 < totalCells) continue;
 
                 const currReg = regionMap[currR][currC];
                 const nextReg = regionMap[nr][nc];
                 let newSegment = false;
 
                 if (currReg !== nextReg) {
+                    // If we leave a clue-bearing region after already using all
+                    // its allowed visits, any still-unvisited cell there would
+                    // force an extra re-entry.
+                    if (regions[currReg].clue !== null &&
+                        regionSegments[currReg] >= regions[currReg].clue &&
+                        regionVisited[currReg] < regionSize[currReg]) continue;
                     if (regions[currReg].clue !== null && regionSegments[currReg] > regions[currReg].clue) continue;
                     if (regions[nextReg].clue !== null && regionSegments[nextReg] + 1 > regions[nextReg].clue) continue;
                     regionSegments[nextReg]++;
@@ -156,7 +175,17 @@
                 }
 
                 visited[nr][nc] = true;
+                regionVisited[nextReg]++;
                 visitCount++;
+                if (regions[nextReg].clue !== null &&
+                    regionVisited[nextReg] === regionSize[nextReg] &&
+                    regionSegments[nextReg] !== regions[nextReg].clue) {
+                    visited[nr][nc] = false;
+                    regionVisited[nextReg]--;
+                    visitCount--;
+                    if (newSegment) regionSegments[nextReg]--;
+                    continue;
+                }
                 
                 let pDir;
                 if (neighbor.dr === 1) pDir = '^';
@@ -170,6 +199,7 @@
 
                 pathGrid[nr][nc] = null;
                 visited[nr][nc] = false;
+                regionVisited[nextReg]--;
                 visitCount--;
                 if (newSegment) regionSegments[nextReg]--;
             }

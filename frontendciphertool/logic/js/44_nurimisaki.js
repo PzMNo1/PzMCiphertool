@@ -50,10 +50,12 @@ window.solveNurimisaki = function (puzzle) {
         const r = (p / C) | 0, c = p % C; let cnt = 1, maxCnt = 1;
         for (let d = 0; d < 4; d++) {
             const dr = d === 0 ? -1 : d === 2 ? 1 : 0, dc = d === 1 ? 1 : d === 3 ? -1 : 0;
-            let nr = r + dr, nc = c + dc, seg = 0, mseg = 0;
+            let nr = r + dr, nc = c + dc, seg = 0, mseg = 0, blocked = false;
             while (nr >= 0 && nr < R && nc >= 0 && nc < C) {
                 const v = G[nr * C + nc];
-                if (v === 1) break; if (v === 0) { seg++; mseg++; } else { mseg++; }
+                if (v === 1) break;
+                if (v === 0) { mseg++; if (!blocked) seg++; }
+                else { mseg++; blocked = true; }
                 nr += dr; nc += dc;
             }
             cnt += seg; maxCnt += mseg;
