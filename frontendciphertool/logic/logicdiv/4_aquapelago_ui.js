@@ -142,9 +142,9 @@ window.logicWorkspaceHTMLs.push(LogicUI.workspace('aquapelago-workspace', 'aquap
         const cells = document.querySelectorAll('.aquapelago-cell');
 
         const ex = [
-            [0, 0, 1],
-            [2, 3, 6],
-            [4, 4, 1]
+            [0, 2, 3],
+            [3, 1, 1],
+            [3, 3, 1]
         ];
         ex.forEach(item => {
             const r = item[0], c = item[1], val = item[2];

@@ -189,11 +189,11 @@ window.logicWorkspaceHTMLs.push(LogicUI.workspace('chocobanana-workspace', 'choc
         if (rIn) rIn.value = 5;
         if (cIn) cIn.value = 5;
         window.initChocobananaGrid();
-        grid[0][0].clue = 6;
-        grid[2][2].clue = 4;
-        grid[0][4].clue = 2;
-        grid[4][1].clue = 3;
-        grid[4][4].clue = 6;
+        grid[0][0].clue = 8;
+        grid[0][1].clue = 2;
+        grid[1][4].clue = 1;
+        grid[2][1].clue = 3;
+        grid[3][0].clue = 1;
         render();
     };
 

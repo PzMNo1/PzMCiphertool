@@ -31,7 +31,7 @@ window.logicWorkspaceHTMLs.push(LogicUI.workspace('countryroad-workspace', 'coun
     .cr-cell.border-bottom{border-bottom:2px solid var(--neon-cyan)!important}
     .cr-cell.border-left{border-left:2px solid var(--neon-cyan)!important}
     .cr-cell.border-right{border-right:2px solid var(--neon-cyan)!important}
-    .cr-clue-input{width:100%;height:100%;background:transparent;border:none;outline:none;text-align:center;font-family:'Orbitron',monospace;font-weight:bold;font-size:1.4rem;color:#00e5ff;text-shadow:0 0 6px rgba(0,229,255,0.5);cursor:pointer}
+    .cr-clue-input{position:relative;z-index:7;width:100%;height:100%;background:transparent;border:none;outline:none;text-align:center;font-family:'Orbitron',monospace;font-weight:bold;font-size:1.4rem;color:#00e5ff;text-shadow:0 0 6px rgba(0,229,255,0.5);cursor:pointer}
     .cr-on-loop{background:rgba(0,100,120,0.35)!important}
     .cr-off-loop{background:rgba(15,8,30,0.95)}
     .cr-loop-center{position:absolute;width:8px;height:8px;background:#fff;border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 0 5px #fff,0 0 10px #0ff;z-index:6;pointer-events:none}
@@ -395,18 +395,14 @@ window.logicWorkspaceHTMLs.push(LogicUI.workspace('countryroad-workspace', 'coun
         if (cIn) cIn.value = 5;
         window.initCountryroadGrid();
 
-        edgeState = {};
-        for (let j = 0; j < 5; j++) edgeState[`h_2_${j}`] = true;
-        edgeState['v_0_1'] = true;
-        edgeState['v_1_1'] = true;
-        edgeState['v_2_2'] = true;
-        edgeState['v_3_2'] = true;
-        edgeState['v_4_2'] = true;
-
-        grid[0][0].clue = 3;
-        grid[0][3].clue = 4;
-        grid[3][1].clue = 5;
-        grid[3][4].clue = 4;
+        // A one-cell centre region plus the surrounding region. This example
+        // satisfies the cross-region empty-cell isolation rule.
+        edgeState = {
+            h_2_2: true, h_3_2: true,
+            v_2_1: true, v_2_2: true
+        };
+        grid[0][0].clue = 7;
+        grid[2][2].clue = 1;
 
         render();
     };
