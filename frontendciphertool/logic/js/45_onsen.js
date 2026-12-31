@@ -1,113 +1,172 @@
 window.solveOnsen = function (puzzle) {
     const { rows: R, cols: C, clues, rooms } = puzzle;
     const TL = 3500, MX = 20, t0 = performance.now(), N = R * C;
-    let out = false;
-    const K = Object.keys(clues).length; if (!K) return { solutions: [], timeout: false };
-    const ca = {}, clist = []; let lid = 1;
-    for (const k in clues) { const [r, c] = k.split(',').map(Number); const p = r * C + c; ca[p] = { v: clues[k], id: lid }; clist.push({ p, v: clues[k], id: lid++ }); }
-    const rm = new Uint8Array(N); // room index per cell
-    rooms.forEach((room, i) => room.forEach(p => rm[p] = i));
-    const NR = rooms.length;
-    // Connection bitmask: UP=1 RIGHT=2 DOWN=4 LEFT=8
-    const MASKS = [3, 5, 6, 9, 10, 12]; // valid 2-edge combos
-    const vm = new Array(N);
-    for (let i = 0; i < N; i++) {
-        const r = (i / C) | 0, c = i % C, v = [0];
-        for (const m of MASKS) {
-            if ((m & 1) && r === 0) continue; if ((m & 2) && c === C - 1) continue;
-            if ((m & 4) && r === R - 1) continue; if ((m & 8) && c === 0) continue; v.push(m);
-        } vm[i] = v;
-    }
-    const G = new Int8Array(N).fill(-1), L = new Int8Array(N).fill(0); // mask, loop id
-    const rcnt = Array.from({ length: NR }, () => new Int8Array(K + 1)); // rcnt[room][lid] = count
-
-    function val() {
-        // Each loop must form exactly one closed cycle
-        for (const cl of clist) {
-            let cur = cl.p, prev = -1, steps = 0;
-            do {
-                steps++;
-                const m = G[cur], r = (cur / C) | 0, c = cur % C;
-                const dirs = [[r - 1, c, 1, 4], [r, c + 1, 2, 8], [r + 1, c, 4, 1], [r, c - 1, 8, 2]];
-                let next = -1;
-                for (const [nr, nc, bit, opp] of dirs) {
-                    if (!(m & bit)) continue;
-                    const np = nr * C + nc;
-                    if (np !== prev && L[np] === cl.id) { next = np; break; }
-                }
-                if (next < 0) return false;
-                prev = cur; cur = next;
-            } while (cur !== cl.p);
-            // Count cells in this loop
-            let total = 0; for (let i = 0; i < N; i++) if (L[i] === cl.id) total++;
-            if (steps !== total) return false;
-        }
-        // Every room visited, room counts match
-        for (let ri = 0; ri < NR; ri++) {
-            let hit = false;
-            for (let k = 1; k <= K; k++) {
-                const cnt = rcnt[ri][k];
-                if (cnt > 0) { hit = true; if (cnt !== clist[k - 1].v) return false; }
-            }
-            if (!hit) return false;
-        }
-        // No re-entrance: in each room, cells of same loop must be contiguous
+    const clist = Object.entries(clues).map(([key, v], i) => {
+        const [r, c] = key.split(',').map(Number);
+        return { p: r * C + c, v, id: i + 1 };
+    });
+    const K = clist.length, res = [];
+    if (!K) return { solutions: res, timeout: false };
+    const roomOf = new Int32Array(N), clueAt = new Int32Array(N);
+    rooms.forEach((room, i) => room.forEach(p => roomOf[p] = i));
+    clist.forEach(cl => clueAt[cl.p] = cl.id);
+    const bits = [1, 2, 4, 8], opposite = [4, 8, 1, 2];
+    const neighbors = Array.from({ length: N }, (_, p) => {
+        const r = (p / C) | 0, c = p % C;
+        return [r ? p - C : -1, c + 1 < C ? p + 1 : -1, r + 1 < R ? p + C : -1, c ? p - 1 : -1];
+    });
+    const cross = neighbors.map((ns, p) => ns.reduce((m, q, d) => q >= 0 && roomOf[q] !== roomOf[p] ? m | bits[d] : m, 0));
+    const popcount = m => (m & 1) + ((m >> 1) & 1) + ((m >> 2) & 1) + ((m >> 3) & 1);
+    const label = s => s >> 4;
+    const initial = neighbors.map((ns, p) => {
+        const ds = clueAt[p] ? [] : [0];
         for (let k = 1; k <= K; k++) {
-            for (let ri = 0; ri < NR; ri++) {
-                if (rcnt[ri][k] === 0) continue;
-                const cells = rooms[ri].filter(p => L[p] === k);
-                // BFS connectivity within room
-                const vis = new Set([cells[0]]); const q = [cells[0]];
-                while (q.length) {
-                    const p = q.pop(), r = (p / C) | 0, c = p % C;
-                    const m = G[p];
-                    for (const [nr, nc, bit] of [[r - 1, c, 1], [r, c + 1, 2], [r + 1, c, 4], [r, c - 1, 8]]) {
-                        if (!(m & bit)) continue;
-                        const np = nr * C + nc;
-                        if (L[np] === k && rm[np] === ri && !vis.has(np)) { vis.add(np); q.push(np); }
+            if (clueAt[p] && clueAt[p] !== k) continue;
+            for (const m of [3, 5, 6, 9, 10, 12]) {
+                if (ns.some((q, d) => q < 0 && (m & bits[d]))) continue;
+                ds.push((k << 4) | m);
+            }
+        }
+        return ds;
+    });
+    let out = false;
+    function expired() {
+        if (performance.now() - t0 > TL) out = true;
+        return out;
+    }
+
+    // Every cell chooses unused or a pair of edges carrying one loop label.
+    // Arc consistency enforces reciprocal edges and matching loop labels.
+    function propagate(domains) {
+        let changed = true;
+        while (changed) {
+            if (expired()) return false;
+            changed = false;
+            function retain(p, predicate) {
+                const next = domains[p].filter(predicate);
+                if (next.length !== domains[p].length) { domains[p] = next; changed = true; }
+                return next.length > 0;
+            }
+            for (let p = 0; p < N; p++) {
+                for (let d = 0; d < 4; d++) {
+                    const q = neighbors[p][d];
+                    if (q < 0) continue;
+                    let off = false;
+                    const on = new Set();
+                    for (const s of domains[q]) {
+                        if (s & opposite[d]) on.add(label(s));
+                        else off = true;
+                    }
+                    if (!retain(p, s => s & bits[d] ? on.has(label(s)) : off)) return false;
+                }
+            }
+            for (const room of rooms) for (let k = 1; k <= K; k++) {
+                // A loop occupies exactly its clue value in EVERY room.
+                // Its room segment has exactly two boundary edges when there
+                // is more than one room. Interval bounds are necessary even
+                // while the cell and edge choices are still undecided.
+                for (let mode = 0; mode < (rooms.length > 1 ? 2 : 1); mode++) {
+                    const target = mode ? 2 : clist[k - 1].v;
+                    const contribution = (p, s) => label(s) === k ? (mode ? popcount(s & cross[p]) : 1) : 0;
+                    const mins = [], maxs = [];
+                    let lo = 0, hi = 0;
+                    for (const p of room) {
+                        let a = 3, b = 0;
+                        for (const s of domains[p]) { const v = contribution(p, s); a = Math.min(a, v); b = Math.max(b, v); }
+                        mins.push(a); maxs.push(b); lo += a; hi += b;
+                    }
+                    if (lo > target || hi < target) return false;
+                    for (let i = 0; i < room.length; i++) {
+                        const p = room[i];
+                        if (!retain(p, s => {
+                            const v = contribution(p, s);
+                            return lo - mins[i] + v <= target && hi - maxs[i] + v >= target;
+                        })) return false;
                     }
                 }
-                if (vis.size !== cells.length) return false;
+            }
+            // Potential-edge connectivity is a necessary condition for a
+            // single loop and for its contiguous segment inside each room.
+            // A room component smaller than the required segment is unusable.
+            for (let k = 1; k <= K; k++) {
+                const allowed = domains.map(ds => ds.some(s => label(s) === k));
+                const forced = domains.map(ds => ds.every(s => label(s) === k));
+                function components(cells, inRoom) {
+                    const members = new Set(cells), seen = new Set();
+                    const groups = [];
+                    for (const start of cells) {
+                        if (!allowed[start] || seen.has(start)) continue;
+                        const group = [start]; seen.add(start);
+                        for (let h = 0; h < group.length; h++) {
+                            const p = group[h];
+                            for (let d = 0; d < 4; d++) {
+                                const q = neighbors[p][d];
+                                if (!members.has(q) || !allowed[q] || seen.has(q)) continue;
+                                if (!domains[p].some(s => label(s) === k && (s & bits[d]))) continue;
+                                if (!domains[q].some(s => label(s) === k && (s & opposite[d]))) continue;
+                                seen.add(q); group.push(q);
+                            }
+                        }
+                        groups.push(group);
+                    }
+                    const mandatory = groups.filter(g => g.some(p => forced[p]));
+                    if (mandatory.length > 1) return false;
+                    const root = mandatory[0];
+                    for (const g of groups) {
+                        if ((root && g !== root) || (inRoom && g.length < clist[k - 1].v)) {
+                            for (const p of g) if (!retain(p, s => label(s) !== k)) return false;
+                        }
+                    }
+                    return true;
+                }
+                if (!components(Array.from({ length: N }, (_, p) => p), false)) return false;
+                for (const room of rooms) if (!components(room, true)) return false;
             }
         }
         return true;
     }
 
-    const res = [];
-    function dfs(idx) {
-        if (out || res.length >= MX) return;
-        if (!(idx & 15) && performance.now() - t0 > TL) { out = true; return; }
-        while (idx < N && G[idx] !== -1) idx++;
-        if (idx === N) { if (val()) { const s = []; for (let r = 0; r < R; r++) { const row = []; for (let c = 0; c < C; c++) row.push({ m: G[r * C + c], l: L[r * C + c] }); s.push(row); } res.push(s); } return; }
-        const r = (idx / C) | 0, c = idx % C;
-        const ai = r > 0 ? idx - C : -1, li = c > 0 ? idx - 1 : -1;
-        const mU = ai >= 0 && G[ai] > 0 && (G[ai] & 4), nU = ai >= 0 && G[ai] >= 0 && !(G[ai] & 4);
-        const mL = li >= 0 && G[li] > 0 && (G[li] & 2), nL = li >= 0 && G[li] >= 0 && !(G[li] & 2);
-        for (const mask of vm[idx]) {
-            if (mU && !(mask & 1)) continue; if (nU && (mask & 1)) continue;
-            if (mL && !(mask & 8)) continue; if (nL && (mask & 8)) continue;
-            if (mask === 0) {
-                if (mU || mL || ca[idx]) continue;
-                G[idx] = 0; L[idx] = 0; dfs(idx + 1); G[idx] = -1; L[idx] = 0;
-            } else {
-                let id = 0;
-                if ((mask & 1) && ai >= 0 && L[ai] > 0) id = L[ai];
-                if ((mask & 8) && li >= 0 && L[li] > 0) { if (id > 0 && id !== L[li]) continue; id = L[li]; }
-                if (ca[idx]) { if (id > 0 && id !== ca[idx].id) continue; id = ca[idx].id; }
-                const tryIds = id > 0 ? [id] : Array.from({ length: K }, (_, i) => i + 1);
-                for (const tid of tryIds) {
-                    const ri = rm[idx];
-                    if (rcnt[ri][tid] > 0 && rcnt[ri][tid] >= clist[tid - 1].v) continue;
-                    G[idx] = mask; L[idx] = tid; rcnt[ri][tid]++;
-                    dfs(idx + 1);
-                    G[idx] = -1; L[idx] = 0; rcnt[ri][tid]--;
-                    if (out || res.length >= MX) return;
+    function complete(domains) {
+        const states = domains.map(ds => ds[0]);
+        // Reject disjoint cycles and disconnected room segments independently
+        // of propagation. This also covers a one-room puzzle with no crossings.
+        for (let k = 1; k <= K; k++) {
+            const connected = cells => {
+                const members = new Set(cells), seen = new Set([cells[0]]), queue = [cells[0]];
+                for (let h = 0; h < queue.length; h++) {
+                    const p = queue[h];
+                    for (let d = 0; d < 4; d++) if (states[p] & bits[d]) {
+                        const q = neighbors[p][d];
+                        if (members.has(q) && !seen.has(q)) { seen.add(q); queue.push(q); }
+                    }
                 }
+                return cells.length > 0 && seen.size === cells.length;
+            };
+            const cells = states.map((s, p) => label(s) === k ? p : -1).filter(p => p >= 0);
+            if (!connected(cells)) return;
+            for (const room of rooms) {
+                const segment = room.filter(p => label(states[p]) === k);
+                if (segment.length !== clist[k - 1].v || !connected(segment)) return;
             }
         }
+        res.push(Array.from({ length: R }, (_, r) => Array.from({ length: C }, (_, c) => {
+            const s = states[r * C + c];
+            return { m: s & 15, l: label(s) };
+        })));
     }
-    // Pre-assign clue cells as "must be on loop"
-    for (const cl of clist) G[cl.p] = -1; // ensure not pre-set
-    dfs(0);
+    function search(domains) {
+        if (out || res.length >= MX || !propagate(domains)) return;
+        let best = -1, size = Infinity;
+        for (let p = 0; p < N; p++) if (domains[p].length > 1 && domains[p].length < size) {
+            best = p; size = domains[p].length;
+        }
+        if (best < 0) { complete(domains); return; }
+        for (const state of domains[best]) {
+            const child = domains.slice(); child[best] = [state];
+            search(child);
+            if (out || res.length >= MX) return;
+        }
+    }
+    search(initial);
     return { solutions: res, timeout: out };
 };
