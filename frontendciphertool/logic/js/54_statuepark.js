@@ -60,8 +60,7 @@ window.solveStatuePark = function (puzzle) {
         return list;
     });
 
-    /* MCV order & connectivity check */
-    const ord = [...Array(NS).keys()].sort((a,b) => pls[a].length-pls[b].length);
+    /* Dynamic MRV and connectivity checks */
     const vis = new Uint8Array(N), bfsQ = new Int32Array(N);
     const conn = () => {
         let s=-1, e=0; for(let i=0;i<N;i++) if(board[i]===-1){if(s<0)s=i;e++} if(!e)return true;
@@ -73,23 +72,58 @@ window.solveStatuePark = function (puzzle) {
             if(pc<C-1){const n=p+1;if(!vis[n]&&board[n]===-1){vis[n]=1;bfsQ[t++]=n;cnt++}}
         } return cnt===e;
     };
-
-    /* DFS */
+    const used = new Uint8Array(NS);
+    function validPlacement(pl) {
+        const cs=pl.cells, ex=pl.ext;
+        for(let k=0;k<cs.length;k++) if(board[cs[k]]!==-1) return false;
+        for(let k=0;k<ex.length;k++) if(board[ex[k]]!==-1) return false;
+        return true;
+    }
     const res = []; let calls = 0;
     const dfs = d => {
-        if(res.length>=MX)return; if(!(++calls&2047)&&performance.now()-t0>TL){timeout=true;return}
+        if(res.length>=MX)return; if(!(++calls&1023)&&performance.now()-t0>TL){timeout=true;return}
         if(d>=NS){ for(const b of blacks)if(board[b]===-1)return; if(conn()){const s=[];for(let r=0;r<R;r++){const w=[];for(let c=0;c<C;c++)w.push(board[r*C+c]);s.push(w)}res.push(s)} return }
-        let u=0; for(const b of blacks)if(board[b]===-1)u++; if(u>(NS-d)*SZ)return;
-        const si=ord[d], pl=pls[si], id=shapes[si].id;
-        for(let p=0;p<pl.length;p++){
-            const{cells:cs,ext:ex}=pl[p]; let ok=true;
-            for(let k=0;k<cs.length;k++)if(board[cs[k]]!==-1){ok=false;break} if(!ok)continue;
-            for(let k=0;k<ex.length;k++)if(board[ex[k]]!==-1){ok=false;break} if(!ok)continue;
-            for(let k=0;k<cs.length;k++)board[cs[k]]=id;
-            dfs(d+1);
-            for(let k=0;k<cs.length;k++)board[cs[k]]=-1;
-            if(timeout||res.length>=MX)return;
+        let uncovered=0; for(const b of blacks) if(board[b]===-1) uncovered++;
+        if(uncovered>(NS-d)*SZ) return;
+        let choices = null;
+        for (const b of blacks) if (board[b] === -1) {
+            const cur = [];
+            for (let si=0; si<NS; si++) if (!used[si]) {
+                for (const pl of pls[si]) {
+                    if (!validPlacement(pl)) continue;
+                    for (let k=0;k<pl.cells.length;k++) if (pl.cells[k]===b) { cur.push({si,pl}); break; }
+                }
+            }
+            if (!cur.length) return;
+            if (choices === null || cur.length < choices.length) { choices=cur; if(cur.length===1) break; }
         }
+        if (choices !== null) {
+            for (const {si,pl} of choices) {
+                if (used[si] || !validPlacement(pl)) continue;
+                used[si]=1;
+                for(let k=0;k<pl.cells.length;k++) board[pl.cells[k]]=shapes[si].id;
+                if (conn()) dfs(d+1);
+                for(let k=0;k<pl.cells.length;k++) board[pl.cells[k]]=-1;
+                used[si]=0;
+                if(timeout||res.length>=MX) return;
+            }
+            return;
+        }
+        let best=-1, bestList=null;
+        for(let si=0;si<NS;si++) if(!used[si]) {
+            const list=[]; for(const pl of pls[si]) if(validPlacement(pl)) list.push(pl);
+            if(!list.length) return;
+            if(bestList===null || list.length<bestList.length){best=si;bestList=list;if(list.length===1)break;}
+        }
+        used[best]=1;
+        for(const pl of bestList) {
+            if(!validPlacement(pl)) continue;
+            for(let k=0;k<pl.cells.length;k++) board[pl.cells[k]]=shapes[best].id;
+            if (conn()) dfs(d+1);
+            for(let k=0;k<pl.cells.length;k++) board[pl.cells[k]]=-1;
+            if(timeout||res.length>=MX) break;
+        }
+        used[best]=0;
     };
     dfs(0);
     return { solutions: res, timeout };

@@ -9,6 +9,8 @@
         const gridData = puzzle.grid;
         const startTime = performance.now();
         const TIMEOUT_MS = 5000;
+        const deadline = startTime + TIMEOUT_MS;
+
         const MAX_SOLUTIONS = 5;
         let timedOut = false;
         const grid = new Int32Array(N);
@@ -25,6 +27,32 @@
             }
         }
         const maxVal = N;
+        // Values present in clues are overwhelmingly the useful candidates. Keep
+        // the complete 1..N domain for rule completeness, but try clue sizes first
+        // so row-major search reaches a valid partition without exploring large
+        // impossible sizes at every blank cell.
+        const clueValues = [];
+        const clueSeen = new Uint8Array(maxVal + 1);
+        for (let i = 0; i < N; i++) {
+            const v = gridData[(i / C) | 0][i % C].value;
+            if (Number.isInteger(v) && v > 0 && v <= maxVal && !clueSeen[v]) {
+                clueSeen[v] = 1;
+                clueValues.push(v);
+            }
+        }
+        clueValues.sort((a, b) => a - b);
+        const valueOrder = clueValues.slice();
+        for (let v = 1; v <= maxVal; v++) if (!clueSeen[v]) valueOrder.push(v);
+        let domainSize = clueValues.length;
+        const clueCellsByValue = new Map();
+        for (let i = 0; i < N; i++) if (fixed[i]) {
+            const value = grid[i];
+            if (!clueCellsByValue.has(value)) clueCellsByValue.set(value, []);
+            clueCellsByValue.get(value).push(i);
+        }
+        const minimumCluedArea = clueValues.reduce((sum, value) => sum + value, 0);
+        const forcedSingleRegionValues = [...clueCellsByValue.keys()]
+            .filter((value) => minimumCluedArea + value > N);
         const adj = new Array(N);
         for (let i = 0; i < N; i++) {
             const r = (i / C) | 0, c2 = i % C, a = [];
@@ -108,18 +136,41 @@
             return false;
         }
 
+        // Every distinct clue value needs at least one region of that size.
+        // If adding a second region of value v would exceed the board area,
+        // all clues marked v must stay connected through cells still available
+        // to that region. This is a sound global area bound.
+        function forcedCluesReachable() {
+            for (const value of forcedSingleRegionValues) {
+                const targets = clueCellsByValue.get(value);
+                if (targets.length < 2) continue;
+                const seen = new Uint8Array(N), queue = [targets[0]];
+                seen[targets[0]] = 1;
+                for (let head = 0; head < queue.length; head++) {
+                    for (const next of adj[queue[head]]) {
+                        if (seen[next] || (grid[next] !== 0 && grid[next] !== value)) continue;
+                        seen[next] = 1;
+                        queue.push(next);
+                    }
+                }
+                for (let i = 1; i < targets.length; i++) if (!seen[targets[i]]) return false;
+            }
+            return true;
+        }
+
         /* ── solutions ── */
         const solutions = [];
         let ticks = 0;
 
         /* ── main backtracker ── */
-        function solve(idx) {
+        function solve(idx, outside = false) {
             if (solutions.length >= MAX_SOLUTIONS || timedOut) return;
-            if ((++ticks & 4095) === 0 && performance.now() - startTime > TIMEOUT_MS) {
+            if ((++ticks & 4095) === 0 && performance.now() > deadline) {
                 timedOut = true; return;
             }
 
             if (idx === N) {
+                if (domainSize > clueValues.length && !outside) return; // Already visited in the first pass.
                 for (let i = 0; i < N; i++) {
                     if (par[i] < 0 && -par[i] !== grid[i]) return;
                 }
@@ -149,6 +200,7 @@
                     const ni = nb[k];
                     const nv = grid[ni];
                     if (nv <= 0 || nv > maxVal) continue;
+
                     const root = find(ni);
                     const sz = -par[root];
                     if (sz >= nv) {
@@ -163,7 +215,20 @@
                 for (let i = 0; i < preferred.length; i++) {
                     if (!excluded[preferred[i]]) candidates.push(preferred[i]);
                 }
-                for (let v = 1; v <= maxVal; v++) {
+
+                // In a later domain pass, put the newly admitted size first.
+                // A solution is emitted in that pass only if it uses this
+                // size, so branching on it early avoids repeating large
+                // searches that can only be discarded at the leaf.
+                const newlyAdmitted = domainSize > clueValues.length
+                    ? valueOrder[domainSize - 1] : 0;
+                if (newlyAdmitted > 0 && !excluded[newlyAdmitted] && !prefSeen[newlyAdmitted]) {
+                    candidates.push(newlyAdmitted);
+                    prefSeen[newlyAdmitted] = 1;
+                }
+
+                for (let oi = 0; oi < domainSize; oi++) {
+                    const v = valueOrder[oi];
                     if (!excluded[v] && !prefSeen[v]) candidates.push(v);
                 }
             }
@@ -220,7 +285,9 @@
                     }
                 }
 
-                if (valid) solve(idx + 1);
+                if (valid && !forcedCluesReachable()) valid = false;
+
+                if (valid) solve(idx + 1, outside || val === valueOrder[domainSize - 1]);
 
                 for (let u = undos.length - 1; u >= 0; u--) undoUnion(undos[u]);
                 if (!fixed[idx]) grid[idx] = 0;
@@ -230,7 +297,38 @@
             }
         }
 
-        solve(0);
+        function canRepresentArea(area, values) {
+            if (area < 0) return false;
+            const reachable = new Uint8Array(area + 1);
+            reachable[0] = 1;
+            for (let total = 1; total <= area; total++) {
+                for (let i = 0; i < values.length; i++) {
+                    const value = values[i];
+                    if (value <= total && reachable[total - value]) {
+                        reachable[total] = 1;
+                        break;
+                    }
+                }
+            }
+            return Boolean(reachable[area]);
+        }
+
+        // Try the clue sizes first. Each later pass introduces one additional
+        // size and emits only partitions that use it. A small unbounded
+        // knapsack check skips domains that cannot cover the area left after
+        // one required region of every clue size. All passes share the same
+        // clock and solution budget, and together cover every valid size.
+        for (; domainSize <= valueOrder.length; domainSize++) {
+            const residual = N - minimumCluedArea;
+            if (domainSize === clueValues.length) {
+                if (!canRepresentArea(residual, clueValues)) continue;
+            } else {
+                const newest = valueOrder[domainSize - 1];
+                if (!canRepresentArea(residual - newest, valueOrder.slice(0, domainSize))) continue;
+            }
+            solve(0);
+            if (solutions.length >= MAX_SOLUTIONS || timedOut) break;
+        }
         return { solutions, timeout: timedOut };
     };
 })();

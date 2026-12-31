@@ -1,12 +1,4 @@
-/* 6_balanceloop.js — Balance Loop solver
- *
- * Cell-order search with incremental clue pruning: for every clue cell that
- * has already been assigned, the two arms have a current run length and a
- * maximum possible run length. Colour and sum constraints are checked against
- * those intervals, so impossible branches are rejected before the whole grid
- * is filled. Local edge matching and the final independent rules check are
- * unchanged; timeout and solution limits are unchanged.
- */
+/* Balance Loop. Tile domains, supported arm lengths and possible loop connectivity. */
 (function () {
 'use strict';
     const SHAPES = {
@@ -123,141 +115,151 @@
         return true;
     }
 
-    function solveBalanceloopBT(puzzle) {
-        const R = puzzle.rows;
-        const C = puzzle.cols;
-        const startGrid = puzzle.grid;
-
-        let solutions = [];
-        let timeoutFlag = false;
-        let nodeCount = 0;
-        const start = performance.now();
-
-        const clueCells = [];
-        for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) if (startGrid[r][c].clue) clueCells.push({ r, c, pos: r * C + c, clue: startGrid[r][c].clue });
-        clueCells.sort((a, b) => a.pos - b.pos);
-
-        function armBounds(grid, r, c, dr, dc, idx) {
-            let lo = 0, hi = 0;
-            // Current run: stop at the first cell that is not a straight tile.
-            let y = r + dr, x = c + dc;
-            while (y >= 0 && y < R && x >= 0 && x < C) {
-                const type = grid[y][x].type;
-                if (type !== 1 && type !== 2) break;
-                lo++;
-                y += dr; x += dc;
-            }
-            // Possible run: unassigned cells can still become straight tiles;
-            // assigned non-straight cells and the board edge are hard stops.
-            y = r + dr; x = c + dc;
-            while (y >= 0 && y < R && x >= 0 && x < C) {
-                const type = grid[y][x].type;
-                const pos = y * C + x;
-                if (pos < idx) {
-                    if (type !== 1 && type !== 2) break;
-                    hi++;
-                } else {
-                    hi++;
-                }
-                y += dr; x += dc;
-            }
-            return [lo + 1, hi + 1];
+    function solveBalanceloopBT({ rows: R, cols: C, grid }) {
+        const start = performance.now(), N = R * C, solutions = [];
+        let timeout = false;
+        function expired() {
+            if (performance.now() - start > 3000) timeout = true;
+            return timeout;
         }
 
-        function partialCluesOK(gridCopy, idx) {
-            for (const cc of clueCells) {
-                if (cc.pos >= idx) break;
-                const { r, c, clue } = cc;
-                const type = gridCopy[r][c].type;
-                if (!type) return false;
-                const s = SHAPES[type];
-                const dirs = [];
-                if (s.u) dirs.push([-1, 0]);
-                if (s.d) dirs.push([1, 0]);
-                if (s.l) dirs.push([0, -1]);
-                if (s.r) dirs.push([0, 1]);
-                if (dirs.length !== 2) return false;
-                const a = armBounds(gridCopy, r, c, dirs[0][0], dirs[0][1], idx);
-                const b = armBounds(gridCopy, r, c, dirs[1][0], dirs[1][1], idx);
-                if (clue.color === 'b') {
-                    if (Math.max(a[0], b[0]) > Math.min(a[1], b[1])) return false;
-                } else if (clue.color === 'w') {
-                    if (a[0] === a[1] && b[0] === b[1] && a[0] === b[0]) return false;
-                } else return false;
-                if (clue.val !== null) {
-                    if (a[0] + b[0] > clue.val || a[1] + b[1] < clue.val) return false;
-                    if (clue.color === 'b') {
-                        if (clue.val % 2 !== 0) return false;
-                        const half = clue.val / 2;
-                        if (half < Math.max(a[0], b[0]) || half > Math.min(a[1], b[1])) return false;
+        // A domain holds one bit per tile, including bit zero for empty.
+        // Each side of a shared edge must agree on whether it is used.
+        const directions = ['u', 'r', 'd', 'l'];
+        const ports = directions.map(dir => {
+            let mask = 0;
+            for (let t = 1; t <= 6; t++) if (SHAPES[t][dir]) mask |= 1 << t;
+            return mask;
+        });
+        const arms = Array.from({ length: 7 }, (_, t) =>
+            [0, 1, 2, 3].filter(d => (1 << t) & ports[d]));
+        const size = new Uint8Array(128);
+        for (let m = 1; m < size.length; m++) size[m] = 1 + size[m & (m - 1)];
+        const init = new Uint8Array(N).fill(127), neighbors = [], clues = [];
+        for (let i = 0; i < N; i++) {
+            const r = i / C | 0, c = i % C;
+            neighbors.push([r ? i - C : -1, c + 1 < C ? i + 1 : -1,
+                r + 1 < R ? i + C : -1, c ? i - 1 : -1]);
+            for (let d = 0; d < 4; d++) if (neighbors[i][d] < 0) init[i] &= ~ports[d];
+            const clue = grid[r][c].clue;
+            if (clue) {
+                if (clue.color !== 'b' && clue.color !== 'w') return { solutions, timeout };
+                init[i] &= ~1;
+                clues.push({ i, equal: clue.color === 'b', sum: clue.val });
+            }
+        }
+
+        // A length k requires k-1 straight tiles, then a turn facing back
+        // towards the clue. Enumerate lengths up to the first forced stop.
+        function lengths(domain, i, d) {
+            const straight = d % 2 ? 1 << 2 : 1 << 1;
+            const turn = ports[d ^ 2] & ~straight;
+            const possible = [];
+            for (let j = neighbors[i][d], k = 1; j >= 0; j = neighbors[j][d], k++) {
+                if (domain[j] & turn) possible.push(k);
+                if (!(domain[j] & straight)) break;
+            }
+            return possible;
+        }
+
+        function propagate(domain) {
+            let changed;
+            do {
+                if (expired()) return false;
+                changed = false;
+                for (let i = 0; i < N; i++) {
+                    let mask = domain[i];
+                    for (let d = 0; d < 4; d++) {
+                        const j = neighbors[i][d];
+                        if (j < 0) continue;
+                        if (!(domain[j] & ports[d ^ 2])) mask &= ~ports[d];
+                        if (!(domain[j] & ~ports[d ^ 2])) mask &= ports[d];
+                    }
+                    if (!mask) return false;
+                    if (mask !== domain[i]) { domain[i] = mask; changed = true; }
+                }
+                for (const { i, equal, sum } of clues) {
+                    const possible = ports.map((_, d) => lengths(domain, i, d));
+                    const min = [N, N, N, N], max = [0, 0, 0, 0];
+                    let mask = 0;
+                    for (let t = 1; t <= 6; t++) if (domain[i] & (1 << t)) {
+                        const [a, b] = arms[t];
+                        for (const x of possible[a]) for (const y of possible[b]) {
+                            if ((x === y) !== equal || (sum !== null && x + y !== sum)) continue;
+                            mask |= 1 << t;
+                            min[a] = Math.min(min[a], x);
+                            min[b] = Math.min(min[b], y);
+                            max[a] = Math.max(max[a], x);
+                            max[b] = Math.max(max[b], y);
+                        }
+                    }
+                    if (!mask) return false;
+                    if (mask !== domain[i]) { domain[i] = mask; changed = true; }
+                    // Every supported tile using the same arm forces its
+                    // common straight prefix and, for a fixed length, its turn.
+                    for (let d = 0; d < 4; d++) if (!(mask & ~ports[d])) {
+                        const straight = d % 2 ? 1 << 2 : 1 << 1;
+                        let j = neighbors[i][d];
+                        for (let k = 1; k <= min[d]; k++, j = neighbors[j][d]) {
+                            if (k === min[d] && min[d] !== max[d]) break;
+                            const allowed = k < min[d] ? straight : ports[d ^ 2] & ~straight;
+                            const next = domain[j] & allowed;
+                            if (!next) return false;
+                            if (next !== domain[j]) { domain[j] = next; changed = true; }
+                        }
                     }
                 }
+            } while (changed);
+
+            // A closed loop has no possible edges to the rest of the board.
+            // More generally, all mandatory tiles must lie in one component
+            // of the graph formed by the remaining possible edges.
+            const first = domain.findIndex(mask => !(mask & 1));
+            if (first < 0) return true;
+            const seen = new Uint8Array(N), queue = [first];
+            seen[first] = 1;
+            for (let h = 0; h < queue.length; h++) {
+                const i = queue[h];
+                for (let d = 0; d < 4; d++) if (domain[i] & ports[d]) {
+                    const j = neighbors[i][d];
+                    if (!seen[j]) { seen[j] = 1; queue.push(j); }
+                }
+            }
+            for (let i = 0; i < N; i++) if (!seen[i]) {
+                if (!(domain[i] & 1)) return false;
+                domain[i] = 1;
             }
             return true;
         }
 
-        function solve(gridCopy, idx) {
-            if (timeoutFlag) return false;
-            
-            // Limit execution time to 3 seconds safely
-            if ((++nodeCount & 0x3FF) === 0 && performance.now() - start > 3000) {
-                timeoutFlag = true;
-                return false;
+        function search(domain) {
+            if (!propagate(domain)) return;
+            let best = -1, lowest = Infinity;
+            for (let i = 0; i < N; i++) {
+                const count = size[domain[i]];
+                if (count < 2) continue;
+                // Break ties in favour of clues and mandatory loop tiles.
+                const rank = count * 3 + (grid[i / C | 0][i % C].clue ? 0 : 1 + (domain[i] & 1));
+                if (rank < lowest) { best = i; lowest = rank; }
             }
-
-            if (solutions.length >= 10) return true;
-            if (!partialCluesOK(gridCopy, idx)) return false;
-
-            if (idx === R * C) {
-                if (checkGlobalConstraints(gridCopy, R, C)) {
-                    solutions.push(gridCopy.map(row => row.map(cell => cell.type)));
-                    return solutions.length >= 10;
+            if (best < 0) {
+                const solved = grid.map((row, r) => row.map(({ clue }, c) =>
+                    ({ clue, type: 31 - Math.clz32(domain[r * C + c]) })));
+                if (!expired() && checkGlobalConstraints(solved, R, C)) {
+                    solutions.push(solved.map(row => row.map(cell => cell.type)));
                 }
-                return false;
+                return;
             }
-
-            const r = Math.floor(idx / C);
-            const c = idx % C;
-
-            const upReq = (r > 0) && SHAPES[gridCopy[r - 1][c].type].d;
-            const leftReq = (c > 0) && SHAPES[gridCopy[r][c - 1].type].r;
-
-            const isTop = (r === 0);
-            const isBottom = (r === R - 1);
-            const isLeft = (c === 0);
-            const isRight = (c === C - 1);
-
-            let validShapes = [];
-            for (let t = 0; t <= 6; t++) {
-                const s = SHAPES[t];
-                if (isTop && s.u) continue;
-                if (!isTop && !!s.u !== !!upReq) continue;
-                if (isLeft && s.l) continue;
-                if (!isLeft && !!s.l !== !!leftReq) continue;
-                if (isRight && s.r) continue;
-                if (isBottom && s.d) continue;
-                if (gridCopy[r][c].clue && t === 0) continue;
-                validShapes.push(t);
+            for (let choices = domain[best]; choices; choices &= choices - 1) {
+                const child = domain.slice();
+                child[best] = choices & -choices;
+                search(child);
+                if (timeout || solutions.length >= 10) return;
             }
-
-            for (let type of validShapes) {
-                gridCopy[r][c].type = type;
-                if (solve(gridCopy, idx + 1)) return true;
-            }
-
-            gridCopy[r][c].type = 0;
-            return false;
         }
-
-        solve(startGrid, 0);
-
-        return {
-            solutions: solutions,
-            timeout: timeoutFlag
-        };
+        search(init);
+        return { solutions, timeout };
     }
 
     window.solveBalanceloop = solveBalanceloopBT;
-
-
 })();

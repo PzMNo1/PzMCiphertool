@@ -81,6 +81,24 @@
             }
         }
 
+        function cluesFeasible() {
+            for (let vr = 0; vr <= R; vr++) {
+                for (let vc = 0; vc <= C; vc++) {
+                    const target = clues[vr][vc];
+                    if (target === null || target === undefined) continue;
+                    let have = currentCounts[vr][vc], possible = have;
+                    // Each adjacent cell that is still unset can add at most one
+                    // diagonal incident to this vertex.
+                    if (vr > 0 && vc > 0 && grid[vr - 1][vc - 1] === 0) possible++;
+                    if (vr > 0 && vc < C && grid[vr - 1][vc] === 0) possible++;
+                    if (vr < R && vc > 0 && grid[vr][vc - 1] === 0) possible++;
+                    if (vr < R && vc < C && grid[vr][vc] === 0) possible++;
+                    if (have > target || possible < target) return false;
+                }
+            }
+            return true;
+        }
+
         function solve2(idx) {
             if (isTimeout) return;
             if (solutions.length >= maxSolutions) return;
@@ -89,6 +107,8 @@
                 isTimeout = true;
                 return;
             }
+
+            if (!cluesFeasible()) return;
 
             if (idx === R * C) {
                 for (let r = 0; r <= R; r++) {

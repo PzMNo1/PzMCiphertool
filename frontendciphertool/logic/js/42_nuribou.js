@@ -1,83 +1,98 @@
-window.solveNuribou = function (puzzle) {
-    const { rows: R, cols: C, clues } = puzzle;
-    const TL = 3500, MX = 80, t0 = performance.now(), N = R * C;
-    let out = false;
-    const ca = new Int16Array(N).fill(-1), G = new Int8Array(N).fill(-1);
-    for (const k in clues) { const [r, c] = k.split(',').map(Number); ca[r * C + c] = clues[k]; }
-    for (let i = 0; i < N; i++) if (ca[i] >= 0) G[i] = 0;
-    const aj = new Array(N);
-    for (let i = 0; i < N; i++) {
-        const r = (i / C) | 0, c = i % C, a = [];
-        if (r > 0) a.push(i - C); if (r < R - 1) a.push(i + C);
-        if (c > 0) a.push(i - 1); if (c < C - 1) a.push(i + 1); aj[i] = a;
+// Place whole black bars. Each has a white orthogonal border, so two bars
+// of the same length must never have a common border cell.
+window.solveNuribou = function ({rows: R, cols: C, clues}) {
+    const start = performance.now(), N = R * C, TL = 3500, MX = 80;
+    const solutions = [], clue = new Int32Array(N);
+    let remaining = N, timeout = false, nodes = 0;
+    for (const [pos, value] of Object.entries(clues)) {
+        const [r, c] = pos.split(',').map(Number);
+        clue[r*C+c] = value;
+        remaining -= value;
     }
-    function stk(p) {
-        const r = (p / C) | 0, c = p % C;
-        return !((c > 0 && G[p-1] === 1 || c < C-1 && G[p+1] === 1) && (r > 0 && G[p-C] === 1 || r < R-1 && G[p+C] === 1));
-    }
-    const V = new Uint32Array(N); let vg = 0;
-    function bfs(s) {
-        ++vg; const q = [s]; V[s] = vg; let h = 0, cn = 0, cv = 0; const uk = [];
-        while (h < q.length) {
-            const p = q[h++]; if (ca[p] >= 0) { cn++; cv = ca[p]; if (cn > 1) return null; }
-            for (const n of aj[p]) { if (V[n] === vg) continue; V[n] = vg; if (G[n] === 0) q.push(n); else if (G[n] === -1) uk.push(n); }
+    const adj = Array.from({length: N}, (_, p) => {
+        const a = [], c = p % C;
+        if (p >= C) a.push(p - C);
+        if (p + C < N) a.push(p + C);
+        if (c) a.push(p - 1);
+        if (c + 1 < C) a.push(p + 1);
+        return a;
+    });
+    const bars = Array.from({length: N}, () => []);
+    function add(first, step, size) {
+        const cells = [], rim = new Set();
+        for (let i = 0, p = first; i < size; i++, p += step) {
+            if (clue[p]) return;
+            cells.push(p);
+            for (const q of adj[p]) rim.add(q);
         }
-        if (cn > 1 || (cn === 1 && (q.length > cv || (!uk.length && q.length !== cv))) || (!cn && !uk.length)) return null;
-        return { sz: q.length, cv, cn, uk };
+        for (const p of cells) rim.delete(p);
+        bars[first].push({size, cells, rim: [...rim]});
     }
-    function prop(seed) {
-        const f = [], ck = [seed];
-        while (ck.length) {
-            const s = ck.pop(), ws = G[s] === 0 ? [s] : [];
-            if (G[s] === 1) for (const n of aj[s]) if (G[n] === 0) ws.push(n);
-            for (const w of ws) {
-                const r = bfs(w); if (!r) { for (const x of f) G[x] = -1; return null; }
-                if (r.cn === 1 && r.sz === r.cv) for (const u of r.uk) {
-                    if (G[u] !== -1) continue; G[u] = 1; f.push(u);
-                    if (!stk(u)) { for (const x of f) G[x] = -1; return null; }
-                    let ok = true; for (const n of aj[u]) if (G[n] === 1 && n !== u && !stk(n)) { ok = false; break; }
-                    if (!ok) { for (const x of f) G[x] = -1; return null; } ck.push(u);
+    for (let size = Math.min(remaining, Math.max(R, C)); size >= 1; size--) {
+        for (let p = 0; p < N; p++) {
+            if (p % C + size <= C) add(p, 1, size);
+            if (size > 1 && p + (size-1)*C < N) add(p, C, size);
+        }
+    }
+    const board = new Uint8Array(N), border = Int32Array.from(clue, v => +!!v);
+    const equal = Array.from({length: Math.max(R, C) + 1}, () => new Uint8Array(N));
+    const seen = new Uint32Array(N), queue = new Int32Array(N);
+    let stamp = 0;
+    function feasible(done) {
+        // Each still-open component must have space for all its clues, and
+        // each forced-white component can belong to at most one island.
+        for (let pass = 0; pass < 2; pass++) {
+            ++stamp;
+            for (let i = 0; i < N; i++) {
+                if (seen[i] === stamp || board[i] || (pass && !clue[i] && !border[i])) continue;
+                let end = 1, sum = 0, count = 0, fixed = 0;
+                seen[i] = stamp;
+                queue[0] = i;
+                for (let j = 0; j < end; j++) {
+                    const p = queue[j];
+                    if (clue[p]) { count++; sum += clue[p]; }
+                    if (border[p] || clue[p]) fixed++;
+                    for (const q of adj[p]) {
+                        if (seen[q] === stamp || board[q] || (pass && !clue[q] && !border[q])) continue;
+                        seen[q] = stamp;
+                        queue[end++] = q;
+                    }
                 }
+                if (done && (count !== 1 || sum !== end)) return false;
+                if (!pass && (sum > end || fixed > sum)) return false;
+                if (pass && (count > 1 || (count && end > sum))) return false;
             }
-        } return f;
-    }
-    function val() {
-        ++vg;
-        for (let i = 0; i < N; i++) {
-            if (G[i] !== 0 || V[i] === vg) continue;
-            const q = [i]; V[i] = vg; let h = 0, cn = 0, cv = 0;
-            while (h < q.length) { const p = q[h++]; if (ca[p] >= 0) { cn++; cv = ca[p]; } for (const n of aj[p]) if (G[n] === 0 && V[n] !== vg) { V[n] = vg; q.push(n); } }
-            if (cn !== 1 || q.length !== cv) return false;
+            if (done) break;
         }
-        const ri = new Int16Array(N).fill(-1), rs = []; ++vg; let id = 0;
-        for (let i = 0; i < N; i++) {
-            if (G[i] !== 1 || V[i] === vg) continue;
-            const q = [i]; V[i] = vg; ri[i] = id; let h = 0;
-            while (h < q.length) { const p = q[h++]; for (const n of aj[p]) if (G[n] === 1 && V[n] !== vg) { V[n] = vg; ri[n] = id; q.push(n); } }
-            rs.push(q.length); id++;
+        return true;
+    }
+    function search(first, left) {
+        if (!feasible(!left)) return;
+        if (!left) {
+            solutions.push(Array.from({length: R}, (_, r) => Array.from(board.subarray(r*C, (r+1)*C))));
+            return;
         }
-        const DR = [-1, 0, 1, 0], DC = [0, 1, 0, -1];
-        for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
-            const p = r * C + c; if (G[p] === 1) continue;
-            const sz = [0,0,0,0], rd = [-1,-1,-1,-1];
-            for (let d = 0; d < 4; d++) { const y = r+DR[d], x = c+DC[d]; if (y >= 0 && y < R && x >= 0 && x < C && G[y*C+x] === 1) { sz[d] = rs[ri[y*C+x]]; rd[d] = ri[y*C+x]; } }
-            for (let d = 0; d < 4; d++) { if (!sz[d]) continue;
-                for (let e = d + 1; e < 4; e++) {
-                    if (sz[e] && rd[e] !== rd[d] && sz[e] === sz[d]) return false;
-                }
-            }
-        } return true;
+        // All earlier cells have been decided. A black cell here must
+        // start a new bar, since each placement includes its entire rim.
+        // The alternative fixes this cell white for the rest of the branch.
+        while (first < N && (board[first] || border[first])) first++;
+        if (first === N) return;
+        if (!(++nodes & 127) && performance.now() - start > TL) { timeout = true; return; }
+        next: for (const {cells, rim, size} of bars[first]) {
+            if (size > left) continue;
+            for (const p of cells) if (board[p] || border[p]) continue next;
+            for (const p of rim) if (equal[size][p]) continue next;
+            for (const p of cells) board[p] = 1;
+            for (const p of rim) { border[p]++; equal[size][p] = 1; }
+            search(first + 1, left - size);
+            for (const p of cells) board[p] = 0;
+            for (const p of rim) { border[p]--; equal[size][p] = 0; }
+            if (timeout || solutions.length >= MX) return;
+        }
+        border[first]++;
+        search(first + 1, left);
+        border[first]--;
     }
-    const res = [];
-    function dfs(i) {
-        if (out || res.length >= MX) return;
-        if (!(i & 31) && performance.now() - t0 > TL) { out = true; return; }
-        while (i < N && G[i] !== -1) i++;
-        if (i === N) { if (val()) { const s = []; for (let r = 0; r < R; r++) s.push(Array.from(G.subarray(r*C, r*C+C))); res.push(s); } return; }
-        G[i] = 0; if (bfs(i)) { const f = prop(i); if (f) { dfs(i+1); for (const x of f) G[x] = -1; } } G[i] = -1;
-        if (out || res.length >= MX) return;
-        G[i] = 1; let ok = stk(i); if (ok) for (const n of aj[i]) if (G[n] === 1 && !stk(n)) { ok = false; break; }
-        if (ok) { const f = prop(i); if (f) { dfs(i+1); for (const x of f) G[x] = -1; } } G[i] = -1;
-    }
-    dfs(0); return { solutions: res, timeout: out };
+    if (remaining >= 0) search(0, remaining);
+    return {solutions, timeout};
 };

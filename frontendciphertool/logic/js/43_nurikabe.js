@@ -1,76 +1,126 @@
-window.solveNurikabe = function (puzzle) {
-    const { rows: R, cols: C, clues } = puzzle;
-    const TL = 3500, MX = 80, t0 = performance.now(), N = R * C;
-    let out = false;
-    const ca = new Int16Array(N).fill(-1), G = new Int8Array(N).fill(-1);
-    for (const k in clues) { const [r, c] = k.split(',').map(Number); ca[r * C + c] = clues[k]; }
-    for (let i = 0; i < N; i++) if (ca[i] >= 0) G[i] = 0;
-    const aj = new Array(N);
-    for (let i = 0; i < N; i++) {
-        const r = (i / C) | 0, c = i % C, a = [];
-        if (r > 0) a.push(i - C); if (r < R - 1) a.push(i + C);
-        if (c > 0) a.push(i - 1); if (c < C - 1) a.push(i + 1); aj[i] = a;
+// Grow the smaller islands first. Once their shores are fixed, the only
+// remaining choice is a connected sea of known area around the last island.
+window.solveNurikabe = function ({rows: R, cols: C, clues}) {
+    const start = performance.now(), N = R * C, TL = 3500, MX = 80;
+    const solutions = [];
+    let timeout = false, nodes = 0;
+    function stop() {
+        if (!(++nodes & 127) && performance.now() - start > TL) timeout = true;
+        return timeout || solutions.length >= MX;
     }
-    function no2x2(p) {
-        const r = (p / C) | 0, c = p % C;
-        for (let dr = -1; dr <= 0; dr++) for (let dc = -1; dc <= 0; dc++) {
-            const r0 = r + dr, c0 = c + dc;
-            if (r0 < 0 || r0 + 1 >= R || c0 < 0 || c0 + 1 >= C) continue;
-            const i0 = r0 * C + c0;
-            if (G[i0] === 1 && G[i0 + 1] === 1 && G[i0 + C] === 1 && G[i0 + C + 1] === 1) return false;
-        } return true;
+    const adj = Array.from({length: N}, (_, p) => {
+        const a = [], c = p % C;
+        if (p >= C) a.push(p - C);
+        if (p + C < N) a.push(p + C);
+        if (c) a.push(p - 1);
+        if (c + 1 < C) a.push(p + 1);
+        return a;
+    });
+    const blocks = Array.from({length: N}, () => []);
+    for (let p = 0; p < N - C; p++) if (p % C < C - 1) {
+        const block = [p, p + 1, p + C, p + C + 1];
+        for (const q of block) blocks[q].push(block);
     }
-    const V = new Uint32Array(N); let vg = 0;
-    function bfs(s) {
-        ++vg; const q = [s]; V[s] = vg; let h = 0, cn = 0, cv = 0; const uk = [];
-        while (h < q.length) {
-            const p = q[h++]; if (ca[p] >= 0) { cn++; cv = ca[p]; if (cn > 1) return null; }
-            for (const n of aj[p]) { if (V[n] === vg) continue; V[n] = vg; if (G[n] === 0) q.push(n); else if (G[n] === -1) uk.push(n); }
+    const islands = Object.entries(clues).map(([key, size]) => {
+        const [r, c] = key.split(',').map(Number);
+        return {root: r * C + c, size};
+    }).sort((a, b) => a.size - b.size);
+    const last = islands.length, seaSize = N - islands.reduce((s, a) => s + a.size, 0);
+    const grid = new Int32Array(N).fill(-1); // 0 sea, positive island id
+    islands.forEach(({root}, i) => { grid[root] = i + 1; });
+    const queue = new Int32Array(N), seen = new Uint32Array(N);
+    let stamp = 0;
+    // Count reachable cells and check that no forced cells are cut off.
+    function reachable(board, root, color, required, area) {
+        ++stamp;
+        seen[root] = stamp;
+        queue[0] = root;
+        let end = 1;
+        for (let i = 0; i < end; i++) {
+            const p = queue[i];
+            if (board[p] === color) required--;
+            for (const q of adj[p]) if (seen[q] !== stamp && (board[q] < 0 || board[q] === color)) {
+                seen[q] = stamp;
+                queue[end++] = q;
+            }
         }
-        if (cn > 1 || (cn === 1 && (q.length > cv || (!uk.length && q.length !== cv))) || (!cn && !uk.length)) return null;
-        return { sz: q.length, cv, cn, uk };
+        return !required && end >= area;
     }
-    function prop(seed) {
-        const f = [], ck = [seed];
-        while (ck.length) {
-            const s = ck.pop(), ws = G[s] === 0 ? [s] : [];
-            if (G[s] === 1) for (const n of aj[s]) if (G[n] === 0) ws.push(n);
-            for (const w of ws) {
-                const r = bfs(w); if (!r) { for (const x of f) G[x] = -1; return null; }
-                if (r.cn === 1 && r.sz === r.cv) for (const u of r.uk) {
-                    if (G[u] !== -1) continue; G[u] = 1; f.push(u);
-                    if (!no2x2(u)) { for (const x of f) G[x] = -1; return null; }
-                    ck.push(u);
+    function pool(board, p) {
+        for (const b of blocks[p]) if (!board[b[0]] && !board[b[1]] && !board[b[2]] && !board[b[3]]) return true;
+        return false;
+    }
+    function sea(board, black, white, first) {
+        if (stop() || black > seaSize) return;
+        const big = islands[last - 1];
+        if (last && (white > big.size || !reachable(board, big.root, last, white, big.size))) return;
+        if (black && !reachable(board, first, 0, black, seaSize)) return;
+        if (black === seaSize) {
+            // All remaining cells must be in the final island. Its reachability
+            // check then implies connectivity. Recheck the sea without blanks.
+            const g = board.map(v => v < 0 ? last : v);
+            if (black && !reachable(g, first, 0, black, seaSize)) return;
+            solutions.push(Array.from({length: R}, (_, r) => Array.from(g.subarray(r*C, (r+1)*C), v => v ? 0 : 1)));
+            return;
+        }
+        // Branch along the connected component of the first black cell.
+        // If no cell is black yet, the first inclusion chooses its root.
+        let cell = -1, score = -1;
+        if (!black) cell = board.indexOf(-1);
+        else {
+            seen[first] = ++stamp;
+            queue[0] = first;
+            let end = 1;
+            for (let i = 0; i < end; i++) for (const q of adj[queue[i]]) {
+                if (seen[q] === stamp) continue;
+                seen[q] = stamp;
+                if (!board[q]) queue[end++] = q;
+                if (board[q] < 0) {
+                    let weight = 4 - adj[q].length;
+                    for (const n of adj[q]) if (!board[n]) weight += 3;
+                    if (weight > score) { score = weight; cell = q; }
                 }
             }
-        } return f;
-    }
-    function val() {
-        ++vg;
-        for (let i = 0; i < N; i++) {
-            if (G[i] !== 0 || V[i] === vg) continue;
-            const q = [i]; V[i] = vg; let h = 0, cn = 0, cv = 0;
-            while (h < q.length) { const p = q[h++]; if (ca[p] >= 0) { cn++; cv = ca[p]; } for (const n of aj[p]) if (G[n] === 0 && V[n] !== vg) { V[n] = vg; q.push(n); } }
-            if (cn !== 1 || q.length !== cv) return false;
         }
-        // Black connectivity: all black cells must form one connected region
-        let bc = -1; ++vg;
-        for (let i = 0; i < N; i++) if (G[i] === 1) { bc = i; break; }
-        if (bc === -1) return true;
-        const q = [bc]; V[bc] = vg; let h = 0, cnt = 0;
-        while (h < q.length) { const p = q[h++]; cnt++; for (const n of aj[p]) if (G[n] === 1 && V[n] !== vg) { V[n] = vg; q.push(n); } }
-        let total = 0; for (let i = 0; i < N; i++) if (G[i] === 1) total++;
-        return cnt === total;
+        if (cell < 0) return;
+        board[cell] = 0;
+        if (!pool(board, cell)) sea(board, black + 1, white, black ? first : cell);
+        board[cell] = last;
+        if (last) sea(board, black, white + 1, first);
+        board[cell] = -1;
     }
-    const res = [];
-    function dfs(i) {
-        if (out || res.length >= MX) return;
-        if (!(i & 31) && performance.now() - t0 > TL) { out = true; return; }
-        while (i < N && G[i] !== -1) i++;
-        if (i === N) { if (val()) { const s = []; for (let r = 0; r < R; r++) s.push(Array.from(G.subarray(r * C, r * C + C))); res.push(s); } return; }
-        G[i] = 0; if (bfs(i)) { const f = prop(i); if (f) { dfs(i + 1); for (const x of f) G[x] = -1; } } G[i] = -1;
-        if (out || res.length >= MX) return;
-        G[i] = 1; if (no2x2(i)) { const f = prop(i); if (f) { dfs(i + 1); for (const x of f) G[x] = -1; } } G[i] = -1;
+    function grow(id, cells, black) {
+        if (stop() || black > seaSize) return;
+        if (id >= last) {
+            sea(grid, black, last ? 1 : 0, grid.indexOf(0));
+            return;
+        }
+        const {root, size} = islands[id - 1];
+        if (!reachable(grid, root, id, cells.length, size)) return;
+        let cell = -1;
+        for (const p of cells) for (const q of adj[p]) {
+            if (grid[q] > 0 && grid[q] !== id) return;
+            if (grid[q] < 0) cell = q;
+        }
+        if (cells.length === size) {
+            const rim = [];
+            for (const p of cells) for (const q of adj[p]) if (grid[q] < 0) {
+                grid[q] = 0;
+                rim.push(q);
+            }
+            if (!rim.some(q => pool(grid, q))) grow(id + 1, [islands[id].root], black + rim.length);
+            for (const q of rim) grid[q] = -1;
+        } else if (cell >= 0) {
+            // Excluding a neighbour of this island makes it sea permanently.
+            grid[cell] = id;
+            cells.push(cell);
+            grow(id, cells, black);
+            cells.pop();
+            grid[cell] = 0;
+            if (!pool(grid, cell)) grow(id, cells, black + 1);
+            grid[cell] = -1;
+        }
     }
-    dfs(0); return { solutions: res, timeout: out };
+    if (islands.every(a => a.size > 0)) grow(1, last ? [islands[0].root] : [], 0);
+    return {solutions, timeout};
 };
