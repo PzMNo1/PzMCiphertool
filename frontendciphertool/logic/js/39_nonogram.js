@@ -2,9 +2,9 @@
  * Line-candidate propagation + MRV backtracking (Heuristic-Learning pilot v2 approach).
  * rowClues = [[2,1],[3],...], colClues = [[1],[2,2],...]
  * solutions = bool[][][] (true=filled), timeout = the search hit the time limit.
- * At most 20 solutions are returned; stops when the search space is exhausted. */
+ * At most 10 solutions are returned; stops when the search space is exhausted. */
 window.solveNonogram = function ({ rows: R, cols: C, rowClues: rc, colClues: cc } = {}) {
-    const TM = 3500, MX = 20;
+    const TM = 3500, MX = 10;
     const now = (typeof performance !== 'undefined' && performance.now)
         ? () => performance.now() : () => Date.now();
     const t0 = now();
