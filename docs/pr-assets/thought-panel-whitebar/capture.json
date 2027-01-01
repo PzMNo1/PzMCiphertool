@@ -1,0 +1,71 @@
+{
+  "date": "2027-01-02",
+  "ticket": "08011b993cce2389fecd748c59ee3e78",
+  "pr": 110,
+  "trigger": "34b409b4312aa3c3bb27bf1b9207f50b",
+  "userRequest": "THOUGHT STREAM的滚动条搞一个细小的白色发光条吧当然滚动条背景这一块应该也是透明的",
+  "beforeVersion": "20270101-14",
+  "afterVersion": "20270101-15",
+  "beforeRevision": "live frontendciphertool/model/2_damoxing.css from 20270101-14 (backed up at .deploy-backups/thought-panel-whitebar-20270102-0550/frontendciphertool/)",
+  "afterRevision": "live frontendciphertool/model/2_damoxing.css deployed as 20270101-15; same CSS change on PR branch agent/jepa-heuristic-tasks-08011b993cce",
+  "change": "restore scrollbar on .agent-thought-body as 4px white glowing thumb (rgba(255,255,255,0.92) + 6px/12px white box-shadow), fully transparent scrollbar/track/corner; Firefox fallback thin white scrollbar (scrollbar-width thin / scrollbar-color white transparent); no JS changes",
+  "viewport": {
+    "width": 1440,
+    "height": 950,
+    "deviceScaleFactor": 1,
+    "theme": "dark"
+  },
+  "screenshotNote": "Playwright Chromium headless hides scrollbars by default (--hide-scrollbars). After visual capture used ignore_default_args=['--hide-scrollbars'] so the custom white scrollbar is rendered into the screenshots. Before v14 scrollbar is display:none so no bar either way.",
+  "scenario": {
+    "description": "Real page with mocked API/SSE; ChatUI THOUGHT STREAM with two short rows + 12 batches of 130 chars cumulative replace every 150ms; body overflows (scrollHeight 361 > clientHeight 240) so the scrollbar is rendered.",
+    "capturePoint": "while live: visible text 1356 chars / target 1300 chars (plus labels), panel open, is-live, scroll distance 0, body overflow true",
+    "beforeAssets": "live site at 20270101-14",
+    "afterAssets": "live site at 20270101-15"
+  },
+  "screenshots": {
+    "before": ["before-panel-crop-wide.png", "before-viewport.png"],
+    "after": ["after-panel-crop-wide.png", "after-viewport.png"],
+    "compare": "compare-white-scrollbar.png (top Before 20270101-14, bottom After 20270101-15)",
+    "cropRegion": "viewport x=0..1040, y=100..760 (1040x660) for both phases"
+  },
+  "scrollbarComputed": {
+    "before": {
+      "scrollbarDisplay": "none",
+      "scrollbarWidth": "none",
+      "overflowY": "auto",
+      "scrollHeight": 361,
+      "clientHeight": 240,
+      "assetVersion": "20270101-14"
+    },
+    "after": {
+      "scrollbarDisplay": "inline",
+      "scrollbarWidthPseudo": "4px",
+      "scrollbarBackground": "rgba(0, 0, 0, 0)",
+      "thumbBackground": "rgba(255, 255, 255, 0.92)",
+      "thumbBoxShadow": "rgba(255, 255, 255, 0.85) 0px 0px 6px 0px, rgba(255, 255, 255, 0.5) 0px 0px 12px 0px",
+      "thumbBorderRadius": "999px",
+      "trackBackground": "rgba(0, 0, 0, 0)",
+      "bodyScrollbarWidth": "auto",
+      "overflowY": "auto",
+      "scrollHeight": 361,
+      "clientHeight": 240,
+      "assetVersion": "20270101-15"
+    }
+  },
+  "globalScrollbarOverride": {
+    "globalRule": "site global ::-webkit-scrollbar { width:8px; height:8px } / track #0a192f66 / thumb teal gradient with #00ffff80 border + cyan glow",
+    "override": ".agent-thought-body::-webkit-scrollbar* rules (class + pseudo specificity) set width 4px, transparent background/track/corner, white thumb, border none, white glow; verified computed thumbBackground rgba(255,255,255,0.92) and trackBackground rgba(0,0,0,0)."
+  },
+  "cssChange": {
+    "file": "frontendciphertool/model/2_damoxing.css",
+    "added": "::-webkit-scrollbar (4px, transparent), ::-webkit-scrollbar-track (transparent), ::-webkit-scrollbar-thumb (white 0.92, no border, radius 999px, min-height 24px, white glow 6px/12px), thumb:hover (white + brighter glow), ::-webkit-scrollbar-corner (transparent), @supports (-moz-appearance: none) standard thin white scrollbar fallback",
+    "removed": "scrollbar-width: none; -ms-overflow-style: none; and .agent-thought-body::-webkit-scrollbar { display: none; } from v14",
+    "unchanged": "panel transparent/no border/no shadow, no overlays, title border removed, row dashed lines removed, text mask fade in open/done states; Agentmaster untouched"
+  },
+  "regressions": {
+    "thought_smooth_cpu1": "pass (168 frames, 130 changed, maxJump 17, 60.3fps, P50 16.7 / P95 17.2ms, dist 0)",
+    "thought_follow": "pass (user-up stays; dist2 115 transient under extreme burst; dist3 0)",
+    "stream_scroll_settled": "pass (initialDist 0, distAfterBackBottom 0, finalDist 0; THOUGHT replace xyz!, count 3, chars 10, dist 0, 0 long tasks)",
+    "quick_chat_e2e": "pass (version 20270101-15, quick harness, thought rows 2, no visible tool cards, answer matches)"
+  }
+}

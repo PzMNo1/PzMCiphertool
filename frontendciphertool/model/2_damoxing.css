@@ -2372,12 +2372,43 @@
   font-size: 0.66rem;
   line-height: 1.55;
   color: rgba(210, 240, 255, 0.82);
-  scrollbar-width: none;
-  -ms-overflow-style: none;
 }
 
+/* THOUGHT STREAM 滚动条：细小的白色发光条，轨道/背景透明 */
 .agent-thought-body::-webkit-scrollbar {
-  display: none;
+  width: 4px;
+  height: 4px;
+  background: transparent;
+}
+
+.agent-thought-body::-webkit-scrollbar-track {
+  background: transparent;
+  border-radius: 999px;
+}
+
+.agent-thought-body::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.92);
+  border: none;
+  border-radius: 999px;
+  min-height: 24px;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.85), 0 0 12px rgba(255, 255, 255, 0.5);
+}
+
+.agent-thought-body::-webkit-scrollbar-thumb:hover {
+  background: #ffffff;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 1), 0 0 16px rgba(255, 255, 255, 0.75);
+}
+
+.agent-thought-body::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Firefox 等不支持 ::-webkit-scrollbar 的浏览器：标准细滚动条、白色滑块、透明轨道 */
+@supports (-moz-appearance: none) {
+  .agent-thought-body {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.92) transparent;
+  }
 }
 
 .agent-thought-row {
