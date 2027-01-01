@@ -26,7 +26,7 @@
             this.plugins = new Map();
             this.grants = new Map();
             this.limits = {
-                maxTools: Number(options.maxTools) > 0 ? Number(options.maxTools) : 24,
+                maxTools: Number(options.maxTools) > 0 ? Number(options.maxTools) : 32,
                 maxPromptChars: Number(options.maxPromptChars) > 0 ? Number(options.maxPromptChars) : 1200
             };
             this.forbidden = new Set(FORBIDDEN_CAPABILITIES);

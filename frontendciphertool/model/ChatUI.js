@@ -1582,12 +1582,11 @@ class ChatUI {
         if (snapshot?.harness?.chat) {
             messageElement.querySelector('.agent-run-status')?.remove();
             if (!Array.isArray(snapshot.thought_trace) || !snapshot.thought_trace.length) return null;
-            return this.createAgentThoughtPanel(
-                { element: messageElement, contentDiv },
-                null,
-                snapshot.thought_trace,
-                { open: true }
-            );
+            const host = { element: messageElement, contentDiv };
+            const thought = this.createAgentThoughtPanel(host, null, snapshot.thought_trace, { open: true });
+            const ms = Number(snapshot.metrics?.duration_ms) || 0;
+            this.setThoughtStatus(host, ms > 0 ? '已完成，用时 ' + Math.max(1, Math.round(ms / 1000)) + ' 秒' : '已完成', true);
+            return thought;
         }
 
         const panel = document.createElement('details');
@@ -2304,7 +2303,10 @@ class ChatUI {
             container.cursorSpan.parentNode.removeChild(container.cursorSpan);
         }
         this.hideEmptyReasoning(container);
-        this.setThoughtStatus(container, '运行完成', true);
+        const doneLabel = container.quickMode
+            ? '已完成，用时 ' + Math.max(1, Math.round((Number(container.runtimeElapsedMs) || 0) / 1000)) + ' 秒'
+            : '运行完成';
+        this.setThoughtStatus(container, doneLabel, true);
         if (container.quickMode) {
             const thought = container.agentThoughtPanel || container.element?.querySelector?.('.agent-thought-panel');
             if (thought && !thought.querySelector('.agent-thought-row')) thought.hidden = true;

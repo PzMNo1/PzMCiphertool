@@ -156,9 +156,14 @@ class AgentRuntime {
         const quick = Boolean(harness?.chat);
         const skills = !quick && this.skillRegistry ? this.skillRegistry.activate(intent) : [];
         const allowedTools = Array.isArray(harness?.allowedTools) ? harness.allowedTools : null;
+        const harnessId = harness?.id || '';
+        const routedTools = (Array.isArray(policy.selectedTools) ? policy.selectedTools : []).filter(name => {
+            const only = this.registry?.getToolMetadata?.(name)?.harnessOnly;
+            return !only || only === harnessId;
+        });
         const selectedTools = allowedTools
-            ? (Array.isArray(policy.selectedTools) ? policy.selectedTools : []).filter(name => allowedTools.includes(name))
-            : policy.selectedTools;
+            ? routedTools.filter(name => allowedTools.includes(name))
+            : routedTools;
         return {
             runId: 'run-' + Date.now().toString(36) + '-' + Math.random().toString(16).slice(2, 7),
             mode: intent.mode,
@@ -385,6 +390,80 @@ class AgentRuntime {
         };
         console.warn('[AgentRuntime] 档位路由失败，按情报简报兜底:', lastError);
         return contract;
+    }
+
+    quickToolStep(toolCall) {
+        const name = String(toolCall?.function?.name || '');
+        let args = {};
+        try {
+            args = JSON.parse(toolCall?.function?.arguments || '{}');
+        } catch (error) {
+            args = {};
+        }
+        const key = 'quick-tool-' + (toolCall?.id || Date.now());
+        if (name === 'web_search') {
+            const queries = Array.isArray(args.queries)
+                ? args.queries.filter(query => typeof query === 'string' && query.trim()).map(query => query.trim())
+                : [];
+            const queryText = queries.join('、');
+            return {
+                tool: name,
+                key,
+                stage: '搜索',
+                queries,
+                url: '',
+                runningText: '正在搜索网页' + (queryText ? '：' + queryText : ''),
+                runningStatus: '搜索中'
+            };
+        }
+        if (name === 'web_fetch') {
+            const url = typeof args.url === 'string' ? args.url.trim() : '';
+            return {
+                tool: name,
+                key,
+                stage: '访问',
+                queries: [],
+                url,
+                runningText: '正在访问网页' + (url ? '：' + url : ''),
+                runningStatus: '访问中'
+            };
+        }
+        return {
+            tool: name,
+            key,
+            stage: '工具',
+            queries: [],
+            url: '',
+            runningText: name + '：' + this.previewValue(args, 180),
+            runningStatus: '调用工具'
+        };
+    }
+
+    quickToolStepDone(info, result, success) {
+        if (!info) return { text: '工具调用完成', status: '完成' };
+        if (info.tool === 'web_search') {
+            const queryText = (info.queries || []).join('、');
+            if (!success) {
+                return { text: '搜索网页失败' + (queryText ? '：' + queryText : ''), status: '搜索失败' };
+            }
+            const count = (String(result || '').match(/^- \[/gm) || []).length;
+            return {
+                text: `已搜索网页（${count > 0 ? count + ' 个来源' : '无结果'}）${queryText ? '：' + queryText : ''}`,
+                status: '搜索完成'
+            };
+        }
+        if (info.tool === 'web_fetch') {
+            if (!success) return { text: '访问网页失败：' + info.url, status: '访问失败' };
+            const match = String(result || '').match(/^Fetched .*\(HTTP (\d{3})\)/m);
+            return {
+                text: '已访问网页：' + info.url + (match ? `（HTTP ${match[1]}）` : ''),
+                status: '访问完成'
+            };
+        }
+        return {
+            text: `${info.tool || '工具'} ${success ? '完成' : '失败'}`,
+            status: success ? '完成' : '失败'
+        };
     }
 
     async run({ messages, userMessage, enableThinking, toolEnabled, hasAttachments = false, container, contextPack = null, toolContext = null, onRunSnapshot = null, signal = null }) {
@@ -724,7 +803,7 @@ class AgentRuntime {
                 enableThinking,
                 signal,
                 onReasoning: text => {
-                    this.appendThought(runState, 'synthesize', text, { streamKey: 'synth-reasoning' });
+                    this.appendThought(runState, quickChat ? '思考' : 'synthesize', text, { streamKey: 'synth-reasoning' });
                 },
                 onUsage: usage => {
                     this.recordModelUsage(runState, usage);
@@ -747,7 +826,7 @@ class AgentRuntime {
                     } else {
                         this.ui.updateContent(container, full, { streaming: true });
                     }
-                    if (full && full.length - synthProgressChars > 900) {
+                    if (!quickChat && full && full.length - synthProgressChars > 900) {
                         synthProgressChars = full.length;
                         this.appendThought(runState, 'synthesize', `生成正文 ${full.length} 字`, {
                             streamKey: 'synth-progress',
@@ -852,6 +931,7 @@ class AgentRuntime {
         let quickIterationToolSeen = false;
         let loopIteration = 1;
         let loopProgressChars = 0;
+        const quickToolInfo = new Map();
 
         finalResponse = await this.client.chatWithTools({
             messages: agentMessages,
@@ -860,7 +940,7 @@ class AgentRuntime {
             maxIterations: mainLoopIterations,
             signal,
             onReasoning: text => {
-                this.appendThought(runState, 'act', text, {
+                this.appendThought(runState, quickChat ? '思考' : 'act', text, {
                     streamKey: 'loop-reasoning-' + loopIteration
                 });
             },
@@ -895,7 +975,7 @@ class AgentRuntime {
                 } else {
                     this.ui.updateContent(container, latestStreamedContent, { streaming: true });
                 }
-                if (latestStreamedContent.length - loopProgressChars > 900) {
+                if (!quickChat && latestStreamedContent.length - loopProgressChars > 900) {
                     loopProgressChars = latestStreamedContent.length;
                     this.appendThought(runState, 'act', `第 ${loopIteration} 轮生成 ${latestStreamedContent.length} 字`, {
                         streamKey: 'loop-progress-' + loopIteration,
@@ -908,7 +988,7 @@ class AgentRuntime {
             onIterationStart: iteration => {
                 loopIteration = iteration;
                 loopProgressChars = 0;
-                this.appendThought(runState, 'act', `Iteration ${iteration} 开始`, { status: '执行中' });
+                if (!quickChat) this.appendThought(runState, 'act', `Iteration ${iteration} 开始`, { status: '执行中' });
                 this.recordIteration(runState, iteration);
                 iterationToolCallSeen = false;
                 iterationFirstTokenSeen = false;
@@ -933,7 +1013,7 @@ class AgentRuntime {
                     quickIterationToolSeen = true;
                     const draft = String(latestStreamedContent || '').trim();
                     if (draft) {
-                        this.appendThought(runState, 'act', draft, {
+                        this.appendThought(runState, '思考', draft, {
                             streamKey: 'quick-draft-' + loopIteration,
                             replace: true,
                             status: '继续思考'
@@ -967,15 +1047,24 @@ class AgentRuntime {
                 });
                 this.ui.setAgentStage(container, 'act', 'active', toolCall.function.name);
                 if (!quickChat) this.ui.displayToolCall(container, toolCall);
-                let toolArgsPreview = '';
-                try {
-                    toolArgsPreview = this.previewValue(JSON.parse(toolCall.function.arguments || '{}'), 180);
-                } catch (error) {
-                    toolArgsPreview = this.previewValue(toolCall.function.arguments || '', 180);
+                if (quickChat) {
+                    const quickTool = this.quickToolStep(toolCall);
+                    quickToolInfo.set(toolCall.id, quickTool);
+                    this.appendThought(runState, quickTool.stage, quickTool.runningText, {
+                        streamKey: quickTool.key,
+                        status: quickTool.runningStatus
+                    });
+                } else {
+                    let toolArgsPreview = '';
+                    try {
+                        toolArgsPreview = this.previewValue(JSON.parse(toolCall.function.arguments || '{}'), 180);
+                    } catch (error) {
+                        toolArgsPreview = this.previewValue(toolCall.function.arguments || '', 180);
+                    }
+                    this.appendThought(runState, 'act', `${toolCall.function.name}：${toolArgsPreview}`, {
+                        status: '调用工具'
+                    });
                 }
-                this.appendThought(runState, 'act', `${toolCall.function.name}：${toolArgsPreview}`, {
-                    status: '调用工具'
-                });
                 
                 // 记录工具调用开始（用于性能监控计时）
                 if (this.performanceMonitor) {
@@ -987,13 +1076,25 @@ class AgentRuntime {
                 this.recordToolResult(runState, toolCallId, result, success);
                 this.ui.setAgentStage(container, 'observe', success ? 'active' : 'error', success ? '观察完成' : '工具失败');
                 if (!quickChat) this.ui.updateToolResult(toolCallId, this.summarizeToolResult(result), success);
-                const toolName = runState.toolCalls.find(item => item.id === toolCallId)?.name || '工具';
-                this.appendThought(
-                    runState,
-                    'observe',
-                    `${toolName} ${success ? '返回' : '失败'}：${String(result ?? '').length} 字`,
-                    { status: success ? '观察结果' : '工具失败' }
-                );
+                if (quickChat) {
+                    const info = quickToolInfo.get(toolCallId);
+                    if (info) {
+                        const done = this.quickToolStepDone(info, result, success);
+                        this.appendThought(runState, info.stage, done.text, {
+                            streamKey: info.key,
+                            replace: true,
+                            status: done.status
+                        });
+                    }
+                } else {
+                    const toolName = runState.toolCalls.find(item => item.id === toolCallId)?.name || '工具';
+                    this.appendThought(
+                        runState,
+                        'observe',
+                        `${toolName} ${success ? '返回' : '失败'}：${String(result ?? '').length} 字`,
+                        { status: success ? '观察结果' : '工具失败' }
+                    );
+                }
                 
                 // 记录工具调用耗时
                 if (this.performanceMonitor) {
@@ -1017,7 +1118,7 @@ class AgentRuntime {
                     content_chars: String(response?.content || '').length
                 }, { stage: count ? 'observe' : 'synthesize', visibility: 'history' });
                 this.ui.addAgentTrace(container, 'observe', 'Iteration ' + iteration + ': ' + count + ' tool call(s) observed.');
-                this.appendThought(runState, 'act', `Iteration ${iteration} 完成：${count} 个工具调用`, {
+                if (!quickChat) this.appendThought(runState, 'act', `Iteration ${iteration} 完成：${count} 个工具调用`, {
                     status: count ? '继续补缺' : '进入合成'
                 });
             },

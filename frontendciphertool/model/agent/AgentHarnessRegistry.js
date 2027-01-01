@@ -15,7 +15,7 @@
 
     const FALLBACK = {
         id: 'delivery',
-        name: '交付链路',
+        name: '深度研究',
         summary: '',
         stages: DEFAULT_STAGES,
         policy: { expertPanel: true, deliverable: true, synthesis: true },
