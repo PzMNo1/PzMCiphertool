@@ -2373,7 +2373,6 @@
 /* Agent 思维链：挂在 Run 面板下方、正文上方，按阶段持续刷新 */
 .agent-thought-panel {
   margin: 0 0 14px;
-  border: 1px solid rgba(142, 231, 255, 0.2);
   border-radius: 8px;
   background: transparent;
   overflow: hidden;
@@ -2405,6 +2404,23 @@
   background: #40e0ff;
   box-shadow: 0 0 9px rgba(64, 224, 255, 0.8);
   animation: pulse 1.5s infinite;
+}
+
+.agent-thought-panel.is-live {
+  position: relative;
+}
+
+/* 参考性能监控右侧的渐隐遮罩：只用与面板同色的深色渐隐，不加发光、模糊或动画 */
+.agent-thought-panel.is-live[open]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2.2em;
+  pointer-events: none;
+  z-index: 2;
+  background: linear-gradient(to top, rgba(10, 18, 26, 0.92), rgba(10, 18, 26, 0));
 }
 
 .agent-thought-title {
