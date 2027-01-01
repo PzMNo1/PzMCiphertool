@@ -275,10 +275,6 @@
     opacity: 0.6;
   }
 
-  .agent-thought-panel.is-live[open]::after {
-    animation: none;
-    opacity: 0.7;
-  }
 }
 
 .message-content.is-streaming::after {
@@ -2379,10 +2375,7 @@
   margin: 0 0 14px;
   border: 1px solid rgba(142, 231, 255, 0.2);
   border-radius: 8px;
-  background:
-    linear-gradient(135deg, rgba(10, 22, 34, 0.82), rgba(16, 27, 40, 0.55)),
-    rgba(255, 255, 255, 0.025);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  background: transparent;
   overflow: hidden;
 }
 
@@ -2394,7 +2387,6 @@
   padding: 7px 12px;
   cursor: pointer;
   list-style: none;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .agent-thought-summary::-webkit-details-marker {
@@ -2413,28 +2405,6 @@
   background: #40e0ff;
   box-shadow: 0 0 9px rgba(64, 224, 255, 0.8);
   animation: pulse 1.5s infinite;
-}
-
-.agent-thought-panel.is-live {
-  position: relative;
-}
-
-.agent-thought-panel.is-live[open]::after {
-  content: "";
-  position: absolute;
-  left: 8px;
-  right: 8px;
-  bottom: 4px;
-  height: 2.2em;
-  pointer-events: none;
-  z-index: 2;
-  border-radius: 4px;
-  background: linear-gradient(to top, rgba(125, 211, 252, 0.14), rgba(125, 211, 252, 0.03) 55%, rgba(125, 211, 252, 0));
-  -webkit-backdrop-filter: blur(4px) saturate(120%);
-  backdrop-filter: blur(4px) saturate(120%);
-  -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.82) 35%, rgba(0, 0, 0, 0.35) 72%, transparent 100%);
-  mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.82) 35%, rgba(0, 0, 0, 0.35) 72%, transparent 100%);
-  animation: streamFocus 2.2s ease-in-out infinite;
 }
 
 .agent-thought-title {

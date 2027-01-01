@@ -1,0 +1,98 @@
+{
+  "date": "2027-01-02",
+  "ticket": "08011b993cce2389fecd748c59ee3e78",
+  "pr": 110,
+  "trigger": "44c1316adb13d7b26ead7787e82c03e8",
+  "userRequest": "THOUGHT STREAM面板的遮罩去掉，变成全透明的线框也不要，呃只留下边框。当然THOUGHT STREAM和思考面板之间的那个小线框也要去掉",
+  "beforeVersion": "20270101-09",
+  "afterVersion": "20270101-10",
+  "beforeRevision": "live frontendciphertool/model/2_damoxing.css from 20270101-09 (backed up at .deploy-backups/thought-panel-transparent-20270102-0507/frontendciphertool/)",
+  "afterRevision": "live frontendciphertool/model/2_damoxing.css deployed as 20270101-10; same CSS change on PR branch agent/jepa-heuristic-tasks-08011b993cce",
+  "viewport": {
+    "width": 1440,
+    "height": 950,
+    "deviceScaleFactor": 1,
+    "theme": "dark"
+  },
+  "scenario": {
+    "description": "Real paomian233 site page with mocked API responses; initial SSE chat message enters a chat session; ChatUI.appendAgentThought(container, 'act', cumulativeTarget, { streamKey: 'news-thought', replace: true, status: '思考中' }) pushes 12 batches of 130 chars every 150ms (background agent-worker thought flush cadence).",
+    "capturePoint": "while live: visible text 1303 chars / target 1300 chars (plus 3-char ACT stage label), panel open, is-live, scroll distance 0",
+    "beforeAssets": "live site at 20270101-09 (captured at 05:06 HKT before CSS edit)",
+    "afterAssets": "live site at 20270101-10 (deployed 05:06 HKT)"
+  },
+  "screenshots": {
+    "before": ["before-panel-crop.png", "before-viewport.png"],
+    "after": ["after-panel-crop.png", "after-viewport.png"],
+    "compare": "compare-panel-transparent.png (top Before 20270101-09, bottom After 20270101-10)",
+    "cropRegion": "viewport x=20..940, y=131..408 (920x277) for both phases"
+  },
+  "computedStyles": {
+    "before": {
+      "panelBackground": "linear-gradient(135deg, rgba(10, 22, 34, 0.82), rgba(16, 27, 40, 0.55)) repeat scroll 0% 0% / auto padding-box border-box, rgba(255, 255, 255, 0.024) none repeat scroll 0% 0% / auto padding-box border-box",
+      "panelBackgroundColor": "rgba(255, 255, 255, 0.024)",
+      "panelBoxShadow": "rgba(64, 224, 255, 0.16) 0px 0px 12px 0px, rgba(64, 224, 255, 0.05) 0px 0px 12px 0px inset",
+      "panelBorder": "1px solid rgba(64, 224, 255, 0.38)",
+      "panelBorderRadius": "8px",
+      "summaryBorderBottom": "1px solid rgba(255, 255, 255, 0.07)",
+      "pseudoAfterContent": "\"\"",
+      "pseudoAfterPosition": "absolute",
+      "pseudoAfterBackdropFilter": "blur(4px) saturate(1.2)",
+      "pseudoAfterHeight": "35.1875px",
+      "pseudoAfterAnimationName": "streamFocus"
+    },
+    "after": {
+      "panelBackground": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+      "panelBackgroundColor": "rgba(0, 0, 0, 0)",
+      "panelBoxShadow": "none",
+      "panelBorder": "1px solid rgba(64, 224, 255, 0.38)",
+      "panelBorderRadius": "8px",
+      "summaryBorderBottom": "0px none rgb(236, 240, 241)",
+      "pseudoAfterContent": "none",
+      "pseudoAfterPosition": "static",
+      "pseudoAfterBackdropFilter": "none",
+      "pseudoAfterAnimationName": "none"
+    }
+  },
+  "metrics": {
+    "before": {
+      "windowFrames": 156,
+      "textChangedFrames": 113,
+      "maxCharJump": 22,
+      "frameGapP50ms": 16.7,
+      "frameGapP95ms": 18.7,
+      "scrollDistance": 0,
+      "bodyTextLength": 1563,
+      "targetLength": 1560,
+      "assetVersion": "20270101-09"
+    },
+    "after": {
+      "windowFrames": 158,
+      "textChangedFrames": 113,
+      "maxCharJump": 17,
+      "frameGapP50ms": 16.7,
+      "frameGapP95ms": 17.9,
+      "scrollDistance": 0,
+      "bodyTextLength": 1563,
+      "targetLength": 1560,
+      "assetVersion": "20270101-10"
+    }
+  },
+  "cssChange": {
+    "file": "frontendciphertool/model/2_damoxing.css",
+    "panel": "background: transparent; box-shadow removed; border/border-radius/margin/overflow kept",
+    "summary": "border-bottom removed",
+    "removedBlocks": [
+      ".agent-thought-panel.is-live { position: relative; }",
+      ".agent-thought-panel.is-live[open]::after { ... backdrop blur overlay ... }",
+      "@media (prefers-reduced-motion: reduce) .agent-thought-panel.is-live[open]::after { ... }"
+    ],
+    "unchanged": "main text progressive blur (.message-content.is-streaming::before/::after), streamFocus keyframes, thought row/stage/text styling, live dot pulse, Agentmaster styles"
+  },
+  "regressions": {
+    "thought_smooth_cpu1": "pass (170 frames, 134 changed, maxJump 17, 60.5fps, P50 16.7 / P95 17.0ms, dist 0)",
+    "thought_follow": "pass (user-up stays, back-to-bottom resumes, final dist 0; burst mid-reveal transient documented)",
+    "stream_scroll_thought": "pass (replace row xyz!, count 3, chars 10, final dist 0, 0 long tasks)",
+    "stream_correctness": "pass (11 blocks, finalHtmlMatches true, streamingClass false)",
+    "quick_chat_e2e": "pass (version 20270101-10, quick harness, thought rows 2, no visible tool cards, answer matches)"
+  }
+}
