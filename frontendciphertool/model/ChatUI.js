@@ -1662,11 +1662,13 @@ class ChatUI {
             body._thoughtFollowBound = true;
             if (panel._thoughtAutoFollow === undefined) panel._thoughtAutoFollow = true;
             body.addEventListener('scroll', () => {
-                // 程序化贴底产生的 scroll 事件不改变跟随状态；只有用户自己滚动才判定意图。
-                const last = panel._thoughtScrollTop;
-                if (last !== undefined && Math.abs(body.scrollTop - last) <= 2) return;
+                // 自动贴底触发的 scroll 事件直接忽略：内容高速增长时事件可能晚于下一次布局才派发，
+                // 若按当时的距离判断会把自动跟随误关掉。其余事件才按用户滚动意图判断。
+                if (panel._thoughtProgrammaticScroll) {
+                    panel._thoughtProgrammaticScroll = false;
+                    return;
+                }
                 panel._thoughtAutoFollow = body.scrollHeight - body.scrollTop - body.clientHeight < 64;
-                panel._thoughtScrollTop = body.scrollTop;
             }, { passive: true });
         } else if (body && panel._thoughtAutoFollow === undefined) {
             panel._thoughtAutoFollow = true;
@@ -1726,6 +1728,7 @@ class ChatUI {
         if (typeof panel._thoughtChars !== 'number') panel._thoughtChars = 0;
         if (!panel._thoughtRows) panel._thoughtRows = new Map();
 
+        if (!panel._thoughtRevealing) panel._thoughtRevealing = new Set();
         const rowStates = new Map();
         let lastOp = null;
         for (const op of ops) {
@@ -1758,7 +1761,10 @@ class ChatUI {
             let state = rowStates.get(row);
             if (!state) {
                 const textEl = row.querySelector('.agent-thought-text');
-                const existingText = textEl ? textEl.textContent : '';
+                // 已有行可能还在逐帧展开中，必须以完整目标文本为基准继续追加，不能读当前显示文本。
+                const existingText = row._thoughtTarget !== undefined
+                    ? String(row._thoughtTarget)
+                    : (textEl ? textEl.textContent : '');
                 state = { existing: true, appendOnly: true, delta: '', text: existingText };
                 rowStates.set(row, state);
             }
@@ -1776,26 +1782,40 @@ class ChatUI {
             }
             lastOp = { stage: op.stage || 'act', options };
         }
+        const now = this.nowMs();
         for (const [row, state] of rowStates) {
             const textEl = row.querySelector('.agent-thought-text');
             if (!textEl) continue;
-            if (!state.existing) {
-                if (textEl.textContent !== state.text) {
-                    textEl.textContent = state.text;
-                    panel._thoughtChars += state.text.length;
+            if (typeof row._thoughtTarget !== 'string') {
+                // 首次由流式写入接管：历史/旧代码创建的行以当前显示文本为已显示基准。
+                const initial = state.existing ? (textEl.textContent || '') : '';
+                row._thoughtTarget = initial;
+                row._thoughtShown = initial;
+            }
+            const previousTarget = row._thoughtTarget;
+            const target = String(state.text || '');
+            if (target !== previousTarget) {
+                const added = target.length - previousTarget.length;
+                panel._thoughtChars = Math.max(0, (Number(panel._thoughtChars) || 0) + added);
+                if (added > 0) {
+                    const lastAt = Number(panel._thoughtRateAt) || 0;
+                    if (lastAt > 0) {
+                        const dt = Math.max(8, now - lastAt);
+                        const inst = added / dt;
+                        const prevRate = Number(panel._thoughtRate) || 0;
+                        panel._thoughtRate = prevRate > 0 ? prevRate * 0.65 + inst * 0.35 : inst;
+                    } else {
+                        panel._thoughtRate = Math.max(0.2, Math.min(4, added / 150));
+                    }
+                    panel._thoughtRateAt = now;
                 }
-            } else if (state.appendOnly && state.delta) {
-                const node = textEl.firstChild;
-                if (node && node.nodeType === 3 && textEl.childNodes.length === 1) {
-                    node.appendData(state.delta);
-                } else {
-                    textEl.textContent = state.text;
-                }
-                panel._thoughtChars += state.delta.length;
-            } else if (textEl.textContent !== state.text) {
-                const before = textEl.textContent.length;
-                textEl.textContent = state.text;
-                panel._thoughtChars += Math.max(0, state.text.length - before);
+                row._thoughtTarget = target;
+            }
+            if (typeof row._thoughtShown !== 'string') row._thoughtShown = textEl.textContent || '';
+            if (row._thoughtShown !== row._thoughtTarget) {
+                panel._thoughtRevealing.add(row);
+            } else {
+                panel._thoughtRevealing.delete(row);
             }
         }
         if (lastOp) {
@@ -1818,30 +1838,11 @@ class ChatUI {
             if (countEl.textContent !== countText) countEl.textContent = countText;
         }
 
-        // 用户往上翻看时不要强行拽回底部（滚动监听会更新 _thoughtAutoFollow），
-        // 其余时间自动贴底；滚动/布局最多每 100ms 做一次，避免每帧强制读取 scrollHeight。
-        // 节流跳过时补一个尾随滚动，保证最后一批内容也会落到底部。
-        const now = this.nowMs();
-        if (lastOp && !lastOp.options.silent && panel._thoughtAutoFollow !== false) {
-            const scrollThoughtToBottom = () => {
-                if (panel._thoughtAutoFollow === false || !body.isConnected) return;
-                body.scrollTop = body.scrollHeight;
-                panel._thoughtScrollTop = body.scrollTop;
-                panel._thoughtScrollAt = this.nowMs();
-            };
-            const elapsed = now - (Number(panel._thoughtScrollAt) || 0);
-            if (elapsed >= 100) {
-                if (panel._thoughtScrollTimer) {
-                    window.clearTimeout(panel._thoughtScrollTimer);
-                    panel._thoughtScrollTimer = null;
-                }
-                scrollThoughtToBottom();
-            } else if (!panel._thoughtScrollTimer) {
-                panel._thoughtScrollTimer = window.setTimeout(() => {
-                    panel._thoughtScrollTimer = null;
-                    scrollThoughtToBottom();
-                }, Math.max(16, 100 - elapsed));
-            }
+        if (panel._thoughtRevealing.size) this.observeThoughtRevealRows(panel);
+        if (lastOp && lastOp.options.done === true) {
+            this.finishThoughtReveal(panel);
+        } else if (panel._thoughtRevealing.size) {
+            this.scheduleThoughtReveal(panel);
         }
 
         // 防止长会话把 DOM 撑爆
@@ -1851,9 +1852,170 @@ class ChatUI {
             if (removed?.dataset?.thoughtKey && panel._thoughtRows) {
                 panel._thoughtRows.delete(removed.dataset.thoughtKey);
             }
-            panel._thoughtChars -= removed?.textContent?.length || 0;
+            if (panel._thoughtRevealing) panel._thoughtRevealing.delete(removed);
+            this.unobserveThoughtRow(panel, removed);
+            const removedChars = typeof removed?._thoughtTarget === 'string'
+                ? removed._thoughtTarget.length
+                : (removed?.textContent?.length || 0);
+            panel._thoughtChars = Math.max(0, panel._thoughtChars - removedChars);
             removed?.remove();
             guard += 1;
+        }
+    }
+
+    /**
+     * 把 THOUGHT STREAM 的目标文本按帧平滑展开：输入可能是快速回答的流式 delta，
+     * 也可能是后台任务每 150ms 才合并一次的累计替换；直接整段写入会看起来一顿一顿。
+     * 这里沿用正文的按速率展开思路，每帧 appendData 少量字符；贴底滚动由
+     * ResizeObserver 在布局后触发，避免每帧同步读取 scrollHeight 造成强制回流。
+     */
+    observeThoughtRevealRows(panel) {
+        if (!panel || typeof window.ResizeObserver !== 'function') return null;
+        if (!panel._thoughtResizeObserver) {
+            panel._thoughtResizeObserver = new window.ResizeObserver(() => {
+                if (panel._thoughtAutoFollow === false) return;
+                const body = panel.querySelector('.agent-thought-body');
+                if (!body) return;
+                // ResizeObserver 在布局之后、绘制之前回调，此时读取布局结果不需要强制同步布局。
+                // 只有确实还没贴底时才写 scrollTop 并标记为程序化滚动，避免没有 scroll 事件时留下旧标记。
+                const distance = body.scrollHeight - body.scrollTop - body.clientHeight;
+                if (distance <= 1) return;
+                panel._thoughtProgrammaticScroll = true;
+                body.scrollTop = body.scrollHeight;
+                panel._thoughtScrollAt = this.nowMs();
+            });
+        }
+        const observer = panel._thoughtResizeObserver;
+        const revealing = panel._thoughtRevealing || new Set();
+        for (const row of Array.from(revealing)) {
+            if (row.isConnected && !row._thoughtObserved) {
+                observer.observe(row);
+                row._thoughtObserved = true;
+            }
+        }
+        return observer;
+    }
+
+    scheduleThoughtReveal(panel) {
+        if (!panel || panel._thoughtRevealHandle) return;
+        panel._thoughtRevealScheduled = true;
+        const run = () => {
+            panel._thoughtRevealHandle = null;
+            panel._thoughtRevealScheduled = false;
+            this.revealThoughtFrame(panel);
+        };
+        panel._thoughtRevealHandle = (typeof window.requestAnimationFrame === 'function')
+            ? window.requestAnimationFrame(run)
+            : window.setTimeout(run, 16);
+    }
+
+    revealThoughtFrame(panel) {
+        if (!panel) return;
+        const body = panel.querySelector('.agent-thought-body');
+        const revealing = panel._thoughtRevealing;
+        if (!body || !revealing || !revealing.size) return;
+        const now = this.nowMs();
+        const lastAt = Number(panel._thoughtRevealFrameAt) || 0;
+        // 展开循环停下后重新启动时不要把空闲时间算进这一帧，否则新一批内容会先猛跳一下。
+        const dt = lastAt > 0 ? Math.min(48, Math.max(1, now - lastAt)) : 16.7;
+        panel._thoughtRevealFrameAt = now;
+        const rate = Math.max(0.02, Math.min(12, Number(panel._thoughtRate) || 0.5));
+        for (const row of Array.from(revealing)) {
+            if (!row.isConnected) {
+                revealing.delete(row);
+                continue;
+            }
+            const textEl = row.querySelector('.agent-thought-text');
+            if (!textEl) {
+                revealing.delete(row);
+                continue;
+            }
+            const target = String(row._thoughtTarget ?? '');
+            let shown = String(row._thoughtShown ?? '');
+            if (shown === target) {
+                revealing.delete(row);
+                continue;
+            }
+            if (!target.startsWith(shown)) {
+                let common = 0;
+                const limit = Math.min(shown.length, target.length);
+                while (common < limit && shown.charCodeAt(common) === target.charCodeAt(common)) common += 1;
+                shown = target.slice(0, common);
+                textEl.textContent = shown;
+                row._thoughtShown = shown;
+            }
+            if (shown.length >= target.length) {
+                this.unobserveThoughtRow(panel, row);
+                revealing.delete(row);
+                continue;
+            }
+            let advance = rate * dt * 1.15;
+            const gap = target.length - shown.length;
+            if (gap > 240) advance = Math.max(advance, Math.ceil(gap * 0.08));
+            let count = Math.max(1, Math.floor(advance));
+            if (count > gap) count = gap;
+            const addition = target.slice(shown.length, shown.length + count);
+            const node = textEl.firstChild;
+            if (node && node.nodeType === 3 && textEl.childNodes.length === 1) node.appendData(addition);
+            else textEl.textContent = shown + addition;
+            row._thoughtShown = shown + addition;
+            if (row._thoughtShown.length >= target.length) {
+                this.unobserveThoughtRow(panel, row);
+                revealing.delete(row);
+            }
+        }
+        if (!panel._thoughtResizeObserver && panel._thoughtAutoFollow !== false) {
+            // 老浏览器没有 ResizeObserver 时退回每帧贴底；现代浏览器由观察器在布局后跟随。
+            panel._thoughtProgrammaticScroll = true;
+            body.scrollTop = body.scrollHeight;
+            panel._thoughtScrollAt = now;
+        }
+        if (revealing.size) {
+            this.scheduleThoughtReveal(panel);
+        } else {
+            panel._thoughtRevealFrameAt = 0;
+        }
+    }
+
+    unobserveThoughtRow(panel, row) {
+        if (!row?._thoughtObserved) return;
+        row._thoughtObserved = false;
+        try {
+            panel?._thoughtResizeObserver?.unobserve(row);
+        } catch (error) {
+            // ignore
+        }
+    }
+
+    finishThoughtReveal(panel) {
+        if (!panel) return;
+        if (panel._thoughtRevealHandle) {
+            if (typeof window.cancelAnimationFrame === 'function' && typeof panel._thoughtRevealHandle === 'number') {
+                window.cancelAnimationFrame(panel._thoughtRevealHandle);
+            } else {
+                window.clearTimeout(panel._thoughtRevealHandle);
+            }
+            panel._thoughtRevealHandle = null;
+        }
+        panel._thoughtRevealScheduled = false;
+        panel._thoughtRevealFrameAt = 0;
+        const revealing = panel._thoughtRevealing;
+        if (revealing && revealing.size) {
+            for (const row of Array.from(revealing)) {
+                if (!row.isConnected) continue;
+                const textEl = row.querySelector('.agent-thought-text');
+                const target = String(row._thoughtTarget ?? '');
+                if (textEl && textEl.textContent !== target) textEl.textContent = target;
+                row._thoughtShown = target;
+                this.unobserveThoughtRow(panel, row);
+            }
+            revealing.clear();
+        }
+        const body = panel.querySelector('.agent-thought-body');
+        if (body && panel._thoughtAutoFollow !== false) {
+            panel._thoughtProgrammaticScroll = true;
+            body.scrollTop = body.scrollHeight;
+            panel._thoughtScrollAt = this.nowMs();
         }
     }
 
@@ -1944,6 +2106,7 @@ class ChatUI {
             : container?.element?.querySelector?.('.agent-thought-panel');
         if (!panel) return;
         this.flushAgentThoughts(panel);
+        if (done) this.finishThoughtReveal(panel);
         const statusEl = panel.querySelector('.agent-thought-status');
         if (statusEl) statusEl.textContent = status;
         panel.classList.toggle('is-live', !done);

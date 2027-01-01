@@ -1,0 +1,35 @@
+{
+  "during": {
+    "frames": 155,
+    "changed": 111,
+    "maxJump": 28,
+    "finalVisible": 1563,
+    "finalTarget": 1560
+  },
+  "stats": {
+    "p50": 16.7,
+    "p95": 21.5
+  },
+  "capture": {
+    "content": "\"\"",
+    "position": "absolute",
+    "backdropFilter": "blur(4px) saturate(1.2)",
+    "height": "35.1875px",
+    "animationName": "streamFocus",
+    "isLive": true,
+    "open": true,
+    "dist": 0,
+    "visibleText": 1303,
+    "targetLen": 1300
+  },
+  "afterDone": {
+    "text": 1563,
+    "target": null,
+    "isLive": false,
+    "isDone": true,
+    "dist": 0
+  },
+  "asset": "20270101-09",
+  "phase": "after",
+  "errors": []
+}
