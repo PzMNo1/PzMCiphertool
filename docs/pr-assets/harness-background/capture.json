@@ -1,0 +1,42 @@
+{
+  "scenario": "深度研究Pro：同一会话发送后刷新页面，Harness 选择是否保留，后台任务是否接回 AGENT RUN 状态条、工具卡与 THOUGHT STREAM",
+  "prompt": "帮我做一个深度研究分析，比较两个方向。",
+  "viewport": "1440x950",
+  "theme": "dark",
+  "date": "2027-01-01",
+  "revisions": {
+    "before": "线上资源版本 20270101-02（修复前，快照由当前线上复制后静态提供）",
+    "after": "线上资源版本 20270101-03（修复后）"
+  },
+  "mock": {
+    "note": "模型/路由、搜索、后台任务 API 响应在浏览器网络层固定 mock；页面 JS、AgentRuntime、ChatUI、DOM 与 AgentJobClient 为真实线上版本（修复前/后）。未使用真实模型、搜索、账号或用户数据。",
+    "endpoints": [
+      "/api/chat/completions",
+      "/api/agent-jobs",
+      "/api/agent-jobs/active",
+      "/api/agent-jobs/{id}",
+      "/api/chat/history/me",
+      "/api/usage/summary",
+      "/api/chat/reminder"
+    ]
+  },
+  "observations": {
+    "before": {
+      "jobPayloadHarness": null,
+      "afterReloadHarness": "quick",
+      "afterReloadHarnessPanelActive": "快速回答",
+      "afterReloadAgentRunPanels": 1,
+      "afterReloadVisibleToolCards": 0,
+      "afterReloadThoughtRows": 1
+    },
+    "after": {
+      "jobPayloadHarness": "deep",
+      "afterReloadHarness": "deep",
+      "afterReloadHarnessPanelActive": "深度研究Pro",
+      "afterReloadAgentRunPanels": 1,
+      "afterReloadVisibleToolCards": 1,
+      "afterReloadThoughtRows": 4,
+      "quickJobPosts": 0
+    }
+  }
+}

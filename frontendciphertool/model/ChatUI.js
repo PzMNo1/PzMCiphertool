@@ -1581,9 +1581,14 @@ class ChatUI {
 
         if (snapshot?.harness?.chat) {
             messageElement.querySelector('.agent-run-status')?.remove();
-            if (!Array.isArray(snapshot.thought_trace) || !snapshot.thought_trace.length) return null;
+            const thoughts = Array.isArray(snapshot.thought_trace) ? snapshot.thought_trace : [];
             const host = { element: messageElement, contentDiv };
-            const thought = this.createAgentThoughtPanel(host, null, snapshot.thought_trace, { open: true });
+            const thought = this.createAgentThoughtPanel(host, null, thoughts, { open: true });
+            if (!thought) return null;
+            if (!thoughts.length) {
+                const placeholder = thought.querySelector('.agent-thought-placeholder');
+                if (placeholder) placeholder.textContent = '本次运行没有记录思考过程';
+            }
             const ms = Number(snapshot.metrics?.duration_ms) || 0;
             this.setThoughtStatus(host, ms > 0 ? '已完成，用时 ' + Math.max(1, Math.round(ms / 1000)) + ' 秒' : '已完成', true);
             return thought;
@@ -1658,8 +1663,13 @@ class ChatUI {
         } else {
             messageElement.appendChild(panel);
         }
-        if (Array.isArray(snapshot.thought_trace) && snapshot.thought_trace.length) {
-            this.createAgentThoughtPanel(null, panel, snapshot.thought_trace, { open: true });
+        const thoughts = Array.isArray(snapshot.thought_trace) ? snapshot.thought_trace : [];
+        const thoughtPanel = this.createAgentThoughtPanel(null, panel, thoughts, { open: true });
+        if (thoughtPanel && !thoughts.length) {
+            const placeholder = thoughtPanel.querySelector('.agent-thought-placeholder');
+            if (placeholder) placeholder.textContent = '本次运行没有记录思考过程';
+            const status = thoughtPanel.querySelector('.agent-thought-status');
+            if (status) status.textContent = '已完成';
         }
         return panel;
     }
@@ -2213,7 +2223,6 @@ class ChatUI {
             </div>
             <div class="tool-call-result"></div>
         `;
-        toolCard.hidden = Boolean(container?.agentRunPanel);
 
         if (container.toolDeck) {
             container.toolDeck.appendChild(toolCard);
@@ -2309,7 +2318,10 @@ class ChatUI {
         this.setThoughtStatus(container, doneLabel, true);
         if (container.quickMode) {
             const thought = container.agentThoughtPanel || container.element?.querySelector?.('.agent-thought-panel');
-            if (thought && !thought.querySelector('.agent-thought-row')) thought.hidden = true;
+            if (thought && !thought.querySelector('.agent-thought-row')) {
+                const placeholder = thought.querySelector('.agent-thought-placeholder');
+                if (placeholder) placeholder.textContent = '本次运行没有记录思考过程';
+            }
         }
 
         if (container.contentDiv && String(container.contentDiv.textContent || '').trim()) {

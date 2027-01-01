@@ -1387,6 +1387,7 @@
         let chatId = window.historyManager.getCurrentChatId();
         if (!chatId) {
             chatId = window.historyManager.createNewChat();
+            applyChatHarness(chatId, []);
         }
         window.agentPerformanceMonitor?.setChatContext?.(chatId);
         window.agentContextManager?.setChatContext?.(chatId);
@@ -1743,6 +1744,7 @@
     function loadChat(chatId) {
         window.historyManager.setCurrentChatId(chatId);
         const messages = window.historyManager.getMessages(chatId);
+        applyChatHarness(chatId, messages);
 
         window.chatUI.init();
 
@@ -1809,6 +1811,7 @@
         // 创建新聊天
         const newChatId = window.historyManager.createNewChat();
         window.historyManager.saveChatHistory(newChatId);
+        applyChatHarness(newChatId, []);
         window.chatUI.clearMessages();
         window.agentPerformanceMonitor?.reset?.();
         window.agentPerformanceMonitor?.setChatContext?.(newChatId);
@@ -2905,6 +2908,103 @@
      * Agent 插件面：所有装卸都经内核校验（manifest + 约束硬拒载）。
      * 控制台可直接操作，后续设置面板复用同一组函数。
      */
+    const CHAT_HARNESS_STORAGE_PREFIX = 'pzm_agent_harness_by_chat_v1::';
+    let pendingChatHarness = null;
+
+    /** The harness a chat used last, kept per account and chat so another chat's choice never changes it. */
+    function readChatHarnessMap() {
+        try {
+            const scope = window.historyManager?.getAccountScope?.() || 'guest';
+            const parsed = JSON.parse(localStorage.getItem(CHAT_HARNESS_STORAGE_PREFIX + scope) || '{}');
+            return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+        } catch (error) {
+            return {};
+        }
+    }
+
+    function writeChatHarnessMap(map) {
+        try {
+            const scope = window.historyManager?.getAccountScope?.() || 'guest';
+            localStorage.setItem(CHAT_HARNESS_STORAGE_PREFIX + scope, JSON.stringify(map));
+        } catch (error) {
+            // Ignore unavailable storage.
+        }
+    }
+
+    /** Accepts a harness id this page knows; before the catalog mounts, keep the id and let the registry resolve it. */
+    function knownHarnessId(id) {
+        const value = String(id || '').trim();
+        if (!value) return '';
+        const registry = window.agentHarnessRegistry;
+        if (registry && typeof registry.has === 'function' && !registry.has(value)) {
+            if (Array.isArray(registry.list?.()) && registry.list().length) return '';
+        }
+        return value;
+    }
+
+    function rememberChatHarness(chatId, id) {
+        if (!chatId) return;
+        const map = readChatHarnessMap();
+        const value = knownHarnessId(id);
+        if (value) map[chatId] = value;
+        else delete map[chatId];
+        writeChatHarnessMap(map);
+    }
+
+    /** A chat's last recorded harness; snapshots from before harness records were written were deep research runs. */
+    function harnessFromChatMessages(messages) {
+        if (!Array.isArray(messages)) return '';
+        for (let index = messages.length - 1; index >= 0; index -= 1) {
+            const run = messages[index] && messages[index].agent_run;
+            if (!run) continue;
+            const recorded = knownHarnessId(run.harness && run.harness.id);
+            if (recorded) return recorded;
+            if (run.harness && run.harness.chat === true) {
+                const quick = knownHarnessId('quick');
+                if (quick) return quick;
+            }
+            if (!run.harness) {
+                const legacy = knownHarnessId('delivery');
+                if (legacy) return legacy;
+            }
+        }
+        return '';
+    }
+
+    /** Restores the chat's own harness before it is shown or used; an empty chat falls back to the default (quick). */
+    function applyChatHarness(chatId, messages) {
+        const id = String(chatId || '');
+        let selected = '';
+        if (id) {
+            const map = readChatHarnessMap();
+            selected = knownHarnessId(map[id]);
+            if (!selected) {
+                const stored = Array.isArray(messages) ? messages : (window.historyManager?.getMessages?.(id) || []);
+                selected = harnessFromChatMessages(stored);
+                if (selected) rememberChatHarness(id, selected);
+            }
+            if (!selected && pendingChatHarness) {
+                selected = knownHarnessId(pendingChatHarness);
+                pendingChatHarness = null;
+                if (selected) rememberChatHarness(id, selected);
+            }
+        }
+        window.PZM_AGENT_HARNESS = selected;
+        return selected;
+    }
+
+    /** Saves the harness choice for the current chat, or for the next chat when none is open yet. */
+    function selectChatHarness(id) {
+        const value = String(id || '');
+        const chatId = window.historyManager?.getCurrentChatId?.();
+        if (chatId) {
+            pendingChatHarness = null;
+            rememberChatHarness(chatId, value);
+        } else {
+            pendingChatHarness = value || null;
+        }
+    }
+
     function createAgentPluginApi() {
         const kernel = window.agentPluginKernel || null;
         const skills = window.agentSkillRegistry || null;
@@ -2983,6 +3083,7 @@
                     const next = String(id || '');
                     if (next && harnesses && !harnesses.has(next)) throw new Error(`未知 harness: ${next}`);
                     window.PZM_AGENT_HARNESS = next;
+                    selectChatHarness(next);
                     return harnesses ? harnesses.resolve() : null;
                 }
             },
