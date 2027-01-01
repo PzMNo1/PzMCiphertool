@@ -1,5 +1,5 @@
 {
-  "scenario": "深度研究Pro：同一会话发送后刷新页面，Harness 选择是否保留，后台任务是否接回 AGENT RUN 状态条、工具卡与 THOUGHT STREAM",
+  "scenario": "深度研究Pro：同一会话发送后刷新页面，Harness 选择是否保留，后台任务是否接回 AGENT RUN 状态条、工具卡与 THOUGHT STREAM（历史记录：20270101-03 时工具卡可见；后续 20270101-04 已移除独立工具卡）",
   "prompt": "帮我做一个深度研究分析，比较两个方向。",
   "viewport": "1440x950",
   "theme": "dark",
