@@ -1,0 +1,24 @@
+{
+  "date": "2027-01-02",
+  "revisions": {
+    "before": "20270101-06",
+    "after": "20270101-07"
+  },
+  "files": [
+    "frontendciphertool/model/ChatUI.js",
+    "frontendciphertool/model/ToolRegistry.js",
+    "frontendciphertool/model/agent/AgentProfiles.js",
+    "frontendciphertool/model/main.js"
+  ],
+  "tests": {
+    "webSearchProvider": { "queries": 3, "perQueryCount": 30, "sourceLines": 50, "resultChars": 35365, "maxOutputChars": 96000 },
+    "fetchConcurrency": { "slots": 16, "parallelCalls": 12, "mockMs": 250, "elapsedMs": 251, "ok": 12 },
+    "thoughtFollow": { "beforeBottomDistancePx": 1314, "afterBottomDistancePx": 0, "stayUpOnUserScroll": true, "resumeAtBottom": true, "incrementalDistances": [0, 0, 0, 0, 0] },
+    "liveSwitch": {
+      "quick": { "panel": true, "rows": [1, 2], "textChars": [29, 51, 71] },
+      "backgroundDeep": { "agentRunPanel": true, "thoughtPanel": true, "rows": [4, 7], "textChars": [80, 140] }
+    },
+    "combinedCpu4": { "mainAvgMs": 2.01, "thoughtAvgMs": 1.55, "longTasks": 2, "longTaskTotalMs": 109, "longTaskMaxMs": 57, "frameP50Ms": 19.7, "frameP95Ms": 35 },
+    "quickE2E": "pass"
+  }
+}

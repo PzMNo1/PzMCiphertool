@@ -1657,6 +1657,20 @@ class ChatUI {
         container.agentThoughtBody = panel.querySelector('.agent-thought-body');
         container.agentThoughtStatus = panel.querySelector('.agent-thought-status');
         container.agentThoughtCount = panel.querySelector('.agent-thought-count');
+        const body = container.agentThoughtBody;
+        if (body && !body._thoughtFollowBound) {
+            body._thoughtFollowBound = true;
+            if (panel._thoughtAutoFollow === undefined) panel._thoughtAutoFollow = true;
+            body.addEventListener('scroll', () => {
+                // 程序化贴底产生的 scroll 事件不改变跟随状态；只有用户自己滚动才判定意图。
+                const last = panel._thoughtScrollTop;
+                if (last !== undefined && Math.abs(body.scrollTop - last) <= 2) return;
+                panel._thoughtAutoFollow = body.scrollHeight - body.scrollTop - body.clientHeight < 64;
+                panel._thoughtScrollTop = body.scrollTop;
+            }, { passive: true });
+        } else if (body && panel._thoughtAutoFollow === undefined) {
+            panel._thoughtAutoFollow = true;
+        }
     }
 
     ensureAgentThoughtPanel(container) {
@@ -1804,13 +1818,30 @@ class ChatUI {
             if (countEl.textContent !== countText) countEl.textContent = countText;
         }
 
-        // 用户往上翻看时不要强行拽回底部；滚动/布局最多每 100ms 做一次，
-        // 文本更新本身先写 DOM，不每帧强制读取 scrollHeight。
+        // 用户往上翻看时不要强行拽回底部（滚动监听会更新 _thoughtAutoFollow），
+        // 其余时间自动贴底；滚动/布局最多每 100ms 做一次，避免每帧强制读取 scrollHeight。
+        // 节流跳过时补一个尾随滚动，保证最后一批内容也会落到底部。
         const now = this.nowMs();
-        if (lastOp && !lastOp.options.silent && now - (Number(panel._thoughtScrollAt) || 0) >= 100) {
-            panel._thoughtScrollAt = now;
-            const nearBottom = body.scrollHeight - body.scrollTop - body.clientHeight < 64;
-            if (nearBottom || body.scrollTop === 0) body.scrollTop = body.scrollHeight;
+        if (lastOp && !lastOp.options.silent && panel._thoughtAutoFollow !== false) {
+            const scrollThoughtToBottom = () => {
+                if (panel._thoughtAutoFollow === false || !body.isConnected) return;
+                body.scrollTop = body.scrollHeight;
+                panel._thoughtScrollTop = body.scrollTop;
+                panel._thoughtScrollAt = this.nowMs();
+            };
+            const elapsed = now - (Number(panel._thoughtScrollAt) || 0);
+            if (elapsed >= 100) {
+                if (panel._thoughtScrollTimer) {
+                    window.clearTimeout(panel._thoughtScrollTimer);
+                    panel._thoughtScrollTimer = null;
+                }
+                scrollThoughtToBottom();
+            } else if (!panel._thoughtScrollTimer) {
+                panel._thoughtScrollTimer = window.setTimeout(() => {
+                    panel._thoughtScrollTimer = null;
+                    scrollThoughtToBottom();
+                }, Math.max(16, 100 - elapsed));
+            }
         }
 
         // 防止长会话把 DOM 撑爆

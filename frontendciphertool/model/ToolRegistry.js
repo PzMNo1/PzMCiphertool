@@ -12,7 +12,7 @@ class ToolRegistry {
         // DeepSeek Search / Fetch 的账号级 QPS 分别是 100 / 25，前端再压一层并发。
         this.requestSlots = {
             search: { active: 0, max: 16, queue: [] },
-            fetch: { active: 0, max: 8, queue: [] }
+            fetch: { active: 0, max: 16, queue: [] }
         };
         // 同一个 Run 里多个专家会重复查同一批关键词，短 TTL 缓存 + 并发去重能直接砍掉重复请求。
         this.deepseekSearchCache = new Map();
@@ -1265,7 +1265,7 @@ class ToolRegistry {
                 sideEffect: false,
                 requiresApproval: false,
                 timeoutMs: 60000,
-                maxOutputChars: 20000,
+                maxOutputChars: 96000,
                 cachePolicy: 'per_run',
                 retryPolicy: 'none',
                 networkAccess: true,
@@ -1280,8 +1280,10 @@ class ToolRegistry {
                 if (queries.length > 10) throw new Error('queries must contain at most 10 queries');
                 if (queries.some(query => typeof query !== 'string' || query.trim().length === 0)) throw new Error('each query must be a non-empty string');
                 const uniqueQueries = [...new Set(queries)];
-                const resultSets = await Promise.all(uniqueQueries.map(query => this.deepseekSearchRequest(query, 10, false)));
-                return this.buildDshWebSearchResult(uniqueQueries, resultSets);
+                // 快速回答按 DeepSeek 网页版的检索广度：单条查询取回 30 条，多查询合并后最多 50 个来源
+                //（DSH chat 默认每轮最多 10 个来源；这里按用户要求提高）。
+                const resultSets = await Promise.all(uniqueQueries.map(query => this.deepseekSearchRequest(query, 30, false)));
+                return this.buildDshWebSearchResult(uniqueQueries, resultSets, { maxSources: 50 });
             }
         });
 

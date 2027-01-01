@@ -1760,7 +1760,16 @@
                             const displayMsg = hydrateMessageFromDurableCheckpoint(chatId, msg);
                             const rendered = window.chatUI.displayMessageFromHistory(displayMsg);
                             if (displayMsg.role === 'assistant' && displayMsg.status === 'running') {
-                                bindActiveRunContainer(chatId, displayMsg.message_id || displayMsg.id, rendered);
+                                const runningId = displayMsg.message_id || displayMsg.id;
+                                const liveRun = getActiveRun(chatId, runningId);
+                                const liveElement = liveRun?.container?.element;
+                                if (liveElement && liveElement !== rendered.element && !liveElement.isConnected) {
+                                    // 本页仍在运行的 run 继续持有原 DOM（THOUGHT STREAM / AGENT RUN / 正文都在里面）。
+                                    // 切走再回来时直接把它接回原位，而不是用历史快照重建一个缺面板的新 DOM。
+                                    rendered.element.replaceWith(liveElement);
+                                } else {
+                                    bindActiveRunContainer(chatId, runningId, rendered);
+                                }
                             }
                             appendRecoverableRunActions(chatId, displayMsg, rendered);
                         } catch (e) {
