@@ -78,7 +78,9 @@
         {
             id: 'quick',
             name: '快速回答',
-            summary: '单路工具循环，跳过专家面板与长文交付',
+            summary: '日常聊天：先思考，必要时联网搜索',
+            chat: true,
+            allowedTools: ['deepseek_search', 'read_webpage'],
             stages: [
                 { id: 'plan', label: 'Plan' },
                 { id: 'act', label: 'Act' },
@@ -86,7 +88,10 @@
             ],
             policy: { expertPanel: false, deliverable: false, synthesis: true },
             maxAgentIterations: 6,
-            prompt: ['- 快速模式：在有限轮次内给出可核验的答案，先结论后证据，不铺陈。']
+            prompt: [
+                '- 日常聊天：直接回答；需要最新信息或外部事实时再调用 deepseek_search，必要时用 read_webpage 读原文。',
+                '- 正文只写最终回答，不要写计划、研究步骤或进度说明；思考和工具调用由界面展示。'
+            ]
         },
         {
             id: 'deep',

@@ -1579,6 +1579,17 @@ class ChatUI {
     restoreAgentRunPanel(messageElement, contentDiv, snapshot) {
         if (!snapshot) return null;
 
+        if (snapshot?.harness?.chat) {
+            messageElement.querySelector('.agent-run-status')?.remove();
+            if (!Array.isArray(snapshot.thought_trace) || !snapshot.thought_trace.length) return null;
+            return this.createAgentThoughtPanel(
+                { element: messageElement, contentDiv },
+                null,
+                snapshot.thought_trace,
+                { open: true }
+            );
+        }
+
         const panel = document.createElement('details');
         panel.className = 'agent-run-panel';
         panel.open = false;
@@ -2294,6 +2305,10 @@ class ChatUI {
         }
         this.hideEmptyReasoning(container);
         this.setThoughtStatus(container, '运行完成', true);
+        if (container.quickMode) {
+            const thought = container.agentThoughtPanel || container.element?.querySelector?.('.agent-thought-panel');
+            if (thought && !thought.querySelector('.agent-thought-row')) thought.hidden = true;
+        }
 
         if (container.contentDiv && String(container.contentDiv.textContent || '').trim()) {
             container.contentDiv.classList.remove('content-reveal');
@@ -2447,8 +2462,8 @@ class ChatUI {
             reasoningDetails.appendChild(reasoningContentDiv);
         }
 
-        // 显示工具调用
-        if (msg.tool_calls && msg.tool_calls.length > 0) {
+        // 快速回答的工具调用已经在思维链里，历史里不再单独显示工具卡片
+        if (msg.tool_calls && msg.tool_calls.length > 0 && !msg.agent_run?.harness?.chat) {
             msg.tool_calls.forEach(tc => {
                 const toolCard = document.createElement('div');
                 toolCard.className = 'tool-call-card tool-success';

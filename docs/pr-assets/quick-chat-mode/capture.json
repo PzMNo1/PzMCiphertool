@@ -1,0 +1,54 @@
+{
+  "scenario": "M Agent quick answer: prompt asks to summarize two recent tech-news items",
+  "prompt": "帮我看一下最近的科技新闻，用两点概括。",
+  "theme": "dark",
+  "viewport": "1440x950",
+  "date": "2027-01-01",
+  "mock": {
+    "note": "Model and search responses were fixed at the network layer for reproducible UI evidence; page JS, runtime, ChatUI and DOM were the real site / PR branch. No real model, search, account or user data was used.",
+    "endpoints": ["/api/chat/completions", "/api/crawler/deepseek/search", "/api/chat/history/me", "/api/usage/summary", "/api/chat/reminder", "/api/agent-jobs"]
+  },
+  "before": {
+    "assetVersion": "20261231-10",
+    "defaultHarness": "delivery",
+    "quickSelectedManually": true,
+    "pluginPanelActive": "delivery",
+    "agentRunPanels": 1,
+    "agentRunStatus": {"hidden": false, "text": "运行完成0 min 0 s"},
+    "thoughtRows": 13,
+    "visibleToolCards": 0,
+    "tools": {"count": 14}
+  },
+  "after": {
+    "assetVersion": "20270101-01",
+    "defaultHarness": "quick",
+    "quickSelectedManually": false,
+    "pluginPanelActive": "quick",
+    "agentRunPanels": 0,
+    "agentRunStatus": null,
+    "thoughtRows": 7,
+    "visibleToolCards": 0,
+    "tools": {"count": 2, "names": ["deepseek_search", "read_webpage"]},
+    "toolLoopModelRequests": 2,
+    "routingRequests": 0
+  },
+  "browserChecks": {
+    "historyRestore": {
+      "reload": true,
+      "agentRunPanels": 0,
+      "agentRunStatus": 0,
+      "thoughtRows": 7,
+      "toolCards": 0,
+      "savedHarness": {"id": "quick", "chat": true, "allowedTools": ["deepseek_search", "read_webpage"]}
+    },
+    "deliveryHarnessRegression": {
+      "selectedHarness": "delivery",
+      "agentRunPanels": 1,
+      "statusVisible": true,
+      "routingRequests": 1
+    },
+    "quickDecideContract": {"tier": "chat", "clientChatCalls": 0, "source": "harness"},
+    "agentJobBypass": {"postedAgentJobs": 0},
+    "plainAnswerNoThoughts": {"agentRunPanels": 0, "thoughtRows": 2, "answerShown": true}
+  }
+}

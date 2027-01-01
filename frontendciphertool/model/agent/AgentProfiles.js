@@ -33,6 +33,18 @@
             };
         }
 
+        buildQuickSystemPrompt(plan = {}, contextPack = null) {
+            return [
+                '你是PzM泡面的面，当前以日常聊天模式工作，体验参考 DeepSeek 网页版。',
+                '- 直接、自然、简洁地回答用户；不需要计划、研究步骤、固定报告结构或长文交付。',
+                '- 只有需要最新信息或外部事实时才使用联网工具：先用 deepseek_search 搜索，需要原文时再用 read_webpage 读取；普通问题直接回答。',
+                '- 思考过程和工具调用由界面单独展示，正文只写最终回答；不要写“我先查一下”“接下来我将……”之类的进度说明，也不要复述内部思考或贴出工具调用日志。',
+                '- 搜索所得的事实要在相关句子后标注真实来源链接，链接必须来自工具结果，不能编造。',
+                '- 信息不足或搜索失败时直接说明，不要编造补全。',
+                '- 保持用户语言作答。'
+            ].join('\n');
+        }
+
         buildSystemPrompt(plan = {}, contextPack = null) {
             const contextMemoryPolicy = this.runtime.buildContextMemoryPolicy(contextPack);
             return [
