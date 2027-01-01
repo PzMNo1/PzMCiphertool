@@ -1,0 +1,63 @@
+{
+  "date": "2027-01-02",
+  "ticket": "08011b993cce2389fecd748c59ee3e78",
+  "pr": 110,
+  "trigger": "155317003189ba69f55f66f38d1b3f25",
+  "userRequest": "好，不过怎么正文输出完后THOUGHT STREAM没有渐隐效果了",
+  "beforeVersion": "20270101-13",
+  "afterVersion": "20270101-14",
+  "beforeRevision": "live frontendciphertool/model/2_damoxing.css from 20270101-13 (backed up at .deploy-backups/thought-panel-donefade-20270102-0542/frontendciphertool/)",
+  "afterRevision": "live frontendciphertool/model/2_damoxing.css deployed as 20270101-14; same selector change on PR branch agent/jepa-heuristic-tasks-08011b993cce",
+  "change": "selector for THOUGHT STREAM body mask changed from .agent-thought-panel.is-live .agent-thought-body to .agent-thought-panel[open] .agent-thought-body so the bottom text fade persists after completion (is-done)",
+  "viewport": {
+    "width": 1440,
+    "height": 950,
+    "deviceScaleFactor": 1,
+    "theme": "dark"
+  },
+  "scenario": {
+    "description": "Real page with mocked API/SSE; ChatUI panel with two short thought rows + 5 batches of 130 chars cumulative replace; then setThoughtStatus(container, '已完成', true) and wait for reveal completion to capture the finished state (is-live false, is-done true).",
+    "capturePoint": "after main answer completes: panel class agent-thought-panel is-done, isLive false, isDone true, dist 0, body text 706 chars (incl. stage labels)",
+    "beforeAssets": "live site at 20270101-13",
+    "afterAssets": "live site at 20270101-14"
+  },
+  "screenshots": {
+    "before": ["before-done-panel-crop.png", "before-viewport.png"],
+    "after": ["after-done-panel-crop.png", "after-viewport.png"],
+    "compare": "compare-done-fade.png (top Before 20270101-13, bottom After 20270101-14)",
+    "cropRegion": "viewport x=0..1000, y=100..520 (1000x420) for both phases"
+  },
+  "doneState": {
+    "before": {
+      "panelClass": "agent-thought-panel is-done",
+      "isLive": false,
+      "isDone": true,
+      "bodyMaskImage": "none",
+      "bodyWebkitMaskImage": "none",
+      "panelAfterContent": "none",
+      "panelAfterPosition": "static",
+      "scrollDistance": 0,
+      "bodyTextLength": 706,
+      "assetVersion": "20270101-13"
+    },
+    "after": {
+      "panelClass": "agent-thought-panel is-done",
+      "isLive": false,
+      "isDone": true,
+      "bodyMaskImage": "linear-gradient(rgb(0, 0, 0) calc(100% - 35.2px), rgba(0, 0, 0, 0) 100%)",
+      "bodyWebkitMaskImage": "linear-gradient(rgb(0, 0, 0) calc(100% - 35.2px), rgba(0, 0, 0, 0) 100%)",
+      "panelAfterContent": "none",
+      "panelAfterPosition": "static",
+      "scrollDistance": 0,
+      "bodyTextLength": 706,
+      "assetVersion": "20270101-14"
+    }
+  },
+  "regressions": {
+    "thought_smooth_cpu1": "pass (169 frames, 134 changed, maxJump 17, 60.4fps, P50 16.7 / P95 18.3ms, dist 0)",
+    "thought_follow": "pass (user-up stays, back-to-bottom resumes dist2 0, dist3 0; dist1 14 transient under extreme burst)",
+    "stream_scroll_settled": "pass (initialDist 0, stayedUp true, distAfterBackBottom 0, finalDist 0; THOUGHT replace xyz!, count 3, chars 10, dist 0, 0 long tasks)",
+    "stream_correctness": "pass (11 blocks, finalHtmlMatches true, streamingClass false)",
+    "quick_chat_e2e": "pass (version 20270101-14, quick harness, thought rows 2, no visible tool cards, answer matches)"
+  }
+}

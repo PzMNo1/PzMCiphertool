@@ -2339,8 +2339,8 @@
   animation: pulse 1.5s infinite;
 }
 
-/* 运行中：文字到面板底部逐渐淡出为透明（遮罩作用在文字上，不再叠加彩色/模糊遮盖层） */
-.agent-thought-panel.is-live .agent-thought-body {
+/* 展开的 THOUGHT STREAM：文字到面板底部逐渐淡出为透明；运行中与完成后都保留（遮罩作用在文字上） */
+.agent-thought-panel[open] .agent-thought-body {
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2.2rem), transparent 100%);
   mask-image: linear-gradient(to bottom, #000 calc(100% - 2.2rem), transparent 100%);
 }
