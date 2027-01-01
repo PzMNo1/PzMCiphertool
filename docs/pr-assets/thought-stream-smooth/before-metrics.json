@@ -1,0 +1,35 @@
+{
+  "during": {
+    "frames": 157,
+    "changed": 13,
+    "maxJump": 130,
+    "finalVisible": 1563,
+    "finalTarget": 1560
+  },
+  "stats": {
+    "p50": 16.7,
+    "p95": 17.2
+  },
+  "capture": {
+    "content": "none",
+    "position": "static",
+    "backdropFilter": "none",
+    "height": "auto",
+    "animationName": "none",
+    "isLive": true,
+    "open": true,
+    "dist": 0,
+    "visibleText": 1303,
+    "targetLen": 1300
+  },
+  "afterDone": {
+    "text": 1563,
+    "target": null,
+    "isLive": false,
+    "isDone": true,
+    "dist": 0
+  },
+  "asset": "20270101-07",
+  "phase": "before",
+  "errors": []
+}

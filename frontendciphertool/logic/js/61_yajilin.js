@@ -1,82 +1,119 @@
-// Yajilin solver — window.solveYajilin({ rows, cols, clues })
-// clues: { "r,c": { val, dir } }  Returns { solutions:[{shaded,h,v}], timeout }
+// Yajilin solver. Each non-clue cell is shaded or has exactly two loop edges.
 window.solveYajilin = function (puzzle) {
     const { rows: R, cols: C, clues } = puzzle;
-    const TL = 3500, MX = 20, t0 = performance.now(), NN = R * C;
+    const TL = 3500, MX = 20, t0 = performance.now(), N = R * C;
     let timeout = false;
-
-    const isClue = new Uint8Array(NN), conn = new Uint8Array(NN), st = new Uint8Array(NN);
-    const cls = [];
-    for (const k in clues) {
-        const [r, c] = k.split(',').map(Number), idx = r * C + c;
-        isClue[idx] = 1;
-        const { val, dir } = clues[k], seen = [];
-        if (dir === 'u') for (let i = 0; i < r; i++) seen.push(i * C + c);
-        else if (dir === 'd') for (let i = r + 1; i < R; i++) seen.push(i * C + c);
-        else if (dir === 'l') for (let j = 0; j < c; j++) seen.push(r * C + j);
-        else for (let j = c + 1; j < C; j++) seen.push(r * C + j);
+    const res = [], isClue = new Uint8Array(N), cls = [];
+    const bits = [1, 2, 4, 8], opposite = [4, 8, 1, 2], SHADE = 16;
+    const neighbors = Array.from({ length: N }, (_, p) => {
+        const r = (p / C) | 0, c = p % C;
+        return [r ? p - C : -1, c + 1 < C ? p + 1 : -1, r + 1 < R ? p + C : -1, c ? p - 1 : -1];
+    });
+    for (const key in clues) {
+        const [r, c] = key.split(',').map(Number), p = r * C + c;
+        const { val, dir } = clues[key] || {}, seen = [];
+        if (!Number.isInteger(r) || !Number.isInteger(c) || r < 0 || r >= R || c < 0 || c >= C ||
+            key !== `${r},${c}` || !Number.isInteger(val) || val < 0 || !['u', 'r', 'd', 'l'].includes(dir)) {
+            return { solutions: res, timeout: false };
+        }
+        isClue[p] = 1;
+        const d = { u: 0, r: 1, d: 2, l: 3 }[dir];
+        for (let q = neighbors[p][d]; q >= 0; q = neighbors[q][d]) seen.push(q);
         cls.push({ val, seen });
     }
+    const initial = neighbors.map((ns, p) => isClue[p] ? [0] : [SHADE, ...[3, 5, 6, 9, 10, 12].filter(m =>
+        ns.every((q, d) => !(m & bits[d]) || (q >= 0 && !isClue[q])))]);
 
-    // Early reject: clue with no seen cells must have val=0
-    for (const cl of cls) if (!cl.seen.length && cl.val) return { solutions: [], timeout: false };
-
-    // Precompute: trigger final clue check at last seen cell
-    const finalAt = new Array(NN).fill(null).map(() => []);
-    cls.forEach((cl, i) => { if (cl.seen.length) finalAt[Math.max(...cl.seen)].push(i); });
-
-    function clueOk(flatIdx) {
-        for (const i of finalAt[flatIdx]) {
-            let cnt = 0;
-            for (const p of cls[i].seen) if (st[p] === 1) cnt++;
-            if (cnt !== cls[i].val) return false;
-        }
-        for (const cl of cls) {
-            let cnt = 0, rem = 0;
-            for (const p of cl.seen) p <= flatIdx ? (st[p] === 1 && cnt++) : rem++;
-            if (cnt > cl.val || cnt + rem < cl.val) return false;
+    function expired() {
+        if (performance.now() - t0 > TL) timeout = true;
+        return timeout;
+    }
+    function propagate(domains) {
+        let changed = true;
+        while (changed) {
+            if (expired()) return false;
+            changed = false;
+            function retain(p, predicate) {
+                const ds = domains[p].filter(predicate);
+                if (ds.length !== domains[p].length) { domains[p] = ds; changed = true; }
+                return ds.length > 0;
+            }
+            for (let p = 0; p < N; p++) for (let d = 0; d < 4; d++) {
+                const q = neighbors[p][d];
+                if (q < 0) continue;
+                const on = domains[q].some(s => s & opposite[d]);
+                const off = domains[q].some(s => !(s & opposite[d]));
+                const unshaded = domains[q].some(s => s !== SHADE);
+                if (!retain(p, s => (s === SHADE ? unshaded : true) && (s & bits[d] ? on : off))) return false;
+            }
+            for (const { val, seen } of cls) {
+                let lo = 0, hi = 0;
+                for (const p of seen) {
+                    if (domains[p].length === 1 && domains[p][0] === SHADE) lo++;
+                    if (domains[p].includes(SHADE)) hi++;
+                }
+                if (lo > val || hi < val) return false;
+                for (const p of seen) {
+                    if (domains[p].length === 1 || !domains[p].includes(SHADE)) continue;
+                    if (lo === val && !retain(p, s => s !== SHADE)) return false;
+                    if (hi === val && !retain(p, s => s === SHADE)) return false;
+                }
+            }
+            // The chosen degree-two cells must all fit in one connected
+            // component of the graph of edges that can still be selected.
+            const seen = new Uint8Array(N), groups = [], mandatory = [];
+            for (let start = 0; start < N; start++) {
+                if (seen[start] || !domains[start].some(s => s > 0 && s < SHADE)) continue;
+                const group = [start]; seen[start] = 1;
+                let forced = false;
+                for (let h = 0; h < group.length; h++) {
+                    const p = group[h];
+                    if (!domains[p].includes(SHADE)) forced = true;
+                    for (let d = 0; d < 4; d++) {
+                        const q = neighbors[p][d];
+                        if (q < 0 || seen[q] || !domains[p].some(s => s & bits[d]) || !domains[q].some(s => s & opposite[d])) continue;
+                        seen[q] = 1; group.push(q);
+                    }
+                }
+                groups.push(group);
+                if (forced) mandatory.push(group);
+            }
+            if (!groups.length || mandatory.length > 1) return false;
+            for (const group of groups) if (group.length < 4 || (mandatory.length && group !== mandatory[0])) {
+                for (const p of group) if (!retain(p, s => s === SHADE)) return false;
+            }
         }
         return true;
     }
-
-    const res = [];
-    function dfs(idx) {
-        if (timeout || res.length >= MX) return;
-        if (!(idx & 31) && performance.now() - t0 > TL) { timeout = true; return; }
-        if (idx >= NN) {
-            for (let i = 0; i < NN; i++) if (st[i] === 2 && ((conn[i]&1)+((conn[i]>>1)&1)+((conn[i]>>2)&1)+((conn[i]>>3)&1)) !== 2) return;
-            // Single-loop check
-            let s = -1, tot = 0;
-            for (let i = 0; i < NN; i++) if (st[i] === 2) { if (s < 0) s = i; tot++; }
-            if (tot < 4) return;
-            const vis = new Uint8Array(NN), q = [s]; vis[s] = 1; let f = 0;
-            while (q.length) { const p = q.pop(); f++; const m = conn[p];
-                if (m&1){const n=p-C;if(n>=0&&!vis[n]){vis[n]=1;q.push(n)}} if(m&2){const n=p+1;if(!vis[n]){vis[n]=1;q.push(n)}}
-                if(m&4){const n=p+C;if(!vis[n]){vis[n]=1;q.push(n)}} if(m&8){const n=p-1;if(n>=0&&!vis[n]){vis[n]=1;q.push(n)}} }
-            if (f !== tot) return;
-            const sh=[], h=[], v=[];
-            for (let r=0;r<R;r++){const sr=[],hr=[];for(let c=0;c<C;c++)sr.push(st[r*C+c]===1);sh.push(sr);
-                for(let c=0;c<C-1;c++)hr.push(!!(conn[r*C+c]&2));h.push(hr);
-                if(r<R-1){const vr=[];for(let c=0;c<C;c++)vr.push(!!(conn[r*C+c]&4));v.push(vr);}}
-            res.push({shaded:sh,h,v}); return;
+    function record(domains) {
+        const state = domains.map(ds => ds[0]);
+        const loop = state.map((s, p) => s > 0 && s < SHADE ? p : -1).filter(p => p >= 0);
+        if (loop.length < 4) return;
+        const seen = new Set([loop[0]]), queue = [loop[0]];
+        for (let h = 0; h < queue.length; h++) {
+            const p = queue[h];
+            for (let d = 0; d < 4; d++) if (state[p] & bits[d]) {
+                const q = neighbors[p][d];
+                if (!seen.has(q)) { seen.add(q); queue.push(q); }
+            }
         }
-        const r=(idx/C)|0, c=idx%C;
-        const up=r>0&&st[idx-C]===2?((conn[idx-C]>>2)&1):0, lf=c>0&&st[idx-1]===2?((conn[idx-1]>>1)&1):0;
-        if (isClue[idx]) { if(up||lf)return; st[idx]=0; if(clueOk(idx))dfs(idx+1); st[idx]=0; return; }
-        const inh = up+lf;
-        // Shade option
-        if (inh===0 && !(r>0&&st[idx-C]===1) && !(c>0&&st[idx-1]===1)) {
-            st[idx]=1; if(clueOk(idx))dfs(idx+1); st[idx]=0;
-            if(timeout||res.length>=MX)return; }
-        // Loop option
-        if(inh>2)return;
-        const cR=c<C-1&&!isClue[idx+1], cD=r<R-1&&!isClue[idx+C];
-        for(let b=0;b<4;b++){const aR=b&1,aD=(b>>1)&1,deg=inh+aR+aD;
-            if(deg!==0&&deg!==2)continue; if(aR&&!cR||aD&&!cD)continue;
-            st[idx]=2; conn[idx]=(up?1:0)|(aR?2:0)|(aD?4:0)|(lf?8:0);
-            if(clueOk(idx))dfs(idx+1); conn[idx]=0;st[idx]=0;
-            if(timeout||res.length>=MX)return;}
+        if (seen.size !== loop.length) return;
+        res.push({
+            shaded: Array.from({ length: R }, (_, r) => Array.from({ length: C }, (_, c) => state[r * C + c] === SHADE)),
+            h: Array.from({ length: R }, (_, r) => Array.from({ length: C - 1 }, (_, c) => Boolean(state[r * C + c] & 2))),
+            v: Array.from({ length: R - 1 }, (_, r) => Array.from({ length: C }, (_, c) => Boolean(state[r * C + c] & 4))),
+        });
     }
-    dfs(0);
+    function search(domains) {
+        if (timeout || res.length >= MX || !propagate(domains)) return;
+        let best = -1, size = Infinity;
+        for (let p = 0; p < N; p++) if (domains[p].length > 1 && domains[p].length < size) { best = p; size = domains[p].length; }
+        if (best < 0) { record(domains); return; }
+        for (const s of domains[best]) {
+            const child = domains.slice(); child[best] = [s]; search(child);
+            if (timeout || res.length >= MX) return;
+        }
+    }
+    search(initial);
     return { solutions: res, timeout };
 };

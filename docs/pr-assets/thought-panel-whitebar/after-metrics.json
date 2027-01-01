@@ -1,0 +1,69 @@
+{
+  "during": {
+    "frames": 156,
+    "changed": 67,
+    "maxJump": 176,
+    "finalVisible": 1616,
+    "finalTarget": 1560
+  },
+  "stats": {
+    "p50": 16.7,
+    "p95": 18.2
+  },
+  "capture": {
+    "content": "none",
+    "position": "static",
+    "backdropFilter": "none",
+    "height": "auto",
+    "animationName": "none",
+    "isLive": true,
+    "open": true,
+    "dist": 0,
+    "visibleText": 1356,
+    "targetLen": 1300,
+    "panelStyle": {
+      "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "boxShadow": "none",
+      "border": "0px none rgb(236, 240, 241)",
+      "borderRadius": "8px"
+    },
+    "summaryStyle": {
+      "borderBottom": "0px none rgb(236, 240, 241)",
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    "scrollbar": {
+      "scrollbarWidth": "auto",
+      "scrollbarColor": "rgba(142, 231, 255, 0.28) rgba(0, 0, 0, 0)",
+      "scrollHeight": 361,
+      "clientHeight": 240,
+      "overflowY": "auto",
+      "scrollbarDisplay": "inline",
+      "scrollbarWidthPseudo": "4px",
+      "scrollbarBackground": "rgba(0, 0, 0, 0)",
+      "thumbBackground": "rgba(255, 255, 255, 0.92)",
+      "thumbBoxShadow": "rgba(255, 255, 255, 0.85) 0px 0px 6px 0px, rgba(255, 255, 255, 0.5) 0px 0px 12px 0px",
+      "thumbBorderRadius": "999px",
+      "trackBackground": "rgba(0, 0, 0, 0)"
+    },
+    "textMask": {
+      "bodyMaskImage": "linear-gradient(rgb(0, 0, 0) calc(100% - 35.2px), rgba(0, 0, 0, 0) 100%)",
+      "bodyWebkitMaskImage": "linear-gradient(rgb(0, 0, 0) calc(100% - 35.2px), rgba(0, 0, 0, 0) 100%)",
+      "mainMaskImage": "linear-gradient(rgb(0, 0, 0) calc(100% - 53.312px), rgba(0, 0, 0, 0) 100%)",
+      "mainWebkitMaskImage": "linear-gradient(rgb(0, 0, 0) calc(100% - 53.312px), rgba(0, 0, 0, 0) 100%)",
+      "mainBeforeContent": "none",
+      "mainAfterContent": "none",
+      "rowBorderBottom": "0px none rgba(210, 240, 255, 0.82)"
+    }
+  },
+  "afterDone": {
+    "text": 1616,
+    "target": null,
+    "isLive": false,
+    "isDone": true,
+    "dist": 0
+  },
+  "asset": "20270101-15",
+  "phase": "after",
+  "errors": []
+}

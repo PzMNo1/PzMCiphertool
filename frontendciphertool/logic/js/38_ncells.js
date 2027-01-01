@@ -1,120 +1,169 @@
 /* 38_ncells.js — window.solveNcells({rows,cols,regionSize,clues}) → {solutions,timeout}
  * clues = {"r,c": number}  number = count of orthogonal neighbors in a DIFFERENT region
- * solution = borders {hB: bool[R-1][C], vB: bool[R][C-1]}  (true = border between regions) */
+ * solution = borders {hB: bool[R-1][C], vB: bool[R][C-1]}  (true = border between regions)
+ *
+ * Search: exact cover over locally valid region candidates.
+ *
+ * A region candidate is a connected set of regionSize cells. For a clue cell p
+ * inside a candidate C, the number of p's orthogonal neighbors that lie in a
+ * DIFFERENT region is exactly degree(p) - |neighbors(p) ∩ C|: every neighbor
+ * outside C must belong to some other region. That condition depends only on C,
+ * so all connected candidates are generated level by level, filtered by their
+ * local clues, and the board is exact-covered by dynamic-MRV backtracking.
+ *
+ * This is complete for arbitrary connected regions, including U-shaped and
+ * Hamiltonian-path regions that the old row-major "join an already adjacent
+ * region" search could not represent. Timeout and solution limits are unchanged.
+ */
 window.solveNcells = function ({ rows: R, cols: C, regionSize: RS, clues }) {
     const TM = 3500, MX = 20, t0 = performance.now(), N = R * C;
-    if (N % RS !== 0) return { solutions: [], timeout: false };
-    const numRegs = N / RS;
     let out = false;
-    // region assignment per cell: -1=unassigned
-    const reg = new Int16Array(N).fill(-1);
-    const regSz = new Int16Array(numRegs); // current size of each region
+    if (!Number.isInteger(RS) || RS <= 0 || N % RS !== 0) return { solutions: [], timeout: false };
 
-    // build adjacency
-    function neighbors(p) {
-        const r = p / C | 0, c = p % C, nb = [];
-        if (r > 0) nb.push(p - C); if (r < R - 1) nb.push(p + C);
-        if (c > 0) nb.push(p - 1); if (c < C - 1) nb.push(p + 1);
-        return nb;
+    // Orthogonal adjacency.
+    const nb = Array.from({ length: N }, () => []);
+    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+        const p = r * C + c;
+        if (r > 0) nb[p].push(p - C);
+        if (r < R - 1) nb[p].push(p + C);
+        if (c > 0) nb[p].push(p - 1);
+        if (c < C - 1) nb[p].push(p + 1);
     }
 
-    // check clue: for cell p with clue value v, the number of neighbors in different regions must match
-    function checkClue(p) {
-        const [r, c] = [p / C | 0, p % C], k = r + ',' + c;
-        if (!(k in clues)) return true;
+    // req[p] = number of p's neighbors that must be in the SAME region, or -1
+    // if p has no clue. A clue value outside 0..degree(p) is unsatisfiable.
+    const req = new Int8Array(N).fill(-1);
+    for (const k in (clues || {})) {
+        const m = /^(\d+),(\d+)$/.exec(k);
+        if (!m) continue;
+        const r = Number(m[1]), c = Number(m[2]);
+        if (r >= R || c >= C) continue;
         const v = clues[k];
-        if (reg[p] < 0) return true; // can't check yet
-        const nb = neighbors(p);
-        let diff = 0, unk = 0;
-        for (const np of nb) {
-            if (reg[np] < 0) unk++;
-            else if (reg[np] !== reg[p]) diff++;
+        const p = r * C + c;
+        if (!Number.isInteger(v) || v < 0 || v > nb[p].length) return { solutions: [], timeout: false };
+        req[p] = nb[p].length - v;
+    }
+    for (let p = 0; p < N; p++) if (req[p] > RS - 1) return { solutions: [], timeout: false };
+
+    // A partial set of k cells can be completed to a valid region only if each
+    // clue cell already in it has not exceeded its required same-region
+    // neighbors and can still reach that number with the remaining cells.
+    function clueFeasible(cells, k) {
+        for (let i = 0; i < cells.length; i++) {
+            const p = cells[i];
+            if (req[p] < 0) continue;
+            let inc = 0;
+            for (const q of nb[p]) if (cells.includes(q)) inc++;
+            if (inc > req[p]) return false;
+            if (inc + (RS - k) < req[p]) return false;
         }
-        if (diff > v) return false;
-        if (diff + unk < v) return false;
         return true;
     }
 
-    function checkClueFinal(p) {
-        const [r, c] = [p / C | 0, p % C], k = r + ',' + c;
-        if (!(k in clues)) return true;
-        const v = clues[k];
-        let diff = 0;
-        for (const np of neighbors(p)) if (reg[np] !== reg[p]) diff++;
-        return diff === v;
+    // Generate all connected regionSize-cell subsets that satisfy the clue
+    // conditions of the clue cells they contain. Subsets are grown from their
+    // minimum-index cell; a subset is stored once per size level.
+    let work = 0;
+    function timedOutDuringBuild() {
+        if ((++work & 1023) === 0 && performance.now() - t0 > TM) { out = true; return true; }
+        return false;
     }
-
-    // check region contiguity via BFS for region id
-    function regionConnected(rid) {
-        let start = -1;
-        for (let i = 0; i < N; i++) if (reg[i] === rid) { start = i; break; }
-        if (start < 0) return true;
-        const seen = new Uint8Array(N); seen[start] = 1;
-        const q = [start]; let cnt = 1, h = 0;
-        while (h < q.length) {
-            const p = q[h++];
-            for (const np of neighbors(p)) {
-                if (!seen[np] && reg[np] === rid) { seen[np] = 1; cnt++; q.push(np); }
-            }
+    let candidates;
+    if (RS === 1) {
+        candidates = [];
+        for (let p = 0; p < N; p++) {
+            if (timedOutDuringBuild()) return { solutions: [], timeout: true };
+            if (clueFeasible([p], 1)) candidates.push([p]);
         }
-        return cnt === regSz[rid];
+    } else {
+        let level = new Map();
+        for (let p = 0; p < N; p++) {
+            if (timedOutDuringBuild()) return { solutions: [], timeout: true };
+            if (clueFeasible([p], 1)) level.set(String(p), [p]);
+        }
+        for (let k = 1; k < RS && level.size; k++) {
+            const next = new Map();
+            for (const cells of level.values()) {
+                const min = cells[0];
+                for (let i = 0; i < cells.length; i++) {
+                    const x = cells[i];
+                    for (const q of nb[x]) {
+                        if (q <= min || cells.includes(q)) continue;
+                        const nc = cells.slice();
+                        nc.push(q);
+                        nc.sort((a, b) => a - b);
+                        const key = nc.join(',');
+                        if (next.has(key)) continue;
+                        if (timedOutDuringBuild()) return { solutions: [], timeout: true };
+                        if (!clueFeasible(nc, k + 1)) continue;
+                        next.set(key, nc);
+                    }
+                }
+            }
+            level = next;
+        }
+        if (out) return { solutions: [], timeout: true };
+        candidates = [...level.values()];
     }
+    if (out) return { solutions: [], timeout: true };
+    if (candidates.length < N / RS) return { solutions: [], timeout: false };
 
-    // BFS: can unassigned cells still form regions of size RS?
-    // Simple check: each connected component of unassigned cells must have size >= RS
-    // and be divisible by RS... too expensive for pruning, skip.
+    const candAt = Array.from({ length: N }, () => []);
+    for (let ci = 0; ci < candidates.length; ci++) {
+        for (const p of candidates[ci]) candAt[p].push(ci);
+    }
+    for (let p = 0; p < N; p++) if (!candAt[p].length) return { solutions: [], timeout: false };
 
+    const used = new Uint8Array(N);
+    const reg = new Int16Array(N).fill(-1);
     const res = [];
-    function solve(idx) {
-        if (out || res.length >= MX) return;
-        if (!(idx & 15) && performance.now() - t0 > TM) { out = true; return; }
-        if (idx === N) {
-            // final check: all clues satisfied exactly + all regions connected
-            for (let i = 0; i < N; i++) if (!checkClueFinal(i)) return;
-            for (let rid = 0; rid < numRegs; rid++) if (!regionConnected(rid)) return;
-            res.push(reg.slice());
-            return;
+    let nodes = 0;
+
+    function compatible(ci) {
+        for (const p of candidates[ci]) if (used[p]) return false;
+        return true;
+    }
+    function makeSolution() {
+        const hB = [], vB = [];
+        for (let r = 0; r < R - 1; r++) {
+            const row = [];
+            for (let c = 0; c < C; c++) row.push(reg[r * C + c] !== reg[(r + 1) * C + c]);
+            hB.push(row);
         }
-        // try assigning cell idx to each possible region
-        const nb = neighbors(idx);
-        const tried = new Set();
-        // option 1: join an existing neighboring region
-        for (const np of nb) {
-            if (reg[np] < 0) continue;
-            const rid = reg[np];
-            if (tried.has(rid)) continue;
-            tried.add(rid);
-            if (regSz[rid] >= RS) continue;
-            reg[idx] = rid; regSz[rid]++;
-            if (checkClue(idx)) {
-                let ok = true;
-                for (const np2 of nb) if (!checkClue(np2)) { ok = false; break; }
-                if (ok) solve(idx + 1);
+        for (let r = 0; r < R; r++) {
+            const row = [];
+            for (let c = 0; c < C - 1; c++) row.push(reg[r * C + c] !== reg[r * C + c + 1]);
+            vB.push(row);
+        }
+        return { hB, vB };
+    }
+
+    function search() {
+        if (out || res.length >= MX) return;
+        if ((++nodes & 63) === 0 && performance.now() - t0 > TM) { out = true; return; }
+        let best = -1, bestList = null, bestCount = Infinity;
+        for (let p = 0; p < N; p++) {
+            if (used[p]) continue;
+            const list = [];
+            for (const ci of candAt[p]) if (compatible(ci)) list.push(ci);
+            if (!list.length) return;
+            if (list.length < bestCount) {
+                bestCount = list.length;
+                best = p;
+                bestList = list;
+                if (bestCount === 1) break;
             }
-            reg[idx] = -1; regSz[rid]--;
+        }
+        if (best < 0) { res.push(makeSolution()); return; }
+        for (const ci of bestList) {
+            const cells = candidates[ci];
+            for (const p of cells) { used[p] = 1; reg[p] = ci; }
+            search();
+            for (const p of cells) { used[p] = 0; reg[p] = -1; }
             if (out || res.length >= MX) return;
         }
-        // option 2: start a new region (if available)
-        let newRid = -1;
-        for (let r = 0; r < numRegs; r++) if (regSz[r] === 0) { newRid = r; break; }
-        if (newRid >= 0) {
-            reg[idx] = newRid; regSz[newRid] = 1;
-            if (checkClue(idx)) {
-                let ok = true;
-                for (const np of nb) if (!checkClue(np)) { ok = false; break; }
-                if (ok) solve(idx + 1);
-            }
-            reg[idx] = -1; regSz[newRid] = 0;
-        }
     }
-    solve(0);
-    return {
-        solutions: res.map(r => {
-            const hBord = [], vBord = [];
-            for (let i = 0; i < R - 1; i++) { hBord.push([]); for (let j = 0; j < C; j++) hBord[i].push(r[i * C + j] !== r[(i + 1) * C + j]); }
-            for (let i = 0; i < R; i++) { vBord.push([]); for (let j = 0; j < C - 1; j++) vBord[i].push(r[i * C + j] !== r[i * C + j + 1]); }
-            return { hB: hBord, vB: vBord };
-        }),
-        timeout: out
-    };
+
+    search();
+    return { solutions: res, timeout: out };
 };

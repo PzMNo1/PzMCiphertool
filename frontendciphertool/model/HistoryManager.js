@@ -768,6 +768,12 @@ class HistoryManager {
             runId: run.runId || '',
             mode: run.mode || '',
             researchProfile: run.researchProfile || '',
+            harness: run.harness ? {
+                id: run.harness.id || '',
+                name: run.harness.name || '',
+                chat: Boolean(run.harness.chat),
+                allowedTools: Array.isArray(run.harness.allowedTools) ? run.harness.allowedTools.slice(0, 12) : null
+            } : null,
             newsBriefScope: run.newsBriefScope || null,
             selectedTools: Array.isArray(run.selectedTools) ? run.selectedTools.slice(0, 24) : [],
             agentEarthTargetCalls: run.agentEarthTargetCalls || 0,

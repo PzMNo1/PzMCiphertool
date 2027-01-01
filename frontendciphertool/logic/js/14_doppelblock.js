@@ -1,179 +1,121 @@
 (function () {
     function jsDoppelblockSolver(puzzle) {
-        const N = puzzle.size;
-        const userGrid = puzzle.grid;
-        const clues = puzzle.clues;
-        const maxSolutions = 10;
-        const grid = Array(N).fill(0).map(() => Array(N).fill(null));
-
-        for (let r = 0; r < N; r++) {
-            for (let c = 0; c < N; c++) {
-                if (userGrid[r][c].type === 'black') grid[r][c] = 0;
-                else if (userGrid[r][c].type === 'number') grid[r][c] = userGrid[r][c].value;
+        const N = puzzle.size, clues = puzzle.clues, userGrid = puzzle.grid;
+        const maxSolutions = 10, solutions = [];
+        if (!Number.isInteger(N) || N < 3) return solutions;
+        const givens = new Int16Array(N * N).fill(-1);
+        for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+            const cell = userGrid[r][c];
+            if (cell.type === 'black') givens[r * N + c] = 0;
+            else if (cell.type === 'number') {
+                if (!Number.isInteger(cell.value) || cell.value < 1 || cell.value > N - 2) return solutions;
+                givens[r * N + c] = cell.value;
             }
         }
 
-        const solutions = [];
-
-        const rowBlacks = new Int8Array(N);
-        const colBlacks = new Int8Array(N);
-        const rowNums = Array(N).fill(0).map(() => new Set());
-        const colNums = Array(N).fill(0).map(() => new Set());
-
-        try {
-            for (let r = 0; r < N; r++) {
-                for (let c = 0; c < N; c++) {
-                    const val = grid[r][c];
-                    if (val !== null) {
-                        if (val === 0) {
-                            rowBlacks[r]++;
-                            colBlacks[c]++;
-                        } else {
-                            if (rowNums[r].has(val)) throw new Error(`Row ${r + 1} has duplicate number ${val}`);
-                            if (colNums[c].has(val)) throw new Error(`Col ${c + 1} has duplicate number ${val}`);
-                            rowNums[r].add(val);
-                            colNums[c].add(val);
-                        }
-                    }
-                }
-            }
-
-            for (let i = 0; i < N; i++) {
-                if (rowBlacks[i] > 2) throw new Error(`Row ${i + 1} has >2 black cells`);
-                if (colBlacks[i] > 2) throw new Error(`Col ${i + 1} has >2 black cells`);
-            }
-        } catch (e) {
-            console.warn(e.message);
-            return [];
-        }
-
-        function getRowSum(r) {
-            let sum = 0;
-            let foundFirst = false;
-            for (let c = 0; c < N; c++) {
-                if (grid[r][c] === 0) {
-                    if (foundFirst) return sum;
-                    foundFirst = true;
-                } else if (foundFirst && grid[r][c] !== null) {
-                    sum += grid[r][c];
-                }
-            }
-            return foundFirst ? sum : 0;
-        }
-
-        function getColSum(c) {
-            let sum = 0;
-            let foundFirst = false;
-            for (let r = 0; r < N; r++) {
-                if (grid[r][c] === 0) {
-                    if (foundFirst) return sum;
-                    foundFirst = true;
-                } else if (foundFirst && grid[r][c] !== null) {
-                    sum += grid[r][c];
-                }
-            }
-            return foundFirst ? sum : 0;
-        }
-
-        function solve(idx) {
-            if (solutions.length >= maxSolutions) return;
-
-            if (idx === N * N) {
-                for (let i = 0; i < N; i++) {
-                    if (rowBlacks[i] !== 2 || colBlacks[i] !== 2) return;
-                }
-                for (let c = 0; c < N; c++) {
-                    if (clues.top[c] !== null && getColSum(c) !== clues.top[c]) return;
-                    if (clues.bottom[c] !== null && getColSum(c) !== clues.bottom[c]) return;
-                }
-                for (let r = 0; r < N; r++) {
-                    if (clues.left[r] !== null && getRowSum(r) !== clues.left[r]) return;
-                    if (clues.right[r] !== null && getRowSum(r) !== clues.right[r]) return;
-                }
-                solutions.push(grid.map(row => [...row]));
+        // Complete line candidates enforce two indistinguishable black cells,
+        // every number once, and the sum strictly between the black cells.
+        // Each permutation is stored once and shared by row/column domains.
+        let count = 1;
+        for (let v = 2; v <= N; v++) count *= v;
+        count /= 2;
+        const permutations = new Uint8Array(count * N), groups = new Map(), all = [];
+        const row = new Uint8Array(N);
+        let nextPermutation = 0;
+        function generate(pos, used, blacks, sum) {
+            if (pos === N) {
+                if (!groups.has(sum)) groups.set(sum, []);
+                groups.get(sum).push(nextPermutation);
+                all.push(nextPermutation);
+                permutations.set(row, nextPermutation++ * N);
                 return;
             }
-
-            const r = Math.floor(idx / N);
-            const c = idx % N;
-
-            if (N - c < 2 - rowBlacks[r] || N - r < 2 - colBlacks[c]) return;
-
-            if (grid[r][c] !== null) {
-                solve(idx + 1);
-                return;
+            if (blacks < 2) {
+                row[pos] = 0;
+                generate(pos + 1, used, blacks + 1, sum);
             }
-
-            // Branch 1: Set Black
-            if (rowBlacks[r] < 2 && colBlacks[c] < 2) {
-                grid[r][c] = 0;
-                rowBlacks[r]++;
-                colBlacks[c]++;
-
-                let valid = true;
-                if (rowBlacks[r] === 2) {
-                    const s = getRowSum(r);
-                    if (clues.left[r] !== null && s !== clues.left[r]) valid = false;
-                    if (clues.right[r] !== null && s !== clues.right[r]) valid = false;
-                }
-                if (valid && colBlacks[c] === 2) {
-                    const s = getColSum(c);
-                    if (clues.top[c] !== null && s !== clues.top[c]) valid = false;
-                    if (clues.bottom[c] !== null && s !== clues.bottom[c]) valid = false;
-                }
-
-                if (valid) solve(idx + 1);
-
-                rowBlacks[r]--;
-                colBlacks[c]--;
-                grid[r][c] = null;
-            }
-
-            if (solutions.length >= maxSolutions) return;
-
-            // Branch 2: Set Number
-            for (let n = 1; n <= N - 2; n++) {
-                if (!rowNums[r].has(n) && !colNums[c].has(n)) {
-                    grid[r][c] = n;
-                    rowNums[r].add(n);
-                    colNums[c].add(n);
-
-                    let valid = true;
-                    if (rowBlacks[r] === 1) {
-                        if (clues.left[r] !== null || clues.right[r] !== null) {
-                            let s = 0;
-                            let passedFirst = false;
-                            for (let k = 0; k <= c; k++) {
-                                if (grid[r][k] === 0) passedFirst = true;
-                                else if (passedFirst && grid[r][k] !== null) s += grid[r][k];
-                            }
-                            const limit = clues.left[r] !== null ? clues.left[r] : clues.right[r];
-                            if (limit !== null && s > limit) valid = false;
-                        }
-                    }
-                    if (valid && colBlacks[c] === 1) {
-                        if (clues.top[c] !== null || clues.bottom[c] !== null) {
-                            let s = 0;
-                            let passedFirst = false;
-                            for (let k = 0; k <= r; k++) {
-                                if (grid[k][c] === 0) passedFirst = true;
-                                else if (passedFirst && grid[k][c] !== null) s += grid[k][c];
-                            }
-                            const limit = clues.top[c] !== null ? clues.top[c] : clues.bottom[c];
-                            if (limit !== null && s > limit) valid = false;
-                        }
-                    }
-
-                    if (valid) solve(idx + 1);
-
-                    rowNums[r].delete(n);
-                    colNums[c].delete(n);
-                    grid[r][c] = null;
-                }
+            for (let v = 1; v <= N - 2; v++) {
+                const bit = 1 << v;
+                if (used & bit) continue;
+                row[pos] = v;
+                generate(pos + 1, used | bit, blacks, sum + (blacks === 1 ? v : 0));
             }
         }
+        generate(0, 0, 0, 0);
+        const lines = [];
+        for (let axis = 0; axis < 2; axis++) for (let i = 0; i < N; i++) {
+            const a = clues[axis ? 'top' : 'left'][i], b = clues[axis ? 'bottom' : 'right'][i];
+            if (a != null && b != null && a !== b) return solutions;
+            const sum = a == null ? b : a;
+            const source = sum == null ? all : (groups.get(sum) || []);
+            const given = [];
+            for (let j = 0; j < N; j++) {
+                const v = givens[axis ? j * N + i : i * N + j];
+                if (v >= 0) given.push([j, v]);
+            }
+            const candidates = source.filter((candidate) =>
+                given.every(([j, v]) => permutations[candidate * N + j] === v));
+            if (!candidates.length) return solutions;
+            lines.push(candidates);
+        }
 
-        solve(0);
+        // Enforce agreement at every row/column intersection. Removing the
+        // last support for a value queues the crossing line for another pass.
+        function propagate(domains, initial) {
+            const supports = domains.map((domain) => {
+                const masks = new Int32Array(N);
+                for (const candidate of domain) for (let j = 0; j < N; j++)
+                    masks[j] |= 1 << permutations[candidate * N + j];
+                return masks;
+            });
+            const queue = initial ? initial.slice() : Array.from({ length: 2 * N }, (_, i) => i);
+            const queued = new Uint8Array(2 * N);
+            for (const i of queue) queued[i] = 1;
+            for (let head = 0; head < queue.length; head++) {
+                const i = queue[head], axis = i >= N, line = i % N;
+                queued[i] = 0;
+                const previous = domains[i], kept = [], masks = new Int32Array(N);
+                for (const candidate of previous) {
+                    let ok = true;
+                    for (let j = 0; j < N; j++) {
+                        const cross = axis ? j : N + j;
+                        if (!(supports[cross][line] & (1 << permutations[candidate * N + j]))) { ok = false; break; }
+                    }
+                    if (ok) {
+                        kept.push(candidate);
+                        for (let j = 0; j < N; j++) masks[j] |= 1 << permutations[candidate * N + j];
+                    }
+                }
+                if (!kept.length) return false;
+                if (kept.length === previous.length) continue;
+                domains[i] = kept;
+                for (let j = 0; j < N; j++) if (supports[i][j] !== masks[j]) {
+                    supports[i][j] = masks[j];
+                    const cross = axis ? j : N + j;
+                    if (!queued[cross]) { queued[cross] = 1; queue.push(cross); }
+                }
+            }
+            return true;
+        }
+        function search(domains, initial) {
+            if (solutions.length >= maxSolutions || !propagate(domains, initial)) return;
+            let best = -1;
+            for (let i = 0; i < 2 * N; i++) if (domains[i].length > 1 &&
+                (best < 0 || domains[i].length < domains[best].length)) best = i;
+            if (best < 0) {
+                solutions.push(domains.slice(0, N).map((domain) =>
+                    Array.from(permutations.subarray(domain[0] * N, (domain[0] + 1) * N))));
+                return;
+            }
+            for (const candidate of domains[best]) {
+                const next = domains.slice();
+                next[best] = [candidate];
+                const crossing = Array.from({ length: N }, (_, j) => best < N ? N + j : j);
+                search(next, crossing);
+                if (solutions.length >= maxSolutions) return;
+            }
+        }
+        search(lines);
         return solutions;
     }
 

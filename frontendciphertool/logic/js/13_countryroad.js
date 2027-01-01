@@ -188,8 +188,11 @@
                     if (!isolated && c > 0 && g[r * C + c - 1] === 0 && regionOf[r * C + c - 1] !== rid) isolated = true;
                     if (isolated) {
                         g[idx] = 0;
-                        regionRemaining[rid]++;
-                        continue; // try next val — but val=0 is last, so break
+                        // The common restore after the value loop must be the
+                        // only increment; the old extra increment made
+                        // regionRemaining grow without bound (and overflow
+                        // Int16) after many backtracked branches.
+                        continue;
                     }
                 }
 

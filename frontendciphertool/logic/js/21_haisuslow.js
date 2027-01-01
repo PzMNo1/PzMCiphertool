@@ -84,105 +84,170 @@
             }
         }
 
-        const visited = Array(R).fill().map(() => Array(C).fill(false));
-        const pathGrid = Array(R).fill().map(() => Array(C).fill(null));
-        const regionSegments = new Int32Array(regionCount).fill(0);
+        const totalCells = R * C;
+        const start = startPos.r * C + startPos.c;
+        const goal = goalPos.r * C + goalPos.c;
+        const edgeA = [], edgeB = [];
+        const cellEdges = Array.from({ length: totalCells }, () => []);
+        const regionEdges = Array.from({ length: regionCount }, () => []);
+        const regionOf = new Int32Array(totalCells);
+        for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+            regionOf[r * C + c] = regionMap[r][c];
+        }
+        function addEdge(a, b) {
+            const e = edgeA.length;
+            edgeA.push(a);
+            edgeB.push(b);
+            cellEdges[a].push(e);
+            cellEdges[b].push(e);
+            if (regionOf[a] !== regionOf[b]) {
+                regionEdges[regionOf[a]].push(e);
+                regionEdges[regionOf[b]].push(e);
+            }
+        }
+        for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+            const p = r * C + c;
+            if (r + 1 < R) addEdge(p, p + C);
+            if (c + 1 < C) addEdge(p, p + 1);
+        }
 
-        regionSegments[regionMap[startPos.r][startPos.c]] = 1;
-        visited[startPos.r][startPos.c] = true;
-        pathGrid[startPos.r][startPos.c] = '.';
+        // A region visited k times has 2k path edges crossing its boundary,
+        // minus one for each global endpoint in that region. This turns the
+        // visit clues into exact edge-count constraints before path ordering.
+        const constraints = [];
+        for (let p = 0; p < totalCells; p++) {
+            constraints.push({ edges: cellEdges[p], target: p === start || p === goal ? 1 : 2 });
+        }
+        for (let r = 0; r < regionCount; r++) {
+            if (regions[r].clue === null) continue;
+            const endpoints = (regionOf[start] === r ? 1 : 0) + (regionOf[goal] === r ? 1 : 0);
+            constraints.push({ edges: regionEdges[r], target: 2 * regions[r].clue - endpoints });
+        }
 
-        let visitCount = 1;
-        let totalCells = R * C;
-        
-        function solve(currR, currC) {
+        function propagate(state) {
+            let changed = true;
+            while (changed) {
+                changed = false;
+                for (const constraint of constraints) {
+                    let used = 0, unknown = 0;
+                    for (const e of constraint.edges) {
+                        if (state[e] === 1) used++;
+                        else if (state[e] === -1) unknown++;
+                    }
+                    const need = constraint.target - used;
+                    if (need < 0 || need > unknown) return false;
+                    if (unknown && (need === 0 || need === unknown)) {
+                        const value = need === 0 ? 0 : 1;
+                        for (const e of constraint.edges) if (state[e] === -1) state[e] = value;
+                        changed = true;
+                    }
+                }
+
+                // Selected edges must form disjoint paths. Any edge joining
+                // vertices already joined by selected edges would close a
+                // cycle, which can never be part of a Hamiltonian S-G path.
+                const parent = Int32Array.from({ length: totalCells }, (_, p) => p);
+                function find(p) {
+                    while (parent[p] !== p) {
+                        parent[p] = parent[parent[p]];
+                        p = parent[p];
+                    }
+                    return p;
+                }
+                for (let e = 0; e < state.length; e++) if (state[e] === 1) {
+                    const a = find(edgeA[e]), b = find(edgeB[e]);
+                    if (a === b) return false;
+                    parent[a] = b;
+                }
+                for (let e = 0; e < state.length; e++) if (state[e] === -1 && find(edgeA[e]) === find(edgeB[e])) {
+                    state[e] = 0;
+                    changed = true;
+                }
+            }
+
+            // All cells must remain connected by selected or undecided
+            // edges. An isolated component cannot be repaired later.
+            const seen = new Uint8Array(totalCells);
+            const queue = [start];
+            seen[start] = 1;
+            for (let head = 0; head < queue.length; head++) {
+                const p = queue[head];
+                for (const e of cellEdges[p]) if (state[e] !== 0) {
+                    const q = edgeA[e] ^ edgeB[e] ^ p;
+                    if (!seen[q]) { seen[q] = 1; queue.push(q); }
+                }
+            }
+            return queue.length === totalCells;
+        }
+
+        function solve(state) {
             if (isTimeout || solutions.length >= maxSolutions) return;
-
-            if (visitCount % 10000 === 0 && performance.now() - startTime > timeoutLimit) {
+            if (performance.now() - startTime > timeoutLimit) {
                 isTimeout = true;
                 return;
             }
+            if (!propagate(state)) return;
 
-            if (currR === goalPos.r && currC === goalPos.c) {
-                if (visitCount !== totalCells) return;
-                for(let i=0; i<regionCount; i++) {
-                    if (regions[i].clue !== null && regionSegments[i] !== regions[i].clue) return;
+            // Branch on a tight exact-count constraint, considering complete
+            // local choices together so degree deductions happen immediately.
+            let choice = null, choiceNeed = 0, choiceCount = Infinity;
+            for (const constraint of constraints) {
+                let used = 0;
+                const unknown = [];
+                for (const e of constraint.edges) {
+                    if (state[e] === 1) used++;
+                    else if (state[e] === -1) unknown.push(e);
                 }
-                solutions.push(pathGrid.map(row => [...row]));
+                if (!unknown.length) continue;
+                const need = constraint.target - used;
+                let combinations = 1;
+                for (let i = 1; i <= Math.min(need, unknown.length - need); i++) {
+                    combinations = combinations * (unknown.length - i + 1) / i;
+                }
+                if (combinations < choiceCount) {
+                    choice = unknown;
+                    choiceNeed = need;
+                    choiceCount = combinations;
+                }
+            }
+            if (choice === null) {
+                const pathGrid = Array.from({ length: R }, () => Array(C).fill(null));
+                pathGrid[startPos.r][startPos.c] = '.';
+                let p = start, previous = -1, count = 1;
+                while (p !== goal) {
+                    let next = -1;
+                    for (const e of cellEdges[p]) if (state[e] === 1) {
+                        const q = edgeA[e] ^ edgeB[e] ^ p;
+                        if (q !== previous) { next = q; break; }
+                    }
+                    if (next === -1 || ++count > totalCells) return;
+                    const delta = p - next;
+                    pathGrid[Math.floor(next / C)][next % C] = delta === -C ? '^' : delta === C ? 'v' : delta === -1 ? '<' : '>';
+                    previous = p;
+                    p = next;
+                }
+                if (count === totalCells) solutions.push(pathGrid);
                 return;
             }
 
-            const dirs = [
-                {r: -1, c: 0},
-                {r: 1, c: 0},
-                {r: 0, c: -1},
-                {r: 0, c: 1}
-            ];
-
-            let reachableCount = 0;
-            const validNeighbors = [];
-
-            for(const d of dirs) {
-                const nr = currR + d.r;
-                const nc = currC + d.c;
-                if (nr >= 0 && nr < R && nc >= 0 && nc < C && !visited[nr][nc]) {
-                    reachableCount++;
-                    validNeighbors.push({
-                        nr, nc,
-                        dr: d.r, dc: d.c,
-                        dist: Math.abs(nr - goalPos.r) + Math.abs(nc - goalPos.c)
-                    });
+            function choose(index, remaining, child) {
+                if (isTimeout || solutions.length >= maxSolutions) return;
+                if (index === choice.length) { solve(child); return; }
+                const e = choice[index];
+                if (remaining > 0) {
+                    const included = child.slice();
+                    included[e] = 1;
+                    choose(index + 1, remaining - 1, included);
+                }
+                if (remaining < choice.length - index) {
+                    child[e] = 0;
+                    choose(index + 1, remaining, child);
                 }
             }
-
-            if (reachableCount === 0) return;
-
-            validNeighbors.sort((a,b) => a.dist - b.dist);
-
-            for (const neighbor of validNeighbors) {
-                const nr = neighbor.nr;
-                const nc = neighbor.nc;
-
-                const currReg = regionMap[currR][currC];
-                const nextReg = regionMap[nr][nc];
-                let newSegment = false;
-
-                if (currReg !== nextReg) {
-                    if (regions[currReg].clue !== null && regionSegments[currReg] > regions[currReg].clue) continue;
-                    if (regions[nextReg].clue !== null && regionSegments[nextReg] + 1 > regions[nextReg].clue) continue;
-                    regionSegments[nextReg]++;
-                    newSegment = true;
-                }
-
-                visited[nr][nc] = true;
-                visitCount++;
-                
-                let pDir;
-                if (neighbor.dr === 1) pDir = '^';
-                else if (neighbor.dr === -1) pDir = 'v';
-                else if (neighbor.dc === 1) pDir = '<';
-                else pDir = '>';
-                
-                pathGrid[nr][nc] = pDir;
-
-                solve(nr, nc);
-
-                pathGrid[nr][nc] = null;
-                visited[nr][nc] = false;
-                visitCount--;
-                if (newSegment) regionSegments[nextReg]--;
-            }
+            choose(0, choiceNeed, state.slice());
         }
 
-        try {
-            solve(startPos.r, startPos.c);
-        } catch(e) {
-            console.error(e);
-        }
-
-        return {
-            solutions: solutions,
-            timeout: isTimeout
-        };
+        solve(new Int8Array(edgeA.length).fill(-1));
+        return { solutions, timeout: isTimeout };
     };
 })();

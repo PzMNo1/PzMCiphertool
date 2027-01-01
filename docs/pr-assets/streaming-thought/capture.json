@@ -1,0 +1,50 @@
+{
+  "date": "2027-01-01",
+  "theme": "dark",
+  "viewport": "1440x950 (message element crops; streaming GIFs 900x680 full page)",
+  "revisions": {
+    "before": "线上资源版本 20270101-03（修复前，页面快照由当前线上复制后静态提供）",
+    "after": "线上资源版本 20270101-04（修复后）"
+  },
+  "mock": {
+    "note": "模型/路由/搜索/后台任务 API 响应在浏览器网络层固定 mock；页面 JS、AgentRuntime、ChatUI、AgentJobClient 与 DOM 是真实版本（修复前/后）。未使用真实模型、搜索、账号或用户数据。",
+    "endpoints": [
+      "/api/chat/completions",
+      "/api/agent-jobs",
+      "/api/agent-jobs/active",
+      "/api/agent-jobs/{id}",
+      "/api/chat/history/me",
+      "/api/usage/summary",
+      "/api/chat/reminder"
+    ]
+  },
+  "scenarios": {
+    "streaming": {
+      "description": "同一段 Markdown 报告，分别按快速回答节奏（25ms 追加 4 字）和后台研究轮询节奏（250ms 追加 120 字）驱动 ChatUI.updateContent(streaming=true)。GIF 为真实页面录屏转码，展示文字是否连续流动。",
+      "files": [
+        "streaming/before-quick.gif",
+        "streaming/after-quick.gif",
+        "streaming/before-background.gif",
+        "streaming/after-background.gif"
+      ],
+      "metrics": {
+        "quick": { "beforeFramesPerSecondWithTextChange": 8.8, "afterFramesPerSecondWithTextChange": 32.4 },
+        "backgroundPoll": { "beforeFramesPerSecondWithTextChange": 4.0, "afterFramesPerSecondWithTextChange": 31.2 }
+      }
+    },
+    "toolCalls": {
+      "description": "深度研究Pro 后台任务运行中：修复前普通工具事件生成独立工具卡（AGENT RUN 内的 web_research 卡片）；修复后工具调用只出现在 THOUGHT STREAM 的 ACT/OBSERVE 行中。",
+      "files": [
+        "tool-thought/before-running-tool-card.png",
+        "tool-thought/after-running-thought-stream.png"
+      ]
+    },
+    "agentRunRestore": {
+      "description": "模拟长时间运行的后台任务事件列表已挤掉最早的 panel 事件（旧版 600 条上限）：刷新页面后，修复前只剩 THOUGHT STREAM；修复后按 Harness 重建 AGENT RUN 面板并继续回放后续事件。",
+      "files": [
+        "agentrun-restore/before-legacy-reload.png",
+        "agentrun-restore/after-legacy-reload.png"
+      ]
+    }
+  }
+}

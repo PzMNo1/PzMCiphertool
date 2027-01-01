@@ -11,7 +11,7 @@
 
         const N = R * C;
         const g = new Int8Array(N);
-        const clues = new Int8Array(N);
+        const clues = new Int32Array(N);
         
         for (let r = 0; r < R; r++) {
             for (let c = 0; c < C; c++) {
@@ -22,6 +22,15 @@
         const queue = new Int32Array(N);
         const visited = new Uint8Array(N);
         const stepVis = new Uint8Array(N);
+
+        const neighbors = Array.from({length: N}, (_, p) => {
+            const ns = [];
+            if (p >= C) ns.push(p - C);
+            if (p + C < N) ns.push(p + C);
+            if (p % C) ns.push(p - 1);
+            if (p % C < C - 1) ns.push(p + 1);
+            return ns;
+        });
 
         // Check Exactly-3 2x2 local rule (Choco)
         function check2x2Fast(r, c) {
@@ -63,7 +72,10 @@
 
                 if (clues[curr] > 0) {
                     if (clueVal === -1) clueVal = clues[curr];
-                    else if (clueVal !== clues[curr]) return false; // Conflicting clues in same region
+                    else if (clueVal !== clues[curr]) {
+                        for (let i = 0; i < qT; i++) visited[queue[i]] = 0;
+                        return false; // Conflicting clues in same region
+                    }
                 }
 
                 // Neighbors
@@ -86,15 +98,22 @@
                 }
             }
 
-            // Reset visited for subsequent component checks
-            for (let i = 0; i < qT; i++) visited[queue[i]] = 0;
-
-            if (clueVal !== -1) {
-                // Region exceeds its clue
-                if (size > clueVal) return false;
-                // Region is closed and size mismatches
-                if (!open && size !== clueVal) return false;
+            // The final region can absorb other disconnected patches of its
+            // own colour through undecided cells. Count those too, excluding
+            // only opposite colours and incompatible clues. Stop as soon as
+            // this upper bound reaches the required size.
+            if (open && clueVal > size) {
+                for (let head = 0; head < qT && qT < clueVal; head++) {
+                    for (const p of neighbors[queue[head]]) {
+                        if (visited[p] || (g[p] && g[p] !== val)) continue;
+                        if (clues[p] > 0 && clues[p] !== clueVal) continue;
+                        visited[p] = 1;
+                        queue[qT++] = p;
+                    }
+                }
             }
+            for (let i = 0; i < qT; i++) visited[queue[i]] = 0;
+            if (clueVal !== -1 && (size > clueVal || qT < clueVal)) return false;
 
             if (!open) {
                 const area = (maxR - minR + 1) * (maxC - minC + 1);
@@ -107,9 +126,10 @@
             return true;
         }
 
+        let nodes = 0;
         function bt(idx) {
             if (timeoutFlag) return false;
-            if ((idx & 0xFF) === 0 && performance.now() - start > 4000) {
+            if ((++nodes & 0xFF) === 0 && performance.now() - start > 4000) {
                 timeoutFlag = true;
                 return false;
             }
@@ -122,7 +142,7 @@
 
             const r = (idx / C) | 0, c = idx - r * C;
 
-            for (let t = 1; t <= 2; t++) {
+            for (let t = 2; t >= 1; t--) {
                 g[idx] = t;
                 
                 // 1. Local 2x2 checks

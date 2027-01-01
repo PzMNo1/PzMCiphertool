@@ -13,6 +13,7 @@
 
         let solutions = [];
         let timeoutFlag = false;
+        let nodeCount = 0;
         const start = performance.now();
 
         // Collect clues
@@ -103,9 +104,61 @@
             return true;
         }
 
+        function clueFeasible() {
+            for (const cl of clues) {
+                let lo = 1, hi = 1;
+                for (const [dr, dc] of [[-1,0],[1,0],[0,-1],[0,1]]) {
+                    let y = cl.r + dr, x = cl.c + dc, blocked = false;
+                    while (y >= 0 && y < R && x >= 0 && x < C && g[y][x] !== 2) {
+                        if (g[y][x] === 1) { hi++; if (!blocked) lo++; }
+                        else { hi++; blocked = true; }
+                        y += dr; x += dc;
+                    }
+                }
+                if (lo > cl.val || hi < cl.val) return false;
+            }
+            return true;
+        }
+
+        function caveConnectedPossible() {
+            let first = -1;
+            for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) if (g[r][c] === 1) { first = r * C + c; break; }
+            if (first < 0) return true;
+            const seen = new Uint8Array(R * C), q = [first]; seen[first] = 1; let h = 0;
+            while (h < q.length) {
+                const p = q[h++], r = (p / C) | 0, c = p % C;
+                for (const [nr, nc] of [[r-1,c],[r+1,c],[r,c-1],[r,c+1]]) {
+                    if (nr < 0 || nr >= R || nc < 0 || nc >= C) continue;
+                    const np = nr * C + nc;
+                    if (!seen[np] && g[nr][nc] !== 2) { seen[np] = 1; q.push(np); }
+                }
+            }
+            for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) if (g[r][c] === 1 && !seen[r * C + c]) return false;
+            return true;
+        }
+
+        function wallConnectedPossible() {
+            let first = -1;
+            for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) if (g[r][c] === 2) { first = r * C + c; break; }
+            if (first < 0) return true;
+            const seen = new Uint8Array(R * C), q = [first]; seen[first] = 1; let h = 0, touchesEdge = false;
+            while (h < q.length) {
+                const p = q[h++], r = (p / C) | 0, c = p % C;
+                if (r === 0 || c === 0 || r === R - 1 || c === C - 1) touchesEdge = true;
+                for (const [nr, nc] of [[r-1,c],[r+1,c],[r,c-1],[r,c+1]]) {
+                    if (nr < 0 || nr >= R || nc < 0 || nc >= C) continue;
+                    const np = nr * C + nc;
+                    if (!seen[np] && g[nr][nc] !== 1) { seen[np] = 1; q.push(np); }
+                }
+            }
+            if (!touchesEdge) return false;
+            for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) if (g[r][c] === 2 && !seen[r * C + c]) return false;
+            return true;
+        }
+
         function bt(fIdx) {
             if (timeoutFlag) return false;
-            if ((fIdx & 0xFF) === 0 && performance.now() - start > 4000) {
+            if ((++nodeCount & 0x3FF) === 0 && performance.now() - start > 4000) {
                 timeoutFlag = true;
                 return false;
             }
@@ -124,7 +177,7 @@
             // Try wall (2) first, then cave (1)
             for (let val of [2, 1]) {
                 g[r][c] = val;
-                if (bt(fIdx + 1)) return true;
+                if (clueFeasible() && caveConnectedPossible() && wallConnectedPossible() && bt(fIdx + 1)) return true;
             }
             g[r][c] = 0;
             return false;

@@ -37,6 +37,9 @@
                 const type = cell.type;
                 if (type === 'letter') {
                     const val = charToNum(cell.value);
+                    if (val < 1 || val > K || (rowUsed[r] & (1 << val)) || (colUsed[c] & (1 << val))) {
+                        return { solutions: [], timeout: false };
+                    }
                     grid[r * N + c] = val;
                     rowUsed[r] |= (1 << val);
                     colUsed[c] |= (1 << val);
@@ -55,6 +58,29 @@
 
         const solutions = [];
         let iterationCounter = 0;
+        function checkIncrementalValidity(r, c, val) {
+            if (clues.left[r] !== 0) {
+                let isFirst = true;
+                for (let k = 0; k < c; k++) if (grid[r * N + k] > 0) { isFirst = false; break; }
+                if (isFirst && clues.left[r] !== val) return false;
+            }
+            if (clues.top[c] !== 0) {
+                let isFirst = true;
+                for (let k = 0; k < r; k++) if (grid[k * N + c] > 0) { isFirst = false; break; }
+                if (isFirst && clues.top[c] !== val) return false;
+            }
+            if (c === N - 1 && clues.right[r] !== 0) {
+                let last = 0;
+                for (let k = N - 1; k >= 0; k--) if (grid[r * N + k] > 0) { last = grid[r * N + k]; break; }
+                if (last !== clues.right[r]) return false;
+            }
+            if (r === N - 1 && clues.bottom[c] !== 0) {
+                let last = 0;
+                for (let k = N - 1; k >= 0; k--) if (grid[k * N + c] > 0) { last = grid[k * N + c]; break; }
+                if (last !== clues.bottom[c]) return false;
+            }
+            return true;
+        }
         function solve(idx) {
             if (solutions.length >= maxSolutions) return;
             if ((++iterationCounter & 0xFFF) === 0) { // Check timeout every 4096 iterations

@@ -97,6 +97,10 @@ class ChatUI {
         this.lastMathJaxRenderTime = 0;
         this.mathJaxPromise = null;
         this.toolCallNames = new Map();
+        this._streamResizeObserver = null;
+        this._streamContainers = new WeakMap();
+        this._streamAutoFollow = true;
+        this._streamScrollTop = undefined;
     }
 
     /**
@@ -119,6 +123,33 @@ class ChatUI {
         this.messagesContainer.addEventListener('click', event => this.handleCitationClick(event));
         this.messagesContainer.addEventListener('click', event => this.handleMediaClick(event));
         this.messagesContainer.addEventListener('click', event => this.handleWelcomeClick(event));
+        this.messagesContainer.addEventListener('scroll', () => {
+            if (this._streamAutoFollow || !this._streamResizeObserver) return;
+            const el = this.messagesContainer;
+            if (!el) return;
+            if (el.scrollHeight - el.scrollTop - el.clientHeight < 120) {
+                this._streamAutoFollow = true;
+                this._streamScrollTop = el.scrollTop;
+            }
+        }, { passive: true });
+        if (typeof ResizeObserver === 'function' && !this._streamResizeObserver) {
+            this._streamResizeObserver = new ResizeObserver(entries => {
+                const el = this.messagesContainer;
+                if (!el) return;
+                let active = false;
+                for (const entry of entries) {
+                    if (this._streamContainers.get(entry.target)?._streamObserved) { active = true; break; }
+                }
+                if (!active) return;
+                if (this._streamScrollTop !== undefined && Math.abs(el.scrollTop - this._streamScrollTop) > 2) {
+                    this._streamAutoFollow = this.isNearBottom();
+                }
+                if (this._streamAutoFollow) {
+                    el.scrollTop = el.scrollHeight;
+                }
+                this._streamScrollTop = el.scrollTop;
+            });
+        }
         document.addEventListener('keydown', event => {
             if (event.key === 'Escape' && this._lightbox) this.closeLightbox();
         });
@@ -296,8 +327,8 @@ class ChatUI {
      * @param {string} text
      * @returns {string}
      */
-    formatMessage(text) {
-        if (!text) return '';
+    formatMessageBlocks(text) {
+        if (!text) return [];
 
         const lines = text.split('\n');
         const newsBriefFormatting = this.shouldUseNewsBriefFormatting(text);
@@ -442,7 +473,11 @@ class ChatUI {
         flushMath();
         flushCode();
 
-        return blocks.join('');
+        return blocks;
+    }
+
+    formatMessage(text) {
+        return this.formatMessageBlocks(text).join('');
     }
 
     formatInline(value) {
@@ -730,7 +765,9 @@ class ChatUI {
         messageElement.appendChild(agentRunStatus);
         messageElement.appendChild(contentDiv);
         this.messagesContainer.appendChild(messageElement);
-        messageElement.scrollIntoView({ behavior: 'smooth' });
+        this.messagesContainer.scrollTop = this.messagesContainer.scrollHeight;
+        this._streamAutoFollow = true;
+        this._streamScrollTop = this.messagesContainer.scrollTop;
 
         const container = {
             element: messageElement,
@@ -885,62 +922,211 @@ class ChatUI {
         }
     }
 
+    nowMs() {
+        return (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+    }
+
     /**
-     * 更新内容区域（流式）
-     * @param {Object} container
-     * @param {string} fullContent - 完整的内容文本
+     * 更新内容区域（流式）。
+     *
+     * 流式输出按 rAF 逐帧展示：新到达的文本先进入目标缓冲，再按估计的生成速率平滑展开，
+     * 这样即使后台任务按较慢的间隔轮询，看起来也像连续打字；同时按 Markdown 块增量更新
+     * DOM，只重绘发生变化的尾部，避免每次全量 innerHTML 造成卡顿。
      */
     updateContent(container, fullContent, options = {}) {
         if (!container?.contentDiv) return;
+        const content = String(fullContent ?? '');
         if (!options.streaming || options.force) {
             this.cancelPendingContent(container);
-            this.renderContentNow(container, fullContent, options);
+            container._streamTargetContent = content;
+            container._streamShownContent = content;
+            container._streamRenderedContent = content;
+            container._streamOwed = 0;
+            this.renderContentNow(container, content, options);
             return;
         }
 
-        container._pendingStreamContent = String(fullContent ?? '');
-        const interval = Number(options.interval) > 0
-            ? Number(options.interval)
-            : (container._pendingStreamContent.length > 12000 ? 180 : 120);
-        const now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
-        const elapsed = now - (Number(container._lastContentRenderAt) || 0);
-
-        if (!container._contentRenderTimer && elapsed >= interval) {
-            this.renderPendingContent(container);
+        const now = this.nowMs();
+        const previousTarget = container._streamTargetContent;
+        if (previousTarget === undefined || container._streamShownContent === undefined
+            || !content.startsWith(container._streamShownContent)) {
+            // 首帧或内容被重写：直接显示当前内容，只对之后的增量做平滑展开。
+            container._streamTargetContent = content;
+            container._streamShownContent = content;
+            container._streamRenderedContent = content;
+            container._streamRate = 0;
+            container._streamOwed = 0;
+            container._streamLastUpdateAt = now;
+            this.renderStreamingContent(container, content);
             return;
         }
-        if (container._contentRenderTimer) return;
-        container._contentRenderTimer = setTimeout(() => {
-            container._contentRenderTimer = null;
-            this.renderPendingContent(container);
-        }, Math.max(16, interval - elapsed));
+        if (content === previousTarget) return;
+
+        const added = content.length - previousTarget.length;
+        if (added > 0) {
+            const dt = Math.max(8, now - (Number(container._streamLastUpdateAt) || now));
+            const inst = added / dt;
+            const prevRate = Number(container._streamRate) || 0;
+            container._streamRate = prevRate > 0 ? prevRate * 0.65 + inst * 0.35 : inst;
+        }
+        container._streamTargetContent = content;
+        container._streamLastUpdateAt = now;
+
+        // 离开页面后回来（后台任务轮询）可能一次收到大量新内容，直接展示避免长时间追赶。
+        if (content.length - container._streamShownContent.length > 1800) {
+            container._streamShownContent = content;
+            container._streamRenderedContent = content;
+            container._streamOwed = 0;
+            this.renderStreamingContent(container, content);
+            return;
+        }
+        this.scheduleStreamFrame(container);
+    }
+
+    scheduleStreamFrame(container) {
+        if (!container || container._streamFramePending) return;
+        container._streamFramePending = true;
+        if (typeof window.requestAnimationFrame === 'function') {
+            container._streamFrameRaf = true;
+            container._streamFrameId = window.requestAnimationFrame(() => {
+                container._streamFramePending = false;
+                container._streamFrameId = null;
+                this.renderStreamingFrame(container);
+            });
+        } else {
+            container._streamFrameRaf = false;
+            container._streamFrameId = setTimeout(() => {
+                container._streamFramePending = false;
+                container._streamFrameId = null;
+                this.renderStreamingFrame(container);
+            }, 16);
+        }
+    }
+
+    cancelStreamFrame(container) {
+        if (!container) return;
+        if (container._streamFramePending) {
+            if (container._streamFrameRaf && typeof window.cancelAnimationFrame === 'function') {
+                window.cancelAnimationFrame(container._streamFrameId);
+            } else if (!container._streamFrameRaf) {
+                clearTimeout(container._streamFrameId);
+            }
+        }
+        container._streamFramePending = false;
+        container._streamFrameId = null;
+    }
+
+    renderStreamingFrame(container) {
+        if (!container?.contentDiv) return;
+        const target = container._streamTargetContent;
+        if (target === undefined) return;
+        let shown = container._streamShownContent ?? '';
+        if (!target.startsWith(shown)) {
+            shown = target;
+            container._streamOwed = 0;
+        } else if (shown.length < target.length) {
+            const now = this.nowMs();
+            const dt = Math.min(100, Math.max(1, now - (Number(container._streamFrameAt) || now - 16)));
+            const rate = Math.max(0.02, Math.min(12, Number(container._streamRate) || 0.05));
+            const owed = Math.max(0, Number(container._streamOwed) || 0) + rate * dt * 1.15;
+            let advance = Math.floor(owed);
+            const gap = target.length - shown.length;
+            if (advance < 1 && owed >= 0.6) advance = 1;
+            if (gap > 240) advance = Math.max(advance, Math.ceil(gap * 0.08));
+            if (advance > gap) advance = gap;
+            if (advance > 0) {
+                shown += target.slice(shown.length, shown.length + advance);
+                container._streamOwed = Math.max(0, owed - advance);
+            }
+        }
+        container._streamFrameAt = this.nowMs();
+        container._streamShownContent = shown;
+        if (shown !== container._streamRenderedContent) {
+            container._streamRenderedContent = shown;
+            this.renderStreamingContent(container, shown);
+        }
+        if (shown.length < (container._streamTargetContent || '').length) {
+            this.scheduleStreamFrame(container);
+        }
+    }
+
+    renderStreamingContent(container, content) {
+        if (!container?.contentDiv) return;
+        this._activeSourceMap = container?._sourceUrlMap || null;
+        this.renderStreamingBlocks(container, content);
+        this._activeSourceMap = null;
+        container.contentDiv.classList.add('is-streaming');
+        if (this.messagesContainer && !container._streamObserved) {
+            if (typeof ResizeObserver === 'function' && this._streamResizeObserver) {
+                container._streamObserved = true;
+                this._streamContainers.set(container.contentDiv, container);
+                this._streamResizeObserver.observe(container.contentDiv);
+                this._streamAutoFollow = true;
+                this.messagesContainer.scrollTop = this.messagesContainer.scrollHeight;
+                this._streamScrollTop = this.messagesContainer.scrollTop;
+            } else if (this.isNearBottom()) {
+                this.messagesContainer.scrollTop = this.messagesContainer.scrollHeight;
+            }
+        }
+        container._lastContentRenderAt = this.nowMs();
+    }
+
+    /**
+     * 流式渲染时按 Markdown 块增量更新：只改变化的尾部块，避免每帧重建整段 HTML 造成卡顿。
+     */
+    renderStreamingBlocks(container, content) {
+        const blocks = this.formatMessageBlocks(content);
+        const previous = container._streamBlocks;
+        const contentDiv = container.contentDiv;
+        let common = 0;
+        if (Array.isArray(previous) && contentDiv.children.length === previous.length) {
+            const limit = Math.min(previous.length, blocks.length);
+            while (common < limit && previous[common] === blocks[common]) common += 1;
+            for (let i = contentDiv.children.length - 1; i >= common; i -= 1) {
+                contentDiv.children[i].remove();
+            }
+        } else {
+            contentDiv.innerHTML = '';
+        }
+        const fragment = document.createDocumentFragment();
+        for (let i = common; i < blocks.length; i += 1) {
+            const template = document.createElement('template');
+            template.innerHTML = blocks[i];
+            fragment.appendChild(template.content);
+        }
+        contentDiv.appendChild(fragment);
+        container._streamBlocks = blocks;
     }
 
     renderPendingContent(container) {
         if (!container || container._pendingStreamContent === undefined) return;
         const content = container._pendingStreamContent;
         container._pendingStreamContent = undefined;
-        this.renderContentNow(container, content, { streaming: true });
+        container._streamTargetContent = content;
+        container._streamShownContent = content;
+        container._streamRenderedContent = content;
+        this.renderStreamingContent(container, content);
     }
 
     cancelPendingContent(container) {
         if (!container) return;
-        if (container._contentRenderTimer) {
-            clearTimeout(container._contentRenderTimer);
-            container._contentRenderTimer = null;
-        }
+        this.cancelStreamFrame(container);
         container._pendingStreamContent = undefined;
     }
 
     flushContentUpdate(container) {
         if (!container) return;
-        if (container._contentRenderTimer) {
-            clearTimeout(container._contentRenderTimer);
-            container._contentRenderTimer = null;
+        let content = container._pendingStreamContent;
+        if (content === undefined && container._streamTargetContent !== undefined
+            && container._streamRenderedContent !== container._streamTargetContent) {
+            content = container._streamTargetContent;
         }
-        if (container._pendingStreamContent !== undefined) {
-            const content = container._pendingStreamContent;
-            container._pendingStreamContent = undefined;
+        this.cancelPendingContent(container);
+        if (content !== undefined) {
+            container._streamTargetContent = content;
+            container._streamShownContent = content;
+            container._streamRenderedContent = content;
+            container._streamOwed = 0;
             this.renderContentNow(container, content, { streaming: false });
         }
         container.contentDiv?.classList.remove('is-streaming');
@@ -948,20 +1134,26 @@ class ChatUI {
 
     renderContentNow(container, fullContent, options = {}) {
         if (!container?.contentDiv) return;
+        if (container._streamObserved) {
+            container._streamObserved = false;
+            if (this._streamResizeObserver) this._streamResizeObserver.unobserve(container.contentDiv);
+            this._streamContainers.delete(container.contentDiv);
+        }
         const nearBottom = this.isNearBottom();
         this._activeSourceMap = container?._sourceUrlMap || null;
         container.contentDiv.innerHTML = this.formatMessage(fullContent);
         this._activeSourceMap = null;
         container.contentDiv.classList.toggle('is-streaming', Boolean(options.streaming));
-        if (!options.preserveScroll && this.messagesContainer && (nearBottom || options.streaming || options.forceScroll)) {
+        container._streamBlocks = null;
+        if (!options.preserveScroll && this.messagesContainer && (nearBottom || options.forceScroll)) {
             this.messagesContainer.scrollTop = this.messagesContainer.scrollHeight;
+            this._streamAutoFollow = true;
+            this._streamScrollTop = this.messagesContainer.scrollTop;
         }
         if (!options.streaming) {
             this.debouncedMathJax(container.contentDiv);
         }
-        container._lastContentRenderAt = (typeof performance !== 'undefined' && performance.now)
-            ? performance.now()
-            : Date.now();
+        container._lastContentRenderAt = this.nowMs();
     }
 
     isNearBottom() {
@@ -1134,6 +1326,8 @@ class ChatUI {
     scrollToBottom() {
         if (this.messagesContainer) {
             this.messagesContainer.scrollTop = this.messagesContainer.scrollHeight;
+            this._streamAutoFollow = true;
+            this._streamScrollTop = this.messagesContainer.scrollTop;
         }
     }
 
@@ -1463,6 +1657,22 @@ class ChatUI {
         container.agentThoughtBody = panel.querySelector('.agent-thought-body');
         container.agentThoughtStatus = panel.querySelector('.agent-thought-status');
         container.agentThoughtCount = panel.querySelector('.agent-thought-count');
+        const body = container.agentThoughtBody;
+        if (body && !body._thoughtFollowBound) {
+            body._thoughtFollowBound = true;
+            if (panel._thoughtAutoFollow === undefined) panel._thoughtAutoFollow = true;
+            body.addEventListener('scroll', () => {
+                // 自动贴底触发的 scroll 事件直接忽略：内容高速增长时事件可能晚于下一次布局才派发，
+                // 若按当时的距离判断会把自动跟随误关掉。其余事件才按用户滚动意图判断。
+                if (panel._thoughtProgrammaticScroll) {
+                    panel._thoughtProgrammaticScroll = false;
+                    return;
+                }
+                panel._thoughtAutoFollow = body.scrollHeight - body.scrollTop - body.clientHeight < 64;
+            }, { passive: true });
+        } else if (body && panel._thoughtAutoFollow === undefined) {
+            panel._thoughtAutoFollow = true;
+        }
     }
 
     ensureAgentThoughtPanel(container) {
@@ -1481,7 +1691,332 @@ class ChatUI {
         if (!value) return;
         const panel = this.ensureAgentThoughtPanel(container);
         if (!panel) return;
-        this.appendThoughtToPanel(panel, stage, value, options);
+        const queue = panel._thoughtOps || (panel._thoughtOps = []);
+        queue.push({ stage: stage || 'act', value, options });
+        if (panel._thoughtFlushScheduled) return;
+        panel._thoughtFlushScheduled = true;
+        const flush = () => {
+            panel._thoughtFlushScheduled = false;
+            panel._thoughtFlushHandle = null;
+            this.flushAgentThoughts(panel);
+        };
+        panel._thoughtFlushHandle = (typeof window.requestAnimationFrame === 'function')
+            ? window.requestAnimationFrame(flush)
+            : window.setTimeout(flush, 16);
+    }
+
+    /**
+     * 把一帧内到达的 THOUGHT STREAM 增量合并成一次 DOM 更新，避免每个 token 都改 DOM、
+     * 读 scrollHeight 触发强制布局；同一流式 key 的文本在同一帧内合并后只写一次。
+     */
+    flushAgentThoughts(panel) {
+        if (!panel) return;
+        if (panel._thoughtFlushScheduled) {
+            if (typeof window.cancelAnimationFrame === 'function' && typeof panel._thoughtFlushHandle === 'number') {
+                window.cancelAnimationFrame(panel._thoughtFlushHandle);
+            } else {
+                window.clearTimeout(panel._thoughtFlushHandle);
+            }
+            panel._thoughtFlushScheduled = false;
+            panel._thoughtFlushHandle = null;
+        }
+        const ops = panel._thoughtOps;
+        if (!ops || !ops.length) return;
+        panel._thoughtOps = [];
+        const body = panel.querySelector('.agent-thought-body');
+        if (!body) return;
+        if (typeof panel._thoughtChars !== 'number') panel._thoughtChars = 0;
+        if (!panel._thoughtRows) panel._thoughtRows = new Map();
+
+        if (!panel._thoughtRevealing) panel._thoughtRevealing = new Set();
+        const rowStates = new Map();
+        let lastOp = null;
+        for (const op of ops) {
+            const value = String(op.value || '');
+            if (!value) continue;
+            const options = op.options || {};
+            const key = options.streamKey || '';
+            let row = key ? panel._thoughtRows.get(key) : null;
+            if (row && !row.isConnected) row = null;
+            if (!row) {
+                if (body.dataset.placeholder === '1') {
+                    body.innerHTML = '';
+                    body.dataset.placeholder = '';
+                }
+                row = document.createElement('div');
+                row.className = 'agent-thought-row';
+                row.dataset.stage = op.stage || 'act';
+                if (key) row.dataset.thoughtKey = key;
+                const stageEl = document.createElement('span');
+                stageEl.className = 'agent-thought-stage';
+                stageEl.textContent = this.thoughtStageLabel(op.stage);
+                const textEl = document.createElement('span');
+                textEl.className = 'agent-thought-text';
+                row.appendChild(stageEl);
+                row.appendChild(textEl);
+                body.appendChild(row);
+                if (key) panel._thoughtRows.set(key, row);
+                rowStates.set(row, { existing: false, appendOnly: false, delta: '', text: '' });
+            }
+            let state = rowStates.get(row);
+            if (!state) {
+                const textEl = row.querySelector('.agent-thought-text');
+                // 已有行可能还在逐帧展开中，必须以完整目标文本为基准继续追加，不能读当前显示文本。
+                const existingText = row._thoughtTarget !== undefined
+                    ? String(row._thoughtTarget)
+                    : (textEl ? textEl.textContent : '');
+                state = { existing: true, appendOnly: true, delta: '', text: existingText };
+                rowStates.set(row, state);
+            }
+            if (!state.existing) {
+                state.text = options.replace ? value : state.text + value;
+            } else if (options.replace) {
+                state.appendOnly = false;
+                state.delta = '';
+                state.text = value;
+            } else if (state.appendOnly) {
+                state.delta += value;
+                state.text += value;
+            } else {
+                state.text += value;
+            }
+            lastOp = { stage: op.stage || 'act', options };
+        }
+        const now = this.nowMs();
+        for (const [row, state] of rowStates) {
+            const textEl = row.querySelector('.agent-thought-text');
+            if (!textEl) continue;
+            if (typeof row._thoughtTarget !== 'string') {
+                // 首次由流式写入接管：历史/旧代码创建的行以当前显示文本为已显示基准。
+                const initial = state.existing ? (textEl.textContent || '') : '';
+                row._thoughtTarget = initial;
+                row._thoughtShown = initial;
+            }
+            const previousTarget = row._thoughtTarget;
+            const target = String(state.text || '');
+            if (target !== previousTarget) {
+                const added = target.length - previousTarget.length;
+                panel._thoughtChars = Math.max(0, (Number(panel._thoughtChars) || 0) + added);
+                if (added > 0) {
+                    const lastAt = Number(panel._thoughtRateAt) || 0;
+                    if (lastAt > 0) {
+                        const dt = Math.max(8, now - lastAt);
+                        const inst = added / dt;
+                        const prevRate = Number(panel._thoughtRate) || 0;
+                        panel._thoughtRate = prevRate > 0 ? prevRate * 0.65 + inst * 0.35 : inst;
+                    } else {
+                        panel._thoughtRate = Math.max(0.2, Math.min(4, added / 150));
+                    }
+                    panel._thoughtRateAt = now;
+                }
+                row._thoughtTarget = target;
+            }
+            if (typeof row._thoughtShown !== 'string') row._thoughtShown = textEl.textContent || '';
+            if (row._thoughtShown !== row._thoughtTarget) {
+                panel._thoughtRevealing.add(row);
+            } else {
+                panel._thoughtRevealing.delete(row);
+            }
+        }
+        if (lastOp) {
+            const statusEl = panel.querySelector('.agent-thought-status');
+            if (statusEl) {
+                const nextStatus = lastOp.options.status
+                    ? lastOp.options.status
+                    : (lastOp.options.silent ? statusEl.textContent : `${this.thoughtStageLabel(lastOp.stage)} · 运行中`);
+                if (statusEl.textContent !== nextStatus) statusEl.textContent = nextStatus;
+            }
+            const live = !lastOp.options.silent && lastOp.options.done !== true;
+            if (panel.classList.contains('is-live') !== live) panel.classList.toggle('is-live', live);
+            if (panel.classList.contains('is-done') !== Boolean(lastOp.options.done)) {
+                panel.classList.toggle('is-done', Boolean(lastOp.options.done));
+            }
+        }
+        const countEl = panel.querySelector('.agent-thought-count');
+        if (countEl) {
+            const countText = String(body.children.length);
+            if (countEl.textContent !== countText) countEl.textContent = countText;
+        }
+
+        if (panel._thoughtRevealing.size) this.observeThoughtRevealRows(panel);
+        if (lastOp && lastOp.options.done === true) {
+            this.finishThoughtReveal(panel);
+        } else if (panel._thoughtRevealing.size) {
+            this.scheduleThoughtReveal(panel);
+        }
+
+        // 防止长会话把 DOM 撑爆
+        let guard = 0;
+        while (body.children.length > 1 && panel._thoughtChars > 26000 && guard < 12) {
+            const removed = body.firstElementChild;
+            if (removed?.dataset?.thoughtKey && panel._thoughtRows) {
+                panel._thoughtRows.delete(removed.dataset.thoughtKey);
+            }
+            if (panel._thoughtRevealing) panel._thoughtRevealing.delete(removed);
+            this.unobserveThoughtRow(panel, removed);
+            const removedChars = typeof removed?._thoughtTarget === 'string'
+                ? removed._thoughtTarget.length
+                : (removed?.textContent?.length || 0);
+            panel._thoughtChars = Math.max(0, panel._thoughtChars - removedChars);
+            removed?.remove();
+            guard += 1;
+        }
+    }
+
+    /**
+     * 把 THOUGHT STREAM 的目标文本按帧平滑展开：输入可能是快速回答的流式 delta，
+     * 也可能是后台任务每 150ms 才合并一次的累计替换；直接整段写入会看起来一顿一顿。
+     * 这里沿用正文的按速率展开思路，每帧 appendData 少量字符；贴底滚动由
+     * ResizeObserver 在布局后触发，避免每帧同步读取 scrollHeight 造成强制回流。
+     */
+    observeThoughtRevealRows(panel) {
+        if (!panel || typeof window.ResizeObserver !== 'function') return null;
+        if (!panel._thoughtResizeObserver) {
+            panel._thoughtResizeObserver = new window.ResizeObserver(() => {
+                if (panel._thoughtAutoFollow === false) return;
+                const body = panel.querySelector('.agent-thought-body');
+                if (!body) return;
+                // ResizeObserver 在布局之后、绘制之前回调，此时读取布局结果不需要强制同步布局。
+                // 只有确实还没贴底时才写 scrollTop 并标记为程序化滚动，避免没有 scroll 事件时留下旧标记。
+                const distance = body.scrollHeight - body.scrollTop - body.clientHeight;
+                if (distance <= 1) return;
+                panel._thoughtProgrammaticScroll = true;
+                body.scrollTop = body.scrollHeight;
+                panel._thoughtScrollAt = this.nowMs();
+            });
+        }
+        const observer = panel._thoughtResizeObserver;
+        const revealing = panel._thoughtRevealing || new Set();
+        for (const row of Array.from(revealing)) {
+            if (row.isConnected && !row._thoughtObserved) {
+                observer.observe(row);
+                row._thoughtObserved = true;
+            }
+        }
+        return observer;
+    }
+
+    scheduleThoughtReveal(panel) {
+        if (!panel || panel._thoughtRevealHandle) return;
+        panel._thoughtRevealScheduled = true;
+        const run = () => {
+            panel._thoughtRevealHandle = null;
+            panel._thoughtRevealScheduled = false;
+            this.revealThoughtFrame(panel);
+        };
+        panel._thoughtRevealHandle = (typeof window.requestAnimationFrame === 'function')
+            ? window.requestAnimationFrame(run)
+            : window.setTimeout(run, 16);
+    }
+
+    revealThoughtFrame(panel) {
+        if (!panel) return;
+        const body = panel.querySelector('.agent-thought-body');
+        const revealing = panel._thoughtRevealing;
+        if (!body || !revealing || !revealing.size) return;
+        const now = this.nowMs();
+        const lastAt = Number(panel._thoughtRevealFrameAt) || 0;
+        // 展开循环停下后重新启动时不要把空闲时间算进这一帧，否则新一批内容会先猛跳一下。
+        const dt = lastAt > 0 ? Math.min(48, Math.max(1, now - lastAt)) : 16.7;
+        panel._thoughtRevealFrameAt = now;
+        const rate = Math.max(0.02, Math.min(12, Number(panel._thoughtRate) || 0.5));
+        for (const row of Array.from(revealing)) {
+            if (!row.isConnected) {
+                revealing.delete(row);
+                continue;
+            }
+            const textEl = row.querySelector('.agent-thought-text');
+            if (!textEl) {
+                revealing.delete(row);
+                continue;
+            }
+            const target = String(row._thoughtTarget ?? '');
+            let shown = String(row._thoughtShown ?? '');
+            if (shown === target) {
+                revealing.delete(row);
+                continue;
+            }
+            if (!target.startsWith(shown)) {
+                let common = 0;
+                const limit = Math.min(shown.length, target.length);
+                while (common < limit && shown.charCodeAt(common) === target.charCodeAt(common)) common += 1;
+                shown = target.slice(0, common);
+                textEl.textContent = shown;
+                row._thoughtShown = shown;
+            }
+            if (shown.length >= target.length) {
+                this.unobserveThoughtRow(panel, row);
+                revealing.delete(row);
+                continue;
+            }
+            let advance = rate * dt * 1.15;
+            const gap = target.length - shown.length;
+            if (gap > 240) advance = Math.max(advance, Math.ceil(gap * 0.08));
+            let count = Math.max(1, Math.floor(advance));
+            if (count > gap) count = gap;
+            const addition = target.slice(shown.length, shown.length + count);
+            const node = textEl.firstChild;
+            if (node && node.nodeType === 3 && textEl.childNodes.length === 1) node.appendData(addition);
+            else textEl.textContent = shown + addition;
+            row._thoughtShown = shown + addition;
+            if (row._thoughtShown.length >= target.length) {
+                this.unobserveThoughtRow(panel, row);
+                revealing.delete(row);
+            }
+        }
+        if (!panel._thoughtResizeObserver && panel._thoughtAutoFollow !== false) {
+            // 老浏览器没有 ResizeObserver 时退回每帧贴底；现代浏览器由观察器在布局后跟随。
+            panel._thoughtProgrammaticScroll = true;
+            body.scrollTop = body.scrollHeight;
+            panel._thoughtScrollAt = now;
+        }
+        if (revealing.size) {
+            this.scheduleThoughtReveal(panel);
+        } else {
+            panel._thoughtRevealFrameAt = 0;
+        }
+    }
+
+    unobserveThoughtRow(panel, row) {
+        if (!row?._thoughtObserved) return;
+        row._thoughtObserved = false;
+        try {
+            panel?._thoughtResizeObserver?.unobserve(row);
+        } catch (error) {
+            // ignore
+        }
+    }
+
+    finishThoughtReveal(panel) {
+        if (!panel) return;
+        if (panel._thoughtRevealHandle) {
+            if (typeof window.cancelAnimationFrame === 'function' && typeof panel._thoughtRevealHandle === 'number') {
+                window.cancelAnimationFrame(panel._thoughtRevealHandle);
+            } else {
+                window.clearTimeout(panel._thoughtRevealHandle);
+            }
+            panel._thoughtRevealHandle = null;
+        }
+        panel._thoughtRevealScheduled = false;
+        panel._thoughtRevealFrameAt = 0;
+        const revealing = panel._thoughtRevealing;
+        if (revealing && revealing.size) {
+            for (const row of Array.from(revealing)) {
+                if (!row.isConnected) continue;
+                const textEl = row.querySelector('.agent-thought-text');
+                const target = String(row._thoughtTarget ?? '');
+                if (textEl && textEl.textContent !== target) textEl.textContent = target;
+                row._thoughtShown = target;
+                this.unobserveThoughtRow(panel, row);
+            }
+            revealing.clear();
+        }
+        const body = panel.querySelector('.agent-thought-body');
+        if (body && panel._thoughtAutoFollow !== false) {
+            panel._thoughtProgrammaticScroll = true;
+            body.scrollTop = body.scrollHeight;
+            panel._thoughtScrollAt = this.nowMs();
+        }
     }
 
     appendThoughtToPanel(panel, stage, text, options = {}) {
@@ -1570,6 +2105,8 @@ class ChatUI {
             ? container.agentThoughtPanel
             : container?.element?.querySelector?.('.agent-thought-panel');
         if (!panel) return;
+        this.flushAgentThoughts(panel);
+        if (done) this.finishThoughtReveal(panel);
         const statusEl = panel.querySelector('.agent-thought-status');
         if (statusEl) statusEl.textContent = status;
         panel.classList.toggle('is-live', !done);
@@ -1578,6 +2115,21 @@ class ChatUI {
 
     restoreAgentRunPanel(messageElement, contentDiv, snapshot) {
         if (!snapshot) return null;
+
+        if (snapshot?.harness?.chat) {
+            messageElement.querySelector('.agent-run-status')?.remove();
+            const thoughts = Array.isArray(snapshot.thought_trace) ? snapshot.thought_trace : [];
+            const host = { element: messageElement, contentDiv };
+            const thought = this.createAgentThoughtPanel(host, null, thoughts, { open: true });
+            if (!thought) return null;
+            if (!thoughts.length) {
+                const placeholder = thought.querySelector('.agent-thought-placeholder');
+                if (placeholder) placeholder.textContent = '本次运行没有记录思考过程';
+            }
+            const ms = Number(snapshot.metrics?.duration_ms) || 0;
+            this.setThoughtStatus(host, ms > 0 ? '已完成，用时 ' + Math.max(1, Math.round(ms / 1000)) + ' 秒' : '已完成', true);
+            return thought;
+        }
 
         const panel = document.createElement('details');
         panel.className = 'agent-run-panel';
@@ -1648,8 +2200,13 @@ class ChatUI {
         } else {
             messageElement.appendChild(panel);
         }
-        if (Array.isArray(snapshot.thought_trace) && snapshot.thought_trace.length) {
-            this.createAgentThoughtPanel(null, panel, snapshot.thought_trace, { open: true });
+        const thoughts = Array.isArray(snapshot.thought_trace) ? snapshot.thought_trace : [];
+        const thoughtPanel = this.createAgentThoughtPanel(null, panel, thoughts, { open: true });
+        if (thoughtPanel && !thoughts.length) {
+            const placeholder = thoughtPanel.querySelector('.agent-thought-placeholder');
+            if (placeholder) placeholder.textContent = '本次运行没有记录思考过程';
+            const status = thoughtPanel.querySelector('.agent-thought-status');
+            if (status) status.textContent = '已完成';
         }
         return panel;
     }
@@ -2179,38 +2736,11 @@ class ChatUI {
      * @returns {HTMLElement} 工具卡片元素
      */
     displayToolCall(container, toolCall) {
-        this.toolCallNames.set(toolCall.id, toolCall.function.name);
+        if (!container || !toolCall) return null;
+        this.toolCallNames.set(toolCall.id, toolCall.function?.name || '');
         this.setReasoningStatus(container, '正在读取资料');
-        const toolCard = document.createElement('div');
-        toolCard.className = 'tool-call-card tool-executing';
-        toolCard.id = `tool-${toolCall.id}`;
-
-        let args = '{}';
-        try {
-            args = JSON.stringify(JSON.parse(toolCall.function.arguments), null, 2);
-        } catch (e) {
-            args = toolCall.function.arguments;
-        }
-
-        toolCard.innerHTML = `
-            <div class="tool-call-header">
-                <span class="tool-icon">🔧</span>
-                <span class="tool-name">${this.escapeHtml(toolCall.function.name)}</span>
-                <span class="tool-status">执行中...</span>
-            </div>
-            <div class="tool-call-args">
-                <pre>${this.escapeHtml(args)}</pre>
-            </div>
-            <div class="tool-call-result"></div>
-        `;
-        toolCard.hidden = Boolean(container?.agentRunPanel);
-
-        if (container.toolDeck) {
-            container.toolDeck.appendChild(toolCard);
-        } else {
-            container.element.appendChild(toolCard);
-        }
-        return toolCard;
+        // 工具调用过程只在 THOUGHT STREAM 中展示，不再生成独立的工具卡片。
+        return null;
     }
 
     /**
@@ -2293,7 +2823,17 @@ class ChatUI {
             container.cursorSpan.parentNode.removeChild(container.cursorSpan);
         }
         this.hideEmptyReasoning(container);
-        this.setThoughtStatus(container, '运行完成', true);
+        const doneLabel = container.quickMode
+            ? '已完成，用时 ' + Math.max(1, Math.round((Number(container.runtimeElapsedMs) || 0) / 1000)) + ' 秒'
+            : '运行完成';
+        this.setThoughtStatus(container, doneLabel, true);
+        if (container.quickMode) {
+            const thought = container.agentThoughtPanel || container.element?.querySelector?.('.agent-thought-panel');
+            if (thought && !thought.querySelector('.agent-thought-row')) {
+                const placeholder = thought.querySelector('.agent-thought-placeholder');
+                if (placeholder) placeholder.textContent = '本次运行没有记录思考过程';
+            }
+        }
 
         if (container.contentDiv && String(container.contentDiv.textContent || '').trim()) {
             container.contentDiv.classList.remove('content-reveal');
@@ -2447,32 +2987,7 @@ class ChatUI {
             reasoningDetails.appendChild(reasoningContentDiv);
         }
 
-        // 显示工具调用
-        if (msg.tool_calls && msg.tool_calls.length > 0) {
-            msg.tool_calls.forEach(tc => {
-                const toolCard = document.createElement('div');
-                toolCard.className = 'tool-call-card tool-success';
-
-                let args = '{}';
-                try {
-                    args = JSON.stringify(JSON.parse(tc.function.arguments), null, 2);
-                } catch (e) {
-                    args = tc.function.arguments;
-                }
-
-                toolCard.innerHTML = `
-                    <div class="tool-call-header">
-                        <span class="tool-icon">🔧</span>
-                        <span class="tool-name">${tc.function.name}</span>
-                        <span class="tool-status">已完成</span>
-                    </div>
-                    <div class="tool-call-args">
-                        <pre>${args}</pre>
-                    </div>
-                `;
-                messageElement.appendChild(toolCard);
-            });
-        }
+        // 工具调用过程统一在 THOUGHT STREAM 中恢复，历史里不再渲染独立工具卡片。
 
         // 显示内容
         const messageContent = document.createElement('div');

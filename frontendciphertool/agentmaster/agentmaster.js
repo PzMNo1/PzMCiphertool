@@ -440,55 +440,112 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     }
 
-    function fmt(text) {
-        if (!text) return '';
+    function fmtBlocks(text) {
+        if (!text) return [];
         const lines = String(text).split('\n');
-        let html = '', inCode = false, inMath = false, buf = [];
+        const blocks = [];
+        let inCode = false, inMath = false, buf = [];
+        let listItems = [];
+        const flushList = () => {
+            if (!listItems.length) return;
+            blocks.push(`<ul>${listItems.join('')}</ul>`);
+            listItems = [];
+        };
 
         for (let i = 0; i < lines.length; i++) {
             const line = lines[i];
             const t = line.trim();
 
             if (t.startsWith('```')) {
-                if (inCode) { html += `<pre><code>${esc(buf.join('\n'))}</code></pre>`; buf = []; }
+                if (inCode) { flushList(); blocks.push(`<pre><code>${esc(buf.join('\n'))}</code></pre>`); buf = []; }
                 inCode = !inCode;
                 continue;
             }
             if (inCode) { buf.push(line); continue; }
 
             if (!inMath && (t.startsWith('\\[') || t.startsWith('$$'))) {
+                flushList();
                 inMath = true; buf.push(line);
                 if ((t.endsWith('\\]') || t.endsWith('$$')) && t.length > 2) {
-                    html += `<div class="math-block">${buf.join('\n')}</div>`; buf = []; inMath = false;
+                    blocks.push(`<div class="math-block">${buf.join('\n')}</div>`); buf = []; inMath = false;
                 }
                 continue;
             }
             if (inMath) {
                 buf.push(line);
                 if (t.endsWith('\\]') || t.endsWith('$$')) {
-                    html += `<div class="math-block">${buf.join('\n')}</div>`; buf = []; inMath = false;
+                    blocks.push(`<div class="math-block">${buf.join('\n')}</div>`); buf = []; inMath = false;
                 }
                 continue;
             }
 
             if (isMarkdownTableAt(lines, i)) {
+                flushList();
                 const table = consumeMarkdownTable(lines, i);
-                html += table.html;
+                blocks.push(table.html);
                 i = table.nextIndex - 1;
                 continue;
             }
 
             if (!t) continue;
-            if (t.startsWith('### ')) html += `<h3>${inline(t.slice(4))}</h3>`;
-            else if (t.startsWith('## ')) html += `<h2>${inline(t.slice(3))}</h2>`;
-            else if (t.startsWith('# ')) html += `<h1>${inline(t.slice(2))}</h1>`;
-            else if (/^[-*] /.test(t)) html += `<ul><li>${inline(t.slice(2))}</li></ul>`;
-            else html += `<p>${inline(line)}</p>`;
+            if (t.startsWith('### ')) { flushList(); blocks.push(`<h3>${inline(t.slice(4))}</h3>`); }
+            else if (t.startsWith('## ')) { flushList(); blocks.push(`<h2>${inline(t.slice(3))}</h2>`); }
+            else if (t.startsWith('# ')) { flushList(); blocks.push(`<h1>${inline(t.slice(2))}</h1>`); }
+            else if (/^[-*] /.test(t)) listItems.push(`<li>${inline(t.slice(2))}</li>`);
+            else { flushList(); blocks.push(`<p>${inline(line)}</p>`); }
         }
 
-        if (inCode) html += `<pre><code>${esc(buf.join('\n'))}</code></pre>`;
-        if (inMath) html += `<div class="math-block">${buf.join('\n')}</div>`;
-        return html.replace(/<\/ul><ul>/g, '');
+        flushList();
+        if (inCode) blocks.push(`<pre><code>${esc(buf.join('\n'))}</code></pre>`);
+        if (inMath) blocks.push(`<div class="math-block">${buf.join('\n')}</div>`);
+        return blocks;
+    }
+
+    function fmt(text) {
+        return fmtBlocks(text).join('');
+    }
+
+    /**
+     * 流式正文只更新变化的尾部块，避免每个 token 整段 innerHTML 重绘。
+     */
+    function renderAgentStreamingBlocks(contentEl, blocks, caretEl) {
+        let prevBlocks = Array.isArray(contentEl._streamBlocks) ? contentEl._streamBlocks : [];
+        let prevNodes = Array.isArray(contentEl._streamNodes) ? contentEl._streamNodes : [];
+        if (prevNodes.length !== prevBlocks.length || prevNodes.some(node => node.parentNode !== contentEl)) {
+            prevBlocks = [];
+            prevNodes = [];
+            Array.from(contentEl.children).forEach(node => {
+                if (node !== caretEl) node.remove();
+            });
+        }
+        let common = 0;
+        const limit = Math.min(prevBlocks.length, blocks.length);
+        while (common < limit && prevBlocks[common] === blocks[common]) common += 1;
+        for (let i = prevNodes.length - 1; i >= common; i -= 1) prevNodes[i].remove();
+        const fragment = document.createDocumentFragment();
+        const newNodes = [];
+        for (let i = common; i < blocks.length; i += 1) {
+            const template = document.createElement('template');
+            template.innerHTML = blocks[i];
+            const nodes = Array.from(template.content.children);
+            if (nodes.length !== 1) {
+                // Unexpected multi-root block: fall back to a full render and stop tracking.
+                contentEl.innerHTML = blocks.join('');
+                if (caretEl) contentEl.appendChild(caretEl);
+                contentEl._streamBlocks = null;
+                contentEl._streamNodes = null;
+                return;
+            }
+            fragment.appendChild(nodes[0]);
+            newNodes.push(nodes[0]);
+        }
+        if (caretEl && caretEl.parentNode === contentEl) contentEl.insertBefore(fragment, caretEl);
+        else {
+            contentEl.appendChild(fragment);
+            if (caretEl) contentEl.appendChild(caretEl);
+        }
+        contentEl._streamBlocks = blocks;
+        contentEl._streamNodes = prevNodes.slice(0, common).concat(newNodes);
     }
 
     textarea.addEventListener('input', function () {
@@ -1265,9 +1322,17 @@ document.addEventListener('DOMContentLoaded', () => {
         const contentEl = document.createElement('div');
         contentEl.className = 'agent-ai-content';
         msgDiv.appendChild(contentEl);
+        const caretEl = document.createElement('span');
+        caretEl.className = 'agent-caret';
         let thinkingEl = null;
         let thinkingPreview = null;
         let thinkingBody = null;
+        let thinkingBodyRendered = 0;
+        let streamEnded = false;
+        let renderScheduled = false;
+        let renderHandle = null;
+        let contentDirty = false;
+        let thinkingDirty = false;
 
         const ensureThinking = () => {
             if (thinkingEl) return;
@@ -1291,9 +1356,67 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!String(reasoning || '').trim()) return;
             ensureThinking();
             const preview = reasoning.length > 220 ? `…${reasoning.slice(-220)}` : reasoning;
-            thinkingPreview.textContent = preview.replace(/\s+/g, ' ').trim();
-            thinkingBody.textContent = reasoning;
+            const previewText = preview.replace(/\s+/g, ' ').trim();
+            if (thinkingPreview.textContent !== previewText) thinkingPreview.textContent = previewText;
+            if (reasoning.length < thinkingBodyRendered) {
+                thinkingBody.textContent = reasoning;
+                thinkingBodyRendered = reasoning.length;
+            } else if (reasoning.length > thinkingBodyRendered) {
+                const delta = reasoning.slice(thinkingBodyRendered);
+                const node = thinkingBody.firstChild;
+                if (node && node.nodeType === 3 && thinkingBody.childNodes.length === 1) node.appendData(delta);
+                else thinkingBody.appendChild(document.createTextNode(delta));
+                thinkingBodyRendered = reasoning.length;
+            }
             if (done) thinkingEl.dataset.streaming = 'false';
+        };
+
+        const applyContent = (final = false) => {
+            if (!reply && !final) return;
+            const markdown = stripDsmlForDisplay(reply);
+            if (final) {
+                contentEl._streamBlocks = null;
+                contentEl._streamNodes = null;
+                contentEl.innerHTML = fmt(markdown);
+                renderMath(contentEl, true);
+            } else {
+                const blocks = fmtBlocks(markdown);
+                renderAgentStreamingBlocks(contentEl, blocks, caretEl);
+                renderMath(contentEl, false);
+            }
+            history.scrollTop = history.scrollHeight;
+        };
+
+        const scheduleRender = () => {
+            if (renderScheduled || streamEnded) return;
+            renderScheduled = true;
+            const run = () => {
+                renderScheduled = false;
+                renderHandle = null;
+                if (streamEnded) return;
+                if (thinkingDirty) {
+                    thinkingDirty = false;
+                    updateThinking(false);
+                }
+                if (contentDirty) {
+                    contentDirty = false;
+                    applyContent(false);
+                }
+            };
+            renderHandle = (typeof requestAnimationFrame === 'function')
+                ? requestAnimationFrame(run)
+                : setTimeout(run, 16);
+        };
+
+        const cancelScheduledRender = () => {
+            if (renderHandle !== null) {
+                if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(renderHandle);
+                else clearTimeout(renderHandle);
+                renderHandle = null;
+            }
+            renderScheduled = false;
+            contentDirty = false;
+            thinkingDirty = false;
         };
 
         while (true) {
@@ -1319,16 +1442,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     if (delta.reasoning_content) {
                         reasoning += delta.reasoning_content;
-                        updateThinking(false);
+                        thinkingDirty = true;
+                        scheduleRender();
                         if (!reply) setLoadingLabel('正在推理…');
                     }
 
                     if (delta.content) {
                         if (!reply) setLoadingLabel('正在生成…');
                         reply += delta.content;
-                        contentEl.innerHTML = fmt(stripDsmlForDisplay(reply)) + '<span class="agent-caret"></span>';
-                        renderMath(contentEl);
-                        history.scrollTop = history.scrollHeight;
+                        contentDirty = true;
+                        scheduleRender();
                     }
 
                     if (delta.tool_calls) {
@@ -1340,9 +1463,13 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
+        streamEnded = true;
+        cancelScheduledRender();
         const extracted = extractInlineActions(reply);
         const parsed = allowInlineActions ? extracted : { text: extracted.text, actions: [] };
         const bodyHtml = parsed.text ? fmt(parsed.text) : `<p>${allowInlineActions ? '正在操作页面...' : esc(emptyReplyNote(reasoning))}</p>`;
+        contentEl._streamBlocks = null;
+        contentEl._streamNodes = null;
         contentEl.innerHTML = bodyHtml;
         renderMath(contentEl, true);
         updateThinking(true);

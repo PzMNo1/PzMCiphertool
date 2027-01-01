@@ -435,6 +435,288 @@
         return applyTurn(record.top, record.bottom, options);
     }
 
+    // General Square-1 solver ported from Atlas puzzles/square1full.js.
+    const SQUARE_ONE_SOLVER = (() => {
+        const solved = {
+            top: createSolvedLayer('U', TOP_COLOR, 0),
+            bottom: createSolvedLayer('D', BOTTOM_COLOR, 4)
+        };
+        const pieces = new Map([...solved.top, ...solved.bottom].map(unit => [unit.id, unit]));
+        let tables = null;
+
+        function validate(instance) {
+            const seen = new Set();
+            for (const name of ['top', 'bottom']) {
+                const layer = instance?.[name];
+                const layerName = name === 'top' ? '上层' : '下层';
+                if (!Array.isArray(layer) || layer.length !== UNIT_COUNT) {
+                    throw new Error(`${layerName}需要 12 个单元`);
+                }
+                for (let i = 0; i < UNIT_COUNT; i++) {
+                    const unit = layer[i];
+                    const piece = pieces.get(unit?.id);
+                    if (!piece || unit.type !== piece.type || !Number.isInteger(unit.part) || unit.part < 0 || unit.part >= piece.size ||
+                        unit.faceColor !== piece.faceColor || unit.sideColor !== piece.sideColor ||
+                        (unit.size !== undefined && unit.size !== piece.size)) {
+                        throw new Error(`${layerName}第 ${i + 1} 个单元的编号或颜色无效`);
+                    }
+                    if (unit.shapeAngle !== undefined && (!Number.isInteger(unit.shapeAngle) || unit.shapeAngle % 30 ||
+                        unit.shapeAngle < 0 || unit.shapeAngle >= 360)) {
+                        throw new Error(`${layerName}第 ${i + 1} 个单元的形变角度无效`);
+                    }
+                    const key = unit.id + unit.part;
+                    if (seen.has(key)) throw new Error(`块 ${unit.id} 重复出现`);
+                    seen.add(key);
+                    if (unit.type === 'corner' && unit.part === 0) {
+                        const home = unit.id[0] === (name === 'top' ? 'U' : 'D');
+                        const other = layer[(i + (home ? 1 : 11)) % UNIT_COUNT];
+                        if (other?.id !== unit.id || other.part !== 1) throw new Error(`角块 ${unit.id} 被拆分或翻转`);
+                    }
+                }
+            }
+        }
+
+        function isSolved(instance) {
+            return ['top', 'bottom'].every(name => instance[name].every((unit, i) => {
+                const goal = solved[name][i];
+                return unit.id === goal.id && unit.part === goal.part &&
+                    unit.faceColor === goal.faceColor && unit.sideColor === goal.sideColor;
+            }));
+        }
+
+        function normalize(amount) {
+            const shift = (amount % UNIT_COUNT + UNIT_COUNT) % UNIT_COUNT;
+            return shift > 6 ? shift - 12 : shift;
+        }
+
+        function turn(top, bottom) {
+            return { type: 'turn', top: normalize(top), bottom: normalize(bottom) };
+        }
+
+        function inverse(move) {
+            return move.type === 'slash' ? { type: 'slash' } : turn(-move.top, -move.bottom);
+        }
+
+        function rotate(layer, amount) {
+            const shift = (UNIT_COUNT + amount % UNIT_COUNT) % UNIT_COUNT;
+            return layer.slice(UNIT_COUNT - shift).concat(layer.slice(0, UNIT_COUNT - shift));
+        }
+
+        function hasCuts(layer) {
+            return layer[0].id !== layer[UNIT_COUNT - 1].id && layer[5].id !== layer[6].id;
+        }
+
+        function legalTurns(layer) {
+            const choices = [];
+            for (let amount = -5; amount <= 6; amount++) {
+                if (hasCuts(rotate(layer, amount))) choices.push(amount);
+            }
+            return choices;
+        }
+
+        function applyTurn(state, top, bottom) {
+            function spin(layer, amount) {
+                const delta = normalize(amount) * 30;
+                return rotate(layer, amount).map(unit => ({
+                    ...unit,
+                    shapeAngle: ((unit.shapeAngle ?? 0) + delta + 360) % 360
+                }));
+            }
+            return { top: spin(state.top, top), bottom: spin(state.bottom, bottom) };
+        }
+
+        function applySlash({ top, bottom }) {
+            if (!hasCuts(top) || !hasCuts(bottom)) throw new Error('切片穿过角块');
+            function front(layer) {
+                return layer.slice(0, 6).reverse().map(unit => ({
+                    ...unit,
+                    shapeAngle: (540 - (unit.shapeAngle ?? 0)) % 360
+                }));
+            }
+            return { top: front(bottom).concat(top.slice(6)), bottom: front(top).concat(bottom.slice(6)) };
+        }
+
+        function applyMove(state, move) {
+            if (move?.type === 'slash') return applySlash(state);
+            if (move?.type !== 'turn') throw new Error('无效的转动记录');
+            if (!Number.isSafeInteger(move.top) || !Number.isSafeInteger(move.bottom)) throw new Error('转动值必须为整数');
+            return applyTurn(state, move.top, move.bottom);
+        }
+
+        // Reverse BFS over shape+parity, corners, and edges, as in Atlas.
+        function shapeKey({ top, bottom }) {
+            const ids = [];
+            let shape = 0;
+            let parity = 0;
+            for (const unit of top.concat(bottom)) {
+                if (unit.part !== 0) continue;
+                shape = (shape << 1) | (unit.type === 'corner' ? 1 : 0);
+                for (const id of ids) if (id > unit.id) parity ^= 1;
+                ids.push(unit.id);
+            }
+            return (shape << 1) | parity;
+        }
+
+        function buildShapeTable() {
+            const goal = shapeKey(solved);
+            const table = new Map([[goal, null]]);
+            const expanded = new Set();
+            const queue = [[goal, solved]];
+            for (const [parent, state] of queue) {
+                function visit(move, next) {
+                    const key = shapeKey(next);
+                    if (move.type === 'turn') expanded.add(key);
+                    if (table.has(key)) return;
+                    table.set(key, { parent, moves: [inverse(move)] });
+                    queue.push([key, next]);
+                }
+                if (table.get(parent)?.moves[0].type !== 'slash') visit({ type: 'slash' }, applySlash(state));
+                if (expanded.has(parent)) continue;
+                const rotations = layer => legalTurns(layer).map(amount => [amount, rotate(layer, amount)]);
+                const bottoms = rotations(state.bottom);
+                for (const [x, top] of rotations(state.top)) {
+                    for (const [y, bottom] of bottoms) {
+                        visit(turn(x, y), { top, bottom });
+                    }
+                }
+            }
+            if (table.size !== 2 * 3678) throw new Error('形状与奇偶查找表不完整');
+            return table;
+        }
+
+        function order({ top, bottom }, type) {
+            const result = [];
+            for (const unit of top.concat(bottom)) {
+                if (unit.type === type && unit.part === 0) {
+                    result.push(Number(unit.id[2]) - 1 + (unit.id[0] === 'D' ? 4 : 0));
+                }
+            }
+            return result;
+        }
+
+        function pack(slots) {
+            return slots.reduce((key, slot) => (key << 3) | slot, 0);
+        }
+
+        function permutationTable(type, sequences, expectedSize) {
+            const generators = new Map();
+            for (const moves of sequences) {
+                const state = moves.reduce(applyMove, solved);
+                const slots = order(state, type);
+                if (shapeKey(state) !== shapeKey(solved) ||
+                    (type === 'edge' && pack(order(state, 'corner')) !== pack(order(solved, 'corner')))) {
+                    throw new Error(`无效的${type === 'corner' ? '角块' : '棱块'}置换生成元`);
+                }
+                if (generators.has(pack(slots))) continue;
+                generators.set(pack(slots), {
+                    shifts: slots.map(i => 3 * (7 - i)),
+                    moves: simplify(moves.slice().reverse().map(inverse))
+                });
+            }
+            const table = new Map([[pack(order(solved, type)), null]]);
+            for (const parent of table.keys()) {
+                if (table.size === expectedSize) break;
+                for (const { shifts, moves } of generators.values()) {
+                    let key = 0;
+                    for (const shift of shifts) key = (key << 3) | ((parent >>> shift) & 7);
+                    if (!table.has(key)) table.set(key, { parent, moves });
+                }
+            }
+            if (table.size !== expectedSize) throw new Error(`${type === 'corner' ? '角块' : '棱块'}置换查找表不完整`);
+            return table;
+        }
+
+        function conjugate(setup, moves) {
+            return [...setup, ...moves, ...setup.slice().reverse().map(inverse)];
+        }
+
+        function buildTables() {
+            const slash = [{ type: 'slash' }];
+            const a = conjugate([turn(0, 1)], slash);
+            const b = conjugate([turn(1, 0)], slash);
+            const pair = a.concat(b);
+            const shifted = conjugate([turn(-3, 0)], a);
+            const secondPair = conjugate(shifted, pair);
+            const corners = [a];
+            const edges = [];
+            for (let i = 0; i < 12; i += 3) {
+                for (let j = 0; j < 12; j += 3) {
+                    const setup = [turn(i, j)];
+                    if (i || j) corners.push(setup);
+                    edges.push(conjugate(setup, pair), conjugate(setup, secondPair));
+                }
+            }
+            return {
+                shapes: buildShapeTable(),
+                corners: permutationTable('corner', corners, 40320),
+                edges: permutationTable('edge', edges, 20160)
+            };
+        }
+
+        function path(table, key) {
+            if (!table.has(key)) throw new Error('当前状态不可还原');
+            const moves = [];
+            for (let step = table.get(key); step; step = table.get(step.parent)) moves.push(...step.moves);
+            return moves;
+        }
+
+        function simplify(moves) {
+            const result = [];
+            for (const move of moves) {
+                const prev = result[result.length - 1];
+                if (move.type === 'slash') {
+                    if (prev?.type === 'slash') result.pop();
+                    else result.push({ type: 'slash' });
+                } else {
+                    const last = prev?.type === 'turn' ? result.pop() : { top: 0, bottom: 0 };
+                    const merged = turn(last.top + move.top, last.bottom + move.bottom);
+                    if (merged.top || merged.bottom) result.push(merged);
+                }
+            }
+            return result;
+        }
+
+        function solve(instance) {
+            validate(instance);
+            if (isSolved(instance)) return [];
+            tables ??= buildTables();
+            let state = instance;
+            const moves = [];
+            function play(sequence) {
+                state = sequence.reduce(applyMove, state);
+                moves.push(...sequence);
+            }
+            if (!hasCuts(state.top) || !hasCuts(state.bottom)) {
+                play([turn(legalTurns(state.top)[0], legalTurns(state.bottom)[0])]);
+            }
+            play(path(tables.shapes, shapeKey(state)));
+            play(path(tables.corners, pack(order(state, 'corner'))));
+            moves.push(...path(tables.edges, pack(order(state, 'edge'))));
+            return simplify(moves);
+        }
+
+        // Fill the schema the site's isSolved compares (id + part), using the
+        // canonical piece catalogue for type, size and colours.
+        function snapshot(top, bottom) {
+            const canonical = unit => {
+                const piece = pieces.get(unit?.id);
+                if (!piece) return { ...unit };
+                return {
+                    id: unit.id,
+                    type: piece.type,
+                    part: unit.part,
+                    size: piece.size,
+                    faceColor: piece.faceColor,
+                    sideColor: piece.sideColor,
+                    shapeAngle: unit.shapeAngle === undefined ? 0 : unit.shapeAngle
+                };
+            };
+            return { top: top.map(canonical), bottom: bottom.map(canonical) };
+        }
+
+        return { solve, snapshot };
+    })();
+
     function getLegalLayerTurns(layer) {
         const turns = [];
         for (let amount = -5; amount <= 6; amount++) {
@@ -712,7 +994,7 @@
             <div class="grid-container card space-control-panel squareone-control-panel">
                 <button class="cyber-button space-back-btn" onclick="window.backSpacePuzzle()"><span class="cyber-button__tag">← 返回空间类</span></button>
                 <h2 class="space-title">Square-1 魔方</h2>
-                <div class="space-subtitle">形变魔方 / (x,y) / 切片记号 / 历史反向求解</div>
+                <div class="space-subtitle">形变魔方 / (x,y) / 切片记号 / 状态求解</div>
 
                 <textarea id="squareone-formula-input" class="space-formula-input" placeholder="输入扰乱公式，例如：(3,0)/(-2,1)/(0,-3)/"></textarea>
 
@@ -752,7 +1034,7 @@
                     <h3>系统规则:</h3>
                     <p>支持 Square-1 常用记号：(x,y) 表示上层和下层按 30 度单位旋转，/ 表示切片。</p>
                     <p>切片前必须保证上下层切线没有穿过角块；状态栏会显示当前是否可切片。</p>
-                    <p>求解器会反向执行本模块记录的公式、随机扰乱和手动操作，适合形变演示和复原练习。</p>
+                    <p>求解器会从当前上下层状态直接搜索还原路径（形状/奇偶、角块、棱块分层查表），不依赖操作历史；首次求解构建查找表，之后复用。</p>
                 </div>
             </div>
 
@@ -871,16 +1153,28 @@
             history = [];
             rawHistoryLength = 0;
             clearSolution();
-        } else {
-            lastSolution = history.slice().reverse().map(invertRecord);
+            renderSquareOne();
+            setText('squareone-status', '无需求解，当前 Square-1 已处于还原态');
+            return;
+        }
+        try {
+            const instance = SQUARE_ONE_SOLVER.snapshot(topLayer, bottomLayer);
+            lastSolution = SQUARE_ONE_SOLVER.solve(instance);
+            solutionIndex = 0;
+        } catch (error) {
+            lastSolution = [];
             solutionIndex = 0;
             solutionElapsed = Math.max(1, Math.round(performance.now() - started));
+            renderSquareOne();
+            setText('squareone-status', `求解失败：${error.message}`);
+            return;
         }
+        solutionElapsed = Math.max(1, Math.round(performance.now() - started));
         renderSquareOne();
         if (lastSolution.length) {
-            setText('squareone-status', `已生成规约解法：共 ${lastSolution.length} 步，下一步 ${recordLabel(lastSolution[0])}`);
+            setText('squareone-status', `已生成解法：共 ${lastSolution.length} 步，下一步 ${recordLabel(lastSolution[0])}`);
         } else {
-            setText('squareone-status', isSolved() ? '无需求解，当前 Square-1 已处于还原态' : '缺少可回溯的扰乱历史');
+            setText('squareone-status', '当前 Square-1 无需移动');
         }
     };
 

@@ -1,36 +1,130 @@
-// Slitherlink Solver — DOM-free. Input: {rows,cols,clues{"r,c":0-3}} → {solutions:[{h,v}],timeout}
-window.solveSlitherlink = function(p) {
-    const R = p.rows, C = p.cols, TL = 4000, MX = 10, t0 = performance.now();
-    let to = false;
-    const cl = new Array(R*C).fill(null);
-    for (const k in p.clues) { const q = k.split(','); cl[+q[0]*C+ +q[1]] = p.clues[k]; }
-    const hN = (R+1)*C, T = hN+R*(C+1), es = new Int8Array(T).fill(-1);
-    const hI = (i,j) => i*C+j, vI = (i,j) => hN+i*(C+1)+j;
-    const ce=new Array(R*C), ec=new Array(T), ve=new Array((R+1)*(C+1)), ev=new Array(T);
-    for(let r=0;r<R;r++) for(let c=0;c<C;c++) ce[r*C+c]=[hI(r,c),hI(r+1,c),vI(r,c),vI(r,c+1)];
-    for(let i=0;i<=R;i++) for(let j=0;j<C;j++){const a=[];if(i>0)a.push((i-1)*C+j);if(i<R)a.push(i*C+j);ec[hI(i,j)]=a;}
-    for(let i=0;i<R;i++) for(let j=0;j<=C;j++){const a=[];if(j>0)a.push(i*C+j-1);if(j<C)a.push(i*C+j);ec[vI(i,j)]=a;}
-    for(let i=0;i<=R;i++) for(let j=0;j<=C;j++){const a=[];if(i>0)a.push(vI(i-1,j));if(i<R)a.push(vI(i,j));if(j>0)a.push(hI(i,j-1));if(j<C)a.push(hI(i,j));ve[i*(C+1)+j]=a;}
-    for(let i=0;i<=R;i++) for(let j=0;j<C;j++) ev[hI(i,j)]=[i*(C+1)+j,i*(C+1)+j+1];
-    for(let i=0;i<R;i++) for(let j=0;j<=C;j++) ev[vI(i,j)]=[i*(C+1)+j,(i+1)*(C+1)+j];
-    const order=Array.from({length:T},(_,i)=>i);
-    order.sort((a,b)=>{let ma=5,mb=5;for(const c of ec[a])if(cl[c]!==null&&cl[c]<ma)ma=cl[c];for(const c of ec[b])if(cl[c]!==null&&cl[c]<mb)mb=cl[c];return ma-mb;});
-    function ok(e){
-        for(const ci of ec[e]){const k=cl[ci];if(k===null)continue;let l=0,u=0;for(const x of ce[ci]){const s=es[x];if(s===1)l++;else if(s<0)u++;}if(l>k||l+u<k)return false;}
-        for(const vi of ev[e]){let l=0,u=0;for(const x of ve[vi]){const s=es[x];if(s===1)l++;else if(s<0)u++;}if(l>2||(!u&&l!==0&&l!==2))return false;}
-        return true;}
-    function conn(){
-        const n=(R+1)*(C+1);let s=-1,t=0;
-        for(let i=0;i<n;i++){let d=0;for(const x of ve[i])if(es[x]===1)d++;if(d&1||d>2)return false;if(d){t++;if(s<0)s=i;}}
-        if(s<0)return false;const vi=new Uint8Array(n),q=[s];vi[s]=1;let c=1;
-        while(q.length){const u=q.pop();for(const x of ve[u]){if(es[x]!==1)continue;const[a,b]=ev[x],nb=a===u?b:a;if(!vi[nb]){vi[nb]=1;q.push(nb);c++;}}}
-        return c===t;}
-    const res=[];
-    (function dfs(i){
-        if(to||res.length>=MX)return;if(!(i&63)&&performance.now()-t0>TL){to=true;return;}
-        if(i>=T){if(conn()){const h=[],v=[];for(let i=0;i<=R;i++){const r=[];for(let j=0;j<C;j++)r.push(es[hI(i,j)]===1?1:0);h.push(r);}for(let i=0;i<R;i++){const r=[];for(let j=0;j<=C;j++)r.push(es[vI(i,j)]===1?1:0);v.push(r);}res.push({h,v});}return;}
-        const e=order[i];es[e]=1;if(ok(e))dfs(i+1);if(to||res.length>=MX){es[e]=-1;return;}
-        es[e]=0;if(ok(e))dfs(i+1);es[e]=-1;
-    })(0);
-    return{solutions:res,timeout:to};
+// Slitherlink loop search. Edge values are undecided (-1), absent (0) or selected (1).
+window.solveSlitherlink = function ({ rows: R, cols: C, clues }) {
+    const TL = 4000, MX = 10, t0 = performance.now();
+    const solutions = [];
+    let timeout = false;
+    if (!Number.isInteger(R) || !Number.isInteger(C) || R < 1 || C < 1 ||
+        !clues || typeof clues !== 'object' || Array.isArray(clues)) return { solutions, timeout };
+
+    const hCount = (R + 1) * C, edgeCount = hCount + R * (C + 1);
+    const vertexCount = (R + 1) * (C + 1);
+    const horizontal = (r, c) => r * C + c;
+    const vertical = (r, c) => hCount + r * (C + 1) + c;
+    const borders = [];
+    for (const [key, value] of Object.entries(clues)) {
+        const match = /^(\d+),(\d+)$/.exec(key);
+        if (!match || !Number.isInteger(value) || value < 0 || value > 3) return { solutions, timeout };
+        const r = Number(match[1]), c = Number(match[2]);
+        if (r >= R || c >= C) return { solutions, timeout };
+        borders.push({ value, edges: [horizontal(r, c), horizontal(r + 1, c), vertical(r, c), vertical(r, c + 1)] });
+    }
+    const incident = Array.from({ length: vertexCount }, () => []);
+    const ends = new Array(edgeCount);
+    function connect(e, a, b) {
+        incident[a].push(e);
+        incident[b].push(e);
+        ends[e] = [a, b];
+    }
+    for (let r = 0; r <= R; r++) for (let c = 0; c <= C; c++) {
+        const v = r * (C + 1) + c;
+        if (c < C) connect(horizontal(r, c), v, v + 1);
+        if (r < R) connect(vertical(r, c), v, v + C + 1);
+    }
+
+    // A selected path may close only if it is the whole loop. Also check
+    // connectivity through the edges that could still join different paths.
+    const parent = new Int32Array(vertexCount);
+    function root(v) {
+        while (parent[v] !== v) v = parent[v] = parent[parent[v]];
+        return v;
+    }
+    function join(e) {
+        const a = root(ends[e][0]), b = root(ends[e][1]);
+        if (a === b) return false;
+        parent[b] = a;
+        return true;
+    }
+    const score = new Float64Array(edgeCount);
+    function propagate(state) {
+        let changed = true;
+        while (changed) {
+            if (performance.now() - t0 > TL) { timeout = true; return false; }
+            changed = false;
+            score.fill(0);
+            for (const { value, edges } of borders) {
+                let need = value, unknown = 0;
+                for (const e of edges) {
+                    if (state[e] === 1) need--;
+                    if (state[e] < 0) unknown++;
+                }
+                if (need < 0 || need > unknown) return false;
+                for (const e of edges) if (state[e] < 0) {
+                    if (need === 0 || need === unknown) {
+                        state[e] = need ? 1 : 0;
+                        changed = true;
+                    } else score[e] += 1 / unknown;
+                }
+            }
+            for (const edges of incident) {
+                let degree = 0, unknown = 0;
+                for (const e of edges) {
+                    if (state[e] === 1) degree++;
+                    if (state[e] < 0) unknown++;
+                }
+                if (degree > 2 || (degree === 1 && !unknown)) return false;
+                for (const e of edges) if (state[e] < 0) {
+                    if (degree === 2 || unknown === 1) {
+                        // With one undecided edge only odd degree needs it.
+                        state[e] = degree === 1 ? 1 : 0;
+                        changed = true;
+                    } else if (degree === 1) score[e] += 1 / unknown;
+                }
+            }
+            if (changed) continue;
+
+            for (let v = 0; v < vertexCount; v++) parent[v] = v;
+            let cycle = false;
+            for (let e = 0; e < edgeCount; e++) if (state[e] === 1 && !join(e)) cycle = true;
+            const first = state.indexOf(1);
+            if (first < 0) return state.includes(-1); // An empty loop is invalid.
+            const start = ends[first][0];
+            if (cycle) {
+                // The cycle's vertices already have degree two. Close all
+                // remaining edges and recheck clue counts before emitting.
+                for (let e = 0; e < edgeCount; e++) if (state[e] < 0) {
+                    state[e] = 0;
+                    changed = true;
+                }
+            } else {
+                for (let e = 0; e < edgeCount; e++) if (state[e] < 0) join(e);
+            }
+            for (let e = 0; e < edgeCount; e++) {
+                if (state[e] === 1 && root(ends[e][0]) !== root(start)) return false;
+            }
+        }
+        return true;
+    }
+
+    function search(state) {
+        if (!propagate(state)) return;
+        // Prefer edges shared by tight clues and open path ends.
+        let best = -1;
+        for (let e = 0; e < edgeCount; e++) {
+            if (state[e] < 0 && (best < 0 || score[e] > score[best])) best = e;
+        }
+        if (best === -1) {
+            const h = Array.from({ length: R + 1 }, (_, r) => Array.from(state.subarray(horizontal(r, 0), horizontal(r + 1, 0))));
+            const v = Array.from({ length: R }, (_, r) => Array.from(state.subarray(vertical(r, 0), vertical(r + 1, 0))));
+            solutions.push({ h, v });
+            return;
+        }
+        const next = state.slice();
+        next[best] = 1;
+        search(next);
+        if (timeout || solutions.length === MX) return;
+        state[best] = 0;
+        search(state);
+    }
+    search(new Int8Array(edgeCount).fill(-1));
+    return { solutions, timeout };
 };

@@ -1,0 +1,55 @@
+{
+  "during": {
+    "frames": 92,
+    "changed": 16,
+    "maxJump": 176,
+    "finalVisible": 706,
+    "finalTarget": 650
+  },
+  "stats": {
+    "p50": 16.7,
+    "p95": 17.9
+  },
+  "capture": {
+    "content": "none",
+    "position": "static",
+    "backdropFilter": "none",
+    "height": "auto",
+    "animationName": "none",
+    "isLive": true,
+    "open": true,
+    "dist": 0,
+    "visibleText": 576,
+    "targetLen": 520,
+    "panelStyle": {
+      "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "boxShadow": "none",
+      "border": "0px none rgb(236, 240, 241)",
+      "borderRadius": "8px"
+    },
+    "summaryStyle": {
+      "borderBottom": "0px none rgb(236, 240, 241)",
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    "textMask": {
+      "bodyMaskImage": "linear-gradient(rgb(0, 0, 0) calc(100% - 35.2px), rgba(0, 0, 0, 0) 100%)",
+      "bodyWebkitMaskImage": "linear-gradient(rgb(0, 0, 0) calc(100% - 35.2px), rgba(0, 0, 0, 0) 100%)",
+      "mainMaskImage": "linear-gradient(rgb(0, 0, 0) calc(100% - 53.312px), rgba(0, 0, 0, 0) 100%)",
+      "mainWebkitMaskImage": "linear-gradient(rgb(0, 0, 0) calc(100% - 53.312px), rgba(0, 0, 0, 0) 100%)",
+      "mainBeforeContent": "none",
+      "mainAfterContent": "none",
+      "rowBorderBottom": "0px none rgba(210, 240, 255, 0.82)"
+    }
+  },
+  "afterDone": {
+    "text": 706,
+    "target": null,
+    "isLive": false,
+    "isDone": true,
+    "dist": 0
+  },
+  "asset": "20270101-13",
+  "phase": "after",
+  "errors": []
+}

@@ -1,0 +1,104 @@
+{
+  "date": "2027-01-02",
+  "ticket": "08011b993cce2389fecd748c59ee3e78",
+  "pr": 110,
+  "triggers": [
+    "bf45cbd48f2359d983a822137491585a",
+    "3ccddf226670a645cfa7ed49fc5cfa7a",
+    "8c465f3573d5f400bed997b64093fb3a",
+    "a970dc80b439c7940729deab9176048b",
+    "84e67ffe2a2b623fc115392c946ca57b",
+    "c965615fc3f3dac035cd47491d79e0ad"
+  ],
+  "userRequest": "把这两个遮罩去掉；要的是文字到边框底部逐渐过渡到透明的无缝过程；滚动条也去掉",
+  "beforeVersion": "20270101-11",
+  "afterVersion": "20270101-13",
+  "intermediateVersion": "20270101-12 (text mask fade without scrollbar hide)",
+  "beforeRevision": "live frontendciphertool/model/2_damoxing.css from 20270101-11 (backed up at .deploy-backups/thought-mask-textfade-20270102-0534/frontendciphertool/)",
+  "afterRevision": "live frontendciphertool/model/2_damoxing.css deployed as 20270101-13; same CSS change on PR branch agent/jepa-heuristic-tasks-08011b993cce",
+  "viewport": {
+    "width": 1440,
+    "height": 950,
+    "deviceScaleFactor": 1,
+    "theme": "dark"
+  },
+  "scenario": {
+    "description": "Real paomian233 site page, mocked API and initial SSE chat message; ChatUI.appendAgentThought adds two short rows (stage 思考/搜索) and then 5 batches of 130 chars every 150ms with streamKey 'news-thought' (replace). Also calls ChatUI.updateContent(container, '', { streaming: true }) to reproduce the real quick-agent state where the empty main answer's ::before overlay overlapped the THOUGHT STREAM bottom (two masks).",
+    "capturePoint": "while live: visible text 576 chars / target 520 chars, panel open, is-live, scroll distance 0",
+    "beforeAssets": "live site at 20270101-11 (captured at 05:33 HKT before text-fade change)",
+    "afterAssets": "live site at 20270101-13 (final; 05:36 HKT)"
+  },
+  "screenshots": {
+    "before": ["before-panel-crop.png", "before-viewport.png"],
+    "after": ["after-panel-crop.png", "after-viewport.png"],
+    "compare": "compare-panel-textfade.png (top Before 20270101-11, bottom After 20270101-13)",
+    "cropRegion": "viewport x=0..1000, y=100..520 (1000x420) for both phases"
+  },
+  "twoMasks": {
+    "mask1": ".agent-thought-panel.is-live[open]::after dark bottom gradient (added in 20270101-11)",
+    "mask2": ".message-content.is-streaming::before blur/cyan overlay from the empty main answer; quick agent calls updateContent(container, '', {streaming: true}) after moving draft to THOUGHT STREAM (AgentRuntime.js), so the absolute overlay extends upward over the panel",
+    "alsoRemoved": ".message-content.is-streaming::after sweep line (streamSweep) because it conflicted with the text mask"
+  },
+  "computedStyles": {
+    "before": {
+      "panelBorder": "0px none rgb(236, 240, 241)",
+      "panelBackground": "rgba(0, 0, 0, 0)",
+      "panelBoxShadow": "none",
+      "panelPseudoAfter": {"content": "\"\"", "position": "absolute", "height": "35.1875px", "backdropFilter": "none", "animationName": "none"},
+      "summaryBorderBottom": "0px none",
+      "mainBeforeContent": "\"\"",
+      "mainAfterContent": "\"\"",
+      "bodyMaskImage": "none",
+      "mainMaskImage": "none",
+      "rowBorderBottom": "1px dashed rgba(142, 231, 255, 0.08)",
+      "scrollbarWidth": "thin"
+    },
+    "after": {
+      "panelBorder": "0px none rgb(236, 240, 241)",
+      "panelBackground": "rgba(0, 0, 0, 0)",
+      "panelBoxShadow": "none",
+      "panelPseudoAfter": {"content": "none", "position": "static", "backdropFilter": "none", "animationName": "none"},
+      "summaryBorderBottom": "0px none",
+      "mainBeforeContent": "none",
+      "mainAfterContent": "none",
+      "bodyMaskImage": "linear-gradient(rgb(0, 0, 0) calc(100% - 35.2px), rgba(0, 0, 0, 0) 100%)",
+      "mainMaskImage": "linear-gradient(rgb(0, 0, 0) calc(100% - 53.312px), rgba(0, 0, 0, 0) 100%)",
+      "rowBorderBottom": "0px none rgba(210, 240, 255, 0.82)",
+      "scrollbarWidth": "none",
+      "webkitScrollbarDisplay": "none"
+    }
+  },
+  "metrics": {
+    "styleScenarioOnly": {
+      "before": {"frames": 94, "textChangedFrames": 16, "visibleText": 576, "targetChars": 520, "scrollDistance": 0, "assetVersion": "20270101-11"},
+      "after": {"frames": 92, "textChangedFrames": 16, "visibleText": 576, "targetChars": 520, "scrollDistance": 0, "assetVersion": "20270101-13"},
+      "note": "maxJump 176 in this style scenario comes from injecting two pre-rows in one batch; use thought_smooth_test for smoothness metrics"
+    },
+    "smoothCpu1After": {
+      "frames": 168,
+      "textChangedFrames": 130,
+      "maxCharJump": 16,
+      "fps": 60.3,
+      "frameGapP50ms": 16.7,
+      "frameGapP95ms": 17.5,
+      "finalScrollDistance": 0
+    }
+  },
+  "cssChange": {
+    "file": "frontendciphertool/model/2_damoxing.css",
+    "mainStreaming": ".message-content.is-streaming now uses mask-image linear-gradient(to bottom, #000 calc(100% - 3.4em), transparent); removed ::before blur overlay, ::after sweep line, streamFocus and streamSweep keyframes, reduced-motion rules",
+    "thoughtStreaming": ".agent-thought-panel.is-live .agent-thought-body uses mask-image linear-gradient(to bottom, #000 calc(100% - 2.2rem), transparent); removed live ::after dark gradient overlay and position relative",
+    "rows": ".agent-thought-row border-bottom and :last-child removed",
+    "scrollbar": ".agent-thought-body scrollbar-width none, -ms-overflow-style none, ::-webkit-scrollbar display none; overflow-y auto kept",
+    "unchanged": "panel transparent/no border/no box-shadow, summary divider removed, thought rows/live dot/labels, Agentmaster styles; no JS changes"
+  },
+  "regressions": {
+    "thought_smooth_cpu1": "pass (168 frames, 130 changed, maxJump 16, 60.3fps, P50 16.7 / P95 17.5ms, dist 0)",
+    "thought_follow": "pass (dist1 0, user-up stays, back-to-bottom resumes, dist2 0, dist3 0)",
+    "stream_scroll_thought": "THOUGHT part pass (replace row xyz!, count 3, chars 10, dist 0); main content auto-follow tight 2-rAF assertion is timing-sensitive after removing pseudo-elements (transient 423/1131) but settled test shows distAfterBackBottom 0 and finalDist 0 with autoFollow true->false->true",
+    "stream_scroll_settled": "pass (initialDist 0, stayedUp true, distAfterBackBottom 0, finalDist 0)",
+    "stream_correctness": "pass (11 blocks, finalHtmlMatches true, streamingClass false)",
+    "quick_chat_e2e": "pass (version 20270101-13, quick harness, thought rows 2, no visible tool cards, answer matches)",
+    "scrollbarHidden": "pass (computed scrollbarWidth none, overflowY auto)"
+  }
+}

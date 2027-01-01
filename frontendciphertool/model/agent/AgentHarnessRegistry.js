@@ -15,18 +15,20 @@
 
     const FALLBACK = {
         id: 'delivery',
-        name: '交付链路',
+        name: '深度研究',
         summary: '',
         stages: DEFAULT_STAGES,
         policy: { expertPanel: true, deliverable: true, synthesis: true },
         maxAgentIterations: null,
+        chat: false,
+        allowedTools: null,
         prompt: []
     };
 
     class AgentHarnessRegistry {
         constructor(options = {}) {
             this.harnesses = new Map();
-            this.defaultId = String(options.defaultId || 'delivery');
+            this.defaultId = String(options.defaultId || 'quick');
         }
 
         register(harness = {}) {
@@ -47,6 +49,8 @@
                     synthesis: harness.policy?.synthesis !== false
                 },
                 maxAgentIterations: Number(harness.maxAgentIterations) > 0 ? Number(harness.maxAgentIterations) : null,
+                chat: harness.chat === true,
+                allowedTools: Array.isArray(harness.allowedTools) ? harness.allowedTools.map(name => String(name)).filter(Boolean) : null,
                 prompt: Array.isArray(harness.prompt) ? harness.prompt.map(line => String(line)).filter(Boolean) : []
             };
             this.harnesses.set(id, normalized);
@@ -88,6 +92,8 @@
                 stages: harness.stages.map(stage => ({ ...stage })),
                 policy: { ...harness.policy },
                 maxAgentIterations: harness.maxAgentIterations,
+                chat: harness.chat === true,
+                allowedTools: Array.isArray(harness.allowedTools) ? harness.allowedTools.slice() : null,
                 prompt: harness.prompt.slice()
             };
         }

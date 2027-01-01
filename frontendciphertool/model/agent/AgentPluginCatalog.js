@@ -68,17 +68,11 @@
 
     const HARNESSES = [
         {
-            id: 'delivery',
-            name: '交付链路',
-            summary: '并行专家检索 + 补缺循环 + 长文交付校验',
-            policy: { expertPanel: true, deliverable: true, synthesis: true },
-            maxAgentIterations: null,
-            prompt: []
-        },
-        {
             id: 'quick',
             name: '快速回答',
-            summary: '单路工具循环，跳过专家面板与长文交付',
+            summary: 'deepseek网页版同款',
+            chat: true,
+            allowedTools: ['web_search', 'web_fetch'],
             stages: [
                 { id: 'plan', label: 'Plan' },
                 { id: 'act', label: 'Act' },
@@ -86,12 +80,20 @@
             ],
             policy: { expertPanel: false, deliverable: false, synthesis: true },
             maxAgentIterations: 6,
-            prompt: ['- 快速模式：在有限轮次内给出可核验的答案，先结论后证据，不铺陈。']
+            prompt: []
+        },
+        {
+            id: 'delivery',
+            name: '深度研究',
+            summary: '用于研报 论文 文章等1万字以上长文',
+            policy: { expertPanel: true, deliverable: true, synthesis: true },
+            maxAgentIterations: null,
+            prompt: []
         },
         {
             id: 'deep',
-            name: '深度研究',
-            summary: '扩大检索维度与校验轮次，适用于长报告与多源交叉',
+            name: '深度研究Pro',
+            summary: '不受限制 用于2万字以上长文',
             policy: { expertPanel: true, deliverable: true, synthesis: true },
             maxAgentIterations: null,
             prompt: ['- 深度模式：先建立证据矩阵（维度×来源×年份），确认无维度缺口后再进入写作。']

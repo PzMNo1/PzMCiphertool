@@ -1,0 +1,46 @@
+{
+  "during": {
+    "frames": 156,
+    "changed": 113,
+    "maxJump": 22,
+    "finalVisible": 1563,
+    "finalTarget": 1560
+  },
+  "stats": {
+    "p50": 16.7,
+    "p95": 18.7
+  },
+  "capture": {
+    "content": "\"\"",
+    "position": "absolute",
+    "backdropFilter": "blur(4px) saturate(1.2)",
+    "height": "35.1875px",
+    "animationName": "streamFocus",
+    "isLive": true,
+    "open": true,
+    "dist": 0,
+    "visibleText": 1303,
+    "targetLen": 1300,
+    "panelStyle": {
+      "background": "linear-gradient(135deg, rgba(10, 22, 34, 0.82), rgba(16, 27, 40, 0.55)) repeat scroll 0% 0% / auto padding-box border-box, rgba(255, 255, 255, 0.024) none repeat scroll 0% 0% / auto padding-box border-box",
+      "backgroundColor": "rgba(255, 255, 255, 0.024)",
+      "boxShadow": "rgba(64, 224, 255, 0.16) 0px 0px 12px 0px, rgba(64, 224, 255, 0.05) 0px 0px 12px 0px inset",
+      "border": "1px solid rgba(64, 224, 255, 0.38)",
+      "borderRadius": "8px"
+    },
+    "summaryStyle": {
+      "borderBottom": "1px solid rgba(255, 255, 255, 0.07)",
+      "background": "rgba(0, 0, 0, 0)"
+    }
+  },
+  "afterDone": {
+    "text": 1563,
+    "target": null,
+    "isLive": false,
+    "isDone": true,
+    "dist": 0
+  },
+  "asset": "20270101-09",
+  "phase": "before",
+  "errors": []
+}
