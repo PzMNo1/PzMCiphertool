@@ -232,77 +232,10 @@
 }
 
 /* 合成正文时的轻量过渡：底部渐进模糊 + 底部扫光，避免逐 token 全量重排 */
+/* 流式正文：文字接近底部时逐渐淡出为透明（遮罩加在文字本身上，不再叠加遮盖层） */
 .message-content.is-streaming {
-  position: relative;
-}
-
-.message-content.is-streaming::before {
-  content: "";
-  position: absolute;
-  left: -4px;
-  right: -4px;
-  bottom: 0;
-  height: 3.4em;
-  pointer-events: none;
-  z-index: 2;
-  background: linear-gradient(to top, rgba(125, 211, 252, 0.14), rgba(125, 211, 252, 0.04) 48%, rgba(125, 211, 252, 0));
-  -webkit-backdrop-filter: blur(6px) saturate(125%);
-  backdrop-filter: blur(6px) saturate(125%);
-  -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.9) 30%, rgba(0, 0, 0, 0.45) 66%, rgba(0, 0, 0, 0.12) 88%, transparent 100%);
-  mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.9) 30%, rgba(0, 0, 0, 0.45) 66%, rgba(0, 0, 0, 0.12) 88%, transparent 100%);
-  animation: streamFocus 2.2s ease-in-out infinite;
-}
-
-@keyframes streamFocus {
-  0%,
-  100% {
-    opacity: 0.78;
-  }
-
-  50% {
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .message-content.is-streaming::before {
-    animation: none;
-    opacity: 0.7;
-  }
-
-  .message-content.is-streaming::after {
-    animation: none;
-    opacity: 0.6;
-  }
-
-}
-
-.message-content.is-streaming::after {
-  content: "";
-  display: block;
-  width: 54px;
-  height: 2px;
-  margin-top: 10px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, transparent, rgba(64, 224, 255, 0.9), transparent);
-  animation: streamSweep 1.15s ease-in-out infinite;
-  opacity: 0.75;
-}
-
-@keyframes streamSweep {
-  0% {
-    transform: translateX(-18px);
-    opacity: 0;
-  }
-
-  40% {
-    opacity: 0.9;
-  }
-
-  100% {
-    transform: translateX(48px);
-    opacity: 0;
-  }
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 3.4em), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 3.4em), transparent 100%);
 }
 
 .message-content.content-reveal {
@@ -2406,21 +2339,10 @@
   animation: pulse 1.5s infinite;
 }
 
-.agent-thought-panel.is-live {
-  position: relative;
-}
-
-/* 参考性能监控右侧的渐隐遮罩：只用与面板同色的深色渐隐，不加发光、模糊或动画 */
-.agent-thought-panel.is-live[open]::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2.2em;
-  pointer-events: none;
-  z-index: 2;
-  background: linear-gradient(to top, rgba(10, 18, 26, 0.92), rgba(10, 18, 26, 0));
+/* 运行中：文字到面板底部逐渐淡出为透明（遮罩作用在文字上，不再叠加彩色/模糊遮盖层） */
+.agent-thought-panel.is-live .agent-thought-body {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2.2rem), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 2.2rem), transparent 100%);
 }
 
 .agent-thought-title {
@@ -2450,8 +2372,12 @@
   font-size: 0.66rem;
   line-height: 1.55;
   color: rgba(210, 240, 255, 0.82);
-  scrollbar-color: rgba(142, 231, 255, 0.28) transparent;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.agent-thought-body::-webkit-scrollbar {
+  display: none;
 }
 
 .agent-thought-row {
@@ -2459,11 +2385,6 @@
   grid-template-columns: 62px minmax(0, 1fr);
   gap: 8px;
   padding: 3px 0;
-  border-bottom: 1px dashed rgba(142, 231, 255, 0.08);
-}
-
-.agent-thought-row:last-child {
-  border-bottom: none;
 }
 
 .agent-thought-stage {

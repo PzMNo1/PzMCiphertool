@@ -1,0 +1,55 @@
+{
+  "during": {
+    "frames": 94,
+    "changed": 16,
+    "maxJump": 176,
+    "finalVisible": 706,
+    "finalTarget": 650
+  },
+  "stats": {
+    "p50": 16.7,
+    "p95": 19.6
+  },
+  "capture": {
+    "content": "\"\"",
+    "position": "absolute",
+    "backdropFilter": "none",
+    "height": "35.1875px",
+    "animationName": "none",
+    "isLive": true,
+    "open": true,
+    "dist": 0,
+    "visibleText": 576,
+    "targetLen": 520,
+    "panelStyle": {
+      "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "boxShadow": "none",
+      "border": "0px none rgb(236, 240, 241)",
+      "borderRadius": "8px"
+    },
+    "summaryStyle": {
+      "borderBottom": "0px none rgb(236, 240, 241)",
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    "textMask": {
+      "bodyMaskImage": "none",
+      "bodyWebkitMaskImage": "none",
+      "mainMaskImage": "none",
+      "mainWebkitMaskImage": "none",
+      "mainBeforeContent": "\"\"",
+      "mainAfterContent": "\"\"",
+      "rowBorderBottom": "1px dashed rgba(142, 231, 255, 0.08)"
+    }
+  },
+  "afterDone": {
+    "text": 706,
+    "target": null,
+    "isLive": false,
+    "isDone": true,
+    "dist": 0
+  },
+  "asset": "20270101-11",
+  "phase": "before",
+  "errors": []
+}
