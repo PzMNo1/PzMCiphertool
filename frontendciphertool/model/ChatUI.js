@@ -296,8 +296,8 @@ class ChatUI {
      * @param {string} text
      * @returns {string}
      */
-    formatMessage(text) {
-        if (!text) return '';
+    formatMessageBlocks(text) {
+        if (!text) return [];
 
         const lines = text.split('\n');
         const newsBriefFormatting = this.shouldUseNewsBriefFormatting(text);
@@ -442,7 +442,11 @@ class ChatUI {
         flushMath();
         flushCode();
 
-        return blocks.join('');
+        return blocks;
+    }
+
+    formatMessage(text) {
+        return this.formatMessageBlocks(text).join('');
     }
 
     formatInline(value) {
@@ -885,62 +889,203 @@ class ChatUI {
         }
     }
 
+    nowMs() {
+        return (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+    }
+
     /**
-     * 更新内容区域（流式）
-     * @param {Object} container
-     * @param {string} fullContent - 完整的内容文本
+     * 更新内容区域（流式）。
+     *
+     * 流式输出按 rAF 逐帧展示：新到达的文本先进入目标缓冲，再按估计的生成速率平滑展开，
+     * 这样即使后台任务按较慢的间隔轮询，看起来也像连续打字；同时按 Markdown 块增量更新
+     * DOM，只重绘发生变化的尾部，避免每次全量 innerHTML 造成卡顿。
      */
     updateContent(container, fullContent, options = {}) {
         if (!container?.contentDiv) return;
+        const content = String(fullContent ?? '');
         if (!options.streaming || options.force) {
             this.cancelPendingContent(container);
-            this.renderContentNow(container, fullContent, options);
+            container._streamTargetContent = content;
+            container._streamShownContent = content;
+            container._streamRenderedContent = content;
+            container._streamOwed = 0;
+            this.renderContentNow(container, content, options);
             return;
         }
 
-        container._pendingStreamContent = String(fullContent ?? '');
-        const interval = Number(options.interval) > 0
-            ? Number(options.interval)
-            : (container._pendingStreamContent.length > 12000 ? 180 : 120);
-        const now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
-        const elapsed = now - (Number(container._lastContentRenderAt) || 0);
-
-        if (!container._contentRenderTimer && elapsed >= interval) {
-            this.renderPendingContent(container);
+        const now = this.nowMs();
+        const previousTarget = container._streamTargetContent;
+        if (previousTarget === undefined || container._streamShownContent === undefined
+            || !content.startsWith(container._streamShownContent)) {
+            // 首帧或内容被重写：直接显示当前内容，只对之后的增量做平滑展开。
+            container._streamTargetContent = content;
+            container._streamShownContent = content;
+            container._streamRenderedContent = content;
+            container._streamRate = 0;
+            container._streamOwed = 0;
+            container._streamLastUpdateAt = now;
+            this.renderStreamingContent(container, content);
             return;
         }
-        if (container._contentRenderTimer) return;
-        container._contentRenderTimer = setTimeout(() => {
-            container._contentRenderTimer = null;
-            this.renderPendingContent(container);
-        }, Math.max(16, interval - elapsed));
+        if (content === previousTarget) return;
+
+        const added = content.length - previousTarget.length;
+        if (added > 0) {
+            const dt = Math.max(8, now - (Number(container._streamLastUpdateAt) || now));
+            const inst = added / dt;
+            const prevRate = Number(container._streamRate) || 0;
+            container._streamRate = prevRate > 0 ? prevRate * 0.65 + inst * 0.35 : inst;
+        }
+        container._streamTargetContent = content;
+        container._streamLastUpdateAt = now;
+
+        // 离开页面后回来（后台任务轮询）可能一次收到大量新内容，直接展示避免长时间追赶。
+        if (content.length - container._streamShownContent.length > 1800) {
+            container._streamShownContent = content;
+            container._streamRenderedContent = content;
+            container._streamOwed = 0;
+            this.renderStreamingContent(container, content);
+            return;
+        }
+        this.scheduleStreamFrame(container);
+    }
+
+    scheduleStreamFrame(container) {
+        if (!container || container._streamFramePending) return;
+        container._streamFramePending = true;
+        if (typeof window.requestAnimationFrame === 'function') {
+            container._streamFrameRaf = true;
+            container._streamFrameId = window.requestAnimationFrame(() => {
+                container._streamFramePending = false;
+                container._streamFrameId = null;
+                this.renderStreamingFrame(container);
+            });
+        } else {
+            container._streamFrameRaf = false;
+            container._streamFrameId = setTimeout(() => {
+                container._streamFramePending = false;
+                container._streamFrameId = null;
+                this.renderStreamingFrame(container);
+            }, 16);
+        }
+    }
+
+    cancelStreamFrame(container) {
+        if (!container) return;
+        if (container._streamFramePending) {
+            if (container._streamFrameRaf && typeof window.cancelAnimationFrame === 'function') {
+                window.cancelAnimationFrame(container._streamFrameId);
+            } else if (!container._streamFrameRaf) {
+                clearTimeout(container._streamFrameId);
+            }
+        }
+        container._streamFramePending = false;
+        container._streamFrameId = null;
+    }
+
+    renderStreamingFrame(container) {
+        if (!container?.contentDiv) return;
+        const target = container._streamTargetContent;
+        if (target === undefined) return;
+        let shown = container._streamShownContent ?? '';
+        if (!target.startsWith(shown)) {
+            shown = target;
+            container._streamOwed = 0;
+        } else if (shown.length < target.length) {
+            const now = this.nowMs();
+            const dt = Math.min(100, Math.max(1, now - (Number(container._streamFrameAt) || now - 16)));
+            const rate = Math.max(0.02, Math.min(12, Number(container._streamRate) || 0.05));
+            const owed = Math.max(0, Number(container._streamOwed) || 0) + rate * dt * 1.15;
+            let advance = Math.floor(owed);
+            const gap = target.length - shown.length;
+            if (advance < 1 && owed >= 0.6) advance = 1;
+            if (gap > 240) advance = Math.max(advance, Math.ceil(gap * 0.08));
+            if (advance > gap) advance = gap;
+            if (advance > 0) {
+                shown += target.slice(shown.length, shown.length + advance);
+                container._streamOwed = Math.max(0, owed - advance);
+            }
+        }
+        container._streamFrameAt = this.nowMs();
+        container._streamShownContent = shown;
+        if (shown !== container._streamRenderedContent) {
+            container._streamRenderedContent = shown;
+            this.renderStreamingContent(container, shown);
+        }
+        if (shown.length < (container._streamTargetContent || '').length) {
+            this.scheduleStreamFrame(container);
+        }
+    }
+
+    renderStreamingContent(container, content) {
+        if (!container?.contentDiv) return;
+        const nearBottom = this.isNearBottom();
+        this._activeSourceMap = container?._sourceUrlMap || null;
+        this.renderStreamingBlocks(container, content);
+        this._activeSourceMap = null;
+        container.contentDiv.classList.add('is-streaming');
+        if (this.messagesContainer && nearBottom) {
+            this.messagesContainer.scrollTop = this.messagesContainer.scrollHeight;
+        }
+        container._lastContentRenderAt = this.nowMs();
+    }
+
+    /**
+     * 流式渲染时按 Markdown 块增量更新：只改变化的尾部块，避免每帧重建整段 HTML 造成卡顿。
+     */
+    renderStreamingBlocks(container, content) {
+        const blocks = this.formatMessageBlocks(content);
+        const previous = container._streamBlocks;
+        const contentDiv = container.contentDiv;
+        let common = 0;
+        if (Array.isArray(previous) && contentDiv.children.length === previous.length) {
+            const limit = Math.min(previous.length, blocks.length);
+            while (common < limit && previous[common] === blocks[common]) common += 1;
+            for (let i = contentDiv.children.length - 1; i >= common; i -= 1) {
+                contentDiv.children[i].remove();
+            }
+        } else {
+            contentDiv.innerHTML = '';
+        }
+        const fragment = document.createDocumentFragment();
+        for (let i = common; i < blocks.length; i += 1) {
+            const template = document.createElement('template');
+            template.innerHTML = blocks[i];
+            fragment.appendChild(template.content);
+        }
+        contentDiv.appendChild(fragment);
+        container._streamBlocks = blocks;
     }
 
     renderPendingContent(container) {
         if (!container || container._pendingStreamContent === undefined) return;
         const content = container._pendingStreamContent;
         container._pendingStreamContent = undefined;
-        this.renderContentNow(container, content, { streaming: true });
+        container._streamTargetContent = content;
+        container._streamShownContent = content;
+        container._streamRenderedContent = content;
+        this.renderStreamingContent(container, content);
     }
 
     cancelPendingContent(container) {
         if (!container) return;
-        if (container._contentRenderTimer) {
-            clearTimeout(container._contentRenderTimer);
-            container._contentRenderTimer = null;
-        }
+        this.cancelStreamFrame(container);
         container._pendingStreamContent = undefined;
     }
 
     flushContentUpdate(container) {
         if (!container) return;
-        if (container._contentRenderTimer) {
-            clearTimeout(container._contentRenderTimer);
-            container._contentRenderTimer = null;
+        let content = container._pendingStreamContent;
+        if (content === undefined && container._streamTargetContent !== undefined
+            && container._streamRenderedContent !== container._streamTargetContent) {
+            content = container._streamTargetContent;
         }
-        if (container._pendingStreamContent !== undefined) {
-            const content = container._pendingStreamContent;
-            container._pendingStreamContent = undefined;
+        this.cancelPendingContent(container);
+        if (content !== undefined) {
+            container._streamTargetContent = content;
+            container._streamShownContent = content;
+            container._streamRenderedContent = content;
+            container._streamOwed = 0;
             this.renderContentNow(container, content, { streaming: false });
         }
         container.contentDiv?.classList.remove('is-streaming');
@@ -953,15 +1098,14 @@ class ChatUI {
         container.contentDiv.innerHTML = this.formatMessage(fullContent);
         this._activeSourceMap = null;
         container.contentDiv.classList.toggle('is-streaming', Boolean(options.streaming));
-        if (!options.preserveScroll && this.messagesContainer && (nearBottom || options.streaming || options.forceScroll)) {
+        container._streamBlocks = null;
+        if (!options.preserveScroll && this.messagesContainer && (nearBottom || options.forceScroll)) {
             this.messagesContainer.scrollTop = this.messagesContainer.scrollHeight;
         }
         if (!options.streaming) {
             this.debouncedMathJax(container.contentDiv);
         }
-        container._lastContentRenderAt = (typeof performance !== 'undefined' && performance.now)
-            ? performance.now()
-            : Date.now();
+        container._lastContentRenderAt = this.nowMs();
     }
 
     isNearBottom() {
@@ -2199,37 +2343,11 @@ class ChatUI {
      * @returns {HTMLElement} 工具卡片元素
      */
     displayToolCall(container, toolCall) {
-        this.toolCallNames.set(toolCall.id, toolCall.function.name);
+        if (!container || !toolCall) return null;
+        this.toolCallNames.set(toolCall.id, toolCall.function?.name || '');
         this.setReasoningStatus(container, '正在读取资料');
-        const toolCard = document.createElement('div');
-        toolCard.className = 'tool-call-card tool-executing';
-        toolCard.id = `tool-${toolCall.id}`;
-
-        let args = '{}';
-        try {
-            args = JSON.stringify(JSON.parse(toolCall.function.arguments), null, 2);
-        } catch (e) {
-            args = toolCall.function.arguments;
-        }
-
-        toolCard.innerHTML = `
-            <div class="tool-call-header">
-                <span class="tool-icon">🔧</span>
-                <span class="tool-name">${this.escapeHtml(toolCall.function.name)}</span>
-                <span class="tool-status">执行中...</span>
-            </div>
-            <div class="tool-call-args">
-                <pre>${this.escapeHtml(args)}</pre>
-            </div>
-            <div class="tool-call-result"></div>
-        `;
-
-        if (container.toolDeck) {
-            container.toolDeck.appendChild(toolCard);
-        } else {
-            container.element.appendChild(toolCard);
-        }
-        return toolCard;
+        // 工具调用过程只在 THOUGHT STREAM 中展示，不再生成独立的工具卡片。
+        return null;
     }
 
     /**
@@ -2476,32 +2594,7 @@ class ChatUI {
             reasoningDetails.appendChild(reasoningContentDiv);
         }
 
-        // 快速回答的工具调用已经在思维链里，历史里不再单独显示工具卡片
-        if (msg.tool_calls && msg.tool_calls.length > 0 && !msg.agent_run?.harness?.chat) {
-            msg.tool_calls.forEach(tc => {
-                const toolCard = document.createElement('div');
-                toolCard.className = 'tool-call-card tool-success';
-
-                let args = '{}';
-                try {
-                    args = JSON.stringify(JSON.parse(tc.function.arguments), null, 2);
-                } catch (e) {
-                    args = tc.function.arguments;
-                }
-
-                toolCard.innerHTML = `
-                    <div class="tool-call-header">
-                        <span class="tool-icon">🔧</span>
-                        <span class="tool-name">${tc.function.name}</span>
-                        <span class="tool-status">已完成</span>
-                    </div>
-                    <div class="tool-call-args">
-                        <pre>${args}</pre>
-                    </div>
-                `;
-                messageElement.appendChild(toolCard);
-            });
-        }
+        // 工具调用过程统一在 THOUGHT STREAM 中恢复，历史里不再渲染独立工具卡片。
 
         // 显示内容
         const messageContent = document.createElement('div');
