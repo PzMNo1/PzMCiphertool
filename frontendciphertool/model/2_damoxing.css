@@ -231,7 +231,51 @@
   overflow-wrap: anywhere;
 }
 
-/* 合成正文时的轻量过渡：低频重绘 + 底部扫光，避免逐 token 全量重排 */
+/* 合成正文时的轻量过渡：底部渐进模糊 + 底部扫光，避免逐 token 全量重排 */
+.message-content.is-streaming {
+  position: relative;
+}
+
+.message-content.is-streaming::before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  bottom: 0;
+  height: 3.4em;
+  pointer-events: none;
+  z-index: 2;
+  background: linear-gradient(to top, rgba(125, 211, 252, 0.14), rgba(125, 211, 252, 0.04) 48%, rgba(125, 211, 252, 0));
+  -webkit-backdrop-filter: blur(6px) saturate(125%);
+  backdrop-filter: blur(6px) saturate(125%);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.9) 30%, rgba(0, 0, 0, 0.45) 66%, rgba(0, 0, 0, 0.12) 88%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.9) 30%, rgba(0, 0, 0, 0.45) 66%, rgba(0, 0, 0, 0.12) 88%, transparent 100%);
+  animation: streamFocus 2.2s ease-in-out infinite;
+}
+
+@keyframes streamFocus {
+  0%,
+  100% {
+    opacity: 0.78;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .message-content.is-streaming::before {
+    animation: none;
+    opacity: 0.7;
+  }
+
+  .message-content.is-streaming::after {
+    animation: none;
+    opacity: 0.6;
+  }
+}
+
 .message-content.is-streaming::after {
   content: "";
   display: block;

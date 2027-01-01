@@ -1,0 +1,39 @@
+{
+  "date": "2027-01-02",
+  "theme": "dark",
+  "viewport": "1280x900",
+  "scenario": "长 Markdown 回答，真实 ChatUI.updateContent(streaming=true)，25ms 追加 4 字；浏览器网络层固定 mock；流式到第 620 字时截图",
+  "revisions": {
+    "before": "线上资源版本 20270101-05（无渐进模糊）",
+    "after": "线上资源版本 20270101-06（流式正文底部渐进模糊 + streamFocus + 原有扫光）"
+  },
+  "files": {
+    "before": "before-mid.png",
+    "after": "after-mid.png",
+    "beforeCrop": "before-crop.png",
+    "afterCrop": "after-crop.png",
+    "comparison": "compare-crop.png"
+  },
+  "implementation": {
+    "file": "frontendciphertool/model/2_damoxing.css",
+    "selector": ".message-content.is-streaming::before",
+    "blur": "backdrop-filter: blur(6px) saturate(125%)",
+    "mask": "linear-gradient(to top, opaque 0%, transparent 100%)",
+    "animation": "streamFocus 2.2s ease-in-out infinite (opacity only); streamSweep preserved",
+    "reducedMotion": "prefers-reduced-motion disables streamFocus and streamSweep animations",
+    "jsChanges": false,
+    "agentmasterStyleChanged": false
+  },
+  "metrics": {
+    "combinedCpu4WithBlur": { "mainAvgMs": 2.04, "longTasks": 2, "longTaskTotalMs": 117, "longTaskMaxMs": 59, "frameP50Ms": 21.4, "frameP95Ms": 33.9 },
+    "combinedCpu4WithoutBlur": { "mainAvgMs": 2.06, "longTasks": 3, "longTaskTotalMs": 163, "longTaskMaxMs": 60, "frameP50Ms": 22.2, "frameP95Ms": 38.4 },
+    "mainSoloCpu4": { "avgMs": 1.85, "longTasks": 0 },
+    "finalScreenshotIdenticalSha256": "4834087aab7fc02ad913900b710f5364e0f7116e640e02c8e0fd320c24829bbf"
+  },
+  "checks": {
+    "pageErrors": [],
+    "scrollFollowRegression": "pass",
+    "finalStatePixelIdentical": true,
+    "localAndPublicServe06": true
+  }
+}
