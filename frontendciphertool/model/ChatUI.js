@@ -97,6 +97,10 @@ class ChatUI {
         this.lastMathJaxRenderTime = 0;
         this.mathJaxPromise = null;
         this.toolCallNames = new Map();
+        this._streamResizeObserver = null;
+        this._streamContainers = new WeakMap();
+        this._streamAutoFollow = true;
+        this._streamScrollTop = undefined;
     }
 
     /**
@@ -119,6 +123,33 @@ class ChatUI {
         this.messagesContainer.addEventListener('click', event => this.handleCitationClick(event));
         this.messagesContainer.addEventListener('click', event => this.handleMediaClick(event));
         this.messagesContainer.addEventListener('click', event => this.handleWelcomeClick(event));
+        this.messagesContainer.addEventListener('scroll', () => {
+            if (this._streamAutoFollow || !this._streamResizeObserver) return;
+            const el = this.messagesContainer;
+            if (!el) return;
+            if (el.scrollHeight - el.scrollTop - el.clientHeight < 120) {
+                this._streamAutoFollow = true;
+                this._streamScrollTop = el.scrollTop;
+            }
+        }, { passive: true });
+        if (typeof ResizeObserver === 'function' && !this._streamResizeObserver) {
+            this._streamResizeObserver = new ResizeObserver(entries => {
+                const el = this.messagesContainer;
+                if (!el) return;
+                let active = false;
+                for (const entry of entries) {
+                    if (this._streamContainers.get(entry.target)?._streamObserved) { active = true; break; }
+                }
+                if (!active) return;
+                if (this._streamScrollTop !== undefined && Math.abs(el.scrollTop - this._streamScrollTop) > 2) {
+                    this._streamAutoFollow = this.isNearBottom();
+                }
+                if (this._streamAutoFollow) {
+                    el.scrollTop = el.scrollHeight;
+                }
+                this._streamScrollTop = el.scrollTop;
+            });
+        }
         document.addEventListener('keydown', event => {
             if (event.key === 'Escape' && this._lightbox) this.closeLightbox();
         });
@@ -734,7 +765,9 @@ class ChatUI {
         messageElement.appendChild(agentRunStatus);
         messageElement.appendChild(contentDiv);
         this.messagesContainer.appendChild(messageElement);
-        messageElement.scrollIntoView({ behavior: 'smooth' });
+        this.messagesContainer.scrollTop = this.messagesContainer.scrollHeight;
+        this._streamAutoFollow = true;
+        this._streamScrollTop = this.messagesContainer.scrollTop;
 
         const container = {
             element: messageElement,
@@ -1019,13 +1052,21 @@ class ChatUI {
 
     renderStreamingContent(container, content) {
         if (!container?.contentDiv) return;
-        const nearBottom = this.isNearBottom();
         this._activeSourceMap = container?._sourceUrlMap || null;
         this.renderStreamingBlocks(container, content);
         this._activeSourceMap = null;
         container.contentDiv.classList.add('is-streaming');
-        if (this.messagesContainer && nearBottom) {
-            this.messagesContainer.scrollTop = this.messagesContainer.scrollHeight;
+        if (this.messagesContainer && !container._streamObserved) {
+            if (typeof ResizeObserver === 'function' && this._streamResizeObserver) {
+                container._streamObserved = true;
+                this._streamContainers.set(container.contentDiv, container);
+                this._streamResizeObserver.observe(container.contentDiv);
+                this._streamAutoFollow = true;
+                this.messagesContainer.scrollTop = this.messagesContainer.scrollHeight;
+                this._streamScrollTop = this.messagesContainer.scrollTop;
+            } else if (this.isNearBottom()) {
+                this.messagesContainer.scrollTop = this.messagesContainer.scrollHeight;
+            }
         }
         container._lastContentRenderAt = this.nowMs();
     }
@@ -1093,6 +1134,11 @@ class ChatUI {
 
     renderContentNow(container, fullContent, options = {}) {
         if (!container?.contentDiv) return;
+        if (container._streamObserved) {
+            container._streamObserved = false;
+            if (this._streamResizeObserver) this._streamResizeObserver.unobserve(container.contentDiv);
+            this._streamContainers.delete(container.contentDiv);
+        }
         const nearBottom = this.isNearBottom();
         this._activeSourceMap = container?._sourceUrlMap || null;
         container.contentDiv.innerHTML = this.formatMessage(fullContent);
@@ -1101,6 +1147,8 @@ class ChatUI {
         container._streamBlocks = null;
         if (!options.preserveScroll && this.messagesContainer && (nearBottom || options.forceScroll)) {
             this.messagesContainer.scrollTop = this.messagesContainer.scrollHeight;
+            this._streamAutoFollow = true;
+            this._streamScrollTop = this.messagesContainer.scrollTop;
         }
         if (!options.streaming) {
             this.debouncedMathJax(container.contentDiv);
@@ -1278,6 +1326,8 @@ class ChatUI {
     scrollToBottom() {
         if (this.messagesContainer) {
             this.messagesContainer.scrollTop = this.messagesContainer.scrollHeight;
+            this._streamAutoFollow = true;
+            this._streamScrollTop = this.messagesContainer.scrollTop;
         }
     }
 
@@ -1625,7 +1675,155 @@ class ChatUI {
         if (!value) return;
         const panel = this.ensureAgentThoughtPanel(container);
         if (!panel) return;
-        this.appendThoughtToPanel(panel, stage, value, options);
+        const queue = panel._thoughtOps || (panel._thoughtOps = []);
+        queue.push({ stage: stage || 'act', value, options });
+        if (panel._thoughtFlushScheduled) return;
+        panel._thoughtFlushScheduled = true;
+        const flush = () => {
+            panel._thoughtFlushScheduled = false;
+            panel._thoughtFlushHandle = null;
+            this.flushAgentThoughts(panel);
+        };
+        panel._thoughtFlushHandle = (typeof window.requestAnimationFrame === 'function')
+            ? window.requestAnimationFrame(flush)
+            : window.setTimeout(flush, 16);
+    }
+
+    /**
+     * 把一帧内到达的 THOUGHT STREAM 增量合并成一次 DOM 更新，避免每个 token 都改 DOM、
+     * 读 scrollHeight 触发强制布局；同一流式 key 的文本在同一帧内合并后只写一次。
+     */
+    flushAgentThoughts(panel) {
+        if (!panel) return;
+        if (panel._thoughtFlushScheduled) {
+            if (typeof window.cancelAnimationFrame === 'function' && typeof panel._thoughtFlushHandle === 'number') {
+                window.cancelAnimationFrame(panel._thoughtFlushHandle);
+            } else {
+                window.clearTimeout(panel._thoughtFlushHandle);
+            }
+            panel._thoughtFlushScheduled = false;
+            panel._thoughtFlushHandle = null;
+        }
+        const ops = panel._thoughtOps;
+        if (!ops || !ops.length) return;
+        panel._thoughtOps = [];
+        const body = panel.querySelector('.agent-thought-body');
+        if (!body) return;
+        if (typeof panel._thoughtChars !== 'number') panel._thoughtChars = 0;
+        if (!panel._thoughtRows) panel._thoughtRows = new Map();
+
+        const rowStates = new Map();
+        let lastOp = null;
+        for (const op of ops) {
+            const value = String(op.value || '');
+            if (!value) continue;
+            const options = op.options || {};
+            const key = options.streamKey || '';
+            let row = key ? panel._thoughtRows.get(key) : null;
+            if (row && !row.isConnected) row = null;
+            if (!row) {
+                if (body.dataset.placeholder === '1') {
+                    body.innerHTML = '';
+                    body.dataset.placeholder = '';
+                }
+                row = document.createElement('div');
+                row.className = 'agent-thought-row';
+                row.dataset.stage = op.stage || 'act';
+                if (key) row.dataset.thoughtKey = key;
+                const stageEl = document.createElement('span');
+                stageEl.className = 'agent-thought-stage';
+                stageEl.textContent = this.thoughtStageLabel(op.stage);
+                const textEl = document.createElement('span');
+                textEl.className = 'agent-thought-text';
+                row.appendChild(stageEl);
+                row.appendChild(textEl);
+                body.appendChild(row);
+                if (key) panel._thoughtRows.set(key, row);
+                rowStates.set(row, { existing: false, appendOnly: false, delta: '', text: '' });
+            }
+            let state = rowStates.get(row);
+            if (!state) {
+                const textEl = row.querySelector('.agent-thought-text');
+                const existingText = textEl ? textEl.textContent : '';
+                state = { existing: true, appendOnly: true, delta: '', text: existingText };
+                rowStates.set(row, state);
+            }
+            if (!state.existing) {
+                state.text = options.replace ? value : state.text + value;
+            } else if (options.replace) {
+                state.appendOnly = false;
+                state.delta = '';
+                state.text = value;
+            } else if (state.appendOnly) {
+                state.delta += value;
+                state.text += value;
+            } else {
+                state.text += value;
+            }
+            lastOp = { stage: op.stage || 'act', options };
+        }
+        for (const [row, state] of rowStates) {
+            const textEl = row.querySelector('.agent-thought-text');
+            if (!textEl) continue;
+            if (!state.existing) {
+                if (textEl.textContent !== state.text) {
+                    textEl.textContent = state.text;
+                    panel._thoughtChars += state.text.length;
+                }
+            } else if (state.appendOnly && state.delta) {
+                const node = textEl.firstChild;
+                if (node && node.nodeType === 3 && textEl.childNodes.length === 1) {
+                    node.appendData(state.delta);
+                } else {
+                    textEl.textContent = state.text;
+                }
+                panel._thoughtChars += state.delta.length;
+            } else if (textEl.textContent !== state.text) {
+                const before = textEl.textContent.length;
+                textEl.textContent = state.text;
+                panel._thoughtChars += Math.max(0, state.text.length - before);
+            }
+        }
+        if (lastOp) {
+            const statusEl = panel.querySelector('.agent-thought-status');
+            if (statusEl) {
+                const nextStatus = lastOp.options.status
+                    ? lastOp.options.status
+                    : (lastOp.options.silent ? statusEl.textContent : `${this.thoughtStageLabel(lastOp.stage)} · 运行中`);
+                if (statusEl.textContent !== nextStatus) statusEl.textContent = nextStatus;
+            }
+            const live = !lastOp.options.silent && lastOp.options.done !== true;
+            if (panel.classList.contains('is-live') !== live) panel.classList.toggle('is-live', live);
+            if (panel.classList.contains('is-done') !== Boolean(lastOp.options.done)) {
+                panel.classList.toggle('is-done', Boolean(lastOp.options.done));
+            }
+        }
+        const countEl = panel.querySelector('.agent-thought-count');
+        if (countEl) {
+            const countText = String(body.children.length);
+            if (countEl.textContent !== countText) countEl.textContent = countText;
+        }
+
+        // 用户往上翻看时不要强行拽回底部；滚动/布局最多每 100ms 做一次，
+        // 文本更新本身先写 DOM，不每帧强制读取 scrollHeight。
+        const now = this.nowMs();
+        if (lastOp && !lastOp.options.silent && now - (Number(panel._thoughtScrollAt) || 0) >= 100) {
+            panel._thoughtScrollAt = now;
+            const nearBottom = body.scrollHeight - body.scrollTop - body.clientHeight < 64;
+            if (nearBottom || body.scrollTop === 0) body.scrollTop = body.scrollHeight;
+        }
+
+        // 防止长会话把 DOM 撑爆
+        let guard = 0;
+        while (body.children.length > 1 && panel._thoughtChars > 26000 && guard < 12) {
+            const removed = body.firstElementChild;
+            if (removed?.dataset?.thoughtKey && panel._thoughtRows) {
+                panel._thoughtRows.delete(removed.dataset.thoughtKey);
+            }
+            panel._thoughtChars -= removed?.textContent?.length || 0;
+            removed?.remove();
+            guard += 1;
+        }
     }
 
     appendThoughtToPanel(panel, stage, text, options = {}) {
@@ -1714,6 +1912,7 @@ class ChatUI {
             ? container.agentThoughtPanel
             : container?.element?.querySelector?.('.agent-thought-panel');
         if (!panel) return;
+        this.flushAgentThoughts(panel);
         const statusEl = panel.querySelector('.agent-thought-status');
         if (statusEl) statusEl.textContent = status;
         panel.classList.toggle('is-live', !done);

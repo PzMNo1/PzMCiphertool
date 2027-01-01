@@ -1,0 +1,60 @@
+{
+  "date": "2027-01-02",
+  "theme": "dark",
+  "viewport": "390x844 DPR 2 (mobile), CPU throttling 4x; ChatUI/Agentmaster real JS + mocked SSE/API",
+  "visualChange": false,
+  "visualEvidence": {
+    "note": "本轮仅优化渲染调度与滚动布局，页面外观不变；视觉 Before/After 沿用上一轮的 streaming-thought 素材。",
+    "reference": "docs/pr-assets/streaming-thought/",
+    "baseline": "20270101-03",
+    "after": "20270101-04"
+  },
+  "revisions": {
+    "before": "线上资源版本 20270101-04（本轮修复前）",
+    "after": "线上资源版本 20270101-05（本轮修复后）；PR 提交以 20270101-04 的行为为基线"
+  },
+  "rootCause": "三处卡顿均来自前端主线程逐 token 渲染与强制布局，不是 API 限速或输出帧率上限；服务端 /api/chat/completions 逐行转发上游 SSE，只有每日次数配额。",
+  "scenarios": {
+    "mainTextScroll": {
+      "description": "ChatUI.renderStreamingContent 移动视口，25ms 追加 4 字，持续 6s；对比滚动机制修改前后",
+      "metrics": {
+        "before": { "avgMs": 10.3, "maxMs": 28.7, "longTasks": 3, "longTaskTotalMs": 161, "longTaskMaxMs": 57 },
+        "noScrollLowerBound": { "avgMs": 1.87, "maxMs": 4.7, "longTasks": 0 },
+        "after": { "avgMs": 2.04, "maxMs": 27.9, "longTasks": 0 }
+      }
+    },
+    "thoughtStream": {
+      "description": "THOUGHT STREAM 逐 token 更新；对比全文 textContent 与 rAF 合并 + appendData",
+      "metrics": {
+        "cpu4TextContentMs": 7.7,
+        "cpu4AppendDataMs": 1.8,
+        "cpu1TextContentMs": 1.16,
+        "cpu1AppendDataMs": 0.34
+      }
+    },
+    "agentmaster": {
+      "description": "Agentmaster readStream 245 个 SSE chunk；对比逐 token innerHTML+MathJax 与 rAF 合并 + fmtBlocks 增量块渲染",
+      "metrics": {
+        "before": { "cpu4LongTasks": 2, "cpu4LongTaskTotalMs": 137, "cpu4LongTaskMaxMs": 70, "finalTextChars": 2540, "finalHtmlChars": 4007 },
+        "after": { "cpu4LongTasks": "0-1", "cpu4LongTaskTotalMs": "0-67", "cpu4LongTaskMaxMs": 67, "finalTextChars": 2540, "finalHtmlChars": 4007 },
+        "fmtEquivalenceCases": 823,
+        "fmtMismatches": 0
+      }
+    },
+    "combined": {
+      "description": "主正文 + THOUGHT STREAM 同时流式 12s，移动视口 CPU 4x",
+      "metrics": {
+        "before": { "longTasks": 5, "longTaskTotalMs": 390, "longTaskMaxMs": 114, "mainAvgMs": 10.2, "frameP50Ms": 19.4, "frameP95Ms": 37.5 },
+        "after": { "longTasks": 3, "longTaskTotalMs": 163, "longTaskMaxMs": 60, "mainAvgMs": 2.06, "frameP50Ms": 22.2, "frameP95Ms": 38.4 },
+        "cpu1": { "longTasks": 0, "mainAvgMs": 2.75, "thoughtAvgMs": 0.76, "frameP50Ms": 16.6, "frameP95Ms": 18.0 }
+      }
+    }
+  },
+  "correctness": {
+    "mainFinalHtmlMatchesFormatMessage": true,
+    "thoughtBatchAppendReplaceStatusCount": true,
+    "scrollFollowStayUpResume": true,
+    "agentmasterFinalTextAndHtmlUnchanged": true,
+    "pageErrors": []
+  }
+}

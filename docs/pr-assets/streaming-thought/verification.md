@@ -42,3 +42,5 @@
 
 - PR 分支（本提交）：`frontendciphertool/model/ChatUI.js`（流式渲染、工具卡移除）与 `docs/pr-assets/streaming-thought/`。
 - 线上存在但 PR 分支基线没有的文件：`frontendciphertool/model/AgentJobClient.js`（250ms 轮询、旧任务 AGENT RUN 兜底重建）、`backendcipher/agentworker/run-job.js`（事件裁决、思维链合并、落盘节流）；相关改动已在线上验证，未纳入本 PR。
+
+> 后续 2027-01-02 的二次流式优化（资源版本 `20270101-05`）见 `docs/pr-assets/streaming-throughput/verification.md`。
